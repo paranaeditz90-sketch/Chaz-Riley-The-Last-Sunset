@@ -182,8 +182,9 @@ function desenhar() {
     const dx = Math.round(e.x + e.w / 2 - cx) - QL / 2;
     const ddy = Math.round(e.y + e.h - cy) - 63 + dy;
     const caido = tombarMorto(e, dx, ddy);
-    ctx.drawImage(img, q * QL, 0, QL, QA, dx, ddy, QL, QA);
-    desenharRosto(ctx, e.id, tipo, q, dx, ddy, e.olha);
+    const V = vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
+    desenharVivo(ctx, img, q, dx, ddy, V, e.olha);
+    desenharRosto(ctx, e.id, tipo, q, dx + (V ? V.cabX : 0), ddy + (V ? V.cabY : 0), e.olha);
     desenharFeridas(e, dx, ddy);
     desenharItemNaMao(e, dx, ddy);
     if (caido) ctx.restore();

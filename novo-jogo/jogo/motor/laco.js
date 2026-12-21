@@ -84,3 +84,4 @@ window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, mon
   comecarCena, sairDaCena, estadoCena, separarRubricas, cenaAtiva, orientarConversa, get cena() { return cena; },
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
+window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste

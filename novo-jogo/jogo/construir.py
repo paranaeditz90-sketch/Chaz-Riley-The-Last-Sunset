@@ -30,6 +30,7 @@ ARQUIVOS = [
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
     'sistemas/luz.js',
+    'sistemas/movimento.js',  # movimento natural em cima dos sprites (mola da cabeca, esticar, rabo, respirar)
     'sistemas/cenarios.js',
     'sistemas/cena2.js',      # Cena 2: trecho jogavel, ambulancia, mercado, rua (usa cena.js e cenarios.js)
     'sistemas/ferimento.js',

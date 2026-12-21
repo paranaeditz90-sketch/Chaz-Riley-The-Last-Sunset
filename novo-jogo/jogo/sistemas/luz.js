@@ -199,13 +199,13 @@ function luzMaisForte(sx, sy) {
   if (!melhor) return null;
   return { lado: melhor.x < sx ? -1 : 1, cor: melhor.cor, forca: Math.min(1, nota * 1.6) };
 }
-function desenharBorda(img, nomeFolha, olha, q, dx, dy, sx, sy) {
+function desenharBorda(img, nomeFolha, olha, q, dx, dy, sx, sy, V) {
   if (!LUZ.fontes.length && !LUZ.borda) return;
   const L = luzMaisForte(sx, sy); if (!L || L.forca < 0.08) return;
   const f = folhaBorda(img, nomeFolha + (olha < 0 ? '<' : '>'), L.lado, L.cor);
   if (!f) return;
   ctx.globalAlpha = L.forca;
-  ctx.drawImage(f, q * QL, 0, QL, QA, dx, dy, QL, QA);
+  desenharVivoBorda(ctx, f, q, dx, dy, V, olha);   // a borda passa pela mesma fatia do corpo (sistemas/movimento.js)
   ctx.globalAlpha = 1;
 }
 

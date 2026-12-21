@@ -140,10 +140,11 @@ function desenharAtor(a, sx, pes) {
     [0.34, 0.18, 0.08].forEach((al, k) => { ctx.globalAlpha = al; ctx.drawImage(img, q * QL, 0, QL, QA, dx - dir * (k + 1) * 3, dy, QL, QA); });
     ctx.globalAlpha = 1;
   }
-  if (img) ctx.drawImage(img, q * QL, 0, QL, QA, dx, dy, QL, QA);
-  if (img) desenharRosto(ctx, a.id, tipo, q, dx, dy, a.olha);   // emocao e boca falando
+  const V = img ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
+  if (img) desenharVivo(ctx, img, q, dx, dy, V, a.olha);
+  if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando
   if (a.mochila) desenharMochila(dx, dy, a.olha);
-  if (img) desenharBorda(img, nome, a.olha, q, dx, dy, Math.round(sx), yPe - 30);
+  if (img) desenharBorda(img, nome, a.olha, q, dx, dy, Math.round(sx), yPe - 30, V);
   if (cena.cel.quem === a.id) {
     if (cena.cel.estado === 'tocando') desenharCelularTocando(dx + QL / 2, dy + 2, cena.cel.t, cena.cel.quemLiga);
     else if (cena.cel.estado === 'atendido') {

@@ -4,6 +4,47 @@
   "largura": 52,
   "altura": 64
  },
+ "_notas_corpo": "Fatias do quadro pro movimento natural (sistemas/movimento.js): cabeca = linha onde ela acaba, tronco = onde o tronco acaba (o resto sao os pes); padrao 36 e 51. cauda = [coluna de, coluna ate, linha de, linha ate] do rabo no quadro virado pra direita (o rabo abana de leve); sem cauda: nao abana. Um quinto valor 'h' no rabo = rabo em pe (a ponta balanca pro lado em vez de subir e descer).",
+ "corpo": {
+  "chaz": {
+   "cabeca": 37,
+   "cauda": [
+    0,
+    13,
+    37,
+    51
+   ]
+  },
+  "rilley": {
+   "cauda": [
+    0,
+    11,
+    34,
+    51,
+    "h"
+   ]
+  },
+  "lm": {
+   "cabeca": 38,
+   "tronco": 52,
+   "cauda": [
+    5,
+    16,
+    40,
+    53
+   ]
+  },
+  "frankie": {
+   "cabeca": 44,
+   "tronco": 53,
+   "cauda": [
+    1,
+    13,
+    41,
+    52
+   ]
+  }
+ },
  "colisao": {
   "largura": 20,
   "altura": 48
