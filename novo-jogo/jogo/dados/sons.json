@@ -24,6 +24,18 @@
    ],
    "volume": 0.85
   },
+  "tiro_pistola": {
+   "arquivos": ["armas/pistola_tiro_walther_ppq.mp3"],
+   "volume": 0.8
+  },
+  "tiro_fuzil": {
+   "arquivos": ["armas/fuzil_tiro_ar15.mp3"],
+   "volume": 0.85
+  },
+  "recarga_pente": {
+   "arquivos": ["armas/pistola_pente_walther_ppq.mp3"],
+   "volume": 0.8
+  },
   "recarga": {
    "arquivos": [
     "escopeta/escopeta_cartucho_lensflare.mp3"

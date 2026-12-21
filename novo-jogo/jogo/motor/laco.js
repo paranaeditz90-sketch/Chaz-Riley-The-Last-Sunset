@@ -77,7 +77,7 @@ for (const k in SPRITES) {
 
 // acesso pra testes e pra IA
 window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, montarEstado, desenhar, recalcEntrada,
-  DIALOGOS, FALANTES, npcs, alvos, ARMA, arma, chumbos, flags, conversas, escolhasFeitas,
+  DIALOGOS, FALANTES, npcs, alvos, ARMA, ARMAS, arma, maos, ruidos, chumbos, equipar, proximaArma, equiparPosicao, darArma, golpear, quebrarArma, flags, conversas, escolhasFeitas,
   interagir, avancarFala, escolher, atirar, comecarRecarga, iniciarConversa, som, estadoSom,
   get dialogo() { return dialogo; }, get pertoDe() { return pertoDe; },
   itens, inventario, pegarItem, get itemPerto() { return itemPerto; }, mudarEmocao, emocaoDe, proximaEmocao, bocaDe, spritePers, ROSTOS,

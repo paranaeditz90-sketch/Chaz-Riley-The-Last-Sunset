@@ -77,10 +77,10 @@ function passoZumbis(dt) {
   passoAgarrao(dt);
   const j = pers[atual], sj = saude[j.id] || { morto: 0, agarrado: null };
   // ouviu tiro: vai ate onde foi o tiro
-  const ult = tiros[tiros.length - 1];
+  const ult = ruidos[ruidos.length - 1];   // tiro ou golpe: cada arma tem o seu alcance de barulho (sistemas/arma.js)
   if (ult && ult.id !== ultimoTiroOuvido) {
     ultimoTiroOuvido = ult.id;
-    for (const z of zumbis) if (Math.abs(centro(z) - ult.x) < ZB.ouveTiro && z.estado === 'vagando') { z.estado = 'investigando'; z.alvoX = ult.x; evento('zumbi_ouviu_tiro', { zumbi: z.id }); }
+    for (const z of zumbis) if (Math.abs(centro(z) - ult.x) < (ult.raio || ZB.ouveTiro) && z.estado === 'vagando') { z.estado = 'investigando'; z.alvoX = ult.x; evento('zumbi_ouviu_tiro', { zumbi: z.id }); }
   }
   for (const z of zumbis) {
     if (z.estado === 'morto') continue;   // morreu nesse quadro (tiro): sai da lista logo abaixo
@@ -260,11 +260,15 @@ function chumboEmZumbi(c) {
   return false;
 }
 function acertouZumbi(z, c, parte) {
-  const reg = c.tiro; reg.acertos++; reg.alvos[z.id] = (reg.alvos[z.id] || 0) + 1; totalTiros.chumbosAcertaram++;
-  const dano = c.dist < 80 ? 2 : 1, dir = Math.sign(c.vx) || 1;
+  const reg = c.tiro; reg.acertos++; reg.alvos[z.id] = (reg.alvos[z.id] || 0) + 1; if (!reg.corpo) totalTiros.chumbosAcertaram++;
+  const dano = danoDoChumbo(c), dir = Math.sign(c.vx) || 1;   // golpe: c.empurra e c.atordoa vem da arma (sistemas/arma.js)
   jorrarSangue(c.x, c.y, 5, dir, 0.8);
-  z.furos.push([Math.round((c.x - centro(z)) * z.olha), Math.round(c.y - (z.y + z.h))]); if (z.furos.length > 18) z.furos.shift();
-  if (z.estado !== 'agarrando') { z.vx += dir * 22; if (z.atordoado <= 0) { z.atordoado = ZB.atordoaTiro; z.estado = 'atordoado'; } }
+  if (!reg.corpo) { z.furos.push([Math.round((c.x - centro(z)) * z.olha), Math.round(c.y - (z.y + z.h))]); if (z.furos.length > 18) z.furos.shift(); }
+  if (z.estado !== 'agarrando') {
+    z.vx += dir * (c.empurra || 22);
+    const at = c.atordoa || ZB.atordoaTiro;
+    if (z.atordoado <= 0) { z.atordoado = at; z.estado = 'atordoado'; } else z.atordoado = Math.max(z.atordoado, at);
+  }
   if (z.estado === 'vagando' || z.estado === 'investigando') z.olha = -dir;
   if (parte === 'cabeca') {
     z.vidaCabeca -= dano;
@@ -278,6 +282,24 @@ function acertouZumbi(z, c, parte) {
   }
   z.vida -= dano;
   if (z.vida <= 0) matarZumbi(z, c);
+}
+
+// ---------- golpe de arma corpo a corpo: acerta os zumbis da frente (os mais perto primeiro) ----------
+// caixa = onde o golpe alcanca; A = a arma (dados/armas.json); reg = registro do golpe. Devolve quantos acertou.
+function golpeEmZumbis(caixa, dir, A, reg) {
+  const dentro = zumbis.filter(z => z.estado !== 'morto' && !(z.x + z.w < caixa.x || z.x > caixa.x + caixa.w || z.y + z.h < caixa.y || z.y > caixa.y + caixa.h));
+  dentro.sort((a, b) => Math.abs(centro(a) - (caixa.x + (dir > 0 ? 0 : caixa.w))) - Math.abs(centro(b) - (caixa.x + (dir > 0 ? 0 : caixa.w))));
+  let n = 0;
+  for (const z of dentro.slice(0, A.atinge || 1)) {
+    const r = Math.random();
+    let parte = 'tronco';
+    if (r < A.cabeca) parte = 'cabeca';
+    else if (r < A.cabeca + (A.braco || 0) && z.bracos.frente > 0) parte = 'frente';
+    const c = { x: dir > 0 ? z.x : z.x + z.w, y: z.y + z.h - (parte === 'cabeca' ? 38 : parte === 'frente' ? 22 : 20), vx: dir * 120, dist: 999, tiro: reg,
+      dano: { perto: A.dano, longe: A.dano, pertoPx: 1 }, empurra: A.empurra, atordoa: A.atordoa };
+    acertouZumbi(z, c, parte); n++;
+  }
+  return n;
 }
 
 // ---------- gore: pedacos que voam e ficam no chao ----------

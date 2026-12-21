@@ -9,9 +9,9 @@ for (const a of alvos) Object.assign(a, { x0: a.x, y0: a.y, vida: a.tipo === 'la
 function acertou(a, c) {
   const reg = c.tiro;
   reg.acertos++; reg.alvos[a.id] = (reg.alvos[a.id] || 0) + 1;
-  totalTiros.chumbosAcertaram++;
+  if (!reg.corpo) totalTiros.chumbosAcertaram++;
   a.acertos++;
-  const dano = c.dist < 80 ? 2 : 1;
+  const dano = danoDoChumbo(c);
   if (a.tipo === 'lata') {
     a.vx = Math.sign(c.vx) * (60 + Math.random() * 40); a.vy = -150 - Math.random() * 40; a.girando = 1;
     if (!a.caido) { a.caido = true; a.tCaido = 0; a.derrubado++; evento('derrubou', { alvo: a.id }); }

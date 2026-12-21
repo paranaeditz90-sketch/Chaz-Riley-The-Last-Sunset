@@ -8,7 +8,7 @@ const PEGAR = {
   mao: [[38, 50], [40, 54], [40, 53], [40, 49], [40, 42]],   // onde fica a mao em cada quadro (x, y no quadro de 52x64, olhando pra direita)
   alcance: 16          // distancia maxima da mao ate o item, em px
 };
-const itens = (DADOS.fase.itens || []).map(it => ({ id: it.id, nome: it.nome, x0: it.col * T + T / 2, x: it.col * T + T / 2,
+const itens = (DADOS.fase.itens || []).map(it => ({ id: it.id, nome: it.nome, arma: it.arma || null, x0: it.col * T + T / 2, x: it.col * T + T / 2,
   chao: it.chao * T, volta: it.volta || 0, noChao: true, tVolta: 0, pegos: 0 }));
 const inventario = {};   // id do personagem -> lista de { id, nome, t }
 let itemPerto = null;
@@ -52,6 +52,7 @@ function passoItens(dt) {
         it.pegos++;
         (inventario[e.id] || (inventario[e.id] = [])).push({ id: it.id, nome: it.nome, t: +tempo.toFixed(2) });
         evento('pegou_item', { quem: e.id, item: it.id });
+        if (it.arma) darArma(it.arma);   // item que e arma: entra no armamento do grupo e vai pra mao (sistemas/arma.js)
       }
     }
   }
@@ -65,7 +66,10 @@ function desenharLata(c, x, y) {
   for (const [a, b, cor] of pts) px(c, x + a, y + b - 2, 1, 1, cor);
 }
 function desenharItens(cx, cy) {
-  for (const it of itens) if (it.noChao) desenharLata(ctx, Math.round(it.x - cx), Math.round(it.chao - cy) - 1);
+  for (const it of itens) if (it.noChao) {
+    if (it.arma) desenharArmaIcone(ctx, it.arma, Math.round(it.x - cx), Math.round(it.chao - cy) - 1);
+    else desenharLata(ctx, Math.round(it.x - cx), Math.round(it.chao - cy) - 1);
+  }
   // dica em cima do item quando da pra pegar
   if (itemPerto && Math.floor(tempo * 2.5) % 2 === 0) px(ctx, Math.round(itemPerto.x - cx), Math.round(itemPerto.chao - cy) - 9, 1, 2, '#fff0a0');
 }

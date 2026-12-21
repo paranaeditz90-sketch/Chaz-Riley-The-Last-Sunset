@@ -86,7 +86,10 @@ function montarEstado() {
     conversas: JSON.parse(JSON.stringify(conversas)),
     marcadores: Object.assign({}, flags),
     pistasVistas: Object.values(pistasVistas),
-    arma: { nome: ARMA.nome, cartuchos: arma.cartuchos + '/' + ARMA.cartuchos, pronta: arma.espera <= 0 && arma.cartuchos > 0 && !dialogo.ativo, recarregando: arma.recarregando, chumbosNoAr: chumbos.length },
+    arma: { id: arma.id, nome: ARMA.nome, tipo: ARMA.tipo, cartuchos: ARMA.tipo === 'corpo' ? null : arma.cartuchos + '/' + ARMA.cartuchos, reserva: arma.reserva, durabilidade: arma.durabilidade,
+      pronta: arma.espera <= 0 && (ARMA.tipo === 'corpo' || arma.cartuchos > 0) && !dialogo.ativo, recarregando: arma.recarregando, golpeando: !!arma.golpe, chumbosNoAr: chumbos.length },
+    armas: maos.tem.slice(),
+    ruidos: ruidos.slice(-3),
     tiros: { total: Object.assign({}, totalTiros), ultimos: tiros.map(r => ({ id: r.id, t: r.t, personagem: r.personagem, direcao: r.direcao, acertos: r.acertos + '/' + r.chumbos, alvos: r.alvos, naDirecaoDe: r.naDirecaoDe, emAndamento: r.vivos > 0 })) },
     alvos: alvos.map(a => ({ id: a.id, nome: a.nome, tipo: a.tipo, vida: a.tipo === 'lata' ? undefined : a.vida, caido: a.caido, chumbosRecebidos: a.acertos, derrubado: a.derrubado })),
     zumbis: estadoZumbis(),   // sistemas/zumbis.js

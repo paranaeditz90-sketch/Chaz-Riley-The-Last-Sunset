@@ -1,0 +1,88 @@
+{
+  "_sobre": "Armas do jogo (dados/armas.json, substitui o arma.json da escopeta de teste). Uma entrada por arma; pra criar outra, copie uma parecida e mude os numeros. Tudo em px e segundos (1 bloco = 16 px). A arma na mao e a que aparece como ARMA no codigo; o grupo todo divide o mesmo armamento (como o resto da fase de teste).",
+  "_notas": {
+    "tipo": "fogo (atira chumbos/balas) ou corpo (golpe de perto)",
+    "nome": "como aparece no botao e no estado pra IA",
+    "visual": "qual desenho usar (sistemas/arma.js, desenharArmaPeca): escopeta | pistola | fuzil | taco | pe_de_cabra | faca | frigideira",
+    "FOGO cartuchos": "tiros antes de recarregar",
+    "FOGO chumbos": "chumbos por tiro (escopeta 7, pistola e fuzil 1)",
+    "FOGO abertura": "espalhamento: +/- graus",
+    "FOGO velChumbo / alcance": "velocidade (px/s) e distancia (px) ate o chumbo sumir",
+    "FOGO cadencia": "segundos entre tiros",
+    "FOGO recarga": "porCartucho = coloca um por vez (recargaPorCartucho s cada, escopeta) | pente = troca o pente de uma vez (recargaTotal s)",
+    "FOGO reserva": "cartuchos que sobram pra recarregar; null = infinito (fase de teste). Com numero, acaba e nao recarrega mais",
+    "FOGO dano": "dano de cada chumbo: perto (ate pertoPx) e longe",
+    "FOGO recuoChao / recuoAr": "empurrao pra tras (px/s)",
+    "FOGO boca": "onde sai o tiro em relacao ao meio do personagem: [pra frente, altura acima do pe]",
+    "CORPO alcance": "px a partir da borda do personagem que o golpe alcanca",
+    "CORPO dano / cadencia / golpeTempo": "dano do golpe, segundos entre golpes e quanto tempo depois de comecar o golpe ele acerta",
+    "CORPO empurra / atordoa": "empurrao no zumbi (px/s) e segundos que ele fica atordoado",
+    "CORPO cabeca / braco": "chance (0 a 1) do golpe pegar na cabeca / no braco do zumbi (o resto pega no tronco)",
+    "CORPO atinge": "quantos zumbis o mesmo golpe acerta (os mais perto primeiro)",
+    "CORPO som": "acerta = som quando o golpe pega em alguem (padrao golpe_acerta)",
+    "CORPO durabilidade": "golpes que acertam ate quebrar; null = nao quebra",
+    "ruido": "ate onde o zumbi ouve (px). Tiro e barulhento, golpe quase nao",
+    "avanco": "passinho pra frente ao golpear (px/s)"
+  },
+  "padrao": "escopeta",
+  "ordem": ["escopeta", "pistola", "fuzil", "taco", "pe_de_cabra", "frigideira", "faca"],
+  "armas": {
+    "escopeta": {
+      "nome": "escopeta (teste)", "tipo": "fogo", "visual": "escopeta",
+      "cartuchos": 6, "chumbos": 7, "abertura": 9, "velChumbo": 560, "alcance": 190, "cadencia": 0.75,
+      "recarga": "porCartucho", "recargaPorCartucho": 0.4, "reserva": null,
+      "dano": {"perto": 2, "longe": 1, "pertoPx": 80},
+      "recuoChao": 150, "recuoAr": 90, "ruido": 260, "boca": [20, 25],
+      "som": {"tiro": "tiro", "bomba": "bomba", "recarga": "recarga"}
+    },
+    "pistola": {
+      "nome": "pistola", "tipo": "fogo", "visual": "pistola",
+      "cartuchos": 12, "chumbos": 1, "abertura": 1.2, "velChumbo": 760, "alcance": 300, "cadencia": 0.3,
+      "recarga": "pente", "recargaTotal": 2.1, "reserva": null,
+      "dano": {"perto": 4, "longe": 3, "pertoPx": 120},
+      "recuoChao": 40, "recuoAr": 25, "ruido": 220, "boca": [15, 26],
+      "som": {"tiro": "tiro_pistola", "recarga": "recarga_pente"}
+    },
+    "fuzil": {
+      "nome": "fuzil", "tipo": "fogo", "visual": "fuzil",
+      "cartuchos": 10, "chumbos": 1, "abertura": 0.8, "velChumbo": 1000, "alcance": 520, "cadencia": 0.25,
+      "recarga": "pente", "recargaTotal": 2.4, "reserva": null,
+      "dano": {"perto": 9, "longe": 8, "pertoPx": 200},
+      "recuoChao": 90, "recuoAr": 60, "ruido": 340, "boca": [30, 26],
+      "som": {"tiro": "tiro_fuzil", "recarga": "recarga_pente"}
+    },
+    "taco": {
+      "nome": "taco", "tipo": "corpo", "visual": "taco",
+      "alcance": 24, "dano": 5, "cadencia": 0.6, "golpeTempo": 0.14,
+      "empurra": 90, "atordoa": 0.55, "cabeca": 0.25, "braco": 0.15,
+      "durabilidade": 80, "ruido": 70, "avanco": 40, "atinge": 2
+    },
+    "pe_de_cabra": {
+      "nome": "pe de cabra", "tipo": "corpo", "visual": "pe_de_cabra",
+      "alcance": 22, "dano": 6, "cadencia": 0.5, "golpeTempo": 0.12,
+      "empurra": 70, "atordoa": 0.4, "cabeca": 0.3, "braco": 0.15,
+      "durabilidade": 150, "ruido": 80, "avanco": 40, "atinge": 2
+    },
+    "frigideira": {
+      "nome": "frigideira", "tipo": "corpo", "visual": "frigideira",
+      "alcance": 18, "dano": 2, "cadencia": 0.55, "golpeTempo": 0.13,
+      "empurra": 60, "atordoa": 0.9, "cabeca": 0.2, "braco": 0.1,
+      "durabilidade": 120, "ruido": 120, "avanco": 30, "atinge": 1,
+      "som": {"acerta": "golpe_metal"}
+    },
+    "faca": {
+      "nome": "faca", "tipo": "corpo", "visual": "faca",
+      "alcance": 14, "dano": 3, "cadencia": 0.32, "golpeTempo": 0.08,
+      "empurra": 20, "atordoa": 0.15, "cabeca": 0.45, "braco": 0.2,
+      "durabilidade": 60, "ruido": 25, "avanco": 55, "atinge": 1
+    }
+  },
+  "sons": {
+    "_nota": "PROVISORIOS: sons sinteticos nossos (so osciladores) pro golpe, a troca e a quebra. Nao achei arquivo real CC0 de pancada/golpe; quando achar, ponha em dados/sons.json (arquivos) que ele passa na frente. Tiro e recarga da pistola e do fuzil sao arquivos reais CC0 (sons.json).",
+    "golpe": {"onda": "triangle", "volume": 0.05, "notas": [[520, 0.03], [330, 0.04], [190, 0.05]]},
+    "golpe_acerta": {"onda": "triangle", "volume": 0.14, "notas": [[150, 0.03], [95, 0.05], [62, 0.09]]},
+    "golpe_metal": {"onda": "triangle", "volume": 0.09, "notas": [[880, 0.02], [660, 0.03], [590, 0.05], [540, 0.12]]},
+    "arma_troca": {"onda": "square", "volume": 0.03, "notas": [[300, 0.03], [0, 0.02], [460, 0.04]]},
+    "arma_quebra": {"onda": "sawtooth", "volume": 0.07, "notas": [[240, 0.04], [170, 0.04], [120, 0.05], [0, 0.03], [70, 0.14]]}
+  }
+}

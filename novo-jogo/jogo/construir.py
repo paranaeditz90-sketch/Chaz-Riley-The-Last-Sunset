@@ -127,7 +127,9 @@ def main():
     for evento, sint in zumbis.get('sons', {}).items():
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
 
-    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()):
+    armas = dados('armas.json')   # sons sinteticos provisorios das armas (golpe, troca, quebra)
+    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
+        if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {}))
     cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {}))
@@ -140,7 +142,7 @@ def main():
         'fase': dados('fase_teste.json'),
         'falantes': falantes,
         'dialogos': dados('dialogos.json'),
-        'arma': dados('arma.json'),
+        'armas': armas,
         'cenas': cenas,
         'rostos': dados('rostos.json'),
         'sons': sons,

@@ -40,6 +40,8 @@ window.addEventListener('keydown', ev => {
   if ((ev.code === 'KeyE' || ev.code === 'Enter') && !ev.repeat) { ev.preventDefault(); interagir(); return; }
   if ((ev.code === 'KeyJ' || ev.code === 'KeyX' || ev.code === 'KeyF') && !ev.repeat) { ev.preventDefault(); atirar(); return; }
   if (ev.code === 'KeyR' && !ev.repeat) { comecarRecarga(); return; }
+  if (ev.code === 'KeyQ' && !ev.repeat) { proximaArma(1); return; }   // troca de arma (1 a 9 pula direto pra uma)
+  const dg = ev.code.match(/^Digit([1-9])$/); if (dg && !ev.repeat) { equiparPosicao(+dg[1]); return; }
   if (ev.code === 'KeyH' && !ev.repeat) { mostrarCaixas = !mostrarCaixas; return; }
   if (ev.code === 'KeyM' && !ev.repeat) { proximaEmocao(); return; }   // muda a emocao de quem esta jogando (teste)
   const k = TECLA[ev.code]; if (!k) return;
@@ -71,21 +73,27 @@ const btCorrer = document.getElementById('correr');
 btCorrer.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva() && !jogavelAtivo()) return; ent.correrToque = !ent.correrToque; btCorrer.classList.toggle('on', ent.correrToque); recalcEntrada(); });
 
 // atirar e falar
+const rotuloAtirarEl = document.getElementById('rotuloAtirar');
 const btAtirar = document.getElementById('atirar'), btFalar = document.getElementById('falar'), municaoEl = document.getElementById('municao');
 btAtirar.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva()) return; btAtirar.classList.add('on'); atirar(); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => btAtirar.addEventListener(n, () => btAtirar.classList.remove('on')));
 btFalar.addEventListener('click', ev => { ev.preventDefault(); if (!cenaAtiva()) interagir(); });
+const btTrocarArma = document.getElementById('trocarArma');
+btTrocarArma.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!cenaAtiva()) proximaArma(1); });
 let ultimoBotoes = '';
 function uiBotoes() {
   const zc = !dialogo.ativo && !cenaAtiva() && zumbiColado();   // zumbi colado: o botao vira Empurrar
-  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + '|' + arma.cartuchos + '|' + arma.recarregando + '|' + !!zc;
+  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + '|' + arma.id + '|' + arma.cartuchos + '|' + arma.reserva + '|' + arma.recarregando + '|' + maos.tem.length + '|' + !!zc;
   if (chave === ultimoBotoes) return; ultimoBotoes = chave;
   if (zc) { btFalar.textContent = 'Empurrar'; btFalar.classList.add('on'); }
   else if (itemPerto) { btFalar.textContent = 'Pegar ' + itemPerto.nome; btFalar.classList.add('on'); }
   else if (pertoDe && !dialogo.ativo) { btFalar.textContent = pertoDe.id === 'radio' ? 'Usar radio' : 'Falar com ' + pertoDe.nome; btFalar.classList.add('on'); }
   else btFalar.classList.remove('on');
-  municaoEl.textContent = arma.recarregando && arma.cartuchos < ARMA.cartuchos ? 'recarregando ' + arma.cartuchos : arma.cartuchos + '/' + ARMA.cartuchos;
-  btAtirar.classList.toggle('vazio', arma.cartuchos === 0);
+  rotuloAtirarEl.textContent = ARMA.tipo === 'corpo' ? 'Golpear' : 'Atirar';
+  municaoEl.textContent = textoMunicao();
+  btAtirar.classList.toggle('vazio', ARMA.tipo !== 'corpo' && arma.cartuchos === 0 && (arma.reserva === null || arma.reserva === 0));
+  btTrocarArma.textContent = ARMA.nome;
+  btTrocarArma.classList.toggle('on', maos.tem.length > 1);
 }
 
 function soltarTudo() { for (const k in teclas) teclas[k] = false; sincTeclas(); dedosPad.clear(); sincPad(); dedosPulo.clear(); sincPulo(); }

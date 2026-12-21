@@ -17,6 +17,8 @@ html,body{margin:0;height:100%;background:#1b1310;overflow:hidden;touch-action:n
 #atirar small{display:block;font-size:11px;font-weight:600;opacity:.8;text-align:center}
 #falar{position:absolute;right:0;bottom:calc(100% + 10px);pointer-events:auto;touch-action:manipulation;background:#f3ead8;color:#2a1d16;border:3px solid #2a1d16;box-shadow:0 3px 0 #2a1d16;font:800 15px system-ui,sans-serif;padding:10px 16px;border-radius:12px;white-space:nowrap;display:none}
 #falar.on{display:block}
+#trocarArma{position:absolute;right:0;bottom:calc(100% + 58px);pointer-events:auto;touch-action:manipulation;background:rgba(20,14,12,.55);color:#f3ead8;border:2px solid rgba(243,234,216,.45);font:700 12px system-ui,sans-serif;padding:6px 12px;border-radius:10px;white-space:nowrap;display:none}
+#trocarArma.on{display:block}
 #pulo.on,#atirar.on{background:rgba(243,234,216,.3)}
 #atirar.vazio{opacity:.45}
 #correr{width:62px;height:62px;font-size:13px;margin-bottom:8px}
@@ -66,7 +68,7 @@ body.emCena #btCena,body.emCena #btCena2,body.emCena #btCena3,body.emCena #btTro
 body.emCena #controles{visibility:hidden}
 /* trecho jogavel da cena 2 (o jogador anda com o LM na rua e com o Chaz no mercado): so o direcional e o Correr */
 body.emCena.cenaJogavel #controles{visibility:visible}
-body.emCena.cenaJogavel #pulo,body.emCena.cenaJogavel #atirar,body.emCena.cenaJogavel #falar{display:none}
+body.emCena.cenaJogavel #pulo,body.emCena.cenaJogavel #atirar,body.emCena.cenaJogavel #falar,body.emCena.cenaJogavel #trocarArma{display:none}
 #topo #btPularCena{margin-left:auto}
 #falaTexto .rubrica{font:italic 500 13px/1.35 system-ui,sans-serif;color:#7a6a5c}
 #falaTexto.grito{font-size:21px;letter-spacing:.5px}
