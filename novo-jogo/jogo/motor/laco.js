@@ -85,3 +85,4 @@ window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, mon
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
 window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste
+window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

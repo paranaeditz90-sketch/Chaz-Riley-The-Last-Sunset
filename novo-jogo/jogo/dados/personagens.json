@@ -45,6 +45,33 @@
    ]
   }
  },
+ "_notas_sentado": "Pose sentada montada por codigo (sistemas/sentado.js) a partir do quadro parado: cabeca+tronco ate o 'quadril', rabo mais baixo, coxa dobrada pra frente e canela+pe do quadro de pe deslocados pra frente. assento = altura do assento (px acima do chao) por cenario. padrao = numeros de todo mundo; cada sprite (id do SPRITE, ex.: urso) so poe o que muda. joelho = px que a canela anda pra frente; ponta = px do pe que passam do joelho; grossura = altura da coxa; coxaAlta = px da coxa acima da linha do quadril; estica = ate quantos px a canela estica pra chegar no chao; afunda = px que o quadril afunda na almofada; rabo.desce/recua = px que o rabo desce / vai pra tras; quadril = linha do quadro onde o tronco acaba (padrao: corpo.tronco); cores = {corpo, claro, sombra, contorno} da coxa quando a leitura automatica das cores da perna erra; cauda = [de, ate, linha de, linha ate] do rabo (padrao: corpo.cauda; NPC sem rabo definido nao mexe nele).",
+ "sentado": {
+  "assento": {
+   "apartamento": 20,
+   "onibus": 15
+  },
+  "padrao": {
+   "joelho": 8,
+   "ponta": 3,
+   "grossura": 8,
+   "coxaAlta": 4,
+   "estica": 4,
+   "afunda": 1,
+   "rabo": {
+    "desce": 2,
+    "recua": 0
+   }
+  },
+  "chaz": {"rabo": {"vira": true, "eixo": 46, "desce": 1}},
+  "lm": {"rabo": {"vira": true, "eixo": 50, "desce": 1}},
+  "frankie": {"rabo": {"desce": 3}},
+  "urso": {"quadril": 54},
+  "onca": {"quadril": 54, "cores": {"corpo": "#d69532", "claro": "#e2a848", "sombra": "#b37a22"}},
+  "panda": {"quadril": 54},
+  "caramelo": {"quadril": 54},
+  "rilley": {"rabo": {"desce": 3}}
+ },
  "colisao": {
   "largura": 20,
   "altura": 48

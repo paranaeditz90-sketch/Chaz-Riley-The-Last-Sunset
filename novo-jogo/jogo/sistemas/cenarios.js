@@ -132,7 +132,7 @@ function desenharAtor(a, sx, pes) {
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
   const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / (a.puloSeg || 0.22)) * Math.PI) * (a.puloAlt || 3)) : 0;   // pulinho do grito (3 px) ou pulo de brincadeira (puloAlt)
   const dx = Math.round(sx) - QL / 2 + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);
-  const dy = yPe - 63 + dyAnim - pulo + (a.sentado ? 9 : 0);
+  const dy = yPe - 63 + dyAnim - pulo + ajusteSentado(a, d, dyAnim);   // sentado: o quadril cai em cima do assento (sistemas/sentado.js)
   const img = a.olha < 0 ? espelho[nome] : imgs[nome];
   if (!a.sentado) sombraPe(Math.round(sx), yPe, 22, 0.3);
   if (img && d.desliza && a.anim === 'andar') {   // sem andar ainda: desliza deixando rastro (copias em pixel, sem borrao)
@@ -140,11 +140,12 @@ function desenharAtor(a, sx, pes) {
     [0.34, 0.18, 0.08].forEach((al, k) => { ctx.globalAlpha = al; ctx.drawImage(img, q * QL, 0, QL, QA, dx - dir * (k + 1) * 3, dy, QL, QA); });
     ctx.globalAlpha = 1;
   }
-  const V = img ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
-  if (img) desenharVivo(ctx, img, q, dx, dy, V, a.olha);
+  const V = img && !poseSentada(a) ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
+  if (img && !desenharSentado(ctx, a, d, nome, q, dx, dy, yPe, dyAnim, sx)) desenharVivo(ctx, img, q, dx, dy, V, a.olha);   // sentado: pernas dobradas, rabo caido (sistemas/sentado.js)
   if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando
   if (a.mochila) desenharMochila(dx, dy, a.olha);
-  if (img) desenharBorda(img, nome, a.olha, q, dx, dy, Math.round(sx), yPe - 30, V);
+  if (img && poseSentada(a)) desenharBordaSentado(a, img, nome, q, dx, dy, Math.round(sx), yPe - 30, dyAnim, d);
+  else if (img) desenharBorda(img, nome, a.olha, q, dx, dy, Math.round(sx), yPe - 30, V);
   if (cena.cel.quem === a.id) {
     if (cena.cel.estado === 'tocando') desenharCelularTocando(dx + QL / 2, dy + 2, cena.cel.t, cena.cel.quemLiga);
     else if (cena.cel.estado === 'atendido') {
@@ -705,12 +706,13 @@ function desenharOnibusDentro() {
   // bancos (encosto atras)
   const bancos = cfg.bancos || [];
   for (const b of bancos) { px(ctx, ox + b + 6, chaoY - 36, 5, 26, '#2f3f55'); px(ctx, ox + b + 7, chaoY - 35, 3, 24, '#3f5a7a'); px(ctx, ox + b + 7, chaoY - 35, 3, 1, '#6a8ab0'); }
-  for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
-  // frente dos bancos (por cima de quem senta)
+  for (const a of atoresEmOrdem()) if (!poseSentada(a)) desenharAtor(a, ox + a.x, chaoY);
+  // frente dos bancos (por cima de quem passa; quem senta e desenhado depois, com as pernas penduradas na frente do banco)
   for (const b of bancos) {
     px(ctx, ox + b - 12, chaoY - 15, 20, 5, '#3f5a7a'); px(ctx, ox + b - 12, chaoY - 15, 20, 1, '#6a8ab0');
     px(ctx, ox + b - 10, chaoY - 10, 16, 10, '#2f3f55'); px(ctx, ox + b - 3, chaoY - 10, 2, 10, '#1f2b3a');
   }
+  for (const a of atoresEmOrdem()) if (poseSentada(a)) desenharAtor(a, ox + a.x, chaoY);   // sistemas/sentado.js
   // braco da catraca (gira quando alguem passa)
   const ang = cena.catraca * Math.PI * 0.66;
   const comp = Math.round(Math.cos(ang) * 13), alt2 = Math.round(Math.sin(ang) * 3);
@@ -1068,14 +1070,9 @@ function desenharApartamento() {
   }
   luzSemRecorte();
   if (typeof extrasCenario === 'function') extrasCenario('apartamento', ox, oy, chaoY);   // sistemas/cena2.js
-  // atores (cortados nas paredes e no chao do comodo: quem senta afunda uns px e o pe nao pode vazar pra fora)
+  // atores (cortados nas paredes e no chao do comodo). Quem senta no sofa tem o encosto atras (desenhado antes) e as pernas penduradas na frente (sistemas/sentado.js)
   ctx.save(); ctx.beginPath(); ctx.rect(ox - parede, oy, L + parede * 2, teto + Hc + piso); ctx.clip();
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
-  // quem senta no sofa fica "dentro" dele: a frente da almofada volta por cima das pernas
-  if (atoresEmOrdem().some(a => a.sentado && !a.oculto && Math.abs(a.x - (cfg.sofa || 156)) < 40)) {
-    px(ctx, sx - 32, chaoY - 11, 64, 11, '#4a5e7a'); px(ctx, sx - 32, chaoY - 11, 64, 1, '#6a80a0'); px(ctx, sx - 2, chaoY - 11, 1, 11, '#3e5068');
-    px(ctx, sx - 28, chaoY - 5, 3, 5, '#2a2018'); px(ctx, sx + 24, chaoY - 5, 3, 5, '#2a2018');
-  }
   ctx.restore();
   // corte: teto, chao (madeira) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
