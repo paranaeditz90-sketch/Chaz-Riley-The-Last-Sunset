@@ -90,8 +90,8 @@ def main():
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
         # folhas de rostos (emocao e boca) so tem a cara: nada de "3" pra procurar
-        if nome.endswith('Queda'):   # quadros de 80 px (ferramentas/desenhar_quedas.py ja diz onde esta o "3")
-            tres = json.load(open(os.path.join(os.path.dirname(a), 'queda_3.json'), encoding='utf-8'))
+        if nome.endswith('Queda') or nome.endswith('Luta'):   # quadros de 80 px (os geradores em ferramentas/ ja dizem onde esta o "3")
+            tres = json.load(open(os.path.join(os.path.dirname(a), 'luta_3.json' if nome.endswith('Luta') else 'queda_3.json'), encoding='utf-8'))
             numero3[nome] = tres.get(nome, [None] * (Image.open(a).width // 80)); continue
         numero3[nome] = [None] * (Image.open(a).width // ql) if nome.endswith('Rostos') else caixas_do_3(a, ql, qa)
     # folhas provisorias: outra folha com cores trocadas (so pras cenas, ate chegar a arte certa)

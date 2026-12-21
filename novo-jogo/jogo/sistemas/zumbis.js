@@ -453,7 +453,7 @@ function poseZumbi(z) {
       const b = Math.sin(tempo * 9 + z.fase);
       p.inc = 4; p.desce = 8 + b; p.cabX = 3; p.cabY = 2 + b * 2; p.bracoY = 5 - b; p.bracoX = 1;
     } else if (z.porTras) {
-      if (z.morde > 0) { p.inc = 3; p.desce = 3; p.cabX = -1; p.cabY = 6; p.bracoY = -2; }   // cravou os dentes
+      if (z.morde > 0) { p.inc = -1; p.desce = 4; p.cabX = -8; p.cabY = 9; p.bracoY = -2; }   // cravou os dentes
       else if (z.bote > 0) { p.inc = -2; p.cabX = -5; p.cabY = -1; p.bracoY = -5; }          // bote: levanta os bracos e a cabeca
       else { p.inc = 2; p.cabX = 2; p.cabY = 2; p.bracoY = -3; }
     } else {
