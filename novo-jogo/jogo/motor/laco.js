@@ -81,6 +81,6 @@ window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, mon
   interagir, avancarFala, escolher, atirar, comecarRecarga, iniciarConversa, som, estadoSom,
   get dialogo() { return dialogo; }, get pertoDe() { return pertoDe; },
   itens, inventario, pegarItem, get itemPerto() { return itemPerto; }, mudarEmocao, emocaoDe, proximaEmocao, bocaDe, spritePers, ROSTOS,
-  comecarCena, sairDaCena, estadoCena, separarRubricas, cenaAtiva, get cena() { return cena; },
+  comecarCena, sairDaCena, estadoCena, separarRubricas, cenaAtiva, orientarConversa, get cena() { return cena; },
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)

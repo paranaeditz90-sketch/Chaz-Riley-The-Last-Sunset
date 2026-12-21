@@ -196,6 +196,41 @@ function acaoRapida(p) {
   return false;
 }
 
+// Quem fala olha pra quem ouve, e quem ouve olha pra quem fala. So nas cenas com "conversaAoFalar": true
+// (gente parada conversando: elevador, apartamento, bloco). Antes cada ator ficava virado pro lado que o roteiro
+// mandou por ultimo e a fala saia pra costas do outro. Regras:
+//  - so mexe em quem esta de pe e parado (quem anda olha pra onde anda; quem esta sentado fica como esta; quem o jogador controla nao);
+//  - fala no telefone nao conta (olha pra onde o roteiro mandou);
+//  - com quem se fala: a fala pode dizer "para": "id" (ou "para": false pra nao mexer em ninguem); sem isso e quem falou antes
+//    na cena, e na primeira fala quem esta mais perto (ate 220 px);
+//  - quem fala so vira se ainda nao estiver de frente pra alguem da conversa (nao desfaz uma direcao que ja esta certa);
+//  - quem esta sendo ouvido e esta de costas pra quem fala vira pra ele (na fala em dupla, basta estar de frente pra um dos dois).
+const ALCANCE_CONVERSA = 220;
+function orientarConversa(p) {
+  if (!cena.def.conversaAoFalar || p.via === 'telefone' || p.para === false) return;
+  const A = cena.atores, duo = ((FALANTES[p.fala] || {}).retrato || {}).duo;
+  const falantes = (duo ? duo.map(m => m.id) : [p.fala]).filter(id => A[id]);
+  const presente = a => !!a && !a.oculto && !a.silhueta;
+  const livre = a => presente(a) && !a.sentado && !a.controlado && !a.patrulha && a.alvoX === null && a.anim !== 'andar' && a.anim !== 'correr' && a.anim !== 'pegando';
+  const outros = Object.keys(A).filter(id => !falantes.includes(id) && presente(A[id]));
+  let cand = p.para ? outros.filter(id => id === p.para) : (cena.ultimosFalantes || []).filter(id => outros.includes(id));
+  if (!cand.length && !p.para) cand = outros;   // primeira fala (ou o outro nao esta em cena): quem esta mais perto
+  const ouvidos = {};   // quem ouve -> o falante mais perto
+  for (const id of falantes) {
+    const a = A[id];
+    const perto = cand.filter(o => Math.abs(A[o].x - a.x) > 6 && Math.abs(A[o].x - a.x) <= ALCANCE_CONVERSA).sort((m, n) => Math.abs(A[m].x - a.x) - Math.abs(A[n].x - a.x));
+    if (!perto.length) continue;
+    let alvo = perto.find(o => Math.sign(A[o].x - a.x) === a.olha);   // ja tem alguem da conversa na frente
+    if (!alvo) { alvo = perto[0]; if (livre(a)) a.olha = Math.sign(A[alvo].x - a.x); }
+    if (Math.sign(A[alvo].x - a.x) !== a.olha) continue;   // nao deu pra virar (esta andando, sentado...): ninguem na frente
+    (ouvidos[alvo] = ouvidos[alvo] || []).push(a);
+  }
+  for (const id in ouvidos) {   // quem ouve vira pro falante mais perto, se ainda nao esta de frente pra algum deles
+    const o = A[id], fs = ouvidos[id].sort((m, n) => Math.abs(m.x - o.x) - Math.abs(n.x - o.x));
+    if (livre(o) && !fs.some(f => Math.sign(f.x - o.x) === o.olha)) o.olha = Math.sign(fs[0].x - o.x);
+  }
+  if (falantes.length) cena.ultimosFalantes = falantes;
+}
 function abrirFalaCena(p) {
   const { falado, rubricas } = separarRubricas(p.texto);
   const abrindo = !dialogo.ativo;
@@ -203,6 +238,7 @@ function abrirFalaCena(p) {
     falante: p.fala, texto: falado, rubricas, efeito: p.efeito || null, via: p.via || null,
     mostrado: 0, acum: 0, opcoes: [], sel: 0, historico: [], rubricasVistas: 0 };
   cena.falando = { quem: p.fala, efeito: p.efeito || null, via: p.via || null };
+  orientarConversa(p);   // quem fala olha pra quem ouve (cenas com conversaAoFalar)
   if (p.cortada) { cena.falando.cortada = true; cena.cortadaT = 0; }   // avanca sozinha logo depois do texto (o "e-" cortado)
   for (const id of p.pulam || []) if (cena.atores[id]) cena.atores[id].pulo = 0.22;   // varios atores dao o pulinho do grito
   // emocao: a de quem fala (fica ate outra fala ou acao mudar); emocoes: {id: emocao} de outros atores

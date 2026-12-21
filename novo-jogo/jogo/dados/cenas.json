@@ -19,6 +19,7 @@
     "titulo": "Parte 1: o elevador",
     "somAmbiente": [{"som": "amb_elevador", "vol": 1}],
     "cenario": "elevador",
+    "conversaAoFalar": true,
     "elevador": {
       "_notas": "largura/altura: por dentro, em px. andarAltura: px entre um andar e outro. velocidade: px/s subindo. aceleracao: px/s por segundo na arrancada e na freada.",
       "largura": 160,
@@ -172,6 +173,7 @@
     "titulo": "Parte 3: o apartamento",
     "somAmbiente": [{"som": "amb_apartamento", "vol": 1}, {"som": "amb_rua_transito", "vol": 0.12}],
     "cenario": "apartamento",
+    "conversaAoFalar": true,
     "portaInicial": 1,
     "apartamento": {
       "_notas": "largura/altura: por dentro, em px. porta: x do meio da porta de entrada na parede do fundo. interruptor: x do interruptor do lado da porta. sofa: x do meio do sofa.",

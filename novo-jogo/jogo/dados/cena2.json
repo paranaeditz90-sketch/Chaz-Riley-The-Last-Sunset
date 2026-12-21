@@ -93,6 +93,7 @@
       "titulo": "Parte 6: na frente do bloco",
       "somAmbiente": [{"som": "amb_rua_transito", "vol": 0.45}, {"som": "amb_vento", "vol": 0.4}, {"som": "amb_elevador", "vol": 0.35}, {"pontual": "latido_distante", "cada": [30, 60], "vol": 0.25}],
       "cenario": "elevador",
+      "conversaAoFalar": true,
       "elevador": {
         "_notas": "igual ao elevador da Cena 1 (mesmo predio).",
         "largura": 160, "altura": 84, "porta": 62, "andarAltura": 150, "velocidade": 24, "aceleracao": 20, "ceuFrio": true,
@@ -163,6 +164,7 @@
       "titulo": "Parte 7: o apartamento (LM chega)",
       "somAmbiente": [{"som": "amb_apartamento", "vol": 1}, {"som": "amb_rua_transito", "vol": 0.12}],
       "cenario": "apartamento",
+      "conversaAoFalar": true,
       "portaInicial": 1,
       "cafe": true,
       "apartamento": {
