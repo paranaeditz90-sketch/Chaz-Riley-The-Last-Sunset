@@ -25,7 +25,7 @@
     "tempoLuta": 4.5, "tempoLutaPerna": 7,
     "terceiroSeguido": 3, "janelaSeguidos": 25,
     "devorarCom": 4, "empurraLonge": 70,
-    "distancia": 2, "recuoEmpurrao": 3, "balancoLuta": 1.5
+    "distancia": 6, "recuoEmpurrao": 3, "balancoLuta": 1.5
   },
 
   "_notas_dano": "vida do jogador 100. lugar: em pe arranha braco ou tronco; mordida no agarrao pega pescoco ou ombro; zumbi caido (sem pernas, futuro) pega perna. sangra: dano por segundo e por quanto tempo (o curativo e da etapa 3 da sobrevivencia). cura: segundos ate a ferida sumir sozinha (provisorio so na fase de teste). infecta: mordida marca infectado no estado (etapa 4).",

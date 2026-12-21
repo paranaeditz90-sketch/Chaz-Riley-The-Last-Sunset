@@ -49,3 +49,21 @@ O resto das pastas de personagens e testes é histórico e rascunho.
 - **Escopeta:** Freesound 145209 (lensflare8642), CC0.
 - **Outros sons:** quase todos CC0 (Freesound e OpenGameArt). Alguns pedem crédito (por exemplo, `rosnado_monstro_jamius.mp3`, CC-BY 4.0, crédito a Jamius). A lista completa está em `novo-jogo/sons/licencas.md`.
 - **Sprites:** feitos pelo LM com PixelLab e Gemini, e por código (geradores em Python neste repositório), seguindo os termos de cada ferramenta.
+
+## Estado atual / pendências (21/12/2026)
+
+O trabalho no canal foi parado no meio pra seguir aqui no Claude Code. Os detalhes de onde cada coisa parou estão em:
+
+- `novo-jogo/planos/estado_zumbis.md`: zumbis (agarrão, ferimento, dor, gore) e a troca dos braços extras pela reação no próprio sprite. O LM ainda não viu nem aprovou essa última versão.
+- `novo-jogo/planos/estado_cena2.md`: Cena 2. Nada dela está no jogo ainda; tem o plano, a encenação proposta e o roteiro do LM.
+
+O jogo gera normal e `node testes/testar.js` dá TUDO OK. O teste dos zumbis (`node testes/testar_zumbis.js`) falha em boa parte das rodadas, por causa do trabalho pela metade:
+
+- **"agarrado nao anda":** falha às vezes desde o cabo de guerra do agarrão. O teste exige que a vítima fique parada (menos de 0.5 px), mas agora ela balança ±1.5 px de propósito.
+- **"zumbi ouve o tiro e vai ver":** falha mais ou menos 1 em cada 3 rodadas. Causa ainda não investigada.
+
+Outras pendências:
+
+- O LM (personagem) não tem folha de pegar, então no agarrão ele só balança, sem o braço empurrando.
+- O golpe/arranhão do zumbi ainda não foi refeito (o LM disse que eles "atacam de um jeito estranho").
+- Sons dos zumbis e da Cena 1 são sintetizados (provisórios), e a ferida cura sozinha com o tempo.
