@@ -13,7 +13,8 @@ function alvoCamera(e, dt, imediato) {
   const cx = e.x + e.w / 2, pes = e.y + e.h;
   const frenteMax = Math.min(36, vistaL * 0.1);
   cam.frente += (e.olha * frenteMax - cam.frente) * (imediato ? 1 : 1 - Math.exp(-dt * 2.5));
-  cam.alvoX = cx + cam.frente - vistaL / 2;
+  const sB = typeof saude !== 'undefined' ? saude[e.id] : null, briga = sB && sB.agarrado;
+  cam.alvoX = (briga ? cx + 10 * e.olha : cx + cam.frente) - vistaL / 2;   // na briga enquadra ele e quem agarrou
   if (conv) cam.alvoY = pes - util * 0.82;
   else if (e.noChao || imediato) cam.alvoY = pes - util * (e.tBeira > 0.7 ? 0.42 : 0.70);   // na beirada de um lugar alto a camera olha pra baixo
   else {

@@ -24,8 +24,8 @@ function passoDor(dt) {
   dor.clarao = Math.max(0, dor.clarao - dt * 1.6);
   dor.batida = Math.max(0, dor.batida - dt * 3);
   // coracao: com pouca vida bate alto e rapido
-  if (s && s.morto <= 0 && s.vida < DOR.vidaVinheta) {
-    const f = 1 - s.vida / DOR.vidaVinheta, bpm = DOR.bpmMin + (DOR.bpmMax - DOR.bpmMin) * f;
+  if (s && s.morto <= 0 && (s.vida < DOR.vidaVinheta || s.agarrado)) {
+    const f = s.agarrado ? Math.max(0.7, 1 - s.vida / DOR.vidaVinheta) : 1 - s.vida / DOR.vidaVinheta, bpm = DOR.bpmMin + (DOR.bpmMax - DOR.bpmMin) * f;
     dor.tBatida -= dt;
     if (dor.tBatida <= 0) { dor.tBatida = 60 / bpm; dor.batida = 1; som('coracao', { bpm: Math.round(bpm) }); }
   } else dor.tBatida = 0;
@@ -91,6 +91,9 @@ function desenharDor() {
   }
   if (s && s.morto <= 0 && s.agarrado && s.agarrado.devorando) {   // derrubado: a tela vai escurecendo em vermelho
     ctx.globalAlpha = 0.6 * Math.min(1, s.agarrado.devorando.t / DADOS.zumbis.agarrao.devorarDura); px(ctx, 0, 0, W, H, '#2a0306'); ctx.globalAlpha = 1;
+  }
+  if (s && s.morto <= 0 && s.agarrado && !s.agarrado.devorando) {   // lutando pela vida: a borda fecha no ritmo do coracao
+    ctx.globalAlpha = 0.3 + 0.35 * dor.batida; ctx.drawImage(vinhetaDor(W, H, 0.5), 0, 0, W, H); ctx.globalAlpha = 1;
   }
   if (dor.clarao > 0) { ctx.globalAlpha = Math.min(0.45, dor.clarao * 0.7); px(ctx, 0, 0, W, H, '#c0141c'); ctx.globalAlpha = 1; }
   if (s && s.morto > 0) {

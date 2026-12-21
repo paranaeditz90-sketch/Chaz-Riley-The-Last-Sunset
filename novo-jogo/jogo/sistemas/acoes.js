@@ -141,12 +141,23 @@ function quadroAcao(e) {
     if (t < 0.76) return quadro('q', 4);
     return quadro('q', sv.semBraco && temQuadroSemBraco(Q) ? 11 : 2 + alt);
   }
+  const L = d.folhaLuta;
+  if (L && sv && sv.agarrado) return [L, quadroLuta(sv.agarrado), 1, 'luta'];
+  if (L && sv && sv.empurrouT > 0) return [L, 6, 1, 'luta'];   // o empurrao final
   if (caindoFeio(e) && d.pulo) return [d.pulo, Math.floor(tempo * 14) % 2 ? 3 : 1, 0, 'pulo'];   // debatendo no ar
   const a = e.acao; if (!a) return null;
   const A = ACOES[a.tipo];
   if (A.quadros && Q) { const f = A.quadros.find(q => a.t < q[0]) || A.quadros[A.quadros.length - 1]; return quadro(f[1], f[2]); }
   if (a.tipo === 'abrir' && d.pegar) return [d.pegar, a.t < 0.2 ? 0 : a.t < 0.45 ? 1 : 2, 1, 'pegar'];
   return null;
+}
+// qual quadro da luta, pela situacao: 0-1 empurrando, 2-4 perdendo, 5 chute, 7-8 agarrado por tras, 9 mordido
+function quadroLuta(g) {
+  const pisca = v => Math.floor(g.t * v) % 2;
+  if (g.zumbis.some(z => z.morde > 0)) return 9;
+  if (g.zumbis.some(z => z.porTras)) return Math.floor(g.t * 5) % 3 === 0 ? 8 : 7;
+  if (g.empurrando) return Math.floor(g.t / 1.2) % 2 === 1 && g.t % 1.2 < 0.35 ? 5 : pisca(11);
+  return g.zumbis[0].lunge > 0.55 ? 3 + pisca(13) : 2;
 }
 const temQuadroSemBraco = folha => imgs[folha] && imgs[folha].width >= LQ * 12;
 // vento na queda, estrelinhas de tonto, gota de suor na beirada

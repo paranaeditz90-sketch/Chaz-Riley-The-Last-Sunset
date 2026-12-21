@@ -251,8 +251,15 @@ function passoAgarrao(dt) {
     if (g.tLuta <= 0) {
       g.empurrando = !g.empurrando;
       g.tLuta = g.empurrando ? 0.25 + Math.random() * 0.2 : 0.3 + Math.random() * 0.35;
-      if (g.empurrando) dorGolpe(0, false, 0.12);   // cada empurrao da um tranquinho na camera
+      if (g.empurrando) {   // cada empurrao: tranco na camera, suor voando e baba do zumbi
+        dorGolpe(0, false, 0.3);
+        const lado = g.zumbis[0].lado || e.olha;
+        for (let i = 0; i < 4; i++) parts.push({ x: centro(e) - lado * 4 + (Math.random() - 0.5) * 10, y: e.y + e.h - 46 + Math.random() * 8, vx: -lado * (25 + Math.random() * 55), vy: -45 - Math.random() * 40, vida: 0.3 + Math.random() * 0.2, cor: '#bfe8ff', s: 1 });
+        for (let i = 0; i < 2; i++) parts.push({ x: centro(e) + lado * 12, y: e.y + e.h - 30 + Math.random() * 6, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 30, vida: 0.25, cor: '#8a1015', s: 1 });
+      }
     }
+    g.tVoz = (g.tVoz === undefined ? 0.25 : g.tVoz) - dt;   // rosnado de esforco
+    if (g.tVoz <= 0) { g.tVoz = 0.8 + Math.random() * 0.6; som('esforco_' + ((DADOS.personagens.vozDor || {})[e.id] || 'cachorro'), { quem: e.id }); }
     const zdir = g.zumbis[0].lado || e.olha;
     const alvoOff = (g.empurrando ? -1 : 1) * zdir * AG.balancoLuta;
     const off = g.off || 0, novo = off + (alvoOff - off) * Math.min(1, dt * 16);

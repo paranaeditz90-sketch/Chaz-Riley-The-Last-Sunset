@@ -310,3 +310,11 @@ Pacotes (todos em opengameart.org/content/...):
 | acerto_alvo.mp3 | MW | não |
 
 **Crédito a pôr no jogo (obrigatório):** sons de besta por HolgiB (opengameart.org/content/crossbow-sounds), CC-BY 3.0, modificados.
+
+## Esforco na luta com zumbi (dor/gato_luta_*, cachorro/ reaproveitado)
+
+| Arquivo | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|
+| gato_luta_1, gato_luta_2 | Freesound 679954 'Cat Growling and Hissing' | CC0 | não |
+| gato_luta_3 | Freesound 485952 'Cat Hissing' | CC0 | não |
+| gato_luta_4 | Freesound 146963 'catHisses1' | CC0 | não |

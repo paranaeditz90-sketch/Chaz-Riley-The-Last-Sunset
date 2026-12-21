@@ -99,7 +99,7 @@ const NUMERO3 = DADOS.numero3;   // calculado pelo construir.py
 const LQ = 80;   // largura do quadro das folhas de queda (cabe o corpo deitado)
 function espelhar(img, nome) {
   const c = novoCanvas(img.width, img.height), g = c.getContext('2d');
-  const L = /Queda$/.test(nome) ? LQ : QL, n = img.width / L;
+  const L = /(Queda|Luta)$/.test(nome) ? LQ : QL, n = img.width / L;
   for (let i = 0; i < n; i++) { g.save(); g.translate(i * L + L, 0); g.scale(-1, 1); g.drawImage(img, i * L, 0, L, QA, 0, 0, L, QA); g.restore(); }
   const caixas = NUMERO3[nome] || [];
   for (let i = 0; i < n; i++) {
@@ -183,18 +183,19 @@ function desenhar() {
     const img = e.olha < 0 ? espelho[nome] : imgs[nome];
     const dx = fino(e.x + e.w / 2 - cx) - QL / 2;
     const ddy = fino(e.y + e.h - cy) - 63 + dy;
-    const caido = tipo !== 'queda' && tombarMorto(e, dx, ddy);
-    const V = tipo === 'queda' ? null : poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
+    const largo = tipo === 'queda' || tipo === 'luta';
+    const caido = !largo && tombarMorto(e, dx, ddy);
+    const V = largo ? null : poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
     const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
     if (afunda) { ctx.save(); ctx.beginPath(); ctx.rect(dx - 20, ddy - 20, QL + 40, 20 + 63); ctx.clip(); ctx.translate(0, afunda); }
-    if (i === atual) { if (tipo === 'queda') desenharArmaCaida(e, cx, cy); else desenharArmaCostas(e, dx, ddy); }   // arma nas costas (atras) ou no chao (sistemas/arma.js)
+    if (i === atual) { if (tipo === 'queda') desenharArmaCaida(e, cx, cy); else if (!largo) desenharArmaCostas(e, dx, ddy); }   // arma nas costas (atras) ou no chao (sistemas/arma.js)
     desenharCorpo(e, img, q, dx, ddy, V, tipo);   // com o sangue dele (sistemas/sangue.js)
-    if (i === atual && tipo !== 'queda') desenharArmaNoCorpo(e, dx, ddy);   // coldre, bandoleira
+    if (i === atual && !largo) desenharArmaNoCorpo(e, dx, ddy);   // coldre, bandoleira
     desenharItemNaMao(e, dx, ddy);
     if (afunda) ctx.restore();
     if (caido) ctx.restore();
     desenharEfeitosAcao(e, dx, ddy);
-    if (i === atual && tipo !== 'queda' && !(e.acao && e.acao.trava)) desenharArma(e, cx, cy);
+    if (i === atual && !largo && !(e.acao && e.acao.trava)) desenharArma(e, cx, cy);
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(fino(e.x - cx) + 0.5, fino(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
   }
   desenharMaosZumbis(cx, cy);   // mao do zumbi por cima de quem ele agarrou

@@ -47,9 +47,9 @@ function pintarFerida(b, e, f, x, y, lado) {
   P(-1, 2, 2, escorre, SG.meio); P(-1, 2, 1, escorre, SG.vivo); P(2, 2, 1, Math.max(1, escorre - 4), SG.meio); P(-1, 2 + escorre, 1, 2, SG.vivo);
 }
 
-function pintarSangue(g, e, V, lado) {
+function pintarSangue(g, e, V, lado, recuo) {
   const s = saude[e.id], est = V ? V.est : 0, tron = V ? V.tron : 0, cabX = V ? V.cabX : 0, cabY = V ? V.cabY : 0;
-  const X = fx => PAD_VIVO + (lado < 0 ? QL - 1 - fx : fx);
+  const X = fx => PAD_VIVO + (recuo || 0) + (lado < 0 ? QL - 1 - fx : fx);
   const b = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
   if (s) {
     const usadas = {};
@@ -93,10 +93,10 @@ function arrancarBracoDoQuadro(g, e, lado) {
 
 // desenha o personagem com o sangue dele. Sem sangue nenhum, e o desenho normal (sem custo extra).
 function desenharCorpo(e, img, q, dx, ddy, V, tipo) {
-  const deitado = tipo === 'queda', L = deitado ? LQ : QL;   // os quadros de queda sao mais largos
-  if (deitado) dx -= (LQ - QL) / 2;
+  const deitado = tipo === 'queda', luta = tipo === 'luta', largo = deitado || luta;   // quadros de 80 px
+  if (largo) dx -= (LQ - QL) / 2;
   if (!temSangue(e)) {
-    if (deitado) { e.ferPos = null; ctx.drawImage(img, q * LQ, 0, LQ, QA, dx, ddy, LQ, QA); return; }
+    if (largo) { e.ferPos = null; ctx.drawImage(img, q * LQ, 0, LQ, QA, dx, ddy, LQ, QA); return; }
     e.ferPos = null;
     desenharVivo(ctx, img, q, dx, ddy, V, e.olha);
     desenharRosto(ctx, e.id, tipo, q, dx + (V ? V.cabX : 0), ddy + (V ? V.cabY : 0), e.olha);
@@ -106,9 +106,9 @@ function desenharCorpo(e, img, q, dx, ddy, V, tipo) {
   if (!e.corpoCv) { e.corpoCv = novoCanvas(W, H); e.sangueCv = novoCanvas(W, H); }
   const g = e.corpoCv.getContext('2d'), b = e.sangueCv.getContext('2d'), s = saude[e.id];
   g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H); b.clearRect(0, 0, W, H);
-  if (deitado) {
+  if (largo) {
     g.drawImage(img, q * LQ, 0, LQ, QA, PAD_VIVO, PAD_VIVO, LQ, QA);
-    mancharDeitado(b, e);
+    if (deitado) mancharDeitado(b, e); else pintarSangue(b, e, null, e.olha, (LQ - QL) / 2);   // de pe: as feridas no lugar de sempre
   } else {
     desenharVivo(g, img, q, PAD_VIVO, PAD_VIVO, V, e.olha);
     desenharRosto(g, e.id, tipo, q, PAD_VIVO + (V ? V.cabX : 0), PAD_VIVO + (V ? V.cabY : 0), e.olha);

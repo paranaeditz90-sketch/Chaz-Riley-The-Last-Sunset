@@ -13,6 +13,7 @@ function atualizar(dt) {
   passoAlvos(dt);
   passoZumbis(dt);
   passoFerimento(dt);
+  passoZoomBriga();
   passoFala(dt);
   calcularPerto();
   // npc olha pro jogador quando esta perto
