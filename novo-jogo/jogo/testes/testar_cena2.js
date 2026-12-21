@@ -77,6 +77,7 @@ setTimeout(()=>{
  // ---- dados ----
  ok(ORDEM.every(id=>J.DADOS.cenas[id]),'as 4 cenas da Cena 2 existem nos dados');
  ok(!ORDEM.some(id=>(J.DADOS.cenas[id].atores||{}).frankie),'Frankie fora da Cena 2');
+ ok(J.DADOS.cenas.apartamento2.passos.slice(-1)[0].acao==='corte' && J.DADOS.cenas.apartamento2.passos.slice(-1)[0].para==='apartamento3','a Cena 2 termina cortando pra Parte 3');
  ok(J.DADOS.cenas.apartamento.passos.slice(-1)[0].acao==='corte' && J.DADOS.cenas.apartamento.passos.slice(-1)[0].para==='rua','a Cena 1 termina cortando pra rua');
  ok(!ORDEM.some(id=>J.DADOS.cenas[id].passos.some(p=>p.fala && !ESPERADO[id].some(e=>e[0]===p.fala && e[1]===p.texto))),'nenhuma fala inventada na Cena 2');
  ok(['onca','caramelo','alguem','amigo'].every(a=>J.DADOS.cenas.mercado.atores[a]),'mercado usa so os NPCs aprovados (onca, caramelo, urso, panda)');
@@ -114,13 +115,13 @@ setTimeout(()=>{
   if(duoVisto&&gravando&&desenhos.length>=4){ duoDesenhos.push(...desenhos.filter(a=>a.length===9)); gravando=false; }
  }
  E.dirT=false;
- ok(partes.join('>')==='rua>mercado>bloco>apartamento2','as quatro cenas passam na ordem ('+partes.join('>')+')');
+ ok(partes.join('>')==='rua>mercado>bloco>apartamento2>apartamento3','as quatro cenas da Cena 2 passam na ordem e cortam pra Parte 3 ('+partes.join('>')+')');
  for(const id of ORDEM){
   const f=falasCena[id]||[];
   ok(f.length===ESPERADO[id].length && ESPERADO[id].every((e,i)=>f[i]&&f[i].falanteId===e[0]&&f[i].texto===e[1]),id+': as '+ESPERADO[id].length+' falas aparecem na ordem e com o texto exato ('+f.length+')');
  }
  ok(jogou.rua && jogou.mercado,'rua e mercado tem trecho jogavel (o jogador anda)');
- ok(!jogou.bloco && !jogou.apartamento2,'bloco e apartamento2 sao so cena (sem controle)');
+ ok(!jogou.bloco && !jogou.apartamento2 && !jogou.apartamento3,'bloco, apartamento2 e apartamento3 sao so cena (sem controle)');
  ok(amb && ambFoi,'a ambulancia passa na rua e some');
  ok(zoomMax>2.5,'mercado aproxima a camera (zoom '+zoomMax.toFixed(1)+'x)');
  ok(pegou,'Chaz pega a lata na geladeira');
@@ -128,7 +129,7 @@ setTimeout(()=>{
  ok(escopeta,'LM tira a escopeta da mochila');
  ok(cafe,'apartamento2 tem o cafe pingando');
  ok(mochilaChao,'a mochila vai pro chao antes da escopeta');
- ok(J.cena.ativa && J.cena.fim && els.fimCena.classList.contains('on'),'a Cena 2 termina na tela de continua ('+tCena.toFixed(0)+' s)');
+ ok(J.cena.ativa && J.cena.fim && J.cena.id==='apartamento3' && els.fimCena.classList.contains('on'),'a Cena 2 corta pra Parte 3 (apartamento3), que termina na tela de continua ('+tCena.toFixed(0)+' s)');
  ok(est().cena.terminou===true,'estado pra IA diz que a cena terminou');
  ok(J.estadoCena().rubricasVistas.length>=1,'estado guarda as indicacoes de cena (rubrica dos passos) da cena final ('+J.estadoCena().rubricasVistas.length+')');
  ok(duoDesenhos.some(a=>a[5]===-12) && duoDesenhos.some(a=>a[5]===11),'retrato em dupla desenha as duas cabecas (dx -12 e 11)');

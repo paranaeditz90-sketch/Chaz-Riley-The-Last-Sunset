@@ -315,7 +315,7 @@ setTimeout(()=>{
   J.sairDaCena(true);
   ok(c.emocao==='neutro','emocao da cena nao vaza pra fase de teste');
   ok(!J.DADOS.cenas.elevador.atores.frankie && !J.DADOS.cenas.onibus.atores.frankie && !J.DADOS.cenas.apartamento.atores.frankie,'Frankie continua fora da Cena 1');
-  ok(['rua','mercado','bloco','apartamento2'].every(id=>J.DADOS.cenas[id] && !(J.DADOS.cenas[id].atores||{}).frankie),'Frankie tambem fora da Cena 2');
+  ok(['rua','mercado','bloco','apartamento2','apartamento3'].every(id=>J.DADOS.cenas[id] && !(J.DADOS.cenas[id].atores||{}).frankie),'Frankie tambem fora da Cena 2 e da Parte 3');
  }
 
  // ---- 120 s aleatorio ----

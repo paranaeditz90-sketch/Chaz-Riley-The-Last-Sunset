@@ -20,7 +20,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 
 | Quero mexer em... | Arquivo |
 |---|---|
-| Cenas (história com falas, sem controle do jogador) | `dados/cenas.json` (Cena 1) e `dados/cena2.json` (Cena 2, que tem trechos jogáveis) |
+| Cenas (história com falas, sem controle do jogador) | `dados/cenas.json` (Cena 1), `dados/cena2.json` (Cena 2, que tem trechos jogáveis) e `dados/cena3.json` (Parte 3: TV, café, o Chaves) |
 | Falas e escolhas | `dados/dialogos.json` |
 | Nome e cor de quem fala | `dados/falantes.json` |
 | Pulo, velocidade, gravidade | `dados/fisica.json` |
@@ -36,6 +36,9 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | Como a cena roda (passos, pular, tela "continua") | `sistemas/cena.js` |
 | Cenários desenhados por código (elevador, ônibus, apartamento) | `sistemas/cenarios.js` |
 | Cena 2: rua, mercado, ambulância, trecho jogável, zoom, abraço, escopeta | `sistemas/cena2.js` (ações novas dos passos estão descritas no `_sobre` de `dados/cena2.json`) |
+| Parte 3: TV do apartamento (chuvisco, canal, abertura provisória), caneca de café, botão Cena 3 | `sistemas/cena3.js` (ações `tv` e `caneca`; `pular` e `mochilaInicial` estão no `cena.js`; descrição no `_como_funciona` de `dados/cena3.json`) |
+| Quem fala olha pra quem ouve (`conversaAoFalar` na cena, `para` / `para: false` na fala) | `sistemas/cena.js` (`orientarConversa`) |
+| Movimento natural em cima dos sprites (cabeça quica ao andar, tronco balança, rabo abana; NPC respira e gingado) | `sistemas/movimento.js` + `corpo` em `dados/personagens.json` (onde ficam cabeça, tronco e rabo de cada um). Correr e pulo de quem tem folha de pulo não são mexidos |
 | Emoção na cara e boca mexendo na fala | `sistemas/rostos.js` + `dados/rostos.json` (gerado) |
 | Itens no chão que dá pra pegar | `sistemas/itens.js` + `itens` em `dados/fase_teste.json` |
 
@@ -50,6 +53,8 @@ node testes/testar.js
 ```
 
 Precisa de Python 3 com Pillow e de Node. Nenhuma biblioteca a mais. O teste tem que terminar com `TUDO OK`.
+
+Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
 
 Se mudar só a organização do código (sem querer mudar o jogo), compare com a versão anterior:
 

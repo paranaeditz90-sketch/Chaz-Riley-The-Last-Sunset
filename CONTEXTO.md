@@ -41,6 +41,16 @@ Resumo: 18:00, LM sai do ônibus no frio sem jaqueta; trecho jogável de 1 quart
 Regras: falas exatamente como ele escreveu (palavrão e "trusse" são de propósito); encenação pode ser proposta, mas mostrar pro LM aprovar; usar NPCs já aprovados; não gastar geração do PixelLab sem perguntar; Frankie fora das Cenas 1 e 2.
 Inventado/provisório (pedir OK): preço do arroz R$ 29,90, lata vermelha sem logo, abraço sem sprite (pulinho e corações), LM sem folha de pegar/pulo, e os sons novos (ouvir e aprovar).
 
+## História feita: Parte 3 / Cena 3 (no jogo, falta o OK do LM na encenação)
+Roteiro do LM de 21/12, palavra por palavra, em `novo-jogo/jogo/dados/cena3.json` (a Parte 2 corta pra ela; botão Cena 3 na tela de teste). Apartamento, Rilley passando café, preço do refri, "Project Zomboid", Chaz liga a TV, LM pula no sofá, abertura do Chaves, Rilley sai pela porta atrás da Frankie (Frankie só citada, fora da tela).
+Encenação minha (pedir OK): corte entre a Parte 2 e a 3 (a escopeta já está guardada e a mochila já está perto da geladeira); Rilley com caneca vai à janela; Chaz vai à TV (à esquerda do sofá); LM pula e senta; a cara de preocupado do LM é a emoção "assustado" (não existe "preocupado"); a TV existe, desligada, nos três apartamentos.
+PROVISÓRIO: a abertura do Chaves é só um céu com nuvem e uma bola pulando, e o som é um jingle genérico nosso (sintetizado). O áudio e a imagem originais são protegidos por direito autoral e NÃO entram no jogo.
+Pra conferir com o LM: na Parte 2 o refri custa 10 reais (rubrica do mercado) e o Chaz diz "uns 20 reais" na Parte 3: foi escrito assim; pode ser de propósito (ele mentindo) ou engano.
+
+## Movimento dos sprites e conversa (21/12/2026)
+- `sistemas/movimento.js`: só no ANDAR (o LM disse que correr e pulo já estão bons): cabeça quica a cada passada, tronco balança, rabo abana no ritmo; NPCs de um quadro só respiram e gingam ao deslizar. Fatia cabeça / tronco / pés / rabo do mesmo quadro, sem desenhar sprite novo.
+- Bug da conversa: nas cenas com `conversaAoFalar` quem fala vira pra quem ouve e o ouvinte vira pra quem fala (`para` escolhe com quem, `para: false` desliga).
+
 ## Caixa de fala (refeita em 21/12/2026)
 Retrato com moldura na cor de quem fala, etiqueta do nome pendurada na borda de cima, texto centralizado e a caixa já nasce do tamanho final (o texto que ainda não apareceu entra escondido, então a palavra não pula de linha). O LM agora tem retrato de sprite (antes era só a letra). `retrato.duo` em `falantes.json` mostra duas cabeças (usado em "Rilley e Chaz"); os dois mexem a boca juntos. A setinha ▼ virou só o triângulo piscando (■ na última fala de conversa normal); o texto "toque pra seguir" saiu da tela. Rubrica no fim da fala ("... *dando risada*") não aparecia por causa de um bug de posição; corrigido.
 

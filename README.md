@@ -11,6 +11,7 @@ cd novo-jogo/jogo
 python3 construir.py      # gera saida/jogo.html (imagens e sons dentro do arquivo)
 node testes/testar.js     # tem que terminar com TUDO OK
 node testes/testar_cena2.js   # a Cena 2 inteira (idem)
+node testes/testar_cena3.js   # a Parte 3 (apartamento, TV, Rilley saindo)
 ```
 
 Precisa de Python 3 com Pillow e de Node. O `jogo/README.md` diz qual arquivo mexer pra cada coisa (falas, física, arma, cenas, sprites, sons).

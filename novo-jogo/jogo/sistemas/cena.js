@@ -65,6 +65,7 @@ function comecarCena(id, continuar) {
     falasVistas: [], rubricasVistas: [],
     falando: null
   };
+  if (def.mochilaInicial) cena.objetos.mochila = Object.assign({ de: 'lm', onde: 'chao', x: 0, cai: 0 }, def.mochilaInicial);   // a mochila ja esta no lugar (passou um tempo entre as cenas)
   if (!continuar) sequencia = [];
   sequencia.push(id);
   const reg = cenasVistas[id] || (cenasVistas[id] = { vezes: 0, terminou: false, pulou: false, falasVistas: [] });
@@ -186,6 +187,11 @@ function acaoRapida(p) {
   if (a === 'mostrar' && at) { at.oculto = false; return true; }
   if (a === 'ocultar' && at) { at.oculto = true; return true; }
   if (a === 'sentar' && at) { at.sentado = true; at.tParado = 0; if (!at.silhueta) som('sentar', { quem: p.quem }); return true; }
+  if (a === 'pular' && at) {
+    // pulo de brincadeira no lugar (ex.: LM pulando no sofa). altura em px, seg de duracao; sentar: true termina sentado
+    at.pulo = p.seg || 0.5; at.puloSeg = at.pulo; at.puloAlt = p.altura || 8; at.puloSentar = !!p.sentar;
+    return true;   // o som e o do 'sentar' quando ele cai no sofa
+  }
   if (a === 'mochila' && at) {
     // larga a mochila num lugar do cenario (onde: nome do lugar; x: onde fica)
     at.mochila = false;
@@ -318,7 +324,10 @@ function moverAtor(at, dt) {
       if (!at.silhueta && !(DEF_ATOR[at.sprite] || {}).desliza && (at.quadro === 1 || at.quadro === 5)) som('passo', { personagem: at.id });
     }
   } else { if (antes !== 'parado') at.tParado = 0; at.tParado += dt; }
-  at.pulo = Math.max(0, at.pulo - dt);
+  if (at.pulo > 0) {
+    at.pulo = Math.max(0, at.pulo - dt);
+    if (!at.pulo) { at.puloSeg = 0; at.puloAlt = 0; if (at.puloSentar) { at.puloSentar = false; at.sentado = true; at.tParado = 0; if (!at.silhueta) som('sentar', { quem: at.id }); } }
+  }
 }
 
 function passoElevador(dt) {

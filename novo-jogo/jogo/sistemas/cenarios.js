@@ -130,7 +130,7 @@ function desenharAtor(a, sx, pes) {
   else if ((a.anim === 'andar' || a.anim === 'correr') && !d.desliza) { nome = d.andar; q = a.quadro % (d.quadrosAndar || 8); dyAnim = 0; tipo = 'andar'; }
   else { nome = d.parado; q = (Math.floor(a.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado; dyAnim = 1; tipo = 'parado'; }
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
-  const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / 0.22) * Math.PI) * 3) : 0;
+  const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / (a.puloSeg || 0.22)) * Math.PI) * (a.puloAlt || 3)) : 0;   // pulinho do grito (3 px) ou pulo de brincadeira (puloAlt)
   const dx = Math.round(sx) - QL / 2 + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);
   const dy = yPe - 63 + dyAnim - pulo + (a.sentado ? 9 : 0);
   const img = a.olha < 0 ? espelho[nome] : imgs[nome];
@@ -1047,6 +1047,8 @@ function desenharApartamento() {
   px(ctx, ox + 212, chaoY - 26, 22, 26, '#8a6a4a'); px(ctx, ox + 210, chaoY - 28, 26, 3, '#cfc6b4');
   px(ctx, ox + 214, chaoY - 20, 8, 14, '#7a5a3a'); px(ctx, ox + 224, chaoY - 20, 8, 14, '#7a5a3a');
   px(ctx, ox + 236, chaoY - 62, 14, 62, '#e8e8e2'); px(ctx, ox + 236, chaoY - 40, 14, 1, '#a8a8a0'); px(ctx, ox + 238, chaoY - 54, 1, 8, '#8a8a84');
+  // TV no movel baixo (desligada nas cenas que nao usam; sistemas/cena3.js)
+  if (cfg.tv !== false && typeof desenharTV === 'function') desenharTV(ox, chaoY, cfg.tv);
   // luminaria do teto
   const lx = ox + Math.round(L / 2);
   px(ctx, lx, oy + teto, 1, 8, '#3a3530');
@@ -1066,8 +1068,15 @@ function desenharApartamento() {
   }
   luzSemRecorte();
   if (typeof extrasCenario === 'function') extrasCenario('apartamento', ox, oy, chaoY);   // sistemas/cena2.js
-  // atores
+  // atores (cortados nas paredes e no chao do comodo: quem senta afunda uns px e o pe nao pode vazar pra fora)
+  ctx.save(); ctx.beginPath(); ctx.rect(ox - parede, oy, L + parede * 2, teto + Hc + piso); ctx.clip();
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
+  // quem senta no sofa fica "dentro" dele: a frente da almofada volta por cima das pernas
+  if (atoresEmOrdem().some(a => a.sentado && !a.oculto && Math.abs(a.x - (cfg.sofa || 156)) < 40)) {
+    px(ctx, sx - 32, chaoY - 11, 64, 11, '#4a5e7a'); px(ctx, sx - 32, chaoY - 11, 64, 1, '#6a80a0'); px(ctx, sx - 2, chaoY - 11, 1, 11, '#3e5068');
+    px(ctx, sx - 28, chaoY - 5, 3, 5, '#2a2018'); px(ctx, sx + 24, chaoY - 5, 3, 5, '#2a2018');
+  }
+  ctx.restore();
   // corte: teto, chao (madeira) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#8a5a36'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#a8744a');

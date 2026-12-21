@@ -87,6 +87,9 @@ Chaz: Eles tão certos mano.
 
 LM: claro...
 
+## Depois da Cena 2: Parte 3
+A Parte 2 termina cortando pra `apartamento3` (`dados/cena3.json`, `sistemas/cena3.js`, teste `testes/testar_cena3.js`). A tela "continua..." agora fica no fim da Parte 3.
+
 ## Regras do LM que valem pra Cena 2
 - Falas e fatos exatamente como escritos, inclusive palavrão e "trusse" (piada de propósito).
 - Pode pôr encenação (gesto, câmera, pausa, efeito), mas mostrar pro LM aprovar.

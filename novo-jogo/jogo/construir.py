@@ -33,6 +33,7 @@ ARQUIVOS = [
     'sistemas/movimento.js',  # movimento natural em cima dos sprites (mola da cabeca, esticar, rabo, respirar)
     'sistemas/cenarios.js',
     'sistemas/cena2.js',      # Cena 2: trecho jogavel, ambulancia, mercado, rua (usa cena.js e cenarios.js)
+    'sistemas/cena3.js',      # Cena 3: TV do apartamento, caneca de cafe (usa cena2.js)
     'sistemas/ferimento.js',
     'sistemas/zumbis.js',
     'sistemas/dor.js',
@@ -68,6 +69,7 @@ def main():
     imagens, numero3 = {}, {}
     # Cena 2 (dados/cena2.json): cenas, falantes, NPC caramelo e sons novos entram junto dos da Cena 1
     cena2 = dados('cena2.json')
+    cena3 = dados('cena3.json')   # Cena 3 (Parte 3 do roteiro): mesma estrutura da cena2.json
     pers.setdefault('soEmCena', {}).update(cena2.get('soEmCena', {}))
     for nome, arq in cena2.get('sprites', {}).items():
         a = caminho(arq)
@@ -125,10 +127,10 @@ def main():
     for evento, sint in zumbis.get('sons', {}).items():
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
 
-    for evento, sint in cena2.get('sons', {}).items():
+    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()):
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
-    falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {}))
+    falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {}))
 
     D = {
         'imagens': imagens,

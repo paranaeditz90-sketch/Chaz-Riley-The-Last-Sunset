@@ -212,3 +212,7 @@ Baixados direto das páginas (OpenGameArt) e das prévias públicas do Freesound
 Vozes dos cachorros (já estavam na pasta `voz_cachorro/`, agora ligadas no jogo): Chaz usa `chaz_latido_1..3_colinpoh`; LM usa `lm_latido_labrador_1/2_iccleste`, `lm_latido_grosso_jomungus`, `lm_latido_grande_wdomino`. Os arquivos `*_pauliuw` e `lm_woof_grave_soundensemble` ficaram de fora: têm um pico alto e quase nada de som (RMS -35 dB), pareciam estourados.
 
 Créditos a pôr no jogo (só o obrigatório): Raccoon Chatter por jnargus (CC-BY 3.0); GrowlSnarl por Jamius (CC-BY 4.0), se usar. O resto é CC0, crédito opcional (gentileza: Free Firearm Sound Library, Kenney, Kerzoven, qubodup, davidmenke, ivolipa, Under7dude, Snabisch/IgnasD, Bashar3A, leonelmail, J0hnLang, CHallSmith, matilde_camara, waveplaySFX, therisingorder, GGBotNet, limiik, bcatalog, fvcalderan, tuberatanka, steffcaffrey, Lukey1028).
+
+## Sons sintetizados no código (sem arquivo)
+Gerados na hora pelo navegador (ondas e notas escritas à mão em `jogo/dados/*.json`), então não vêm de ninguém e não têm licença de terceiros: `tv_liga`, `tv_desliga`, `tv_abertura`, `caneca_pega` (Parte 3), além de lata, geladeira, abraço e outros provisórios.
+`tv_abertura` é um arpejo genérico nosso e **não imita** a abertura do Chaves: o áudio original é protegido por direito autoral e não entra no jogo.

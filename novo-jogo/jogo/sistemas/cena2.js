@@ -92,7 +92,7 @@ function acaoExtra(p) {
     cena.esperando = { tipo: 'tempo', seg: p.seg || 0.4 }; return true;
   }
   if (a === 'cafe') { proximoPasso(); return true; }   // o cafe ja fica pingando no apartamento da cena (cafe: true)
-  return false;
+  return typeof acaoCena3 === 'function' ? acaoCena3(p) : false;   // tv, caneca (sistemas/cena3.js)
 }
 
 // ---------- o que acontece a cada passo de tempo ----------
@@ -113,6 +113,7 @@ function passoExtra(dt) {
     if (C.respiro <= 0 && lm && !lm.oculto) { cena.efeitos.push({ tipo: 'suspiro', quem: 'lm', t: 0 }); C.respiro = 2.6; }
   }
   sireneAtualizar(C);
+  if (typeof passoCena3 === 'function') passoCena3(dt);   // TV e caneca (sistemas/cena3.js)
 }
 function passoZoom(dt, C) {
   const Z = C.zoom;
@@ -342,6 +343,7 @@ function desenharExtraAtor(a, dx, dy, q) {
     if ((a.tPegar || 0) >= PEGAR.porQuadro * PEGAR.quadroNaMao) { const [hx, hy] = PEGAR.mao[q] || PEGAR.mao[0]; desenharLataVermelha(dx + (f < 0 ? QL - 1 - hx : hx), dy + hy); }
   } else if (a.lata) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
   if (a.arma) desenharEscopetaNaMao(dx, dy, f);
+  if (a.caneca) desenharCaneca(dx, dy, f, a);
   if (cena.cel.quem === a.id && cena.cel.estado === 'olhando') desenharCelularOlhando(dx, dy, f);
   const J = C && C.jog;
   if (J && J.quem === a.id && J.dica && !J.andou && Math.floor(cena.t * 2.5) % 2 === 0) desenharSetinha(dx + QL / 2 + f * 22, dy + 16, f);
@@ -695,5 +697,6 @@ function estadoCenaExtra(est) {
     if (C.amb) est.rua.ambulancia = C.amb.estado === 'vindo' ? 'passando (sirene)' : 'ja passou';
   }
   if (cena.def.cenario === 'mercado') est.mercado = { geladeira: C.gel > 0.5 ? 'aberta' : C.gel > 0 ? 'abrindo/fechando' : 'fechada', latasTiradas: C.latasTiradas };
+  if (typeof estadoCena3 === 'function') estadoCena3(est);
   if (C.zoom.z > 1.001) est.zoom = { fator: +C.zoom.z.toFixed(2), em: { x: C.zoom.x, y: C.zoom.y } };
 }

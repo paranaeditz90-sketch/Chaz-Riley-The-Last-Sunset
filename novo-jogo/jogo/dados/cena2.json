@@ -205,7 +205,7 @@
         {"fala": "chaz", "texto": "Eles tão certos mano."},
         {"fala": "lm", "texto": "claro..."},
         {"acao": "esperar", "seg": 0.6},
-        {"acao": "fim", "texto": "continua..."}
+        {"acao": "corte", "para": "apartamento3", "_encenacao": "corte (passa um tempo) pra Parte 3, que e a continuacao no mesmo apartamento (dados/cena3.json)"}
       ],
       "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
       "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}
