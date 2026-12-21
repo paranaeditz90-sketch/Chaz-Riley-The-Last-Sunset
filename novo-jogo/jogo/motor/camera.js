@@ -1,0 +1,34 @@
+// CAMERA: segue o personagem, olha um pouco pra frente e nao sai da fase.
+// caixaNaTela diz se algo esta aparecendo.
+
+// ---------- camera e tela ----------
+let escala = 3, vistaL = 320, vistaA = 200, padBaixo = 0, padFala = 0, larguraDisp = 0, alturaDisp = 0;
+const cam = { x: 0, y: 0, alvoX: 0, alvoY: 0, frente: 0 };
+function alvoCamera(e, dt, imediato) {
+  const conv = dialogo.ativo;
+  const util = vistaA - Math.max(padBaixo, conv ? padFala : 0);
+  const cx = e.x + e.w / 2, pes = e.y + e.h;
+  const frenteMax = Math.min(36, vistaL * 0.1);
+  cam.frente += (e.olha * frenteMax - cam.frente) * (imediato ? 1 : 1 - Math.exp(-dt * 2.5));
+  cam.alvoX = cx + cam.frente - vistaL / 2;
+  if (conv) cam.alvoY = pes - util * 0.82;
+  else if (e.noChao || imediato) cam.alvoY = pes - util * 0.70;
+  else {
+    const naTela = pes - cam.alvoY;
+    if (naTela > util * 0.88) cam.alvoY = pes - util * 0.88;
+    if (naTela < util * 0.30) cam.alvoY = pes - util * 0.30;
+  }
+  if (vistaL >= LARG) cam.alvoX = (LARG - vistaL) / 2;
+  else cam.alvoX = Math.max(0, Math.min(LARG - vistaL, cam.alvoX));
+  const maxY = ALT - util;
+  cam.alvoY = Math.min(maxY, Math.max(-vistaA, cam.alvoY));
+  if (imediato) { cam.x = cam.alvoX; cam.y = cam.alvoY; }
+  else {
+    cam.x += (cam.alvoX - cam.x) * (1 - Math.exp(-dt * 7));
+    cam.y += (cam.alvoY - cam.y) * (1 - Math.exp(-dt * 5));
+  }
+}
+
+function caixaNaTela(x, y, w, h) {
+  return x + w > cam.x && x < cam.x + vistaL && y + h > cam.y && y < cam.y + vistaA - padBaixo;
+}

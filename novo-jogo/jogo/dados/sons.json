@@ -1,0 +1,390 @@
+{
+ "_como_usar": [
+  "O jogo avisa cada som com um nome de evento. Aqui voce diz qual arquivo toca em cada evento.",
+  "Eventos que existem: passo, pulo, aterrissar, fala_abre, fala_letra, fala_avanca, fala_fecha, escolha, tiro, bomba, recarga, sem_municao, acerto_alvo, alvo_caiu, lata, chumbo_parede, npc_tosse. Das cenas: celular_toque, celular_atende, celular_desliga, elevador_parte, elevador_chega, porta_abre, porta_fecha, chave, catraca, sentar, grito, botao, interruptor, onibus_chega, onibus_freio, onibus_parte, mochila, suspiro.",
+  "Formato: \"tiro\": {\"arquivos\": [\"armas/escopeta_tiro.mp3\"], \"volume\": 0.8}. Com mais de um arquivo, sorteia um.",
+  "Os caminhos contam a partir da pasta indicada em pasta (a pasta de sons do projeto). O construir.py embute os arquivos no HTML.",
+  "Evento sem arquivo fica mudo. Lista vazia = jogo mudo, igual antes.",
+  "Sem arquivo, um evento pode usar um som sintetizado provisorio: \"sintese\": {\"onda\": \"square\", \"notas\": [[freq_hz, segundos], ...], \"volume\": 0.1}. Nota com freq 0 = pausa. Quando chegar o arquivo de verdade, poe em arquivos e apaga a sintese."
+ ],
+ "pasta": "../sons",
+ "eventos": {
+  "tiro": {
+   "arquivos": [
+    "escopeta/escopeta_tiro_lensflare.mp3",
+    "escopeta/escopeta_tiro2_lensflare.mp3"
+   ],
+   "volume": 0.9
+  },
+  "bomba": {
+   "arquivos": [
+    "escopeta/escopeta_bombeada_lensflare.mp3",
+    "escopeta/escopeta_bombeada2_lensflare.mp3"
+   ],
+   "volume": 0.85
+  },
+  "recarga": {
+   "arquivos": [
+    "escopeta/escopeta_cartucho_lensflare.mp3"
+   ],
+   "volume": 0.85
+  },
+  "celular_toque": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ],
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ],
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ],
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ]
+    ],
+    "volume": 0.07
+   }
+  },
+  "celular_atende": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      880,
+      0.07
+     ],
+     [
+      0,
+      0.04
+     ],
+     [
+      1175,
+      0.09
+     ]
+    ],
+    "volume": 0.18
+   }
+  },
+  "celular_desliga": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      660,
+      0.09
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      520,
+      0.09
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      392,
+      0.14
+     ]
+    ],
+    "volume": 0.18
+   }
+  },
+  "elevador_chega": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      1046,
+      0.18
+     ],
+     [
+      880,
+      0.45
+     ]
+    ],
+    "volume": 0.2
+   }
+  },
+  "chave": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      2400,
+      0.02
+     ],
+     [
+      0,
+      0.06
+     ],
+     [
+      3100,
+      0.02
+     ],
+     [
+      0,
+      0.12
+     ],
+     [
+      1800,
+      0.03
+     ],
+     [
+      0,
+      0.05
+     ],
+     [
+      900,
+      0.05
+     ],
+     [
+      0,
+      0.08
+     ],
+     [
+      600,
+      0.04
+     ]
+    ],
+    "volume": 0.06
+   }
+  },
+  "catraca": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      700,
+      0.02
+     ],
+     [
+      0,
+      0.05
+     ],
+     [
+      500,
+      0.03
+     ]
+    ],
+    "volume": 0.07
+   }
+  },
+  "botao": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      1480,
+      0.04
+     ],
+     [
+      0,
+      0.02
+     ],
+     [
+      1760,
+      0.05
+     ]
+    ],
+    "volume": 0.12
+   }
+  },
+  "interruptor": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      1900,
+      0.012
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      700,
+      0.02
+     ]
+    ],
+    "volume": 0.07
+   }
+  },
+  "onibus_chega": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sawtooth",
+    "notas": [
+     [
+      92,
+      0.5
+     ],
+     [
+      86,
+      0.5
+     ],
+     [
+      80,
+      0.6
+     ],
+     [
+      74,
+      0.7
+     ],
+     [
+      68,
+      0.8
+     ]
+    ],
+    "volume": 0.035
+   }
+  },
+  "onibus_freio": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      2350,
+      0.05
+     ],
+     [
+      2250,
+      0.07
+     ],
+     [
+      2150,
+      0.09
+     ],
+     [
+      0,
+      0.06
+     ],
+     [
+      180,
+      0.05
+     ],
+     [
+      0,
+      0.02
+     ],
+     [
+      140,
+      0.08
+     ]
+    ],
+    "volume": 0.025
+   }
+  },
+  "onibus_parte": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sawtooth",
+    "notas": [
+     [
+      62,
+      0.4
+     ],
+     [
+      70,
+      0.4
+     ],
+     [
+      80,
+      0.4
+     ],
+     [
+      92,
+      0.5
+     ],
+     [
+      104,
+      0.6
+     ]
+    ],
+    "volume": 0.035
+   }
+  },
+  "mochila": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "triangle",
+    "notas": [
+     [
+      110,
+      0.05
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      82,
+      0.07
+     ]
+    ],
+    "volume": 0.25
+   }
+  },
+  "suspiro": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      392,
+      0.12
+     ],
+     [
+      349,
+      0.16
+     ],
+     [
+      311,
+      0.22
+     ],
+     [
+      262,
+      0.3
+     ]
+    ],
+    "volume": 0.05
+   }
+  }
+ }
+}

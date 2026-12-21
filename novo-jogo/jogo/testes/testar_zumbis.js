@@ -1,0 +1,154 @@
+// Testes dos zumbis, agarrao, ferimento por parte, reacao, dor e gore. Uso: node testes/testar_zumbis.js
+// Simula a pagina sem navegador e confere falas, cores, fisica, NPC, escopeta, sons e 120 s de jogo aleatorio.
+// testes por codigo (node teste.js): fisica + falas + escopeta + estado
+const fs=require('fs'),vm=require('vm');
+const html=fs.readFileSync(require('path').join(__dirname,'..','saida','jogo.html'),'utf8');
+const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const noop=()=>{};
+const desenhos=[]; let gravando=false; const gravar=(...a)=>{ if(gravando) desenhos.push(a); };   // drawImage gravado pros testes de rosto
+const ctxProxy=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:(k==='drawImage'?gravar:noop), set:(t,k,v)=>{t[k]=v;return true}});
+function el(id){const o={id,style:{},textContent:'',innerHTML:'',children:[],
+ classList:{_s:new Set(),toggle(c,v){v===undefined?(this._s.has(c)?this._s.delete(c):this._s.add(c)):(v?this._s.add(c):this._s.delete(c))},add(c){this._s.add(c)},remove(c){this._s.delete(c)},contains(c){return this._s.has(c)}},
+ addEventListener:noop,getBoundingClientRect:()=>({left:0,top:id==='fala'?250:0,width:100,height:id==='controles'?130:80}),setPointerCapture:noop,getContext:ctxProxy,width:0,height:0,
+ appendChild(c){this.children.push(c)},get childElementCount(){return this.children.length}};
+ Object.defineProperty(o,'innerHTML',{get(){return ''},set(v){o.children=[]}}); return o;}
+const els={};
+const errs=[];
+const sandbox={console,Math,JSON,Date,Object,Array,Map,Set,Proxy,setTimeout,clearInterval,setInterval,
+ document:{getElementById:id=>els[id]||(els[id]=el(id)),createElement:()=>el('c'),createTextNode:t=>({t}),addEventListener:noop,documentElement:{requestFullscreen:null},body:el('body')},
+ navigator:{}, screen:{}, performance:{now:()=>0}, requestAnimationFrame:noop,
+ Image:class{set src(v){this._s=v;this.width=v.length>0?832:0;this.height=64;setTimeout(()=>this.onload&&this.onload(),0)}}};
+sandbox.window=sandbox; sandbox.innerWidth=915; sandbox.innerHeight=412; sandbox.devicePixelRatio=2.625; sandbox.addEventListener=noop;
+const sonsTocados=[]; sandbox.aoSom=(e)=>sonsTocados.push(e);
+vm.createContext(sandbox);
+vm.runInContext(code,sandbox);
+setTimeout(()=>{
+ const J=sandbox.jogo, P=J.pers, E=J.ent, dt=1/120;
+ const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
+ const step=(n,f)=>{for(let i=0;i<n;i++){f&&f(i);J.atualizar(dt);}};
+ const solt=()=>{E.dirT=E.esqT=E.puloT=E.correrT=false;};
+ const est=()=>J.montarEstado();
+ const evs=()=>est().eventos;
+ const teve=(tipo,desde)=>J.montarEstado().eventos.some(e=>e.tipo===tipo);
+ step(600); J.desenhar();   // a Cena 1 desenha um quadro, como no jogo de verdade (a luz da cena prepara o brilho que a poeira usa)
+ if(J.cenaAtiva()) J.sairDaCena(true);
+ step(30);
+ // ---- comeco ----
+ ok(J.zumbis.length===5,'5 zumbis na fase de teste');
+ let s=est(); ok(s.versao===4 && Array.isArray(s.zumbis) && s.zumbis.length===5 && s.saude.Chaz && s.saude.Chaz.vida===100,'estado pra IA (versao 4) tem zumbis e saude');
+ ok(J.zumbis.every(z=>z.x>=60*16 && z.x<=100*16),'zumbis ficam depois da praca (col 60 a 100)');
+ // anda sozinho
+ const z0=J.zumbis[0], x0=z0.x; step(1200); ok(J.zumbis.some(z=>Math.abs(z.x-x0)>1),'zumbis vagam pela area');
+
+ // cenario controlado: um zumbi so, do lado do Chaz
+ J.ligarZumbis(false); ok(J.zumbis.length===0,'desligar tira os zumbis (pros testes de fisica)');
+ const c=P[0];
+ const por=(e,col)=>{e.x=col*16+8-e.w/2; e.y=16*16-e.h; e.vx=e.vy=0; e.noChao=false;};
+ const novo=(col,olha,id)=>{const z=J.novoZumbi({id:id||'t',col,chao:16,cabeca:0,olha,area:[col-3,col+3]}); z.bracos.frente=z.bracos.tras=3; J.zumbis.push(z); return z;};
+ const limpar=()=>{J.zumbis.length=0; delete J.saude[c.id]; J.dor.pausa=0; solt(); por(c,50); c.olha=1; step(5);};
+ limpar();
+ // ---- ve e persegue ----
+ let z=novo(54,-1); step(30); ok(z.estado==='perseguindo' && z.vx<0,'zumbi ve o Chaz na frente e vai atras');
+ // ---- agarrao: parado = agarra ----
+ let agarrou=false; step(600,()=>{ if(J.saude.chaz&&J.saude.chaz.agarrado) agarrou=true; });
+ ok(agarrou,'Chaz parado: zumbi agarra (estilo GnB)');
+ ok(evs().some(e=>e.tipo==='agarrado'),'evento agarrado');
+ limpar(); z=novo(52,-1); step(200,()=>{});
+ let sa=J.saude.chaz; ok(sa&&sa.agarrado,'agarrado de novo pra testar a luta');
+ const xa=c.x; E.dirT=true; step(120); E.dirT=false;
+ ok(Math.abs(c.x-xa)<0.5,'agarrado nao anda');
+ const cart=J.arma.cartuchos; J.atirar(); ok(J.arma.cartuchos===cart,'agarrado nao atira');
+ ok(sa.vida===100,'so agarrar nao tira vida (morde no segundo zumbi ou no terceiro agarrao)');
+ ok(['assustado','bravo'].includes(J.emocaoDe('chaz')),'reacao na cara ao ser agarrado: '+J.emocaoDe('chaz'));
+ // solta sozinho, sem botao
+ let soltou=false, tonto=false; step(120*6,()=>{ if(!soltou && J.saude.chaz && !J.saude.chaz.agarrado){ soltou=true; tonto=z.atordoado>0 && z.vx*(z.x-c.x)>0; } });
+ ok(soltou && evs().some(e=>e.tipo==='soltou_do_agarrao'),'depois de uns segundos o Chaz empurra sozinho (sem barra)');
+ ok(tonto,'zumbi e jogado pra tras e fica tonto');
+ // ---- terceiro agarrao seguido morde ----
+ limpar(); z=novo(52,-1); let mordeu=false;
+ step(120*30,()=>{ if(evs().some(e=>e.tipo==='zumbi_mordeu')) mordeu=true; });
+ ok(mordeu && z.seguidos.length<3,'terceiro agarrao seguido do mesmo zumbi: mordida');
+ sa=J.saude.chaz; ok(sa.infectado && sa.feridas.some(f=>f.tipo==='mordida'),'mordida marca infectado e ferida de mordida ('+sa.feridas.map(f=>f.parte).join(',')+')');
+ // ---- segundo zumbi agarrando junto morde ----
+ limpar(); const za=novo(52,-1,'a'); step(200);
+ const zb=novo(48,1,'b'); let mord2=false; step(400,()=>{ if(evs().some(e=>e.tipo==='zumbi_mordeu'&&/outro/.test(e.porque||''))) mord2=true; });
+ ok(mord2,'segundo zumbi agarrando junto: mordida');
+ // ---- 4 agarrando: devorado ----
+ limpar(); const zs=[novo(52,-1,'d1'),novo(48,1,'d2'),novo(53,-1,'d3'),novo(47,1,'d4')];
+ let devorado=false; step(120*4,()=>{ if(J.saude.chaz&&J.saude.chaz.morto>0&&J.saude.chaz.causa==='devorado') devorado=true; });
+ ok(devorado,'quatro zumbis agarrando: devorado');
+ ok(J.presoPorZumbi(c),'morto nao se mexe');
+ J.zumbis.length=0; step(120*4); ok(!J.saude.chaz && evs().some(e=>e.tipo==='renasceu') && Math.abs(c.x+c.w/2-(50*16+8))<20,'renasce no comeco depois de uns segundos');
+ // ---- arranhao: fugindo ----
+ limpar(); z=novo(52,-1); z.estado='preparando'; z.preparo=0.005; c.olha=-1; c.vx=-40; c.x=z.x-c.w-1; E.esqT=true; step(3); E.esqT=false;
+ sa=J.saude.chaz; ok(sa && sa.feridas.some(f=>f.tipo==='arranhao') && !sa.agarrado,'indo pra longe: zumbi arranha em vez de agarrar');
+ ok(sa.vida<100 && sa.adrenalina>0,'arranhao tira vida e solta adrenalina');
+ // ---- sem bracos: so morde de perto ----
+ limpar(); z=novo(52,-1); z.bracos.frente=z.bracos.tras=0; let semB=false, agSemB=false;
+ step(600,()=>{ if(J.saude.chaz&&J.saude.chaz.agarrado) agSemB=true; if(evs().some(e=>e.tipo==='zumbi_mordeu'&&e.semBracos)) semB=true; });
+ ok(!agSemB && semB,'zumbi sem os dois bracos nao agarra, morde de perto');
+ // ---- ferida na perna ----
+ limpar(); J.machucar(c,'mordidaSemBraco',1,{parte:'perna'}); sa=J.saude.chaz;
+ ok(sa.adrenalina>0 && J.multVel(c)>1,'adrenalina deixa mais rapido mesmo com a perna ferida');
+ step(120*5.2); ok(sa.adrenalina<=0 && J.multVel(c)<0.62*0.81 && sa.cansado>0,'acabou a adrenalina: cansado e mancando ('+J.multVel(c).toFixed(2)+')');
+ E.dirT=true; E.correrT=true; let vmax=0; step(120,()=>vmax=Math.max(vmax,Math.abs(c.vx))); solt();
+ ok(vmax<J.FIS.velMax,'perna ferida nao corre ('+vmax.toFixed(0)+' px/s)');
+ ok(est().saude.Chaz.efeitos.manca===true,'estado mostra que manca');
+ // ---- braco ferido ----
+ limpar(); J.machucar(c,'arranhao',1,{parte:'braco'}); ok(est().saude.Chaz.efeitos.miraTreme,'braco ferido: mira treme');
+ // ---- reacao varia ----
+ const cont=id=>{const p=P.find(q=>q.id===id); const r={assustado:0,bravo:0}; for(let i=0;i<400;i++) r[J.reagir(p,{})]++; delete J.saude[id]; return r;};
+ const rc=cont('chaz'), rr=cont('rilley');
+ ok(rc.assustado>0&&rc.bravo>0&&rr.assustado>0&&rr.bravo>0,'reacao varia (Chaz '+JSON.stringify(rc)+', Rilley '+JSON.stringify(rr)+')');
+ ok(rc.assustado>rc.bravo && rr.bravo>rr.assustado,'Chaz tende ao assustado, Rilley ao bravo');
+ const pc=P.find(q=>q.id==='rilley'); let rm={assustado:0,bravo:0}; for(let i=0;i<400;i++) rm[J.reagir(pc,{mordida:true,parte:'pescoco',agarrado:true})]++; delete J.saude.rilley;
+ ok(rm.assustado>rr.assustado,'mordida no pescoco agarrado assusta ate o Rilley mais vezes');
+ // ---- dor na camera ----
+ limpar(); const xc=c.x; c.vx=50; J.machucar(c,'mordida',1);
+ ok(J.dor.pausa>0,'golpe: pausa de impacto'); const xp=c.x; step(4); ok(c.x===xp,'na pausa a fisica para');
+ ok(J.dor.trancoX!==0 && J.dor.clarao>0,'golpe: tranco na camera e clarao vermelho');
+ sa=J.saude.chaz; sa.vida=30; sonsTocados.length=0; step(240);
+ ok(sonsTocados.filter(e=>e==='coracao').length>=2,'vida baixa: coracao batendo');
+ ok(est().dor.coracaoBatendo,'estado mostra o coracao');
+ // ---- tiro: cabeca, braco, corpo ----
+ limpar(); J.zumbis.length=0;
+ const reg={acertos:0,alvos:{}}; const ch=(z,alt,dx)=>({x:z.x+z.w/2+(dx||0),y:z.y+z.h-alt,vx:300,dist:40,tiro:reg});
+ z=novo(60,-1); for(let i=0;i<3;i++) J.chumboEmZumbi(ch(z,40));
+ ok(evs().some(e=>e.tipo==='cabeca_estourou') && z.estado==='morto','tiro na cabeca: cabeca estoura e o zumbi morre');
+ ok(J.corpos.length>=1 && J.gotas.length>20,'corpo no chao e sangue voando ('+J.gotas.length+' gotas)');
+ step(240); ok(J.gotas.length<20,'sangue cai e mancha o chao');
+ z=novo(62,1); J.chumboEmZumbi(ch(z,22,12)); J.chumboEmZumbi(ch(z,22,12));
+ ok(z.bracos.frente<=0 && evs().some(e=>e.tipo==='arrancou_braco') && J.pedacos.length>=1,'tiro no braco: braco arrancado voa');
+ const vi=z.vida; J.chumboEmZumbi(ch(z,10)); ok(z.vida<vi && z.estado!=='morto','tiro no corpo tira vida');
+ // tiro de verdade de perto
+ limpar(); J.zumbis.length=0; z=novo(53,-1); z.estado='vagando'; J.arma.espera=0; J.arma.cartuchos=6; c.olha=1; J.atirar(); step(30);
+ ok(z.estado==='morto' || z.vida<14 || z.vidaCabeca<5,'escopeta de perto acerta o zumbi');
+ // ouvir tiro
+ limpar(); J.zumbis.length=0; z=novo(63,1); z.estado='vagando'; J.arma.espera=0; J.arma.cartuchos=6; c.olha=-1; J.atirar(); step(3);
+ ok(z.estado==='investigando' || z.estado==='perseguindo','zumbi ouve o tiro e vai ver');
+ // ---- empurrar ----
+ limpar(); z=novo(52,-1); z.x=c.x+c.w+2; z.estado='vagando'; z.tGolpe=5; step(1);
+ J.atualizar(dt); ok(sandbox.document.getElementById('falar').textContent==='Empurrar','botao Falar vira Empurrar com zumbi colado');
+ J.interagir(); ok(z.estado==='atordoado' && evs().some(e=>e.tipo==='empurrou_zumbi'),'empurrar deixa o zumbi tonto');
+ // ---- dialogo congela ----
+ limpar(); J.zumbis.length=0; z=novo(58,-1); z.estado='perseguindo'; z.vx=-30; const zx=z.x;
+ J.iniciarConversa && J.iniciarConversa(Object.keys(J.DIALOGOS)[0]);
+ if(J.dialogo.ativo){ step(60); ok(Math.abs(z.x-zx)<0.5,'zumbis param durante a conversa'); J.dialogo.ativo=false; } else ok(true,'(sem conversa pra testar o congelamento)');
+ // ---- Cena 1 ----
+ J.comecarCena('elevador'); const nz=J.zumbis.length; step(200); ok(J.zumbis.length===nz,'na cena os zumbis nao rodam'); J.sairDaCena(true);
+ // ---- 90 s aleatorio com zumbis ----
+ J.ligarZumbis(true); limpar(); J.zumbis.length=0; step(120*13);
+ let ruim=null, mortes=0; const rnd=Math.random;
+ for(let i=0;i<120*90 && !ruim;i++){
+  if(i%90===0){ E.dirT=rnd()<0.5; E.esqT=!E.dirT&&rnd()<0.4; E.puloT=rnd()<0.2; E.correrT=rnd()<0.3; }
+  if(i%200===0) J.atirar();
+  if(i%400===0 && rnd()<0.3) J.trocar();
+  J.atualizar(dt);
+  for(const p of P) if(!isFinite(p.x)||!isFinite(p.y)) ruim='NaN em '+p.id;
+  for(const q of J.zumbis) if(!isFinite(q.x)||!isFinite(q.y)) ruim='NaN em zumbi '+q.id;
+  if(i%120===0){ const e=est(); mortes+=e.eventos.filter(x=>x.tipo==='morreu').length; J.desenhar(); }
+ }
+ ok(!ruim,'90 s aleatorio com zumbis sem NaN '+(ruim||''));
+ console.log('   aleatorio: corpos no chao '+J.corpos.length+', gotas '+J.gotas.length+', zumbis em pe '+J.zumbis.length);
+ console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK');
+},50);

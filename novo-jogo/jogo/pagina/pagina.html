@@ -1,0 +1,58 @@
+<!-- Esqueleto da pagina. O construir.py coloca o estilo e o codigo nos marcadores. -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1310">
+<title>Fase de teste: Chaz e Rilley (motor)</title>
+<meta name="claude:search" content="Jogo de plataforma 2D em pixel art que abre com uma cena animada: elevador, ônibus ao pôr do sol e apartamento, com falas em caixas e uma ligação de celular, que pode ser pulada. Depois, na fase de teste, o jogador anda, corre e pula com um cachorrinho azul e um gato vermelho chibi, conversa com personagens em caixas de fala com escolhas, e testa uma escopeta num campo de tiro com alvos. Botões na tela para celular e um painel com o estado do jogo em JSON.">
+<style>
+/*ESTILO*/
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="carregando">carregando...</div>
+<div id="avisoSom" style="display:none"></div>
+<div id="topo">
+  <div id="nome">Chaz</div>
+  <button class="bt" id="btTrocar">Trocar</button>
+  <button class="bt" id="btEmocao">Emoção</button>
+  <button class="bt" id="btPularCena">Pular cena</button>
+  <button class="bt" id="btCena">Ver cena</button>
+  <button class="bt" id="btEstado">Estado</button>
+  <button class="bt" id="btCheia">Tela cheia</button>
+</div>
+<div id="controles">
+  <div id="direcional"><div id="setaE">&#9664;</div><div id="setaD">&#9654;</div></div>
+  <div id="acoes">
+    <button id="falar">Falar</button>
+    <div id="correr" class="redondo">Correr</div>
+    <div id="atirar" class="redondo"><div>Atirar<small id="municao">6/6</small></div></div>
+    <div id="pulo" class="redondo">Pular</div>
+  </div>
+</div>
+<div id="fala">
+  <div id="retratoCx"><canvas id="retrato" width="48" height="40"></canvas></div>
+  <div id="falaCorpo">
+    <div id="falaNome">Nome</div>
+    <div id="falaTexto"></div>
+    <div id="opcoes"></div>
+    <div id="falaSeta">&#9660; toque pra seguir</div>
+  </div>
+</div>
+<div id="fimCena"><div class="cx">
+  <div id="fimTexto">continua...</div>
+  <button id="btIrFase">Jogar a fase de teste</button>
+  <button id="btRever">Ver a cena de novo</button>
+</div></div>
+<div id="painel">
+  <div class="linha"><span>Estado do jogo (pra IA)</span><button class="bt" id="btCopiar">Copiar</button><button class="bt" id="btFechar">Fechar</button></div>
+  <pre id="json"></pre>
+</div>
+<script>
+/*CODIGO*/
+</script>
+</body>
+</html>

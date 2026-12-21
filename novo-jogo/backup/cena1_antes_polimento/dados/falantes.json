@@ -1,0 +1,52 @@
+{
+  "_sobre": "Quem fala nas conversas: nome na etiqueta, cor do texto e retrato. retrato.sprite usa a cabeca do sprite parado; retrato.letra mostra uma letra na cor; null esconde o retrato.",
+  "chaz": {
+    "nome": "Chaz",
+    "cor": "#2458b3",
+    "retrato": {
+      "sprite": "chazParado"
+    }
+  },
+  "rilley": {
+    "nome": "Rilley",
+    "cor": "#7b1e2e",
+    "retrato": {
+      "sprite": "rilleyParado"
+    }
+  },
+  "frankie": {
+    "nome": "Frankie",
+    "cor": "#b5452a",
+    "retrato": {
+      "sprite": "frankieParado"
+    },
+    "_sobre": "ainda sem falas; cor ruiva das orelhas"
+  },
+  "lm": {
+    "nome": "LM",
+    "cor": "#474b52",
+    "retrato": {
+      "letra": "LM"
+    }
+  },
+  "moacir": {
+    "nome": "Seu Moacir",
+    "cor": "#5b4632",
+    "retrato": {
+      "letra": "?"
+    }
+  },
+  "motorista": {
+    "nome": "Motorista do ônibus",
+    "cor": "#5e6b4c",
+    "retrato": {
+      "letra": "M"
+    },
+    "_provisorio": "sem sprite nem retrato ainda: silhueta e letra"
+  },
+  "narrador": {
+    "nome": "",
+    "cor": "#3a2a22",
+    "retrato": null
+  }
+}

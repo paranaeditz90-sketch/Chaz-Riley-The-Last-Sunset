@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1310">
+<title>Fase de teste: Chaz e Rilley (motor)</title>
+<meta name="claude:search" content="Fase de teste jogável de um jogo de plataforma 2D em pixel art. O jogador anda e pula com um cachorrinho azul e um gato vermelho chibi, conversa com personagens em caixas de fala com escolhas, e testa uma escopeta num campo de tiro com alvos. Botões na tela para celular e um painel com o estado do jogo em JSON.">
+<style>
+html,body{margin:0;height:100%;background:#1b1310;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif;color:#f3ead8}
+#tela{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#topo{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px;align-items:center;pointer-events:none;z-index:3}
+#nome{font-weight:700;font-size:14px;text-shadow:0 1px 0 #000,0 0 3px #000;margin-right:auto}
+.bt{pointer-events:auto;touch-action:manipulation;background:rgba(20,14,12,.6);border:2px solid rgba(243,234,216,.5);color:#f3ead8;border-radius:10px;font:600 13px system-ui,sans-serif;padding:7px 10px;cursor:pointer}
+.bt:active{background:rgba(243,234,216,.3)}
+#controles{position:fixed;left:0;right:0;bottom:0;padding:12px calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:2}
+#direcional{pointer-events:auto;touch-action:none;display:flex;width:172px;height:84px;border-radius:16px;background:rgba(20,14,12,.35);border:2px solid rgba(243,234,216,.4);overflow:hidden}
+#direcional div{flex:1;display:flex;align-items:center;justify-content:center;font-size:30px;pointer-events:none}
+#direcional div+div{border-left:2px solid rgba(243,234,216,.25)}
+#direcional div.on,#pulo.on{background:rgba(243,234,216,.3)}
+#acoes{position:relative;display:flex;gap:12px;align-items:flex-end;pointer-events:none}
+.redondo{pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(20,14,12,.35);border:2px solid rgba(243,234,216,.4);display:flex;align-items:center;justify-content:center;font:700 15px system-ui,sans-serif;color:#f3ead8}
+#pulo{width:96px;height:96px;font-size:16px}
+#atirar{width:76px;height:76px;margin-bottom:4px}
+#atirar small{display:block;font-size:11px;font-weight:600;opacity:.8;text-align:center}
+#falar{position:absolute;right:0;bottom:calc(100% + 10px);pointer-events:auto;touch-action:manipulation;background:#f3ead8;color:#2a1d16;border:3px solid #2a1d16;box-shadow:0 3px 0 #2a1d16;font:800 15px system-ui,sans-serif;padding:10px 16px;border-radius:12px;white-space:nowrap;display:none}
+#falar.on{display:block}
+#pulo.on,#atirar.on{background:rgba(243,234,216,.3)}
+#atirar.vazio{opacity:.45}
+@media (orientation:portrait){
+ #controles{background:#1b1310;border-top:2px solid #3a2a22;padding-top:16px}
+ #direcional{width:156px;height:92px}
+ #acoes{gap:10px}
+ #pulo{width:104px;height:104px}
+ #atirar{width:78px;height:78px}
+}
+body.conversando #controles{visibility:hidden}
+body.conversando #btTrocar{opacity:.4}
+/* caixa de fala */
+#fala{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;display:none;gap:10px;background:#f3ead8;color:#2a1d16;border:3px solid #2a1d16;box-shadow:0 0 0 3px #f3ead8,0 0 0 6px #2a1d16,0 6px 0 6px rgba(0,0,0,.35);padding:10px 12px 12px;z-index:4;touch-action:manipulation}
+#fala.aberta{display:flex}
+#retratoCx{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#retrato{width:84px;height:70px;image-rendering:pixelated;image-rendering:crisp-edges;background:#d9ccb3;border:2px solid #2a1d16}
+#falaCorpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#falaNome{align-self:flex-start;font:800 13px system-ui,sans-serif;color:#fff;padding:2px 8px;border:2px solid #2a1d16;letter-spacing:.3px}
+#falaTexto{font:700 16px/1.35 ui-monospace,Menlo,Consolas,monospace;min-height:44px;white-space:pre-wrap;word-break:break-word}
+#falaSeta{align-self:flex-end;font-size:13px;animation:pisca .8s steps(2) infinite;visibility:hidden}
+#falaSeta.on{visibility:visible}
+@keyframes pisca{50%{opacity:0}}
+#opcoes{display:flex;flex-direction:column;gap:6px}
+.opcao{text-align:left;background:#fffaf0;color:#2a1d16;border:2px solid #2a1d16;font:700 15px/1.3 system-ui,sans-serif;padding:9px 10px;cursor:pointer;touch-action:manipulation;border-radius:0}
+.opcao.sel{background:#2a1d16;color:#f3ead8}
+.opcao b{opacity:.6;margin-right:6px}
+@media (orientation:landscape) and (max-height:500px){#fala{padding:8px 10px 10px}#retratoCx{width:70px}#retrato{width:70px;height:58px}#falaTexto{font-size:15px;min-height:40px}.opcao{padding:6px 10px;font-size:14px}}
+@media (hover:hover) and (pointer:fine){#controles{opacity:.55}}
+#painel{position:fixed;top:calc(50px + env(safe-area-inset-top));left:8px;right:8px;max-height:62vh;display:none;flex-direction:column;gap:6px;background:rgba(15,10,9,.94);border:2px solid #5a463a;border-radius:10px;padding:8px;z-index:5}
+#painel.aberto{display:flex}
+#painel .linha{display:flex;gap:6px;align-items:center}
+#painel .linha span{margin-right:auto;font-weight:700;font-size:13px}
+#painel pre{margin:0;overflow:auto;touch-action:pan-x pan-y;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;flex:1;color:#e8dcc4;-webkit-user-select:text;user-select:text}
+#carregando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="carregando">carregando...</div>
+<div id="topo">
+  <div id="nome">Chaz</div>
+  <button class="bt" id="btTrocar">Trocar</button>
+  <button class="bt" id="btEstado">Estado</button>
+  <button class="bt" id="btCheia">Tela cheia</button>
+</div>
+<div id="controles">
+  <div id="direcional"><div id="setaE">&#9664;</div><div id="setaD">&#9654;</div></div>
+  <div id="acoes">
+    <button id="falar">Falar</button>
+    <div id="atirar" class="redondo"><div>Atirar<small id="municao">6/6</small></div></div>
+    <div id="pulo" class="redondo">Pular</div>
+  </div>
+</div>
+<div id="fala">
+  <div id="retratoCx"><canvas id="retrato" width="48" height="40"></canvas></div>
+  <div id="falaCorpo">
+    <div id="falaNome">Nome</div>
+    <div id="falaTexto"></div>
+    <div id="opcoes"></div>
+    <div id="falaSeta">&#9660; toque pra seguir</div>
+  </div>
+</div>
+<div id="painel">
+  <div class="linha"><span>Estado do jogo (pra IA)</span><button class="bt" id="btCopiar">Copiar</button><button class="bt" id="btFechar">Fechar</button></div>
+  <pre id="json"></pre>
+</div>
+<script>
+(() => {
+'use strict';
+
+// ---------- sprites (PNG embutido) ----------
+const SPRITES = {
+  chazAndar: '__CHAZ_ANDAR__',
+  chazParado: '__CHAZ_PARADO__',
+  rilleyAndar: '__RILLEY_ANDAR__',
+  rilleyParado: '__RILLEY_PARADO__'
+};
+const QL = 52, QA = 64;        // tamanho do quadro do sprite
+const T = 16;                  // tamanho do bloco
+const PASSO = 1 / 120;         // passo fixo da fisica
+
+// ---------- fisica (px e segundos) ----------
+const FIS = {
+  velMax: 100,        // velocidade de andar
+  acelChao: 900,      // arrancada no chao
+  freioChao: 1300,    // parada no chao
+  virada: 2100,       // trocar de lado no chao
+  acelAr: 650,        // controle no ar
+  freioAr: 260,
+  alturaPulo: 88,     // pulo segurando (px)
+  tempoSubida: 0.40,  // tempo ate o topo segurando
+  multCorte: 3,       // soltou o botao subindo: gravidade x3 (pulo curto)
+  multQueda: 1.8,     // descida mais pesada
+  multTopo: 0.55,     // segurando perto do topo: flutua um pouco
+  faixaTopo: 50,
+  quedaMax: 480,
+  coyote: 0.10,       // ainda pode pular logo depois de sair da beirada
+  buffer: 0.12,       // apertou pular um pouco antes de cair no chao
+  pxPorQuadro: 7.5    // distancia andada por quadro de animacao (pe nao escorrega)
+};
+const G = 2 * FIS.alturaPulo / (FIS.tempoSubida * FIS.tempoSubida);
+const V0 = 2 * FIS.alturaPulo / FIS.tempoSubida;
+
+// ---------- fase ----------
+// esquerda: campo de tiro | meio: praca (comeco, NPC, radio) | direita: percurso de plataforma antigo
+const OFF = 60;                // o percurso antigo comeca na coluna 60
+const COLS = 140 + OFF, LINS = 22;
+const mapa = [];
+for (let y = 0; y < LINS; y++) mapa.push(new Array(COLS).fill(0)); // 0 vazio, 1 terra, 2 pedra, 3 feno (para chumbo)
+const buracos = [];
+function chao(x0, x1, sup) { for (let x = x0; x <= x1; x++) for (let y = sup; y < LINS; y++) mapa[y][x] = 1; }
+function pedra(x0, x1, y) { for (let x = x0; x <= x1; x++) mapa[y][x] = 2; }
+function feno(x0, x1, y0, y1) { for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) mapa[y][x] = 3; }
+// campo de tiro + praca
+chao(0, OFF - 1, 16);
+feno(0, 1, 9, 15);             // parede de feno no fundo do campo de tiro
+pedra(9, 11, 12);              // plataforma da lata
+// percurso antigo (deslocado OFF colunas)
+const o = OFF;
+chao(o + 0, o + 21, 16);
+chao(o + 22, o + 49, 15);
+pedra(o + 28, o + 31, 10); pedra(o + 34, o + 37, 6); pedra(o + 41, o + 44, 9);
+buracos.push([o + 50, o + 53]);
+chao(o + 54, o + 63, 15);
+chao(o + 64, o + 87, 13);
+chao(o + 88, o + 99, 16);
+chao(o + 100, o + 102, 14); chao(o + 103, o + 105, 12); chao(o + 106, o + 108, 10);
+chao(o + 109, o + 116, 10);
+pedra(o + 112, o + 114, 5);
+buracos.push([o + 117, o + 119]);
+chao(o + 120, o + 124, 12);
+chao(o + 125, o + 139, 16);
+const LARG = COLS * T, ALT = LINS * T;
+const BANDEIRA_COL = o + 134;
+
+const PONTOS = [  // coisas da fase que a IA pode saber se o jogador ja viu
+  { id: 'campo_tiro', nome: 'campo de tiro', tipo: 'area', x: 0, y: 9 * T, w: 27 * T, h: 7 * T },
+  { id: 'radio', nome: 'radio', tipo: 'objeto', x: 45 * T, y: 15 * T, w: T, h: T },
+  { id: 'degrau', nome: 'degrau de 1 bloco', tipo: 'terreno', x: (o + 22) * T, y: 15 * T, w: T, h: T },
+  { id: 'plataformas', nome: 'plataformas de pedra', tipo: 'terreno', x: (o + 28) * T, y: 6 * T, w: 17 * T, h: 5 * T },
+  { id: 'buraco_1', nome: 'buraco', tipo: 'perigo', x: (o + 50) * T, y: 15 * T, w: 4 * T, h: 7 * T },
+  { id: 'degrau_alto', nome: 'degrau alto', tipo: 'terreno', x: (o + 64) * T, y: 13 * T, w: T, h: 2 * T },
+  { id: 'escada', nome: 'escadinha', tipo: 'terreno', x: (o + 100) * T, y: 10 * T, w: 9 * T, h: 6 * T },
+  { id: 'buraco_2', nome: 'vao', tipo: 'perigo', x: (o + 117) * T, y: 12 * T, w: 3 * T, h: 10 * T },
+  { id: 'bandeira', nome: 'bandeira', tipo: 'objeto', x: BANDEIRA_COL * T, y: 13 * T, w: T, h: 3 * T }
+];
+
+function solido(tx, ty) {
+  if (tx < 0 || tx >= COLS) return true;
+  if (ty < 0 || ty >= LINS) return false;
+  return mapa[ty][tx] !== 0;
+}
+
+// ---------- personagens ----------
+const W = 20, H = 48;  // caixa de colisao
+function novoPers(id, nome, col, linhaChao) {
+  const x = col * T + T / 2 - W / 2, y = linhaChao * T - H;
+  return { id, nome, x, y, w: W, h: H, vx: 0, vy: 0, noChao: false, olha: 1, coyote: 0, buffer: 0,
+    anim: 'parado', quadro: 0, dist: 0, tParado: 0, seguro: { x, y }, pisca: 0 };
+}
+const pers = [novoPers('chaz', 'Chaz', 50, 16), novoPers('rilley', 'Rilley', 55, 16)];
+pers[1].olha = -1;
+let atual = 0;
+
+// ======================================================================
+// MOTOR: falas, NPCs, escopeta, sons
+// ======================================================================
+
+// ---------- ponto unico pra sons (os sons entram depois) ----------
+// eventos: passo, pulo, aterrissar, fala_abre, fala_letra, fala_avanca, fala_fecha, escolha,
+//          tiro, bomba, recarga, sem_municao, acerto_alvo, alvo_caiu, lata, chumbo_parede, npc_tosse
+// pra ligar sons depois: window.aoSom = (evento, dados) => { ... tocar o arquivo ... }
+const ultimosSons = [];
+function som(evento, dados) {
+  ultimosSons.push({ t: +tempo.toFixed(2), evento });
+  if (ultimosSons.length > 12) ultimosSons.shift();
+  if (typeof window.aoSom === 'function') { try { window.aoSom(evento, dados || {}); } catch (e) {} }
+}
+
+// ---------- quem fala (cor do texto) ----------
+const FALANTES = {
+  chaz:    { nome: 'Chaz',        cor: '#2458b3', retrato: 'chaz' },     // azul
+  rilley:  { nome: 'Rilley',      cor: '#7b1e2e', retrato: 'rilley' },   // bordo
+  lm:      { nome: 'LM',          cor: '#474b52', retrato: 'LM' },       // cinza chumbo
+  moacir:  { nome: 'Seu Moacir',  cor: '#5b4632', retrato: '?' },
+  narrador:{ nome: '',            cor: '#3a2a22', retrato: '' }
+};
+
+// ---------- dialogos (dados, nao codigo) ----------
+// no: { fala, texto, prox, escolhas, marcar }
+//   fala: id em FALANTES, ou 'jogador' (quem esta sendo jogado) ou 'outro' (o outro jogavel)
+//   prox: 'idDoNo' | [ {se:{...}, ir:'id'}, ..., 'idPadrao' ]   sem prox e sem escolhas = fim
+//   escolhas: [ {texto, marca:'boa'|'media'|'ruim', prox, marcar:{flag:valor}, se:{...}} ]
+//   condicoes (se): {jogador:'chaz'|'rilley'}, {flag:'nome'}, {semFlag:'nome'}, {vezes:n} (vezes que ja conversou), {vezesMin:n}
+//   inicio da conversa tambem aceita a lista com condicoes
+const DIALOGOS = {
+  moacir: {
+    inicio: [{ se: { vezes: 0 }, ir: 'oi' }, { se: { flag: 'moacir_ofendido' }, ir: 'bravo' }, 'de_novo'],
+    nos: {
+      oi:      { fala: 'moacir', texto: 'Ei... *cof* ...ei, voce ai.', prox: 'pede' },
+      pede:    { fala: 'moacir', texto: 'Tem um cigarrinho pra me arrumar? So um.', escolhas: [
+        { texto: 'Nao tenho. Mas essa tosse ai... o senhor ta bem?', marca: 'boa', prox: 'tosse', marcar: { reparou_tosse: true } },
+        { texto: 'Nao fumo, foi mal.', marca: 'media', prox: 'tanto_faz' },
+        { texto: 'Sai pra la, velho.', marca: 'ruim', prox: 'ofendido', marcar: { moacir_ofendido: true } }
+      ] },
+      tosse:   { fala: 'moacir', texto: 'Isso? Quarenta anos de fumo, filho. Corri ate aqui e o peito reclamou.', prox: 'dilema' },
+      tanto_faz: { fala: 'moacir', texto: 'Hunf. Ninguem tem nada nesse fim de mundo.', prox: 'dilema' },
+      ofendido:{ fala: 'moacir', texto: 'Respeito e bom e eu gosto, ouviu?', prox: [{ se: { jogador: 'rilley' }, ir: 'ofendido_r' }, 'ofendido_c'] },
+      ofendido_r: { fala: 'jogador', texto: '...' },
+      ofendido_c: { fala: 'jogador', texto: 'Foi mal, foi mal.' },
+      dilema:  { fala: 'moacir', texto: 'Escuta... se um dia eu virar uma daquelas coisas, voce atira?', escolhas: [
+        { texto: 'Atiro.', marca: 'ruim', prox: 'resp_atiro', marcar: { prometeu_atirar: true } },
+        { texto: 'Nao sei.', marca: 'ruim', prox: 'resp_nao_sei' },
+        { texto: 'Nunca.', marca: 'ruim', prox: 'resp_nunca' }
+      ] },
+      resp_atiro:   { fala: 'moacir', texto: 'Bom. Pelo menos alguem tem coragem.' },
+      resp_nao_sei: { fala: 'moacir', texto: 'E ninguem sabe. Ai que mora o perigo.' },
+      resp_nunca:   { fala: 'moacir', texto: 'Entao reza pra eu nao virar. *cof cof*' },
+      de_novo: { fala: 'moacir', texto: 'Ainda sem cigarro? Entao me deixa quieto aqui.' },
+      bravo:   { fala: 'moacir', texto: 'Voce de novo. Vai, some.' }
+    }
+  },
+  radio: {
+    inicio: [{ se: { vezes: 0 }, ir: 'r1' }, 'r_rep'],
+    nos: {
+      r1: { fala: 'narrador', texto: '(O radio chia.)', prox: 'r2' },
+      r2: { fala: 'lm', texto: 'Teste, teste... alguem na escuta? Aqui e o LM.', prox: 'r3' },
+      r3: { fala: 'lm', texto: 'Deixei uma escopeta com voces. Tem um campo de tiro ali pra esquerda.', prox: 'r4' },
+      r4: { fala: 'lm', texto: 'Treina no feno, nao no vizinho. Cambio.', prox: [{ se: { jogador: 'chaz' }, ir: 'r5c' }, 'r5r'] },
+      r5c: { fala: 'jogador', texto: 'Entendido, LM!' },
+      r5r: { fala: 'jogador', texto: 'Ele sempre fala "cambio" assim?' },
+      r_rep: { fala: 'lm', texto: '...campo de tiro, pra esquerda. Cambio.' }
+    }
+  },
+  // conversa com o outro jogavel (muda de acordo com quem voce controla)
+  companheiro: {
+    inicio: [{ se: { jogador: 'chaz' }, ir: 'c_r1' }, 'r_c1'],
+    nos: {
+      // jogando com Chaz, falando com Rilley
+      c_r1: { fala: 'rilley', texto: 'Vai ficar me encarando ou vai testar essa escopeta?', escolhas: [
+        { texto: 'Vou testar. Fica atras de mim.', marca: 'boa', prox: 'c_r_boa' },
+        { texto: 'To so olhando mesmo.', marca: 'media', prox: 'c_r_media' },
+        { texto: 'Quer ser o alvo?', marca: 'ruim', prox: 'c_r_ruim', marcar: { rilley_irritado: true } }
+      ] },
+      c_r_boa:   { fala: 'rilley', texto: 'Atras de voce, com uma arma na mao? Ta bom, ta bom.' },
+      c_r_media: { fala: 'rilley', texto: 'Olha menos e anda mais.' },
+      c_r_ruim:  { fala: 'rilley', texto: 'Engracadinho. Vou lembrar disso.' },
+      // jogando com Rilley, falando com Chaz
+      r_c1: { fala: 'chaz', texto: 'Rilley! Voce ouviu o radio? O LM deixou uma escopeta!', escolhas: [
+        { texto: 'Ouvi. Vamos testar juntos.', marca: 'boa', prox: 'r_c_boa' },
+        { texto: 'Ouvi.', marca: 'media', prox: 'r_c_media' },
+        { texto: 'Grita mais alto que os zumbis ainda nao ouviram.', marca: 'ruim', prox: 'r_c_ruim', marcar: { chaz_chateado: true } }
+      ] },
+      r_c_boa:   { fala: 'chaz', texto: 'Isso! Eu seguro os alvos... quer dizer, de longe.' },
+      r_c_media: { fala: 'chaz', texto: 'So isso? Ta bom...' },
+      r_c_ruim:  { fala: 'chaz', texto: '...desculpa.', prox: 'r_c_ruim2' },
+      r_c_ruim2: { fala: 'narrador', texto: '(Chaz abaixa as orelhas.)' }
+    }
+  }
+};
+
+// ---------- NPCs ----------
+// tipo 'placeholder' = forma simples (sem sprite ainda); 'jogavel' = o personagem que voce nao esta controlando
+const npcs = [
+  { id: 'moacir', nome: 'Seu Moacir', tipo: 'placeholder', conversa: 'moacir', x: 38 * T + T / 2 - 9, y: 16 * T - 34, w: 18, h: 34, olha: 1,
+    pistas: [{ id: 'tosse', a_cada: 7, sugere: ['fumante', 'mordido'] }], tosse: 0, proxTosse: 3 },
+  { id: 'radio', nome: 'Radio', tipo: 'objeto', conversa: 'radio', x: 45 * T + 3, y: 16 * T - 9, w: 10, h: 9, olha: 1 }
+];
+const flags = {};
+const conversas = {};    // id da conversa -> { vezes, ultimaVez, ultimoNo, terminou }
+const escolhasFeitas = [];
+const pistasVistas = {};
+let dialogo = { ativo: false };
+
+function falanteDe(id) {
+  if (id === 'jogador') return pers[atual].id;
+  if (id === 'outro') return pers[(atual + 1) % pers.length].id;
+  return id;
+}
+function condOk(c, convId) {
+  if (!c) return true;
+  const vezes = (conversas[convId] && conversas[convId].vezes) || 0;
+  if (c.jogador && pers[atual].id !== c.jogador) return false;
+  if (c.flag && !flags[c.flag]) return false;
+  if (c.semFlag && flags[c.semFlag]) return false;
+  if (c.vezes !== undefined && vezes !== c.vezes) return false;
+  if (c.vezesMin !== undefined && vezes < c.vezesMin) return false;
+  return true;
+}
+function resolverProx(p, convId) {
+  if (!p) return null;
+  if (typeof p === 'string') return p;
+  for (const r of p) {
+    if (typeof r === 'string') return r;
+    if (condOk(r.se, convId)) return r.ir;
+  }
+  return null;
+}
+function iniciarConversa(convId, comQuem) {
+  const conv = DIALOGOS[convId]; if (!conv) return;
+  const no = resolverProx(conv.inicio, convId);
+  if (!no) return;
+  dialogo = { ativo: true, conversa: convId, com: comQuem, no: null, texto: '', mostrado: 0, acum: 0, opcoes: [], sel: 0, historico: [] };
+  evento('conversa_inicio', { conversa: convId, com: comQuem });
+  som('fala_abre', { conversa: convId });
+  irPara(no);
+  uiFala(true);
+}
+function irPara(noId) {
+  const conv = DIALOGOS[dialogo.conversa];
+  const no = noId && conv.nos[noId];
+  if (!no) { fecharConversa(); return; }
+  if (no.marcar) Object.assign(flags, no.marcar);
+  dialogo.no = noId;
+  dialogo.falante = falanteDe(no.fala);
+  dialogo.texto = no.texto;
+  dialogo.mostrado = 0; dialogo.acum = 0;
+  dialogo.opcoes = (no.escolhas || []).filter(e => condOk(e.se, dialogo.conversa));
+  dialogo.sel = 0;
+  dialogo.historico.push({ no: noId, falante: dialogo.falante, texto: no.texto });
+  uiFalaNo();
+}
+function textoCompleto() { return dialogo.mostrado >= dialogo.texto.length; }
+function avancarFala() {
+  if (!dialogo.ativo) return;
+  if (!textoCompleto()) { dialogo.mostrado = dialogo.texto.length; uiFalaTexto(); return; }  // pula a digitacao
+  if (dialogo.opcoes.length) return;  // precisa escolher
+  const no = DIALOGOS[dialogo.conversa].nos[dialogo.no];
+  som('fala_avanca');
+  const prox = resolverProx(no.prox, dialogo.conversa);
+  if (prox) irPara(prox); else fecharConversa();
+}
+function escolher(i) {
+  if (!dialogo.ativo || !textoCompleto()) return;
+  const op = dialogo.opcoes[i]; if (!op) return;
+  if (op.marcar) Object.assign(flags, op.marcar);
+  const reg = { t: +tempo.toFixed(2), personagem: pers[atual].nome, conversa: dialogo.conversa, com: dialogo.com, no: dialogo.no,
+    pergunta: dialogo.texto, escolha: op.texto, marca: op.marca, opcoes: dialogo.opcoes.map(o => ({ texto: o.texto, marca: o.marca })) };
+  escolhasFeitas.push(reg);
+  dialogo.historico.push({ escolha: op.texto, marca: op.marca });
+  evento('escolheu', { conversa: dialogo.conversa, no: dialogo.no, marca: op.marca, escolha: op.texto });
+  som('escolha', { marca: op.marca });
+  const prox = resolverProx(op.prox, dialogo.conversa);
+  if (prox) irPara(prox); else fecharConversa();
+}
+function fecharConversa() {
+  const c = conversas[dialogo.conversa] || (conversas[dialogo.conversa] = { com: dialogo.com, vezes: 0 });
+  c.vezes++; c.ultimaVez = +tempo.toFixed(2); c.ultimoNo = dialogo.no; c.terminou = true;
+  evento('conversa_fim', { conversa: dialogo.conversa, com: dialogo.com, ultimoNo: dialogo.no });
+  som('fala_fecha');
+  dialogo = { ativo: false };
+  uiFala(false);
+}
+function passoFala(dt) {
+  if (!dialogo.ativo || textoCompleto()) return;
+  const ch = dialogo.texto[Math.max(0, dialogo.mostrado - 1)] || '';
+  const pausa = /[.!?]/.test(ch) ? 0.18 : ch === ',' ? 0.08 : 0;
+  dialogo.acum += dt;
+  const porLetra = 1 / 42;
+  if (dialogo.acum >= porLetra + pausa) {
+    dialogo.acum = 0; dialogo.mostrado++;
+    const c2 = dialogo.texto[dialogo.mostrado - 1];
+    if (c2 && c2 !== ' ' && dialogo.mostrado % 2 === 0) som('fala_letra', { falante: dialogo.falante });
+    uiFalaTexto();
+  }
+}
+
+// quem esta perto pra conversar
+function alvosConversa() {
+  const lista = npcs.map(n => ({ id: n.id, nome: n.nome, conversa: n.conversa, x: n.x, y: n.y, w: n.w, h: n.h }));
+  const outro = pers[(atual + 1) % pers.length];
+  lista.push({ id: outro.id, nome: outro.nome, conversa: 'companheiro', x: outro.x, y: outro.y, w: outro.w, h: outro.h });
+  return lista;
+}
+let pertoDe = null;
+function calcularPerto() {
+  const j = pers[atual];
+  let melhor = null, md = 1e9;
+  if (j.noChao) for (const n of alvosConversa()) {
+    const gap = Math.max(0, n.x - (j.x + j.w), j.x - (n.x + n.w));
+    const dy = Math.abs((n.y + n.h) - (j.y + j.h));
+    if (gap <= 22 && dy <= 20 && gap < md) { md = gap; melhor = n; }
+  }
+  pertoDe = melhor;
+}
+function interagir() {
+  if (dialogo.ativo) { avancarFala(); return; }
+  if (!pertoDe) return;
+  const j = pers[atual];
+  const ncx = pertoDe.x + pertoDe.w / 2;
+  j.olha = ncx > j.x + j.w / 2 ? 1 : -1; j.vx = 0;
+  const npc = npcs.find(n => n.id === pertoDe.id) || pers.find(p => p.id === pertoDe.id);
+  if (npc && npc.olha !== undefined && pertoDe.id !== 'radio') npc.olha = -j.olha;
+  iniciarConversa(pertoDe.conversa, pertoDe.id);
+}
+
+function passoNpcs(dt) {
+  for (const n of npcs) {
+    if (!n.pistas) continue;
+    n.tosse = Math.max(0, n.tosse - dt);
+    n.proxTosse -= dt;
+    if (n.proxTosse <= 0 && !(dialogo.ativo && dialogo.com === n.id)) {
+      n.proxTosse = n.pistas[0].a_cada + Math.random() * 3;
+      n.tosse = 0.9;
+      som('npc_tosse', { npc: n.id });
+      for (let i = 0; i < 2; i++) parts.push({ x: n.x + n.w / 2 + n.olha * 8, y: n.y + 10, vx: n.olha * (10 + i * 6), vy: -10 - i * 5, vida: 0.6, cor: '#e6e0d4', s: 2 });
+      if (caixaNaTela(n.x, n.y, n.w, n.h)) {
+        for (const p of n.pistas) {
+          const r = pistasVistas[n.id + ':' + p.id];
+          if (!r) { pistasVistas[n.id + ':' + p.id] = { npc: n.nome, pista: p.id, sugere: p.sugere, primeiraVez: +tempo.toFixed(2), vezes: 1, vistoPor: pers[atual].nome }; evento('viu_pista', { npc: n.id, pista: p.id }); }
+          else r.vezes++;
+        }
+      }
+    }
+    // olha pro jogador quando perto (e nao tossindo)
+    const j = pers[atual], d = (j.x + j.w / 2) - (n.x + n.w / 2);
+    if (n.tosse <= 0 && Math.abs(d) < 120 && Math.abs(d) > 4) n.olha = Math.sign(d);
+  }
+}
+
+// ---------- escopeta (teste) ----------
+const ARMA = {
+  nome: 'escopeta (teste)',
+  cartuchos: 6,
+  chumbos: 7,         // chumbos por tiro
+  abertura: 9,        // dispersao: +/- graus
+  velChumbo: 560,     // px/s
+  alcance: 190,       // px ate o chumbo sumir
+  cadencia: 0.75,     // s entre tiros (bombear)
+  recargaPorCartucho: 0.4,
+  recuoChao: 150,     // empurrao pra tras (px/s)
+  recuoAr: 90
+};
+const arma = { cartuchos: ARMA.cartuchos, espera: 0, bombeou: true, recarregando: false, tRecarga: 0, mostrar: 0, clarao: 0, ocioso: 0 };
+const chumbos = [];
+const tiros = [];         // ultimos tiros pra IA
+const totalTiros = { disparos: 0, chumbos: 0, chumbosAcertaram: 0, disparosQueAcertaram: 0 };
+let tiroN = 0, tremor = 0;
+
+function bocaArma(e) {
+  return { x: e.x + e.w / 2 + e.olha * 20, y: e.y + e.h - 25 };
+}
+function atirar() {
+  if (dialogo.ativo) return;
+  const e = pers[atual];
+  if (arma.espera > 0 || arma.recarregando && arma.cartuchos === 0) return;
+  if (arma.cartuchos <= 0) { som('sem_municao'); comecarRecarga(); return; }
+  arma.recarregando = false;
+  arma.cartuchos--; arma.espera = ARMA.cadencia; arma.bombeou = false; arma.mostrar = 1.6; arma.clarao = 0.06; arma.ocioso = 0;
+  const b = bocaArma(e), id = ++tiroN;
+  const perto = [];
+  for (const n of alvosConversa()) {
+    const dx = (n.x + n.w / 2) - b.x;
+    if (Math.sign(dx) === e.olha && Math.abs(dx) < 160 && Math.abs((n.y + n.h / 2) - b.y) < 40) perto.push(n.id);
+  }
+  const reg = { id, t: +tempo.toFixed(2), personagem: e.nome, direcao: e.olha > 0 ? 'direita' : 'esquerda', x: Math.round(b.x), y: Math.round(b.y),
+    noChao: e.noChao, chumbos: ARMA.chumbos, acertos: 0, alvos: {}, naDirecaoDe: perto, vivos: ARMA.chumbos };
+  tiros.push(reg); if (tiros.length > 10) tiros.shift();
+  totalTiros.disparos++; totalTiros.chumbos += ARMA.chumbos;
+  for (let i = 0; i < ARMA.chumbos; i++) {
+    const ang = ((i / (ARMA.chumbos - 1)) - 0.5) * 2 * ARMA.abertura + (Math.random() - 0.5) * 4;
+    const r = ang * Math.PI / 180, v = ARMA.velChumbo * (0.92 + Math.random() * 0.16);
+    chumbos.push({ x: b.x, y: b.y, vx: Math.cos(r) * v * e.olha, vy: Math.sin(r) * v, dist: 0, tiro: reg, px: b.x, py: b.y });
+  }
+  // recuo
+  e.vx -= e.olha * (e.noChao ? ARMA.recuoChao : ARMA.recuoAr);
+  if (!e.noChao) e.vy = Math.min(e.vy, e.vy - 40);
+  tremor = 0.14;
+  for (let i = 0; i < 4; i++) parts.push({ x: b.x, y: b.y, vx: e.olha * (20 + Math.random() * 25), vy: -8 - Math.random() * 14, vida: 0.4 + Math.random() * 0.2, cor: '#d9d4cb', s: 2 });
+  evento('atirou', { tiro: id, direcao: reg.direcao, naDirecaoDe: perto });
+  som('tiro', { tiro: id });
+}
+function comecarRecarga() {
+  if (arma.cartuchos >= ARMA.cartuchos || arma.recarregando) return;
+  arma.recarregando = true; arma.tRecarga = ARMA.recargaPorCartucho;
+}
+function passoArma(dt) {
+  arma.mostrar = Math.max(0, arma.mostrar - dt);
+  arma.clarao = Math.max(0, arma.clarao - dt);
+  tremor = Math.max(0, tremor - dt);
+  if (arma.espera > 0) {
+    arma.espera -= dt;
+    if (!arma.bombeou && arma.espera < ARMA.cadencia * 0.45) { arma.bombeou = true; som('bomba'); }
+  }
+  arma.ocioso += dt;
+  if (arma.cartuchos === 0 && !arma.recarregando && arma.espera <= 0) comecarRecarga();
+  if (arma.ocioso > 2.5 && arma.cartuchos < ARMA.cartuchos && !arma.recarregando) comecarRecarga();
+  if (arma.recarregando) {
+    arma.tRecarga -= dt;
+    if (arma.tRecarga <= 0) {
+      arma.cartuchos++; som('recarga', { cartuchos: arma.cartuchos });
+      if (arma.cartuchos >= ARMA.cartuchos) { arma.recarregando = false; evento('recarregou', {}); }
+      else arma.tRecarga = ARMA.recargaPorCartucho;
+    }
+  }
+  // chumbos (2 subpassos pra nao atravessar a lata)
+  for (let i = chumbos.length - 1; i >= 0; i--) {
+    const c = chumbos[i]; let morreu = false;
+    c.px = c.x; c.py = c.y;
+    for (let k = 0; k < 2 && !morreu; k++) {
+      const h = dt / 2;
+      c.x += c.vx * h; c.y += c.vy * h; c.dist += Math.hypot(c.vx, c.vy) * h;
+      const tx = Math.floor(c.x / T), ty = Math.floor(c.y / T);
+      if (ty >= 0 && ty < LINS && tx >= 0 && tx < COLS && mapa[ty][tx] !== 0) {
+        morreu = true; som('chumbo_parede', { bloco: mapa[ty][tx] });
+        parts.push({ x: c.x - Math.sign(c.vx) * 1, y: c.y, vx: -Math.sign(c.vx) * 15, vy: -15, vida: 0.25, cor: mapa[ty][tx] === 3 ? '#e9d36a' : '#cbbca4', s: 1 });
+        break;
+      }
+      for (const a of alvos) {
+        if (a.caido && a.tipo !== 'lata') continue;
+        if (c.x >= a.x && c.x < a.x + a.w && c.y >= a.y && c.y < a.y + a.h) { acertou(a, c); morreu = true; break; }
+      }
+      if (c.dist > ARMA.alcance || c.x < 0 || c.x > LARG) morreu = true;
+    }
+    if (morreu) { chumbos.splice(i, 1); c.tiro.vivos--; if (c.tiro.vivos === 0) fecharTiro(c.tiro); }
+  }
+}
+function fecharTiro(reg) {
+  if (reg.acertos > 0) totalTiros.disparosQueAcertaram++;
+  evento('tiro_resultado', { tiro: reg.id, acertos: reg.acertos, de: reg.chumbos, alvos: reg.alvos });
+}
+
+// ---------- alvos de teste ----------
+// placa: leva dano e cai, volta depois de 3 s | lata: voa quando acerta
+const alvos = [
+  { id: 'alvo_perto', nome: 'alvo perto', tipo: 'placa', x: 22 * T, y: 16 * T - 26, w: 12, h: 18 },
+  { id: 'alvo_medio', nome: 'alvo medio', tipo: 'placa', x: 15 * T, y: 16 * T - 26, w: 12, h: 18 },
+  { id: 'alvo_longe', nome: 'alvo longe', tipo: 'placa', x: 4 * T, y: 16 * T - 26, w: 12, h: 18 },
+  { id: 'lata', nome: 'lata', tipo: 'lata', x: 10 * T + 6, y: 12 * T - 6, w: 4, h: 6 }
+];
+for (const a of alvos) Object.assign(a, { x0: a.x, y0: a.y, vida: a.tipo === 'lata' ? 1 : 10, vidaMax: a.tipo === 'lata' ? 1 : 10, caido: false, tCaido: 0, treme: 0, furos: [], acertos: 0, derrubado: 0, vx: 0, vy: 0, girando: 0 });
+function acertou(a, c) {
+  const reg = c.tiro;
+  reg.acertos++; reg.alvos[a.id] = (reg.alvos[a.id] || 0) + 1;
+  totalTiros.chumbosAcertaram++;
+  a.acertos++;
+  const dano = c.dist < 80 ? 2 : 1;
+  if (a.tipo === 'lata') {
+    a.vx = Math.sign(c.vx) * (60 + Math.random() * 40); a.vy = -150 - Math.random() * 40; a.girando = 1;
+    if (!a.caido) { a.caido = true; a.tCaido = 0; a.derrubado++; evento('derrubou', { alvo: a.id }); }
+    som('lata');
+    return;
+  }
+  a.furos.push([Math.round(c.x - a.x), Math.round(c.y - a.y)]); if (a.furos.length > 14) a.furos.shift();
+  a.treme = 0.18;
+  a.vida -= dano;
+  som('acerto_alvo', { alvo: a.id });
+  parts.push({ x: c.x, y: c.y, vx: Math.sign(c.vx) * 12, vy: -12, vida: 0.3, cor: '#c9a46a', s: 1 });
+  if (a.vida <= 0 && !a.caido) { a.caido = true; a.tCaido = 0; a.derrubado++; evento('derrubou', { alvo: a.id }); som('alvo_caiu', { alvo: a.id }); }
+}
+function passoAlvos(dt) {
+  for (const a of alvos) {
+    a.treme = Math.max(0, a.treme - dt);
+    if (!a.caido) continue;
+    a.tCaido += dt;
+    if (a.tipo === 'lata') {
+      a.vy += 500 * dt; a.x += a.vx * dt; a.y += a.vy * dt;
+      const ty = Math.floor((a.y + a.h) / T), tx = Math.floor((a.x + a.w / 2) / T);
+      if (a.vy > 0 && tx >= 0 && tx < COLS && ty >= 0 && ty < LINS && mapa[ty][tx]) { a.y = ty * T - a.h; a.vy *= -0.3; a.vx *= 0.6; if (Math.abs(a.vy) < 20) { a.vy = 0; a.girando = 0; } }
+      if (a.tCaido > 4) { a.caido = false; a.x = a.x0; a.y = a.y0; a.vx = a.vy = 0; a.girando = 0; }
+    } else if (a.tCaido > 3) { a.caido = false; a.vida = a.vidaMax; a.furos = []; }
+  }
+}
+
+
+// ---------- entrada ----------
+const ent = { esqT: false, dirT: false, puloT: false, padDir: 0, puloToque: false, pulo: false, pedido: false, dir: 0 };
+function recalcEntrada() {
+  let d = (ent.dirT ? 1 : 0) - (ent.esqT ? 1 : 0);
+  if (d === 0) d = ent.padDir;
+  ent.dir = d;
+  const p = ent.puloT || ent.puloToque;
+  if (p && !ent.pulo) ent.pedido = true;
+  ent.pulo = p;
+}
+
+// ---------- estado pra IA ----------
+let tempo = 0, quadroN = 0;
+const iniciadoEm = new Date().toISOString();
+const jaViu = {};        // id -> registro
+const naTelaAntes = {};
+const eventos = [];
+function evento(tipo, extra) {
+  eventos.push(Object.assign({ t: +tempo.toFixed(2), tipo, personagem: pers[atual].nome }, extra || {}));
+  if (eventos.length > 40) eventos.shift();
+}
+
+// ---------- particulas ----------
+const parts = [];
+function poeira(x, y, n, forca) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / (n - 1 || 1)) - 0.5;
+    parts.push({ x: x + a * 14, y: y - 1, vx: a * forca * 2 + (Math.random() - 0.5) * 10, vy: -12 - Math.random() * 18, vida: 0.35 + Math.random() * 0.15, v0: 0.5 });
+  }
+}
+
+// ---------- fisica ----------
+function moverX(e, dx) {
+  if (!dx) return;
+  e.x += dx;
+  const y0 = Math.floor(e.y / T), y1 = Math.floor((e.y + e.h - 0.001) / T);
+  if (dx > 0) {
+    const tx = Math.floor((e.x + e.w - 0.001) / T);
+    for (let ty = y0; ty <= y1; ty++) if (solido(tx, ty)) { e.x = tx * T - e.w; e.vx = 0; break; }
+  } else {
+    const tx = Math.floor(e.x / T);
+    for (let ty = y0; ty <= y1; ty++) if (solido(tx, ty)) { e.x = (tx + 1) * T; e.vx = 0; break; }
+  }
+}
+function moverY(e, dy) {
+  e.noChao = false;
+  if (!dy) return;
+  e.y += dy;
+  const x0 = Math.floor(e.x / T), x1 = Math.floor((e.x + e.w - 0.001) / T);
+  if (dy > 0) {
+    const ty = Math.floor((e.y + e.h - 0.001) / T);
+    for (let tx = x0; tx <= x1; tx++) if (solido(tx, ty)) { e.y = ty * T - e.h; e.vy = 0; e.noChao = true; break; }
+  } else {
+    const ty = Math.floor(e.y / T);
+    for (let tx = x0; tx <= x1; tx++) if (solido(tx, ty)) { e.y = (ty + 1) * T; e.vy = 0; break; }
+  }
+}
+
+function passoPers(e, dt, controlado) {
+  const livre = controlado && !dialogo.ativo;
+  const dir = livre ? ent.dir : 0;
+  const segura = livre ? ent.pulo : false;
+  const estavaNoChao = e.noChao;
+
+  // andar
+  if (dir !== 0) {
+    e.olha = dir;
+    const virando = e.vx !== 0 && Math.sign(e.vx) !== dir;
+    const a = estavaNoChao ? (virando ? FIS.virada : FIS.acelChao) : (virando ? FIS.acelAr * 1.4 : FIS.acelAr);
+    e.vx += dir * a * dt;
+    if (Math.abs(e.vx) > FIS.velMax) e.vx = Math.sign(e.vx) * FIS.velMax;
+  } else {
+    const d = (estavaNoChao ? FIS.freioChao : FIS.freioAr) * dt;
+    e.vx = Math.abs(e.vx) <= d ? 0 : e.vx - Math.sign(e.vx) * d;
+  }
+
+  // pulo: coyote + buffer
+  e.coyote = estavaNoChao ? FIS.coyote : Math.max(0, e.coyote - dt);
+  e.buffer = Math.max(0, e.buffer - dt);
+  if (controlado && ent.pedido) { if (livre) e.buffer = FIS.buffer; ent.pedido = false; }
+  if (e.buffer > 0 && (estavaNoChao || e.coyote > 0)) {
+    e.vy = -V0; e.coyote = 0; e.buffer = 0;
+    evento('pulou', { x: Math.round(e.x + e.w / 2), blocoX: Math.floor((e.x + e.w / 2) / T) });
+    poeira(e.x + e.w / 2, e.y + e.h, 4, 20);
+    if (controlado) som('pulo');
+  }
+
+  // gravidade
+  let g = G;
+  if (e.vy < 0) { if (!segura) g *= FIS.multCorte; }
+  else g *= FIS.multQueda;
+  if (segura && !estavaNoChao && Math.abs(e.vy) < FIS.faixaTopo) g *= FIS.multTopo;
+  e.vy = Math.min(FIS.quedaMax, e.vy + g * dt);
+
+  const vyAntes = e.vy;
+  moverX(e, e.vx * dt);
+  moverY(e, e.vy * dt);
+
+  if (e.noChao && !estavaNoChao) {
+    if (vyAntes > 180) poeira(e.x + e.w / 2, e.y + e.h, vyAntes > 320 ? 6 : 4, 30);
+    if (controlado && vyAntes > 60) som('aterrissar', { forca: Math.round(vyAntes) });
+    if (controlado && vyAntes > 60) evento('aterrissou', { blocoX: Math.floor((e.x + e.w / 2) / T), blocoY: Math.floor((e.y + e.h) / T) });
+  }
+  if (e.noChao) {
+    const ty = Math.floor((e.y + e.h + 1) / T);
+    if (solido(Math.floor(e.x / T), ty) && solido(Math.floor((e.x + e.w - 0.001) / T), ty)) e.seguro = { x: e.x, y: e.y };
+  }
+
+  // caiu no buraco: volta pro ultimo lugar seguro
+  if (e.y > ALT + 80) {
+    if (controlado) evento('caiu_no_buraco', { blocoX: Math.floor((e.x + e.w / 2) / T) });
+    e.x = e.seguro.x; e.y = e.seguro.y; e.vx = 0; e.vy = 0; e.pisca = 1.0; e.noChao = false;
+  }
+  e.pisca = Math.max(0, e.pisca - dt);
+
+  // animacao
+  const antes = e.anim;
+  if (!e.noChao) e.anim = e.vy < 0 ? 'pulo' : 'queda';
+  else if (Math.abs(e.vx) > 4) e.anim = 'andar';
+  else e.anim = 'parado';
+  if (e.anim === 'andar') {
+    if (antes !== 'andar') { e.quadro = antes === 'parado' ? 1 : e.quadro; e.dist = FIS.pxPorQuadro * 0.5; }
+    e.dist += Math.abs(e.vx) * dt;
+    while (e.dist >= FIS.pxPorQuadro) { e.dist -= FIS.pxPorQuadro; e.quadro = (e.quadro + 1) % 8; if (controlado && (e.quadro === 1 || e.quadro === 5)) som('passo', { personagem: e.id }); }
+  }
+  if (e.anim === 'parado') { if (antes !== 'parado') e.tParado = 0; e.tParado += dt; }
+}
+
+// ---------- camera e tela ----------
+let escala = 3, vistaL = 320, vistaA = 200, padBaixo = 0, padFala = 0, larguraDisp = 0, alturaDisp = 0;
+const cam = { x: 0, y: 0, alvoX: 0, alvoY: 0, frente: 0 };
+function alvoCamera(e, dt, imediato) {
+  const conv = dialogo.ativo;
+  const util = vistaA - Math.max(padBaixo, conv ? padFala : 0);
+  const cx = e.x + e.w / 2, pes = e.y + e.h;
+  const frenteMax = Math.min(36, vistaL * 0.1);
+  cam.frente += (e.olha * frenteMax - cam.frente) * (imediato ? 1 : 1 - Math.exp(-dt * 2.5));
+  cam.alvoX = cx + cam.frente - vistaL / 2;
+  if (conv) cam.alvoY = pes - util * 0.82;
+  else if (e.noChao || imediato) cam.alvoY = pes - util * 0.70;
+  else {
+    const naTela = pes - cam.alvoY;
+    if (naTela > util * 0.88) cam.alvoY = pes - util * 0.88;
+    if (naTela < util * 0.30) cam.alvoY = pes - util * 0.30;
+  }
+  if (vistaL >= LARG) cam.alvoX = (LARG - vistaL) / 2;
+  else cam.alvoX = Math.max(0, Math.min(LARG - vistaL, cam.alvoX));
+  const maxY = ALT - util;
+  cam.alvoY = Math.min(maxY, Math.max(-vistaA, cam.alvoY));
+  if (imediato) { cam.x = cam.alvoX; cam.y = cam.alvoY; }
+  else {
+    cam.x += (cam.alvoX - cam.x) * (1 - Math.exp(-dt * 7));
+    cam.y += (cam.alvoY - cam.y) * (1 - Math.exp(-dt * 5));
+  }
+}
+
+function caixaNaTela(x, y, w, h) {
+  return x + w > cam.x && x < cam.x + vistaL && y + h > cam.y && y < cam.y + vistaA - padBaixo;
+}
+function verificarVistos() {
+  const lista = PONTOS.map(p => ({ id: p.id, nome: p.nome, tipo: p.tipo, x: p.x, y: p.y, w: p.w, h: p.h }));
+  pers.forEach((p, i) => { if (i !== atual) lista.push({ id: p.id, nome: p.nome, tipo: 'personagem', x: p.x, y: p.y, w: p.w, h: p.h }); });
+  for (const n of npcs) if (n.id !== 'radio') lista.push({ id: n.id, nome: n.nome, tipo: 'npc', x: n.x, y: n.y, w: n.w, h: n.h });
+  for (const a of alvos) lista.push({ id: a.id, nome: a.nome, tipo: 'alvo', x: a.x, y: a.y, w: a.w, h: a.h });
+  for (const o of lista) {
+    const vis = caixaNaTela(o.x, o.y, o.w, o.h);
+    if (vis && !naTelaAntes[o.id]) {
+      const r = jaViu[o.id];
+      if (!r) {
+        jaViu[o.id] = { id: o.id, nome: o.nome, tipo: o.tipo, primeiraVez: +tempo.toFixed(2), ultimaVez: +tempo.toFixed(2), vezes: 1, vistoPor: pers[atual].nome };
+        evento('viu', { alvo: o.id });
+      } else { r.ultimaVez = +tempo.toFixed(2); r.vezes++; }
+    } else if (vis) jaViu[o.id].ultimaVez = +tempo.toFixed(2);
+    naTelaAntes[o.id] = vis;
+  }
+  return lista;
+}
+
+let listaVisiveis = [];
+function atualizar(dt) {
+  recalcEntrada();
+  tempo += dt;
+  pers.forEach((p, i) => passoPers(p, dt, i === atual));
+  passoNpcs(dt);
+  passoArma(dt);
+  passoAlvos(dt);
+  passoFala(dt);
+  calcularPerto();
+  // npc olha pro jogador quando esta perto
+  const j = pers[atual];
+  pers.forEach((p, i) => {
+    if (i === atual || p.anim !== 'parado' || (dialogo.ativo && dialogo.com === p.id)) return;
+    const d = (j.x + j.w / 2) - (p.x + p.w / 2);
+    if (Math.abs(d) < 200 && Math.abs(d) > 6) p.olha = Math.sign(d);
+  });
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i]; q.vida -= dt; if (q.vida <= 0) { parts.splice(i, 1); continue; }
+    q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 40 * dt; q.vx *= 0.96;
+  }
+  alvoCamera(j, dt, false);
+  listaVisiveis = verificarVistos();
+  uiBotoes();
+}
+
+function trocar() {
+  if (dialogo.ativo) return;
+  atual = (atual + 1) % pers.length;
+  ent.pedido = false;
+  evento('trocou_personagem', { agora: pers[atual].nome });
+  delete naTelaAntes[pers[atual].id];
+  atualizarHud();
+}
+
+const r1 = n => Math.round(n * 10) / 10;
+function montarEstado() {
+  const j = pers[atual];
+  const jcx = j.x + j.w / 2, jpes = j.y + j.h;
+  const perto = [];
+  for (const o of listaVisiveis) {
+    const ocx = o.x + o.w / 2;
+    const dx = ocx - jcx;
+    const dxBorda = dx > 0 ? Math.max(0, o.x - (j.x + j.w)) : Math.max(0, j.x - (o.x + o.w));
+    const dy = (o.y + o.h) - jpes;
+    const dist = Math.hypot(dxBorda, dy);
+    if (dist <= 200) perto.push({ id: o.id, nome: o.nome, tipo: o.tipo, distanciaPx: Math.round(dist), distanciaBlocos: r1(dist / T), lado: dx >= 0 ? 'direita' : 'esquerda', naTela: !!naTelaAntes[o.id] });
+  }
+  perto.sort((a, b) => a.distanciaPx - b.distanciaPx);
+  const pj = {
+    personagem: j.nome, x: r1(jcx), pes: r1(jpes), blocoX: Math.floor(jcx / T), blocoY: Math.floor(jpes / T),
+    vx: r1(j.vx), vy: r1(j.vy), noChao: j.noChao, olhandoPara: j.olha > 0 ? 'direita' : 'esquerda', animacao: j.anim
+  };
+  const outros = pers.filter((p, i) => i !== atual).map(p => ({ personagem: p.nome, x: r1(p.x + p.w / 2), pes: r1(p.y + p.h), noChao: p.noChao, olhandoPara: p.olha > 0 ? 'direita' : 'esquerda', animacao: p.anim, controle: 'parado (npc)' }));
+  const resumo = { boa: 0, media: 0, ruim: 0 };
+  for (const e of escolhasFeitas) resumo[e.marca]++;
+  const dlg = dialogo.ativo ? {
+    ativo: true, conversa: dialogo.conversa, com: dialogo.com, no: dialogo.no,
+    falante: (FALANTES[dialogo.falante] || {}).nome || dialogo.falante, falanteId: dialogo.falante,
+    texto: dialogo.texto, textoMostrado: dialogo.texto.slice(0, dialogo.mostrado), digitando: !textoCompleto(),
+    opcoes: dialogo.opcoes.map((o, i) => ({ n: i + 1, texto: o.texto, marca: o.marca })),
+    esperando: !textoCompleto() ? 'digitacao' : dialogo.opcoes.length ? 'escolha' : 'avancar'
+  } : { ativo: false };
+  const est = {
+    versao: 2,
+    iniciadoEm,
+    tempo: r1(tempo),
+    quadro: quadroN,
+    unidades: 'px; 1 bloco = 16 px; y cresce pra baixo',
+    jogador: pj,
+    entrada: { direcao: ent.dir, segurandoPulo: ent.pulo },
+    npcs: outros,
+    perto,
+    naTela: listaVisiveis.filter(o => naTelaAntes[o.id]).map(o => o.id),
+    jaViu: Object.values(jaViu).sort((a, b) => a.primeiraVez - b.primeiraVez),
+    dialogo: dlg,
+    podeConversarCom: pertoDe ? { id: pertoDe.id, nome: pertoDe.nome } : null,
+    escolhas: { resumo, todas: escolhasFeitas.slice(-20) },
+    conversas: JSON.parse(JSON.stringify(conversas)),
+    marcadores: Object.assign({}, flags),
+    pistasVistas: Object.values(pistasVistas),
+    arma: { nome: ARMA.nome, cartuchos: arma.cartuchos + '/' + ARMA.cartuchos, pronta: arma.espera <= 0 && arma.cartuchos > 0 && !dialogo.ativo, recarregando: arma.recarregando, chumbosNoAr: chumbos.length },
+    tiros: { total: Object.assign({}, totalTiros), ultimos: tiros.map(r => ({ id: r.id, t: r.t, personagem: r.personagem, direcao: r.direcao, acertos: r.acertos + '/' + r.chumbos, alvos: r.alvos, naDirecaoDe: r.naDirecaoDe, emAndamento: r.vivos > 0 })) },
+    alvos: alvos.map(a => ({ id: a.id, nome: a.nome, tipo: a.tipo, vida: a.tipo === 'lata' ? undefined : a.vida, caido: a.caido, chumbosRecebidos: a.acertos, derrubado: a.derrubado })),
+    sons: ultimosSons.slice(-6),
+    eventos: eventos.slice(-20),
+    camera: { x: Math.round(cam.x), y: Math.round(cam.y), largura: vistaL, altura: vistaA - padBaixo },
+    fase: { largura: LARG, altura: ALT, blocos: COLS + 'x' + LINS }
+  };
+  window.estadoJogo = est;
+  return est;
+}
+
+// ---------- desenho ----------
+const tela = document.getElementById('tela');
+const ctx = tela.getContext('2d');
+function novoCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
+
+let faseCanvas = null, morrosLonge = null, morrosPerto = null;
+function px(c, x, y, w, h, cor) { c.fillStyle = cor; c.fillRect(x, y, w, h); }
+function desenharBloco(c, tx, ty) {
+  const t = mapa[ty][tx], X = tx * T, Y = ty * T;
+    const cimaVazio = ty === 0 || mapa[ty - 1][tx] === 0;
+  const esqVazio = tx > 0 && mapa[ty][tx - 1] === 0;
+  const dirVazio = tx < COLS - 1 && mapa[ty][tx + 1] === 0;
+  const baixoVazio = ty < LINS - 1 && mapa[ty + 1][tx] === 0;
+  if (t === 1) {
+    px(c, X, Y, T, T, '#7a5236');
+    for (let i = 0; i < 7; i++) {
+      const sx = Math.floor(hash(tx, ty, i) * 15), sy = Math.floor(hash(tx, ty, i + 20) * 15);
+      px(c, X + sx, Y + sy, i % 3 === 0 ? 2 : 1, 1, i % 2 ? '#64412a' : '#8d6545');
+    }
+    if (esqVazio) px(c, X, Y, 1, T, '#4a301f');
+    if (dirVazio) px(c, X + T - 1, Y, 1, T, '#4a301f');
+    if (cimaVazio) {
+      px(c, X, Y, T, 4, '#5a8f3c');
+      px(c, X, Y, T, 1, '#86bd55');
+      for (let i = 0; i < T; i++) {
+        const r = hash(tx, ty, i + 50);
+        if (r < 0.45) px(c, X + i, Y + 4, 1, 1, '#5a8f3c');
+        if (r < 0.15) px(c, X + i, Y + 5, 1, 1, '#4d7d33');
+        if (r > 0.8) px(c, X + i, Y + 1, 1, 1, '#a3d26e');
+      }
+      px(c, X, Y + 3, T, 1, '#4d7d33');
+      if (esqVazio) px(c, X, Y, 1, 5, '#3d6b2a');
+      if (dirVazio) px(c, X + T - 1, Y, 1, 5, '#3d6b2a');
+    }
+  } else if (t === 3) {   // feno (fundo do campo de tiro)
+    px(c, X, Y, T, T, '#c9a24a');
+    for (let i = 0; i < 10; i++) { const sx = Math.floor(hash(tx, ty, i) * 14), sy = Math.floor(hash(tx, ty, i + 30) * 15); px(c, X + sx, Y + sy, 3, 1, i % 2 ? '#a9832f' : '#e2c06a'); }
+    px(c, X, Y + 7, T, 1, '#8f6c26');
+    if (cimaVazio) { px(c, X, Y, T, 1, '#e9d07e'); }
+    if (dirVazio) px(c, X + T - 1, Y, 1, T, '#7a5a1e');
+  } else if (t === 2) {
+    px(c, X, Y, T, T, '#8c919b');
+    px(c, X, Y, T, 1, '#b4b9c2');
+    px(c, X, Y + T - 1, T, 1, '#5c606a');
+    px(c, X, Y + 7, T, 1, '#6e737c');
+    px(c, X + (tx % 2 ? 4 : 11), Y + 1, 1, 6, '#6e737c');
+    px(c, X + (tx % 2 ? 11 : 4), Y + 8, 1, 7, '#6e737c');
+    for (let i = 0; i < 3; i++) px(c, X + Math.floor(hash(tx, ty, i + 9) * 14) + 1, Y + Math.floor(hash(tx, ty, i + 13) * 13) + 1, 1, 1, '#a1a6af');
+    if (esqVazio || tx === 0 || mapa[ty][tx - 1] !== 2) px(c, X, Y, 1, T, '#3e4148');
+    if (dirVazio || tx === COLS - 1 || mapa[ty][tx + 1] !== 2) px(c, X + T - 1, Y, 1, T, '#3e4148');
+    if (cimaVazio) px(c, X, Y, T, 1, '#3e4148');
+    if (baixoVazio) px(c, X, Y + T - 1, T, 1, '#3e4148');
+  }
+}
+function prepararFase() {
+  faseCanvas = novoCanvas(LARG, ALT);
+  const c = faseCanvas.getContext('2d');
+  // fundo escuro dentro dos buracos
+  for (const [a, b] of buracos) {
+    let sup = LINS;
+    for (let y = 0; y < LINS; y++) if (mapa[y][a - 1] && mapa[y][b + 1]) { sup = y; break; }
+    const y0 = sup * T, alt = ALT - y0;
+    for (let y = y0; y < ALT; y += 2) {
+      const k = (y - y0) / alt;
+      c.fillStyle = 'rgba(27,19,16,' + Math.min(1, 0.2 + k * 1.1).toFixed(2) + ')';
+      c.fillRect(a * T, y, (b - a + 1) * T, 2);
+    }
+  }
+  for (let ty = 0; ty < LINS; ty++) for (let tx = 0; tx < COLS; tx++) if (mapa[ty][tx]) desenharBloco(c, tx, ty);
+  // tufos de grama
+  for (let tx = 0; tx < COLS; tx++) for (let ty = 1; ty < LINS; ty++) {
+    if (mapa[ty][tx] === 1 && mapa[ty - 1][tx] === 0) {
+      if (hash(tx, ty, 99) < 0.35) { const sx = tx * T + 3 + Math.floor(hash(tx, ty, 98) * 9); px(c, sx, ty * T - 2, 1, 2, '#5a8f3c'); px(c, sx + 2, ty * T - 3, 1, 3, '#6fa646'); px(c, sx + 4, ty * T - 1, 1, 1, '#5a8f3c'); }
+      if (hash(tx, ty, 97) < 0.08) { const sx = tx * T + 6; px(c, sx, ty * T - 4, 1, 4, '#4d7d33'); px(c, sx - 1, ty * T - 6, 3, 2, '#e9d36a'); px(c, sx, ty * T - 5, 1, 1, '#b8862d'); }
+      break;
+    }
+  }
+  // morros do fundo (repetem a cada 640 px)
+  morrosLonge = novoCanvas(640, 120); morrosPerto = novoCanvas(640, 120);
+  const cl = morrosLonge.getContext('2d'), cp = morrosPerto.getContext('2d');
+  for (let x = 0; x < 640; x++) {
+    const a = 2 * Math.PI * x / 640;
+    const hl = Math.round(58 + 20 * Math.sin(a * 2 + 1) + 9 * Math.sin(a * 5 + 0.3));
+    const hp = Math.round(38 + 16 * Math.sin(a * 3 + 2.2) + 6 * Math.sin(a * 7 + 1));
+    px(cl, x, 120 - hl, 1, hl, '#9cb9b4'); px(cl, x, 120 - hl, 1, 1, '#b2cbc6');
+    px(cp, x, 120 - hp, 1, hp, '#7ea38a'); px(cp, x, 120 - hp, 1, 1, '#93b89d');
+    if (hash(x, 1, 3) < 0.05) px(cp, x, 120 - hp + 2 + Math.floor(hash(x, 2, 3) * 8), 1, 2, '#6e937a');
+  }
+}
+
+const imgs = {};
+let espelho = {};  // versoes espelhadas
+// caixa do "3" no peito de cada quadro: no espelhado o numero e desvirado pra nao virar "E"
+const NUMERO3 = __NUM3__;
+function espelhar(img, nome) {
+  const c = novoCanvas(img.width, img.height), g = c.getContext('2d');
+  const n = img.width / QL;
+  for (let i = 0; i < n; i++) { g.save(); g.translate(i * QL + QL, 0); g.scale(-1, 1); g.drawImage(img, i * QL, 0, QL, QA, 0, 0, QL, QA); g.restore(); }
+  const caixas = NUMERO3[nome] || [];
+  for (let i = 0; i < n; i++) {
+    const b = caixas[i]; if (!b) continue;
+    const w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, dx = i * QL + (QL - 1 - b[2]);
+    g.clearRect(dx, b[1], w, h);
+    g.drawImage(img, i * QL + b[0], b[1], w, h, dx, b[1], w, h);
+  }
+  return c;
+}
+
+function spritePers(e) {
+  const chaz = e.id === 'chaz';
+  const andar = chaz ? 'chazAndar' : 'rilleyAndar';
+  if (e.anim === 'andar') return [andar, e.quadro, 0];
+  if (e.anim === 'pulo') return [andar, 2, 0];
+  if (e.anim === 'queda') return [andar, 6, 0];
+  // o Rilley comeca no meio do loop pra nao piscar junto com o Chaz
+  return [chaz ? 'chazParado' : 'rilleyParado', (Math.floor(e.tParado / 0.15) + (chaz ? 0 : 7)) % 16, 1];
+}
+
+let mostrarCaixas = false;
+function desenharAlvos(cx, cy) {
+  // placa de linha de tiro
+  const lx = 27 * T - cx, ly = 16 * T - cy;
+  px(ctx, lx + 6, ly - 14, 2, 14, '#5a3b25'); px(ctx, lx, ly - 20, 14, 8, '#8d6545'); px(ctx, lx, ly - 20, 14, 1, '#a57a55'); px(ctx, lx + 2, ly - 17, 10, 2, '#f3ead8');
+  for (const a of alvos) {
+    if (a.tipo === 'lata') {
+      const x = Math.round(a.x - cx), y = Math.round(a.y - cy);
+      if (a.girando && Math.floor(tempo * 20) % 2) { px(ctx, x - 1, y + 1, 6, 4, '#9aa0a8'); px(ctx, x - 1, y + 1, 1, 4, '#c8453a'); }
+      else { px(ctx, x, y, 4, 6, '#9aa0a8'); px(ctx, x, y + 2, 4, 2, '#c8453a'); px(ctx, x, y, 4, 1, '#d7dbe0'); }
+      continue;
+    }
+    const sx = a.treme > 0 ? (Math.floor(tempo * 60) % 2 ? 1 : -1) : 0;
+    const x = Math.round(a.x - cx) + sx, y = Math.round(a.y - cy);
+    const chao = Math.round(a.y0 + 26 - cy);
+    px(ctx, Math.round(a.x0 - cx) + 5, y + 16, 2, chao - y - 16, '#5a3b25');   // poste
+    if (a.caido) { px(ctx, x - 4, chao - 4, 20, 4, '#d8c8a8'); px(ctx, x - 4, chao - 4, 20, 1, '#f0e4c8'); px(ctx, x + 4, chao - 3, 4, 2, '#c8453a'); continue; }
+    px(ctx, x, y, a.w, a.h, '#2a1d16');
+    px(ctx, x + 1, y + 1, a.w - 2, a.h - 2, '#f0e4c8');
+    px(ctx, x + 3, y + 5, 6, 8, '#c8453a'); px(ctx, x + 4, y + 7, 4, 4, '#f0e4c8'); px(ctx, x + 5, y + 8, 2, 2, '#c8453a');
+    for (const [fx, fy] of a.furos) px(ctx, x + fx, y + fy, 1, 1, '#2a1d16');
+    if (a.treme > 0.1) px(ctx, x, y, a.w, a.h, 'rgba(255,255,255,.45)');
+  }
+}
+function desenharNpcs(cx, cy) {
+  for (const n of npcs) {
+    const x = Math.round(n.x - cx), y = Math.round(n.y - cy);
+    if (n.id === 'radio') {   // placeholder do radio
+      px(ctx, x - 3, y + 5, 16, 4, '#6b4a31'); px(ctx, x - 3, y + 5, 16, 1, '#8d6545');   // caixote
+      px(ctx, x, y - 1, 10, 7, '#3d4148'); px(ctx, x + 1, y, 5, 4, '#9aa0a8'); px(ctx, x + 7, y + 1, 2, 2, '#c8453a');
+      px(ctx, x + 8, y - 8, 1, 7, '#2a1d16');
+      continue;
+    }
+    // placeholder assumido do NPC (sem sprite ainda): corpo + cabeca + "?"
+    const tos = n.tosse > 0 ? (Math.floor(tempo * 16) % 2) : 0;
+    const f = n.olha;
+    px(ctx, x + 1, y + 12 + tos, n.w - 2, n.h - 12 - tos, '#2a1d16');
+    px(ctx, x + 2, y + 13 + tos, n.w - 4, n.h - 14 - tos, '#8a7a66');
+    px(ctx, x + 3, y + 1 + tos, 12, 12, '#2a1d16');
+    px(ctx, x + 4, y + 2 + tos, 10, 10, '#a8977f');
+    px(ctx, x + 9 + f * 3, y + 6 + tos, 1, 2, '#2a1d16');
+    px(ctx, x + 2, y + 1 + tos, 14, 3, '#4a3a2c');            // boina
+    px(ctx, x + 7, y + 20, 4, 6, '#6f6252');
+    px(ctx, x + 8, y + 21, 2, 4, '#e6e0d4');                   // "?"
+  }
+}
+function balaoConversa(cx, cy) {
+  if (!pertoDe || dialogo.ativo) return;
+  const x = Math.round(pertoDe.x + pertoDe.w / 2 - cx) - 6, y = Math.round(pertoDe.y - cy) - (pertoDe.id === 'radio' ? 16 : 14) - (Math.floor(tempo * 3) % 2);
+  px(ctx, x, y, 13, 8, '#2a1d16'); px(ctx, x + 1, y + 1, 11, 6, '#f3ead8'); px(ctx, x + 5, y + 8, 3, 2, '#2a1d16');
+  px(ctx, x + 3, y + 4, 1, 1, '#2a1d16'); px(ctx, x + 6, y + 4, 1, 1, '#2a1d16'); px(ctx, x + 9, y + 4, 1, 1, '#2a1d16');
+}
+function desenharArma(e, cx, cy) {
+  if (arma.mostrar <= 0 || dialogo.ativo) return;
+  // placeholder assumido da escopeta: cano + coronha em retangulos
+  const b = bocaArma(e), f = e.olha;
+  const bx = Math.round(b.x - cx), by = Math.round(b.y - cy);
+  const recuo = arma.espera > ARMA.cadencia - 0.1 ? 2 : 0;
+  const x0 = f > 0 ? bx - 22 - recuo : bx + recuo;
+  px(ctx, x0, by - 1, 22, 3, '#2a1d16');                         // corpo
+  px(ctx, f > 0 ? x0 + 8 : x0, by, 14, 1, '#4b4f57');            // brilho do cano
+  px(ctx, f > 0 ? x0 - 4 : x0 + 18, by - 1, 8, 4, '#6b4a31');    // coronha
+  const pb = arma.bombeou ? 0 : 3;                                // bomba puxada pra tras
+  px(ctx, f > 0 ? x0 + 12 - pb : x0 + 5 + pb, by + 2, 5, 2, '#8d6545');
+  if (arma.clarao > 0) { const fx = f > 0 ? x0 + 22 : x0 - 6; px(ctx, fx, by - 3, 6, 7, '#ffe9a6'); px(ctx, fx + (f > 0 ? 1 : 2), by - 1, 3, 3, '#ffffff'); }
+}
+function desenharChumbos(cx, cy) {
+  for (const c of chumbos) {
+    px(ctx, Math.round(c.px - cx), Math.round(c.py - cy), 1, 1, 'rgba(255,240,190,.5)');
+    px(ctx, Math.round(c.x - cx), Math.round(c.y - cy), 2, 1, '#fff3c4');
+  }
+}
+function desenhar() {
+  const tr = tremor > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+  const cx = Math.round(cam.x) + tr, cy = Math.round(cam.y) + (tremor > 0 ? Math.round((Math.random() - 0.5) * 2) : 0);
+  ctx.setTransform(escala, 0, 0, escala, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  // ceu em faixas
+  const faixas = [[-9999, '#8dbcdc'], [-40, '#9ec7e2'], [60, '#b0d2e8'], [140, '#c3dcec'], [200, '#d4e6ef']];
+  for (let i = 0; i < faixas.length; i++) {
+    const y0 = Math.round(faixas[i][0] - cy * 0.3 + 40), y1 = i + 1 < faixas.length ? Math.round(faixas[i + 1][0] - cy * 0.3 + 40) : vistaA;
+    px(ctx, 0, Math.max(0, y0), vistaL, Math.min(vistaA, y1) - Math.max(0, y0), faixas[i][1]);
+  }
+  // nuvens
+  for (let i = 0; i < 6; i++) {
+    const nx = ((i * 233 + tempo * (3 + i % 3)) - cx * 0.08) % (vistaL + 120);
+    const x = Math.round(nx < -60 ? nx + vistaL + 120 : nx) - 60, y = Math.round(20 + (i * 37) % 70 - cy * 0.15);
+    px(ctx, x, y, 34, 6, '#eef5f8'); px(ctx, x + 6, y - 4, 18, 4, '#eef5f8'); px(ctx, x + 4, y + 6, 26, 2, '#d9e7ee');
+  }
+  // morros
+  const base = (f, yMundo, img) => {
+    const y = Math.round(yMundo - cy * f - 120 + (1 - f) * 0);
+    const ox = -Math.round(cx * f) % 640;
+    for (let x = ox - 640; x < vistaL; x += 640) ctx.drawImage(img, x, y);
+    if (y + 120 < vistaA) px(ctx, 0, y + 120, vistaL, vistaA - y - 120, img === morrosLonge ? '#9cb9b4' : '#7ea38a');
+  };
+  base(0.25, 230 + 0 * 0, morrosLonge);
+  base(0.5, 270, morrosPerto);
+  // fase
+  ctx.drawImage(faseCanvas, -cx, -cy);
+  if (ALT - cy < vistaA) px(ctx, 0, ALT - cy, vistaL, vistaA - (ALT - cy), '#1b1310');
+  // bandeira
+  const bx = BANDEIRA_COL * T + 7 - cx, by = 16 * T - cy;
+  px(ctx, bx, by - 46, 2, 46, '#d8d2c4'); px(ctx, bx - 1, by - 48, 4, 3, '#e9d36a');
+  const onda = Math.floor(tempo * 4) % 2;
+  px(ctx, bx + 2, by - 44, 12, 4, '#c8453a'); px(ctx, bx + 2, by - 40, onda ? 9 : 11, 3, '#c8453a'); px(ctx, bx + 2, by - 37, onda ? 5 : 6, 2, '#a3342c');
+  desenharAlvos(cx, cy);
+  desenharNpcs(cx, cy);
+  // personagens (npc primeiro)
+  const ordem = pers.map((p, i) => i).sort((a, b) => (a === atual) - (b === atual));
+  for (const i of ordem) {
+    const e = pers[i];
+    if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
+    const [nome, q, dy] = spritePers(e);
+    const img = e.olha < 0 ? espelho[nome] : imgs[nome];
+    const dx = Math.round(e.x + e.w / 2 - cx) - QL / 2;
+    const ddy = Math.round(e.y + e.h - cy) - 63 + dy;
+    ctx.drawImage(img, q * QL, 0, QL, QA, dx, ddy, QL, QA);
+    if (i === atual) desenharArma(e, cx, cy);
+    if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(Math.round(e.x - cx) + 0.5, Math.round(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
+  }
+  desenharChumbos(cx, cy);
+  // poeira, fumaca, faisca
+  for (const q of parts) {
+    const s = q.s ? (q.s > 1 && q.vida < 0.15 ? 1 : q.s) : (q.vida > 0.25 ? 2 : 1);
+    px(ctx, Math.round(q.x - cx), Math.round(q.y - cy), s, s, q.cor || (q.vida > 0.2 ? '#e6dac6' : '#cbbca4'));
+  }
+  balaoConversa(cx, cy);
+}
+
+// ---------- tamanho da tela ----------
+const controles = document.getElementById('controles');
+function redimensionar() {
+  const dpr = window.devicePixelRatio || 1;
+  const cw = window.innerWidth, ch = window.innerHeight;
+  larguraDisp = Math.round(cw * dpr); alturaDisp = Math.round(ch * dpr);
+  tela.width = larguraDisp; tela.height = alturaDisp;
+  tela.style.width = cw + 'px'; tela.style.height = ch + 'px';
+  escala = Math.max(1, Math.floor(Math.min(larguraDisp / 240, alturaDisp / 200)));
+  vistaL = Math.ceil(larguraDisp / escala); vistaA = Math.ceil(alturaDisp / escala);
+  const retrato = ch > cw;
+  const hc = retrato ? (controles.getBoundingClientRect().height || 0) : 0;
+  padBaixo = Math.ceil(hc * dpr / escala);
+  if (pronto) { if (dialogo.ativo) medirFala(); alvoCamera(pers[atual], 0, true); }
+}
+window.addEventListener('resize', redimensionar);
+window.addEventListener('orientationchange', () => setTimeout(redimensionar, 200));
+
+// ---------- controles ----------
+const teclas = {};
+const TECLA = { ArrowLeft: 'e', KeyA: 'e', ArrowRight: 'd', KeyD: 'd', Space: 'p', ArrowUp: 'p', KeyW: 'p', KeyZ: 'p', KeyK: 'p' };
+window.addEventListener('keydown', ev => {
+  if (dialogo.ativo) {   // teclado na conversa
+    const n = dialogo.opcoes.length;
+    if (['Space', 'Enter', 'KeyE', 'KeyZ', 'KeyK', 'NumpadEnter'].includes(ev.code)) { ev.preventDefault(); if (ev.repeat) return; if (n && textoCompleto()) escolher(dialogo.sel); else avancarFala(); return; }
+    if (n && ['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS'].includes(ev.code)) { ev.preventDefault(); dialogo.sel = (dialogo.sel + (ev.code === 'ArrowUp' || ev.code === 'KeyW' ? n - 1 : 1)) % n; uiOpcoesSel(); return; }
+    const d = ev.code.match(/^(?:Digit|Numpad)([1-9])$/); if (d && n) { ev.preventDefault(); escolher(+d[1] - 1); return; }
+    if (ev.code === 'KeyI' && !ev.repeat) { alternarPainel(); return; }
+    if (TECLA[ev.code]) ev.preventDefault();
+    return;
+  }
+  if (ev.code === 'KeyT' || ev.code === 'Tab') { ev.preventDefault(); if (!ev.repeat) trocar(); return; }
+  if (ev.code === 'KeyI' && !ev.repeat) { alternarPainel(); return; }
+  if ((ev.code === 'KeyE' || ev.code === 'Enter') && !ev.repeat) { ev.preventDefault(); interagir(); return; }
+  if ((ev.code === 'KeyJ' || ev.code === 'KeyX' || ev.code === 'KeyF') && !ev.repeat) { ev.preventDefault(); atirar(); return; }
+  if (ev.code === 'KeyR' && !ev.repeat) { comecarRecarga(); return; }
+  if (ev.code === 'KeyH' && !ev.repeat) { mostrarCaixas = !mostrarCaixas; return; }
+  const k = TECLA[ev.code]; if (!k) return;
+  ev.preventDefault(); teclas[k] = true; sincTeclas();
+});
+window.addEventListener('keyup', ev => { const k = TECLA[ev.code]; if (!k) return; teclas[k] = false; sincTeclas(); });
+function sincTeclas() { ent.esqT = !!teclas.e; ent.dirT = !!teclas.d; ent.puloT = !!teclas.p; }
+
+const pad = document.getElementById('direcional'), setaE = document.getElementById('setaE'), setaD = document.getElementById('setaD');
+const dedosPad = new Map();
+function ladoPad(ev) { const r = pad.getBoundingClientRect(); return ev.clientX < r.left + r.width / 2 ? -1 : 1; }
+function sincPad() {
+  let d = 0; for (const v of dedosPad.values()) d = v;  // ultimo dedo manda
+  ent.padDir = d;
+  setaE.classList.toggle('on', d < 0); setaD.classList.toggle('on', d > 0);
+}
+pad.addEventListener('pointerdown', ev => { ev.preventDefault(); try { pad.setPointerCapture(ev.pointerId); } catch (e) {} dedosPad.set(ev.pointerId, ladoPad(ev)); sincPad(); });
+pad.addEventListener('pointermove', ev => { if (dedosPad.has(ev.pointerId)) { dedosPad.set(ev.pointerId, ladoPad(ev)); sincPad(); } });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => pad.addEventListener(n, ev => { dedosPad.delete(ev.pointerId); sincPad(); }));
+
+const btPulo = document.getElementById('pulo');
+const dedosPulo = new Set();
+function sincPulo() { ent.puloToque = dedosPulo.size > 0; btPulo.classList.toggle('on', ent.puloToque); }
+btPulo.addEventListener('pointerdown', ev => { ev.preventDefault(); try { btPulo.setPointerCapture(ev.pointerId); } catch (e) {} dedosPulo.add(ev.pointerId); sincPulo(); recalcEntrada(); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => btPulo.addEventListener(n, ev => { dedosPulo.delete(ev.pointerId); sincPulo(); }));
+
+// atirar e falar
+const btAtirar = document.getElementById('atirar'), btFalar = document.getElementById('falar'), municaoEl = document.getElementById('municao');
+btAtirar.addEventListener('pointerdown', ev => { ev.preventDefault(); btAtirar.classList.add('on'); atirar(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => btAtirar.addEventListener(n, () => btAtirar.classList.remove('on')));
+btFalar.addEventListener('click', ev => { ev.preventDefault(); interagir(); });
+let ultimoBotoes = '';
+function uiBotoes() {
+  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + arma.cartuchos + '|' + arma.recarregando;
+  if (chave === ultimoBotoes) return; ultimoBotoes = chave;
+  if (pertoDe && !dialogo.ativo) { btFalar.textContent = pertoDe.id === 'radio' ? 'Usar radio' : 'Falar com ' + pertoDe.nome; btFalar.classList.add('on'); }
+  else btFalar.classList.remove('on');
+  municaoEl.textContent = arma.recarregando && arma.cartuchos < ARMA.cartuchos ? 'recarregando ' + arma.cartuchos : arma.cartuchos + '/' + ARMA.cartuchos;
+  btAtirar.classList.toggle('vazio', arma.cartuchos === 0);
+}
+
+// ---------- caixa de fala ----------
+const falaEl = document.getElementById('fala'), falaNome = document.getElementById('falaNome'), falaTexto = document.getElementById('falaTexto');
+const opcoesEl = document.getElementById('opcoes'), falaSeta = document.getElementById('falaSeta'), retratoEl = document.getElementById('retrato');
+const rctx = retratoEl.getContext('2d');
+function uiFala(abrir) {
+  falaEl.classList.toggle('aberta', abrir);
+  document.body.classList.toggle('conversando', abrir);
+  if (!abrir) { padFala = 0; soltarTudo(); return; }
+  medirFala();
+}
+function medirFala() {
+  const r = falaEl.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  padFala = Math.ceil(((window.innerHeight - r.top) || 0) * dpr / escala) + 4;
+}
+function desenharRetrato(id) {
+  const f = FALANTES[id] || FALANTES.narrador;
+  rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.imageSmoothingEnabled = false;
+  rctx.clearRect(0, 0, 48, 40);
+  const fonte = f.retrato === 'chaz' ? 'chazParado' : f.retrato === 'rilley' ? 'rilleyParado' : null;
+  if (fonte && imgs[fonte]) { rctx.drawImage(imgs[fonte], 2, 0, 48, 40, 0, 0, 48, 40); return; }   // retrato provisorio: cabeca do sprite
+  rctx.fillStyle = f.cor; rctx.fillRect(4, 4, 40, 32);       // retrato provisorio: letra do personagem
+  rctx.fillStyle = '#f3ead8'; rctx.font = '700 ' + (f.retrato.length > 1 ? 15 : 20) + 'px system-ui,sans-serif';
+  rctx.textAlign = 'center'; rctx.textBaseline = 'middle'; rctx.fillText(f.retrato || '...', 24, 21);
+}
+function uiFalaNo() {
+  const f = FALANTES[dialogo.falante] || FALANTES.narrador;
+  falaNome.textContent = f.nome || '';
+  falaNome.style.display = f.nome ? '' : 'none';
+  falaNome.style.background = f.cor;
+  falaTexto.style.color = f.cor;
+  falaTexto.style.fontStyle = dialogo.falante === 'narrador' ? 'italic' : 'normal';
+  document.getElementById('retratoCx').style.display = f.retrato ? '' : 'none';
+  desenharRetrato(dialogo.falante);
+  opcoesEl.innerHTML = '';
+  uiFalaTexto();
+}
+function uiFalaTexto() {
+  if (!dialogo.ativo) return;
+  falaTexto.textContent = dialogo.texto.slice(0, dialogo.mostrado);
+  const pronto = textoCompleto();
+  falaSeta.classList.toggle('on', pronto && !dialogo.opcoes.length);
+  falaSeta.innerHTML = '&#9660; ' + (pronto && !resolverProx(DIALOGOS[dialogo.conversa].nos[dialogo.no].prox, dialogo.conversa) ? 'toque pra fechar' : 'toque pra seguir');
+  if (pronto && dialogo.opcoes.length && !opcoesEl.childElementCount) {
+    dialogo.opcoes.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = 'opcao' + (i === dialogo.sel ? ' sel' : '');
+      const n = document.createElement('b'); n.textContent = (i + 1) + '.';
+      b.appendChild(n); b.appendChild(document.createTextNode(o.texto));
+      b.addEventListener('pointerdown', ev => { ev.stopPropagation(); });
+      b.addEventListener('click', ev => { ev.stopPropagation(); escolher(i); });
+      opcoesEl.appendChild(b);
+    });
+  }
+  if (falaEl.classList.contains('aberta')) medirFala();
+}
+function uiOpcoesSel() { [...opcoesEl.children].forEach((b, i) => b.classList.toggle('sel', i === dialogo.sel)); }
+falaEl.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!dialogo.ativo) return; if (dialogo.opcoes.length && textoCompleto()) return; avancarFala(); });
+
+function soltarTudo() { for (const k in teclas) teclas[k] = false; sincTeclas(); dedosPad.clear(); sincPad(); dedosPulo.clear(); sincPulo(); }
+window.addEventListener('blur', soltarTudo);
+document.addEventListener('visibilitychange', () => { if (document.hidden) soltarTudo(); });
+document.addEventListener('contextmenu', ev => ev.preventDefault());
+
+const nomeEl = document.getElementById('nome'), btTrocar = document.getElementById('btTrocar');
+function atualizarHud() {
+  nomeEl.textContent = pers[atual].nome;
+  btTrocar.textContent = 'Trocar pra ' + pers[(atual + 1) % pers.length].nome;
+}
+btTrocar.addEventListener('click', () => trocar());
+
+const painel = document.getElementById('painel'), jsonEl = document.getElementById('json');
+let timerPainel = null;
+function alternarPainel(forcar) {
+  const abrir = forcar === undefined ? !painel.classList.contains('aberto') : forcar;
+  painel.classList.toggle('aberto', abrir);
+  clearInterval(timerPainel);
+  if (abrir) { const f = () => { jsonEl.textContent = JSON.stringify(window.estadoJogo || {}, null, 2); }; f(); timerPainel = setInterval(f, 200); }
+}
+document.getElementById('btEstado').addEventListener('click', () => alternarPainel());
+document.getElementById('btFechar').addEventListener('click', () => alternarPainel(false));
+document.getElementById('btCopiar').addEventListener('click', ev => {
+  const txt = JSON.stringify(window.estadoJogo || {}, null, 2), b = ev.currentTarget;
+  const ok = () => { b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1200); };
+  const reserva = () => { try { const r = document.createRange(); r.selectNodeContents(jsonEl); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); ok(); } catch (e) {} };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, reserva); else reserva();
+});
+const btCheia = document.getElementById('btCheia');
+if (!document.documentElement.requestFullscreen) btCheia.style.display = 'none';
+btCheia.addEventListener('click', () => {
+  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+  document.documentElement.requestFullscreen().then(() => {
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+  }).catch(() => {});
+});
+
+// ---------- laco ----------
+let pronto = false, acc = 0, ultimo = 0;
+function laco(agora) {
+  const dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
+  acc += dt;
+  while (acc >= PASSO) { atualizar(PASSO); acc -= PASSO; }
+  desenhar();
+  quadroN++;
+  montarEstado();
+  requestAnimationFrame(laco);
+}
+function iniciar() {
+  for (const k in imgs) espelho[k] = espelhar(imgs[k], k);
+  prepararFase();
+  pronto = true;
+  redimensionar();
+  for (let i = 0; i < 3; i++) atualizar(PASSO);
+  alvoCamera(pers[atual], 0, true);
+  verificarVistos();
+  montarEstado();
+  atualizarHud();
+  document.getElementById('carregando').style.display = 'none';
+  ultimo = performance.now();
+  requestAnimationFrame(laco);
+}
+let faltam = Object.keys(SPRITES).length;
+for (const k in SPRITES) {
+  const im = new Image();
+  im.onload = () => { if (--faltam === 0) iniciar(); };
+  im.onerror = () => { document.getElementById('carregando').textContent = 'erro ao carregar sprite ' + k; };
+  im.src = SPRITES[k];
+  imgs[k] = im;
+}
+
+// acesso pra testes e pra IA
+window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, montarEstado, desenhar, recalcEntrada,
+  DIALOGOS, FALANTES, npcs, alvos, ARMA, arma, chumbos, flags, conversas, escolhasFeitas,
+  interagir, avancarFala, escolher, atirar, comecarRecarga, iniciarConversa, som,
+  get dialogo() { return dialogo; }, get pertoDe() { return pertoDe; },
+  get atual() { return atual; }, get tempo() { return tempo; } };
+})();
+</script>
+</body>
+</html>

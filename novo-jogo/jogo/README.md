@@ -1,0 +1,127 @@
+# Jogo (Chaz, Rilley e Frankie)
+
+O jogo é uma página HTML só, mas o código fica separado em arquivos pequenos, cada um com uma função. O `construir.py` junta tudo em `saida/jogo.html`, com imagens e sons dentro do arquivo.
+
+## Onde fica cada coisa
+
+```
+jogo/
+  dados/        o conteúdo do jogo (texto, números, posições), sem código
+  motor/        o que todo jogo de plataforma tem: física, mapa, câmera, desenho, controles
+  sistemas/     as partes do nosso jogo: diálogo, NPCs, arma, alvos, som, estado pra IA
+  pagina/       o esqueleto HTML e o visual (CSS) dos botões e da caixa de fala
+  assets/       imagens (sprites) do jogo
+  testes/       testes automáticos
+  saida/        o HTML pronto (gerado, não editar à mão)
+  construir.py  junta tudo
+```
+
+Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons/`), e o `dados/sons.json` diz qual arquivo toca em cada momento.
+
+| Quero mexer em... | Arquivo |
+|---|---|
+| Cenas (história com falas, sem controle do jogador) | `dados/cenas.json` |
+| Falas e escolhas | `dados/dialogos.json` |
+| Nome e cor de quem fala | `dados/falantes.json` |
+| Pulo, velocidade, gravidade | `dados/fisica.json` |
+| Números da escopeta | `dados/arma.json` |
+| Terreno, NPCs, alvos, onde cada um começa | `dados/fase_teste.json` |
+| Sprites e animação dos jogáveis | `dados/personagens.json` + `assets/sprites/` |
+| Qual som toca em cada evento | `dados/sons.json` |
+| Como a conversa funciona | `sistemas/dialogo.js` (lógica) e `sistemas/caixa_fala.js` (a caixa na tela) |
+| Como o tiro funciona | `sistemas/arma.js` |
+| O que a IA enxerga (botão Estado) | `sistemas/estado_ia.js` |
+| Física e colisão | `motor/fisica.js` |
+| Botões e teclado | `motor/controles.js` |
+| Como a cena roda (passos, pular, tela "continua") | `sistemas/cena.js` |
+| Cenários desenhados por código (elevador, ônibus, apartamento) | `sistemas/cenarios.js` |
+| Emoção na cara e boca mexendo na fala | `sistemas/rostos.js` + `dados/rostos.json` (gerado) |
+| Itens no chão que dá pra pegar | `sistemas/itens.js` + `itens` em `dados/fase_teste.json` |
+
+Todo arquivo começa com um comentário dizendo o que ele faz. Nos JSON, campos que começam com `_` são só explicação; o jogo ignora.
+
+## Como montar e testar
+
+```
+cd novo-jogo/jogo
+python3 construir.py
+node testes/testar.js
+```
+
+Precisa de Python 3 com Pillow e de Node. Nenhuma biblioteca a mais. O teste tem que terminar com `TUDO OK`.
+
+Se mudar só a organização do código (sem querer mudar o jogo), compare com a versão anterior:
+
+```
+node testes/comparar.js caminho/do/antigo.html saida/jogo.html
+```
+
+Tem que dar `IGUAL`.
+
+## Como adicionar
+
+### Uma fala
+
+Em `dados/dialogos.json`, dentro da conversa (ex.: `moacir`), em `nos`, crie um nó:
+
+```json
+"cigarro": {"fala": "moacir", "texto": "Valeu, filho.", "prox": "tchau"}
+```
+
+- `fala`: quem fala (id de `falantes.json`), ou `jogador` (quem está sendo jogado), ou `outro` (o outro jogável).
+- `prox`: o próximo nó. Sem `prox` e sem `escolhas`, a conversa acaba.
+- Pra dar opções, use `escolhas`: `[{"texto": "...", "marca": "boa", "prox": "..."}]`. A `marca` (boa, media, ruim) fica registrada no estado.
+- `marcar` liga marcadores (`{"deu_cigarro": true}`) que outras falas testam com `se: {"flag": "deu_cigarro"}`.
+
+O formato inteiro está explicado no topo do arquivo.
+
+### Uma emoção numa fala
+
+Ponha `"emocao"` no nó da conversa ou no passo de fala da cena: `neutro`, `feliz`, `triste`, `bravo`, `assustado` ou `surpreso`. Muda a cara de quem fala, no corpo e no retrato. `"emocoes": {"rilley": "bravo"}` muda a de outro. Na cena tem também a ação `{"acao": "emocao", "quem": "chaz", "emocao": "feliz"}`. Na conversa da fase, todo mundo volta pra cara de antes quando ela fecha; na cena, a cara fica até outra fala mudar. Enquanto as letras aparecem, a boca de quem fala mexe sozinha.
+
+Só Chaz, Rilley e Frankie têm caras. Elas são feitas por código em `novo-jogo/emocoes/gerador/` (um arquivo por personagem). Mudou uma cara, uma folha de sprite ou o pulo/pegar: rode `python3 exportar.py` lá dentro, depois o `construir.py` aqui.
+
+Na fase de teste, o botão Emoção (ou a tecla M) troca a cara de quem está jogando, pra ver todas.
+
+### Um personagem que fala
+
+Em `dados/falantes.json`: `"dona_ana": {"nome": "Dona Ana", "cor": "#6a3d7a", "retrato": {"letra": "A"}}`. Quando tiver retrato de verdade, troque por `{"sprite": "nome_da_imagem"}`.
+
+### Um NPC na fase
+
+Em `dados/fase_teste.json`, em `npcs`: id, nome, coluna, `conversa` (id em `dialogos.json`), largura e altura. Enquanto não tem sprite, ele aparece como forma simples (`tipo: placeholder`).
+
+### Um personagem jogável
+
+1. Coloque as tiras de sprite (quadros de 52x64, lado a lado) em `assets/sprites/`.
+2. Em `dados/personagens.json`, registre as imagens em `sprites` e o personagem em `jogaveis` (folha de andar, folha de parado, quantos quadros).
+3. Em `dados/fase_teste.json`, em `jogaveis`, diga onde ele começa.
+4. Se ele conversa com outro jogável (conversa `companheiro`), ponha `dupla` nos dois em `personagens.json`. Sem `dupla`, ele não puxa conversa com os outros (é o caso da Frankie, que ainda não tem falas).
+
+### Uma arma
+
+Hoje tem uma arma só. Pra ajustar, mude os números em `dados/arma.json`. Uma segunda arma vai precisar de um pouco de código em `sistemas/arma.js` (trocar de arma), e aí cada arma vira um arquivo em `dados/`.
+
+### Uma cena
+
+As cenas ficam em `dados/cenas.json`. Cada cena tem uma lista de `passos`, que rodam em ordem:
+
+- `{"fala": "chaz", "texto": "..."}`: uma fala, igual está no roteiro. Texto entre `*asteriscos*` vira indicação de ação (aparece em itálico, não é falado). `"via": "telefone"` põe o ícone de celular no retrato. `"efeito": "grito"` treme a caixa.
+- `{"acao": "..."}`: o que acontece na tela (andar, olhar, porta, celular, catraca, vista, som, corte, fim). Os campos de cada ação estão no `_como_usar` do próprio arquivo.
+- `"abrirAoIniciar"` diz qual cena abre quando o jogo carrega. O botão "Pular" (ou Esc) vai direto pra tela "continua", que leva à fase de teste.
+
+Os cenários (elevador, ônibus, apartamento) e as pessoas sem sprite (fila, motorista) são provisórios, desenhados por código em `sistemas/cenarios.js`. O LM na cena usa o sprite do Chaz recolorido (gerado pelo `construir.py`, veja `_notas_provisorios` em `personagens.json`) até ter o sprite dele.
+
+Sons sem arquivo podem usar `"sintese"` em `sons.json` (notas geradas pelo navegador). Quando tiver o arquivo de verdade, troque por `"arquivos"`.
+
+### Um som
+
+1. O arquivo fica em `novo-jogo/sons/` (ex.: `armas/escopeta_tiro.mp3`).
+2. Em `dados/sons.json`, em `eventos`: `"tiro": {"arquivos": ["armas/escopeta_tiro.mp3"], "volume": 0.8}`. Com mais de um arquivo, ele sorteia.
+3. `python3 construir.py`. Se o arquivo não existir, ele avisa e para.
+
+Os nomes de evento estão listados no topo de `sons.json`.
+
+## Versão antiga
+
+`novo-jogo/prototipo/` é a versão de antes da organização (um arquivo só). Fica lá só pra comparação. O jogo agora é este aqui.

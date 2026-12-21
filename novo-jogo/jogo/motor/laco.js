@@ -1,0 +1,86 @@
+// LACO: o relogio do jogo. Atualiza a fisica em passos fixos, desenha, e liga tudo quando as imagens carregam.
+// Tambem expoe window.jogo (pra testes e pra IA).
+
+function atualizar(dt) {
+  recalcEntrada();
+  tempo += dt;
+  if (cenaAtiva()) { passoCena(dt); passoFala(dt); return; }   // cena com roteiro: a fase fica parada
+  if (passoDor(dt)) return;   // pausa de impacto quando o personagem leva um golpe (sistemas/dor.js)
+  pers.forEach((p, i) => passoPers(p, dt, i === atual));
+  passoNpcs(dt);
+  passoItens(dt);
+  passoArma(dt);
+  passoAlvos(dt);
+  passoZumbis(dt);
+  passoFerimento(dt);
+  passoFala(dt);
+  calcularPerto();
+  // npc olha pro jogador quando esta perto
+  const j = pers[atual];
+  pers.forEach((p, i) => {
+    if (i === atual || p.anim !== 'parado' || (dialogo.ativo && dialogo.com === p.id)) return;
+    const d = (j.x + j.w / 2) - (p.x + p.w / 2);
+    if (Math.abs(d) < 200 && Math.abs(d) > 6) p.olha = Math.sign(d);
+  });
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i]; q.vida -= dt; if (q.vida <= 0) { parts.splice(i, 1); continue; }
+    q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 40 * dt; q.vx *= 0.96;
+  }
+  alvoCamera(j, dt, false);
+  listaVisiveis = verificarVistos();
+  uiBotoes();
+}
+
+function trocar() {
+  if (dialogo.ativo || cenaAtiva()) return;
+  atual = (atual + 1) % pers.length;
+  ent.pedido = false;
+  evento('trocou_personagem', { agora: pers[atual].nome });
+  delete naTelaAntes[pers[atual].id];
+  atualizarHud();
+}
+
+// ---------- laco ----------
+let pronto = false, acc = 0, ultimo = 0;
+function laco(agora) {
+  const dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
+  acc += dt;
+  while (acc >= PASSO) { atualizar(PASSO); acc -= PASSO; }
+  desenhar();
+  quadroN++;
+  montarEstado();
+  requestAnimationFrame(laco);
+}
+function iniciar() {
+  for (const k in imgs) espelho[k] = espelhar(imgs[k], k);
+  prepararFase();
+  pronto = true;
+  redimensionar();
+  for (let i = 0; i < 3; i++) atualizar(PASSO);
+  alvoCamera(pers[atual], 0, true);
+  verificarVistos();
+  montarEstado();
+  atualizarHud();
+  document.getElementById('carregando').style.display = 'none';
+  if (CENAS.abrirAoIniciar && CENA_INICIO) comecarCena(CENA_INICIO);   // a cena de abertura roda quando o jogo abre
+  ultimo = performance.now();
+  requestAnimationFrame(laco);
+}
+let faltam = Object.keys(SPRITES).length;
+for (const k in SPRITES) {
+  const im = new Image();
+  im.onload = () => { if (--faltam === 0) iniciar(); };
+  im.onerror = () => { document.getElementById('carregando').textContent = 'erro ao carregar sprite ' + k; };
+  im.src = SPRITES[k];
+  imgs[k] = im;
+}
+
+// acesso pra testes e pra IA
+window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, montarEstado, desenhar, recalcEntrada,
+  DIALOGOS, FALANTES, npcs, alvos, ARMA, arma, chumbos, flags, conversas, escolhasFeitas,
+  interagir, avancarFala, escolher, atirar, comecarRecarga, iniciarConversa, som, estadoSom,
+  get dialogo() { return dialogo; }, get pertoDe() { return pertoDe; },
+  itens, inventario, pegarItem, get itemPerto() { return itemPerto; }, mudarEmocao, emocaoDe, proximaEmocao, bocaDe, spritePers, ROSTOS,
+  comecarCena, sairDaCena, estadoCena, separarRubricas, cenaAtiva, get cena() { return cena; },
+  DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
+Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)

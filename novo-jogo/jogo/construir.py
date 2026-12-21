@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+# Junta tudo num HTML so (saida/jogo.html), com imagens e sons embutidos.
+# Uso: python3 construir.py        (precisa de Python 3 e Pillow; nada mais)
+import base64, json, os, sys
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+def caminho(*p): return os.path.join(AQUI, *p)
+def ler(*p): return open(caminho(*p), encoding='utf-8').read()
+
+# ordem importa: cada arquivo pode usar o que veio antes
+ARQUIVOS = [
+    'motor/base.js',
+    'motor/fisica.js',
+    'motor/mapa.js',
+    'motor/personagens.js',
+    'sistemas/som.js',
+    'sistemas/dialogo.js',
+    'sistemas/npcs.js',
+    'sistemas/itens.js',
+    'sistemas/rostos.js',
+    'sistemas/arma.js',
+    'sistemas/alvos.js',
+    'sistemas/estado_ia.js',
+    'motor/particulas.js',
+    'motor/camera.js',
+    'motor/desenho.js',
+    'motor/tela.js',
+    'motor/controles.js',
+    'sistemas/caixa_fala.js',
+    'sistemas/cena.js',
+    'sistemas/luz.js',
+    'sistemas/cenarios.js',
+    'sistemas/ferimento.js',
+    'sistemas/zumbis.js',
+    'sistemas/dor.js',
+    'motor/laco.js',
+]
+
+def sem_notas(o):
+    # tira as chaves que comecam com _ (sao so explicacoes pra gente)
+    if isinstance(o, dict): return {k: sem_notas(v) for k, v in o.items() if not k.startswith('_')}
+    if isinstance(o, list): return [sem_notas(v) for v in o]
+    return o
+
+def dados(nome): return sem_notas(json.loads(ler('dados', nome)))
+
+def data_uri(arq):
+    ext = os.path.splitext(arq)[1].lower()
+    tipo = {'.png': 'image/png', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav'}.get(ext)
+    if not tipo: sys.exit('formato nao suportado: ' + arq)
+    return 'data:' + tipo + ';base64,' + base64.b64encode(open(arq, 'rb').read()).decode()
+
+def caixas_do_3(arq, ql, qa):
+    # acha o "3" claro no peito de cada quadro (ou a nuvem rosa do LM), pra nao ficar espelhado quando o personagem vira
+    im = Image.open(arq).convert('RGBA'); res = []
+    for i in range(im.width // ql):
+        pts = [(x, y) for x in range(ql) for y in range(32, 56)
+               if (lambda p: p[3] and (p[:3] == (238, 186, 214) or (abs(p[0] - 238) < 6 and abs(p[2] - 200) < 8 and p[1] > 215)))(im.getpixel((i * ql + x, y)))]
+        res.append([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)] if pts else None)
+    return res
+
+def main():
+    pers = dados('personagens.json')
+    ql, qa = pers['quadro']['largura'], pers['quadro']['altura']
+    imagens, numero3 = {}, {}
+    for nome, arq in pers['sprites'].items():
+        a = caminho(arq)
+        if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
+        imagens[nome] = data_uri(a)
+        # folhas de rostos (emocao e boca) so tem a cara: nada de "3" pra procurar
+        numero3[nome] = [None] * (Image.open(a).width // ql) if nome.endswith('Rostos') else caixas_do_3(a, ql, qa)
+    # folhas provisorias: outra folha com cores trocadas (so pras cenas, ate chegar a arte certa)
+    import io
+    for nome, p in pers.get('provisorios', {}).items():
+        a = caminho(pers['sprites'][p['de']])
+        im = Image.open(a).convert('RGBA')
+        troca = {tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)): tuple(int(n[i:i + 2], 16) for i in (1, 3, 5)) for v, n in p['cores'].items()}
+        px_ = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, al = px_[x, y]
+                if al and (r, g, b) in troca: px_[x, y] = troca[(r, g, b)] + (al,)
+        buf = io.BytesIO(); im.save(buf, 'PNG')
+        imagens[nome] = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+        numero3[nome] = [None] * (im.width // ql)
+
+    sons_cfg = dados('sons.json')
+    pasta_sons = caminho(sons_cfg['pasta'])
+    sons = {}
+    for evento, s in sons_cfg['eventos'].items():
+        arqs = []
+        for f in s.get('arquivos', []):
+            a = os.path.join(pasta_sons, f)
+            if not os.path.exists(a): sys.exit('falta o som ' + f + ' (evento ' + evento + ')')
+            arqs.append(data_uri(a))
+        sons[evento] = {'arquivos': arqs, 'volume': s.get('volume', 1)}
+        if 'sintese' in s: sons[evento]['sintese'] = s['sintese']
+
+    # zumbis: sprites e sons provisorios ficam em dados/zumbis.json
+    zumbis = dados('zumbis.json')
+    for nome, arq in zumbis['sprites'].items():
+        a = caminho(arq)
+        if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
+        imagens[nome] = data_uri(a); numero3[nome] = [None] * (Image.open(a).width // ql)
+    for evento, sint in zumbis.get('sons', {}).items():
+        sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
+
+    D = {
+        'imagens': imagens,
+        'numero3': numero3,
+        'personagens': pers,
+        'fisica': dados('fisica.json'),
+        'fase': dados('fase_teste.json'),
+        'falantes': dados('falantes.json'),
+        'dialogos': dados('dialogos.json'),
+        'arma': dados('arma.json'),
+        'cenas': dados('cenas.json'),
+        'rostos': dados('rostos.json'),
+        'sons': sons,
+        'zumbis': zumbis,
+    }
+    js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
+    partes = ["(() => {", "'use strict';", '', js_dados]
+    for arq in ARQUIVOS:
+        partes += ['', '// ===== ' + arq + ' =====', ler(arq).rstrip('\n')]
+    partes += ['})();']
+    codigo = '\n'.join(partes)
+    if '</script' in codigo.lower(): sys.exit('o codigo tem </script> dentro, ia quebrar a pagina')
+
+    pagina = ler('pagina', 'pagina.html')
+    pagina = pagina.split('\n', 1)[1]   # tira o comentario da primeira linha
+    estilo = ler('pagina', 'estilo.css').split('\n', 1)[1].rstrip('\n')
+    assert pagina.count('/*ESTILO*/') == 1 and pagina.count('/*CODIGO*/') == 1
+    pagina = pagina.replace('/*ESTILO*/', estilo).replace('/*CODIGO*/', codigo)
+
+    os.makedirs(caminho('saida'), exist_ok=True)
+    open(caminho('saida', 'jogo.html'), 'w', encoding='utf-8').write(pagina)
+    print('ok: saida/jogo.html (%d KB, %d sons ligados)' % (len(pagina.encode()) // 1024, len(sons)))
+
+main()

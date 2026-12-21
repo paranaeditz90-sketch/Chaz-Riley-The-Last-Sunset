@@ -1,0 +1,171 @@
+# Sons do jogo: origem e licenças
+
+Todos baixados de espelhos públicos no GitHub dos mesmos arquivos (Freesound pede login pra baixar). Processados: corte de silêncio, volume normalizado, MP3. Tiros novos da escopeta cortados em ~1 s, com fade e pico em -2 dB (sem estourar).
+Nenhuma página conferida tem cláusula proibindo uso com IA.
+
+## Escopeta do LM (oficial, no jogo) (escopeta/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| escopeta_tiro_lensflare.mp3 | 1.0 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+| escopeta_tiro2_lensflare.mp3 | 1.1 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+| escopeta_bombeada_lensflare.mp3 | 0.8 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+| escopeta_bombeada2_lensflare.mp3 | 0.8 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+| escopeta_cartucho_lensflare.mp3 | 0.5 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+| escopeta_recarga_completa_lensflare.mp3 | 4.2 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+| escopeta_tiro_janela_lensflare.mp3 | 2.9 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+| vidro_quebrando_lensflare.mp3 | 2.5 | Freesound 145209, lensflare8642 (prévia pública em MP3, não o original) | CC0 | não |
+
+## Escopeta 12: mais opções (rodada anterior) (escopeta12/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| escopeta12_mrrap_seco.mp3 | 1.2 | Freesound 619041, mrrap4food | CC0 | não |
+| escopeta12_saiga_crua.mp3 | 1.5 | Freesound 569309, Kobrakon47 | CC0 | não |
+| escopeta20_michorvath.mp3 | 1.8 | Freesound 427595, michorvath | CC0 | não |
+| escopeta12_uts15_slug.mp3 | 2.5 | Freesound 232954, klangfabrik | CC0 | não |
+| escopeta12_cedar_campo.mp3 | 1.3 | Freesound 148836, cedarstudios | CC0 | não |
+
+## Espingarda (oficial) (armas/espingarda/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| espingarda_tiro_mrgungus.mp3 | 1.2 | Freesound 773873, MrGungus | CC0 | não |
+
+## Voz do LM (novos, de perto) (voz_cachorro/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| lm_latido_grande_wdomino.mp3 | 0.8 | Freesound 517128, Wdomino | CC0 | não |
+| lm_resmungo_qubodup.mp3 | 0.6 | Freesound 827669, qubodup | CC0 | não |
+| lm_bocejo_qubodup.mp3 | 1.4 | Freesound 826022, qubodup | CC0 | não |
+| lm_rosnado_baixo_randb.mp3 | 0.9 | Freesound 829986, randbsoundbites | CC0 | não |
+| lm_latido_labrador_1_iccleste.mp3 | 0.4 | Freesound 260773, iccleste | CC0 | não |
+| lm_latido_labrador_2_iccleste.mp3 | 0.5 | Freesound 260773, iccleste | CC0 | não |
+| lm_latido_grosso_jomungus.mp3 | 0.4 | Freesound 719810, JoMungus | CC0 | não |
+
+## Voz do Chaz (novos, de perto) (voz_cachorro/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| chaz_latido_1_colinpoh.mp3 | 0.3 | Freesound 146343, colinpoh | CC0 | não |
+| chaz_latido_2_colinpoh.mp3 | 0.3 | Freesound 146343, colinpoh | CC0 | não |
+| chaz_latido_3_colinpoh.mp3 | 0.3 | Freesound 146343, colinpoh | CC0 | não |
+| chaz_ganido_1_esperri.mp3 | 1.0 | Freesound 118970, esperri | CC0 | não |
+| chaz_ganido_2_esperri.mp3 | 0.8 | Freesound 118970, esperri | CC0 | não |
+| chaz_choro_malinois_qubodup.mp3 | 0.7 | Freesound 752093, qubodup | CC0 | não |
+| chaz_bufada_qubodup.mp3 | 0.4 | Freesound 827670, qubodup | CC0 | não |
+
+## Voz dos cachorros: mais opções (primeira busca) (voz_cachorro/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| lm_woof_grave_soundensemble.mp3 | 0.7 | Freesound 238688, SoundEnsemble | CC0 | não |
+| lm_bufada_qubodup.mp3 | 0.6 | OpenGameArt 'Dog Grunt', qubodup | CC0 | não |
+| lm_grave_1_pauliuw.mp3 | 1.6 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| lm_grave_2_pauliuw.mp3 | 1.6 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| lm_grave_3_pauliuw.mp3 | 0.6 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| lm_grave_4_pauliuw.mp3 | 0.9 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| chaz_animado_1_pauliuw.mp3 | 1.1 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| chaz_animado_2_pauliuw.mp3 | 0.8 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| chaz_animado_3_pauliuw.mp3 | 0.5 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| chaz_animado_4_pauliuw.mp3 | 0.2 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| ganido_1_pauliuw.mp3 | 0.7 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| ganido_2_pauliuw.mp3 | 0.6 | OpenGameArt 'Dog sounds', pauliuw (limpo por Nikita Sadkov) | CC0 | não |
+| rosnado_monstro_jamius.mp3 | 0.8 | Freesound 41526, Jamius | CC-BY 4.0 | SIM: crédito a Jamius |
+
+## Cachorro: rosnados (cachorro/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| rosnado_qubodup.mp3 | 0.6 | OpenGameArt 'Dog snarl, grunt, grumble', qubodup | CC0 | não |
+| rosnado_bravo_qubodup.mp3 | 0.7 | OpenGameArt 'Dog snarl, grunt, grumble', qubodup | CC0 | não |
+| resmungo_qubodup.mp3 | 0.6 | OpenGameArt 'Dog snarl, grunt, grumble', qubodup | CC0 | não |
+
+## Gato (Rilley) (gato/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| cat_softmew_kerzoven.mp3 | 1.9 | OpenGameArt 'Cat Purr & Meow', Kerzoven | CC0 | não |
+| cat_mewfood_kerzoven.mp3 | 1.1 | OpenGameArt 'Cat Purr & Meow', Kerzoven | CC0 | não |
+| cat_mewpurr_kerzoven.mp3 | 1.4 | OpenGameArt 'Cat Purr & Meow', Kerzoven | CC0 | não |
+| cat_mewpurr2_kerzoven.mp3 | 2.3 | OpenGameArt 'Cat Purr & Meow', Kerzoven | CC0 | não |
+| cat_purractive_loop_kerzoven.mp3 | 8.4 | OpenGameArt 'Cat Purr & Meow', Kerzoven | CC0 | não |
+
+## Armas (armas/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| escopeta_A_mossberg500.mp3 | 1.2 | Freesound 159709, AnthonyChan0 (Mossberg 500A) | CC0 | não |
+| escopeta_B_nova_atirador.mp3 | 1.1 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) (O_18, atrás do atirador) | CC0 | não |
+| escopeta_C_charlesdaly_perto.mp3 | 1.0 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) (H_21, perto) | CC0 | não |
+| escopeta_bombeio_remington870.mp3 | 0.7 | Freesound 755495, TotallyPhilip | CC0 | não |
+| escopeta_bombeio_charlesdaly.mp3 | 1.6 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) (H_6) | CC0 | não |
+| escopeta_bombeio_benelli_nova.mp3 | 1.0 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) | CC0 | não |
+| escopeta_cartucho_caindo.mp3 | 0.4 | Freesound 436070, rammbostein | CC0 | não |
+| escopeta_cartucho_entrando.mp3 | 0.5 | Freesound 500293, Bratish | CC0 | não |
+| escopeta_cartucho_benelli_nova.mp3 | 2.0 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) | CC0 | não |
+| pistola_tiro_walther_ppq.mp3 | 2.5 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) | CC0 | não |
+| pistola_pente_walther_ppq.mp3 | 4.1 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) | CC0 | não |
+| pistola_ferrolho_walther_ppq.mp3 | 1.9 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) | CC0 | não |
+| fuzil_tiro_ar15.mp3 | 3.0 | Free Firearm Sound Library (OpenGameArt; Jaszczak, Nelson, Heras, Nanney) | CC0 | não |
+
+## NPC (animais) (npc/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| urso_1_usfws.mp3 | 1.1 | OpenGameArt 'Bear Growls', AntumDeluge (US Fish & Wildlife Service) | CC0 | não |
+| urso_2_usfws.mp3 | 1.2 | OpenGameArt 'Bear Growls', AntumDeluge (US Fish & Wildlife Service) | CC0 | não |
+| guaxinim_jnargus.mp3 | 1.0 | OpenGameArt 'Raccoon Chatter', jnargus | CC-BY 3.0 | SIM: crédito a jnargus |
+| vaca_josephsardin.mp3 | 1.9 | Freesound 177253, JosephSardin | CC0 | não |
+
+## Zumbi (bônus) (zumbi/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| zumbi_1_under7dude.mp3 | 1.3 | Freesound 163440, Under7dude | CC0 | não |
+| zumbi_2_under7dude.mp3 | 1.5 | Freesound 163444, Under7dude (mesmo pacote) | CC0 (licença do pacote) | não |
+| zumbi_3_under7dude.mp3 | 2.1 | Freesound 163445, Under7dude (mesmo pacote) | CC0 (licença do pacote) | não |
+
+## Ambiente (cachorros de fundo) (ambiente/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| latido_rua_davidmenke.mp3 | 1.4 | Freesound 231762, davidmenke | CC0 | não |
+| latido_bravo_ivolipa.mp3 | 4.2 | Freesound 332176, ivolipa | CC0 | não |
+| latido_quintal_brandonmorris.mp3 | 2.1 | OpenGameArt 'Dog barking mono', Brandon Morris | CC0 (ou OGA-BY 3.0) | não, no CC0 |
+
+## Passos (passos/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| passo_concrete_000.mp3 | 0.1 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+| passo_concrete_001.mp3 | 0.2 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+| passo_grass_000.mp3 | 0.2 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+| passo_grass_001.mp3 | 0.7 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+| passo_terra_0.mp3 | 0.3 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+| passo_terra_1.mp3 | 0.3 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+| passo_wood_000.mp3 | 0.3 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+| passo_wood_001.mp3 | 0.3 | Kenney (kenney.nl) (Impact Sounds / RPG Audio) | CC0 | não |
+
+## Pulo (pulo/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| pulo_arcade_1.mp3 | 0.4 | Kenney (kenney.nl) (Digital Audio) | CC0 | não |
+| pulo_arcade_2.mp3 | 0.3 | Kenney (kenney.nl) (Digital Audio) | CC0 | não |
+
+## Interface e texto (interface/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| tick_001.mp3 | 0.1 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+| tick_002.mp3 | 0.1 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+| pluck_001.mp3 | 0.1 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+| click_001.mp3 | 0.1 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+| select_001.mp3 | 0.1 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+| confirmation_001.mp3 | 0.3 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+| back_001.mp3 | 0.1 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+| scroll_001.mp3 | 1.0 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
+
+Créditos a pôr no jogo (só o obrigatório): Raccoon Chatter por jnargus (CC-BY 3.0); GrowlSnarl por Jamius (CC-BY 4.0), se usar. O resto é CC0, crédito opcional (gentileza: Free Firearm Sound Library, Kenney, Kerzoven, qubodup, davidmenke, ivolipa, Under7dude).
