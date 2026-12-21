@@ -55,8 +55,9 @@ setTimeout(()=>{
  ok(evs().some(e=>e.tipo==='agarrado'),'evento agarrado');
  limpar(); z=novo(52,-1); step(200,()=>{});
  let sa=J.saude.chaz; ok(sa&&sa.agarrado,'agarrado de novo pra testar a luta');
- const xa=c.x; E.dirT=true; step(120); E.dirT=false;
- ok(Math.abs(c.x-xa)<0.5,'agarrado nao anda');
+ const lugar=()=>c.x-((J.saude.chaz.agarrado||{}).off||0);   // sem o balanco do cabo de guerra (1,5 px pra cada lado)
+ const xa=lugar(); E.dirT=true; step(120); E.dirT=false;
+ ok(Math.abs(lugar()-xa)<0.5,'agarrado nao anda');
  const cart=J.arma.cartuchos; J.atirar(); ok(J.arma.cartuchos===cart,'agarrado nao atira');
  ok(sa.vida===100,'so agarrar nao tira vida (morde no segundo zumbi ou no terceiro agarrao)');
  ok(['assustado','bravo'].includes(J.emocaoDe('chaz')),'reacao na cara ao ser agarrado: '+J.emocaoDe('chaz'));
@@ -124,7 +125,8 @@ setTimeout(()=>{
  limpar(); J.zumbis.length=0; z=novo(53,-1); z.estado='vagando'; J.arma.espera=0; J.arma.cartuchos=6; c.olha=1; J.atirar(); step(30);
  ok(z.estado==='morto' || z.vida<14 || z.vidaCabeca<5,'escopeta de perto acerta o zumbi');
  // ouvir tiro
- limpar(); J.zumbis.length=0; z=novo(63,1); z.estado='vagando'; J.arma.espera=0; J.arma.cartuchos=6; c.olha=-1; J.atirar(); step(3);
+ // J.chumbos vazio: os chumbos do tiro anterior ainda no ar acertavam o zumbi novo (teste intermitente)
+ limpar(); J.zumbis.length=0; J.chumbos.length=0; z=novo(63,1); z.estado='vagando'; J.arma.espera=0; J.arma.cartuchos=6; c.olha=-1; J.atirar(); step(3);
  ok(z.estado==='investigando' || z.estado==='perseguindo','zumbi ouve o tiro e vai ver');
  // ---- empurrar ----
  limpar(); z=novo(52,-1); z.x=c.x+c.w+2; z.estado='vagando'; z.tGolpe=5; step(1);
