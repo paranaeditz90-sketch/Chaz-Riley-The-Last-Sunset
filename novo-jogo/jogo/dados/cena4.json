@@ -26,12 +26,22 @@
     "reporter": {
       "nome": "Repórter", "cor": "#7a2230", "retrato": {"letra": "R"},
       "_provisorio": "sem sprite: letra R no retrato e silhueta na tela da TV. Falas sempre com via: tv"
+    },
+    "apresentador": {
+      "nome": "Apresentador", "cor": "#2a4a7a", "retrato": {"sprite": "pandaParado"},
+      "_provisorio": "o panda (NPC aprovado) como ancora do plantao, sem voz propria. Falas sempre com via: tv"
+    },
+    "apresentadora": {
+      "nome": "Apresentadora", "cor": "#7a4a1a", "retrato": {"sprite": "oncaParado"},
+      "_provisorio": "a onca (NPC aprovado) como ancora do plantao, sem voz propria. Falas sempre com via: tv"
     }
   },
   "sons": {
     "tv_corta": {"onda": "square", "volume": 0.04, "notas": [[1000, 0.11], [0, 0.04], [1000, 0.11], [0, 0.04], [760, 0.3]], "_nota": "alerta generico NOSSO (dois bipes e um tom mais grave); nao imita o sinal de emergencia de verdade"},
     "batida_porta": {"onda": "triangle", "volume": 0.16, "notas": [[210, 0.03], [120, 0.05], [80, 0.04]], "_nota": "PROVISORIO: 'toc' sintetico"},
-    "relacao_sobe": {"onda": "triangle", "volume": 0.05, "notas": [[660, 0.07], [880, 0.07], [1320, 0.2]], "_nota": "PROVISORIO: tres notinhas subindo, no estilo do aviso de relacao"}
+    "relacao_sobe": {"onda": "triangle", "volume": 0.05, "notas": [[660, 0.07], [880, 0.07], [1320, 0.2]], "_nota": "PROVISORIO: tres notinhas subindo, no estilo do aviso de relacao"},
+    "vinheta_plantao": {"onda": "sawtooth", "volume": 0.05, "notas": [[196, 0.14], [196, 0.14], [261, 0.14], [329, 0.14], [392, 0.5], [0, 0.05], [329, 0.12], [392, 0.12], [523, 0.9]], "_nota": "PROVISORIO NOSSO: fanfarra curta de plantao (sintetizada); nao imita vinheta de emissora nenhuma"},
+    "jornal_corte": {"onda": "triangle", "volume": 0.05, "notas": [[300, 0.03], [480, 0.03], [660, 0.03], [840, 0.03], [1020, 0.03], [1200, 0.03]], "_nota": "PROVISORIO: chiado subindo na troca de tela do jornal"}
   },
   "cenas": {
     "corredor4": {
@@ -108,7 +118,12 @@
         {"fala": "chaz", "efeito": "grito", "emocao": "surpreso", "emocoes": {"frankie": "neutro", "rilley": "neutro", "lm": "neutro"}, "texto": "AHHH...."},
         {"fala": "chaz", "emocao": "feliz", "texto": "Tendi."},
         {"acao": "tv", "estado": "jornal", "seg": 1.0, "rubrica": "A televisão corta o chaves, indo para o jornal.", "_encenacao": "o programa corta seco pro plantao (chuvisco rapido e o jornal)"},
-        {"acao": "zoomTV", "estado": "entrar", "seg": 2.6, "rubrica": "A câmera dando zoom até preencher a tela a cena da tv.", "_encenacao": "a camera vai na direcao da TV ate o jornal encher a area de cima da caixa de fala"},
+        {"acao": "zoomTV", "estado": "entrar", "seg": 2.2, "rubrica": "A câmera dando zoom até preencher a tela a cena da tv.", "_encenacao": "a camera vai na direcao da TV ate o jornal encher a area de cima da caixa de fala"},
+        {"acao": "esperar", "seg": 0.9, "_encenacao": "a vinheta do plantao enche a tela por um instante"},
+        {"acao": "jornal", "tela": "estudio", "_encenacao": "corta pro estudio: os dois apresentadores atras da bancada"},
+        {"fala": "apresentador", "via": "tv", "texto": "Boa noite. Estamos em plantão extraordinário.", "_nova": "FALA INVENTADA por mim (introducao estilo telejornal, o LM pediu). Precisa da aprovacao do LM"},
+        {"fala": "apresentadora", "via": "tv", "texto": "Nossa equipe está ao vivo na região central. Vamos para lá.", "_nova": "FALA INVENTADA por mim (introducao estilo telejornal, o LM pediu). Precisa da aprovacao do LM"},
+        {"acao": "jornal", "tela": "vivo", "_encenacao": "corta pra repórter ao vivo na rua"},
         {"fala": "reporter", "via": "tv", "texto": "Interrompemos nossa programação com informações urgentes."},
         {"fala": "reporter", "via": "tv", "texto": "As autoridades de saúde e a Polícia Militar acabam de decretar estado de emergência na região central após uma onda repentina de agressões extremas."},
         {"fala": "reporter", "via": "tv", "texto": "Testemunhas relatam que os agressores apresentam comportamento errático, insensibilidade à dor e tentam morder as vítimas."},

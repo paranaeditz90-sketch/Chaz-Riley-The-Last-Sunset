@@ -48,6 +48,8 @@ setTimeout(()=>{
   ["frankie","Tu falou que era amanhã o dia da festa do pijama..."],
   ["chaz","AHHH...."],
   ["chaz","Tendi."],
+  ["apresentador","Boa noite. Estamos em plantão extraordinário."],   // INVENTADA (introducao do jornal), precisa do OK do LM
+  ["apresentadora","Nossa equipe está ao vivo na região central. Vamos para lá."],   // INVENTADA, idem
   ["reporter","Interrompemos nossa programação com informações urgentes."],
   ["reporter","As autoridades de saúde e a Polícia Militar acabam de decretar estado de emergência na região central após uma onda repentina de agressões extremas."],
   ["reporter","Testemunhas relatam que os agressores apresentam comportamento errático, insensibilidade à dor e tentam morder as vítimas."],
@@ -114,11 +116,13 @@ setTimeout(()=>{
  ok(J.cena.atores.rilley.oculto&&J.cena.atores.frankie.oculto&&J.cena.atores.lm.sentado,'no AP elas ainda nao entraram e o LM ja esta sentado no sofa');
  ok(J.cena.tv&&J.cena.tv.modo!=='desligada','a TV ja esta ligada (Chaves) quando elas chegam ('+(J.cena.tv||{}).modo+')');
  let zMax=0, zSubiu=false, zDesceu=false, zAntes=0, tvModos=new Set(), entraram=false, aviso2=false, chazOlhaPorta=false, pulos=0, gritos=0, mudo=null, ouviuTvCorta=false;
- let fraseTV=false; const somInicio=sonsTocados.length;
+ let fraseTV=false, telas=[], telaNaFala={}; const somInicio=sonsTocados.length;
  let rilleyX0=null;
  rodar({id:'apartamento4'},cc=>{
    const Z=cc.zoomTV; if(Z){ zMax=Math.max(zMax,Z.k); if(Z.k>zAntes+0.001) zSubiu=true; if(Z.k<zAntes-0.001) zDesceu=true; zAntes=Z.k; }
    if(cc.tv) tvModos.add(cc.tv.modo);
+   if(cc.jornal&&telas[telas.length-1]!==cc.jornal.tela) telas.push(cc.jornal.tela);
+   if(cc.falando&&cc.jornal&&['apresentador','apresentadora','reporter'].includes(cc.falando.quem)) telaNaFala[cc.falando.quem]=cc.jornal.tela;
    if(!cc.atores.rilley.oculto&&!cc.atores.frankie.oculto) entraram=true;
    if(J.montarEstado().cena.avisoDeRelacao) aviso2=true;
    const lm=cc.atores.lm; if(lm&&lm.pulo>0) pulos++;
@@ -132,6 +136,10 @@ setTimeout(()=>{
  ok(zSubiu&&zDesceu&&zMax>=0.99,'a camera da zoom ate a TV preencher a tela e depois volta (zoom maximo '+zMax.toFixed(2)+')');
  ok(fraseTV,'a repórter fala com o zoom ja fechado na TV');
  ok(sonsA.includes('tv_corta'),'o corte pro jornal toca o som');
+ ok(telas.join()==='vinheta,estudio,vivo','o jornal passa por vinheta, estudio e ao vivo, nessa ordem ('+telas.join()+')');
+ ok(telaNaFala.apresentador==='estudio'&&telaNaFala.apresentadora==='estudio'&&telaNaFala.reporter==='vivo','os apresentadores falam do estudio e a repórter ao vivo ('+JSON.stringify(telaNaFala)+')');
+ ok(sonsA.includes('vinheta_plantao')&&sonsA.filter(s=>s==='jornal_corte').length===2,'a vinheta e os cortes de tela tocam som ('+sonsA.filter(s=>s==='jornal_corte').length+' cortes)');
+ { const ap=J.FALANTES.apresentador, ao=J.FALANTES.apresentadora, ps=C2.passos.filter(p=>p.fala==='apresentador'||p.fala==='apresentadora'); ok(ap&&ao&&ap.retrato.sprite==='pandaParado'&&ao.retrato.sprite==='oncaParado'&&ps.length===2&&ps.every(p=>p.via==='tv'),'apresentadores: o panda e a onça (NPCs aprovados), sempre via TV'); }
  ok(!aviso2,'o aviso de amizade nao reaparece no AP');
  ok(J.cena.fim&&els.fimCena.classList.contains('on'),'termina na tela de continua ('+tCena.toFixed(0)+' s)');
  ok(!estC().zoomTV,'depois do fim nao sobra zoom ('+JSON.stringify(estC().zoomTV)+')');

@@ -10,7 +10,7 @@
 // letras que o jornal precisa e que a fonte 3x5 ainda nao tinha
 Object.assign(FONTE, {
   'C': ['011', '100', '100', '100', '011'], 'F': ['111', '100', '110', '100', '100'], 'G': ['011', '100', '101', '101', '011'],
-  'H': ['101', '101', '111', '101', '101'], 'N': ['101', '111', '111', '101', '101'], 'P': ['111', '101', '111', '100', '100'],
+  'H': ['101', '101', '111', '101', '101'], 'N': ['1001', '1101', '1011', '1001', '1001'], 'P': ['111', '101', '111', '100', '100'],
   'Q': ['111', '101', '101', '111', '001'], 'U': ['101', '101', '101', '101', '111'], 'V': ['101', '101', '101', '101', '010'],
   'X': ['101', '101', '010', '101', '101']
 });
@@ -65,6 +65,11 @@ function acaoCena4(p) {
     if (p.seg) { cena.esperando = { tipo: 'tempo', seg: p.seg }; return true; }
     proximoPasso(); return true;
   }
+  if (a === 'jornal') {   // jornal {tela: vinheta | estudio | vivo, seg}
+    jornalIniciar(p.tela || 'vivo', p.tela !== 'vinheta');
+    if (p.seg) { cena.esperando = { tipo: 'tempo', seg: p.seg }; return true; }
+    proximoPasso(); return true;
+  }
   if (a === 'zoomTV') {
     const Z = cena.zoomTV || (cena.zoomTV = { k: 0, alvo: 0, seg: 1 });
     Z.alvo = p.estado === 'sair' ? 0 : 1; Z.seg = Math.max(0.1, p.seg || 2);
@@ -94,8 +99,101 @@ function aoSairDaCena4() { esconderRelacao(); }
 
 // ---------- o jornal (o que aparece na tela da TV) ----------
 // W x H em px da tela do jornal; layout relativo, entao serve pra TV pequena (48x30) e pra tela cheia. mini = sem texto.
+// cena.jornal = { tela: 'vinheta' | 'estudio' | 'vivo', t0 }: o que a emissora mostra agora. "tv jornal" comeca na vinheta;
+// a acao "jornal {tela}" troca (vinheta -> estudio com os apresentadores -> ao vivo com a repórter).
+function jornalTela() { return cena.jornal || (cena.jornal = { tela: 'vivo', t0: -9, corte: false }); }
+// troca o que a emissora mostra; corte = com a faixa clara varrendo (so entre telas, nao na abertura)
+function jornalIniciar(tela, corte) {
+  cena.jornal = { tela, t0: cena.t, corte: !!corte };
+  evento('jornal_tela', { tela });
+  if (tela === 'vinheta') som('vinheta_plantao'); else som('jornal_corte');
+}
+function textoGrande(c, s, x, y, esc, cor, ate) {   // a fonte 3x5 aumentada (esc x), so as 'ate' primeiras letras
+  let n = 0;
+  for (const ch of s) {
+    const g = FONTE[ch];
+    if (n++ >= ate) break;
+    if (g) for (let r = 0; r < 5; r++) for (let k = 0; k < g[r].length; k++) if (g[r][k] === '1') px(c, x + k * esc, y + r * esc, esc, esc, cor);
+    x += ((g ? g[0].length : 3) + 1) * esc;
+  }
+}
+function larguraGrande(s, esc) { return (larguraTexto(s) + 1) * esc; }
 function pintarJornal(c, W, H, t) {
-  const mini = H < 40, S = v => Math.max(1, Math.round(v * (mini ? 0.5 : 1)));
+  const J = jornalTela(), tela = J.tela, tt = Math.max(0, cena.t - J.t0), mini = H < 40;
+  if (tela === 'vinheta') jornalVinheta(c, W, H, t, tt, mini);
+  else {
+    if (tela === 'estudio') jornalEstudio(c, W, H, t, mini); else jornalVivo(c, W, H, t, mini);
+    jornalMoldura(c, W, H, t, mini);
+    if (J.corte && tt < 0.32) {   // corte com faixa: uma barra clara varre a tela da esquerda pra direita
+      const k = tt / 0.32; c.globalAlpha = 0.8 * (1 - k); px(c, 0, 0, Math.round(W * (1 - k)), H, '#cfe0ff'); c.globalAlpha = 1;
+    }
+  }
+  // linhas da tela, uma faixa de ruido descendo e quadros do chuvisco de leve
+  for (let y = 0; y < H; y += 2) { c.globalAlpha = 0.1; px(c, 0, y, W, 1, '#000000'); }
+  c.globalAlpha = 0.1; px(c, 0, Math.floor((t * 17) % (H + 30)) - 10, W, 1, '#ffffff'); c.globalAlpha = 1;
+}
+// abertura do plantao: raios girando, barra vermelha entrando e o nome em letras grandes (nosso, generico: nao imita vinheta de emissora nenhuma)
+function jornalVinheta(c, W, H, t, tt, mini) {
+  for (let y = 0; y < H; y++) px(c, 0, y, W, 1, misturar('#08102a', '#1d3a78', y / (H - 1)));
+  const cx = W / 2, cy = H / 2;
+  c.globalAlpha = 0.18;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + tt * 0.6;
+    for (let r = 3; r < W * 0.62; r += mini ? 2 : 1) { const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r * 0.55); if (x >= 0 && x < W && y >= 0 && y < H) px(c, x, y, 1, 1, '#9fc4ff'); }
+  }
+  c.globalAlpha = 1;
+  const k = Math.min(1, tt / 0.45), e = k * k * (3 - 2 * k);
+  if (mini) {
+    px(c, 0, cy - 4, Math.round(W * e), 8, '#c0202a'); px(c, 0, cy - 5, Math.round(W * e), 1, '#ffffff');
+    if (tt > 0.4) for (let i = 0; i < 7; i++) px(c, 6 + i * 5, cy - 2, 3, 4, i < tt * 14 ? '#ffffff' : '#7a1018');
+    return;
+  }
+  const esc = W >= 150 ? 3 : 2, nome = 'PLANTAO', lw = larguraGrande(nome, esc) - esc, alt = 5 * esc;
+  const bh = alt + 8, by = Math.round(cy - bh / 2) + 2;
+  px(c, 0, by, Math.round(W * e), bh, '#c0202a'); px(c, 0, by, Math.round(W * e), 1, '#ff7a7a'); px(c, 0, by + bh - 1, Math.round(W * e), 1, '#7a1018');
+  const letras = Math.max(0, Math.floor((tt - 0.3) * 14));
+  textoGrande(c, nome, Math.round(cx - lw / 2) + esc, by + 5, esc, '#2a0a0e', letras);   // sombra
+  textoGrande(c, nome, Math.round(cx - lw / 2), by + 4, esc, '#ffffff', letras);
+  const sob = 'TV NACIONAL'; if (tt > 0.5) escreverPx(c, sob, Math.round(cx - larguraTexto(sob) / 2), by - 8, '#cfe0ff');
+  const ed = 'EDICAO EXTRA'; if (tt > 0.8) escreverPx(c, ed, Math.round(cx - larguraTexto(ed) / 2), by + bh + 3, '#ffd23a');
+  const br = ((tt * 1.7) % 1.6) * (W + 40) - 20;   // brilho que cruza a barra
+  c.globalAlpha = 0.35; px(c, Math.round(br), by, 6, bh, '#ffffff'); c.globalAlpha = 1;
+}
+// estudio: parede azul com telao de pontinhos, os dois apresentadores (NPCs ja aprovados: panda e onca) atras da bancada
+function jornalEstudio(c, W, H, t, mini) {
+  const barH = mini ? 3 : 9, mesaY = H - barH - (mini ? 4 : 10);
+  for (let y = 0; y < H; y++) px(c, 0, y, W, 1, misturar('#0e1a3a', '#274680', y / (H - 1)));
+  const largo = W >= 150;
+  if (!mini) {   // telao do fundo: moldura escura, pontinhos piscando devagar e o alerta. Deitado: entre os dois; em pe: grande, em cima deles
+    const sx0 = Math.round(W * (largo ? 0.4 : 0.09)), sw = Math.round(W * (largo ? 0.2 : 0.82));
+    const sy0 = largo ? Math.round(H * 0.1) : 18, sh = largo ? Math.round(mesaY * 0.62) : Math.max(0, mesaY - 41 - 12 - sy0);
+    if (sh > 12) {
+      px(c, sx0 - 2, sy0 - 2, sw + 4, sh + 4, '#050c1c'); px(c, sx0 - 1, sy0 - 1, sw + 2, sh + 2, '#33508c'); px(c, sx0, sy0, sw, sh, '#0b2456');
+      for (let yy = sy0 + 1; yy < sy0 + sh - 1; yy += 2) for (let xx = sx0 + 1; xx < sx0 + sw - 1; xx += 2) if (hash(xx, yy, 51) < 0.3 + 0.12 * Math.sin(t * 1.4 + xx * 0.25)) px(c, xx, yy, 1, 1, '#2f5fae');
+      jornalAlerta(c, Math.round(sx0 + sw / 2), Math.round(sy0 + sh / 2 - 9), 18, t);
+    }
+  }
+  const quem = cena.falando && dialogo.ativo && !textoCompleto() ? cena.falando.quem : null;
+  const lugares = [{ id: 'apresentador', img: 'pandaParado', x: largo ? 0.29 : 0.27, mini: ['#f2f2f2', '#1a1a1a'] }, { id: 'apresentadora', img: 'oncaParado', x: largo ? 0.71 : 0.73, vira: true, lg: 39, mini: ['#e0a040', '#3a2208'] }];
+  for (const L of lugares) {
+    const bx = Math.round(W * L.x), bob = quem === L.id && Math.floor(t * 9) % 2 ? 1 : 0;
+    if (mini) { px(c, bx - 4, mesaY - 9 + bob, 8, 7, L.mini[0]); px(c, bx - 4, mesaY - 9 + bob, 2, 2, L.mini[1]); px(c, bx + 2, mesaY - 9 + bob, 2, 2, L.mini[1]); px(c, bx - 5, mesaY - 3, 10, 3, '#1b2236'); continue; }
+    let bh = 41, dy = mesaY - bh; if (dy < 0) { bh = mesaY; dy = 0; }
+    const img = L.vira ? espelho[L.img] || imgs[L.img] : imgs[L.img];   // os dois virados pro meio do estudio
+    const lg = L.lg || 52; if (img) c.drawImage(img, 0, 3, lg, bh, bx - 26, dy + bob, lg, bh);   // lg corta o rabo da onca, que sobrava solto do lado da bancada
+    px(c, bx - 9, mesaY - 3, 18, 2, '#eceff6'); px(c, bx - 7, mesaY - 3, 6, 1, '#b8c0d4');   // folhas na bancada
+  }
+  px(c, 0, mesaY, W, H - mesaY - barH, '#161e36'); px(c, 0, mesaY, W, 1, '#6f86b8'); px(c, 0, mesaY + 1, W, 1, '#2c3a62');   // bancada
+  if (!mini) { const nome = 'TV NACIONAL'; escreverPx(c, nome, Math.round(W / 2 - larguraTexto(nome) / 2), mesaY + 3, '#9fb8e8'); }
+}
+function jornalAlerta(c, tx, ty, tl, t) {   // triangulo de aviso piscando
+  const pisca = Math.floor(t * 2) % 2, e = tl / 24, S = v => Math.max(1, Math.round(v * e));
+  for (let r = 0; r < tl; r++) { const hw = Math.round(r * 0.55); px(c, tx - hw, ty + r, hw * 2 + 1, 1, '#8a1a1a'); if (hw > 1) px(c, tx - hw + 1, ty + r, hw * 2 - 1, 1, pisca ? '#ffd23a' : '#ff9a2a'); }
+  px(c, tx, ty + S(8), S(2), S(8), '#2a1010'); px(c, tx, ty + S(18), S(2), S(2), '#2a1010');
+}
+// ao vivo na rua: a repórter (silhueta placeholder, sem sprite) com a cidade atras
+function jornalVivo(c, W, H, t, mini) {
+  const S = v => Math.max(1, Math.round(v * (mini ? 0.5 : 1)));
   const barH = mini ? 3 : 9, mesaY = H - barH - (mini ? 4 : 12);
   for (let y = 0; y < H; y++) px(c, 0, y, W, 1, misturar('#142347', '#2f4e8a', y / (H - 1)));
   // cidade atras (metade da direita)
@@ -106,10 +204,7 @@ function pintarJornal(c, W, H, t) {
     x += bw + 1;
   }
   px(c, 0, mesaY, W, H - mesaY, '#10141f'); px(c, 0, mesaY, W, 1, '#3a4660');   // bancada
-  // alerta (triangulo piscando) na esquerda
-  const tx = Math.round(W * 0.2), ty = Math.round(H * 0.2), tl = S(24), pisca = Math.floor(t * 2) % 2;
-  for (let r = 0; r < tl; r++) { const hw = Math.round(r * 0.55); px(c, tx - hw, ty + r, hw * 2 + 1, 1, '#8a1a1a'); if (hw > 1) px(c, tx - hw + 1, ty + r, hw * 2 - 1, 1, pisca ? '#ffd23a' : '#ff9a2a'); }
-  px(c, tx, ty + S(8), Math.max(1, S(2)), S(8), '#2a1010'); px(c, tx, ty + S(18), Math.max(1, S(2)), Math.max(1, S(2)), '#2a1010');
+  jornalAlerta(c, Math.round(W * 0.2), Math.round(H * 0.2), S(24), t);   // na esquerda
   // reporter: SILHUETA placeholder (sem rosto, sem sprite). Fica no meio-direita, de frente pra camera.
   const bx = Math.round(W * 0.68), ombro = mesaY - S(12);
   for (let r = 0; r < S(12); r++) { const inset = Math.max(0, S(4) - r); px(c, bx - S(14) + inset, ombro + r, S(28) - inset * 2, 1, '#232838'); }
@@ -118,6 +213,10 @@ function pintarJornal(c, W, H, t) {
   const cy = ombro - S(10);
   for (let dy = -S(7); dy <= S(7); dy++) { const hw = Math.round(S(6) * Math.sqrt(Math.max(0, 1 - (dy / S(7)) * (dy / S(7))))); px(c, bx - hw, cy + dy, hw * 2, 1, '#3a4054'); }
   if (!mini) px(c, bx + 5, ombro + 3, 2, 2, '#9aa0ad');   // microfone de lapela
+}
+// etiquetas PLANTAO e AO VIVO e a manchete passando embaixo
+function jornalMoldura(c, W, H, t, mini) {
+  const barH = mini ? 3 : 9, pisca = Math.floor(t * 2) % 2;
   // etiqueta PLANTAO (canto de cima, esquerda) e AO VIVO (direita)
   if (mini) { px(c, 1, 1, 9, 2, '#c0202a'); if (pisca) px(c, W - 4, 1, 2, 2, '#ff4040'); }
   else {
@@ -133,9 +232,6 @@ function pintarJornal(c, W, H, t) {
     for (let x = -off; x < W; x += tw) escreverPx(c, txt, x, H - barH + 3, '#a01820');
     c.restore();
   }
-  // linhas da tela, uma faixa de ruido descendo e quadros do chuvisco de leve
-  for (let y = 0; y < H; y += 2) { c.globalAlpha = 0.1; px(c, 0, y, W, 1, '#000000'); }
-  c.globalAlpha = 0.1; px(c, 0, Math.floor((t * 17) % (H + 30)) - 10, W, 1, '#ffffff'); c.globalAlpha = 1;
 }
 let jornalTV = null;   // 48x30, o que aparece na TV pequena
 function jornalNaTV(t) {
