@@ -96,16 +96,17 @@ const imgs = {};
 let espelho = {};  // versoes espelhadas
 // caixa do "3" no peito de cada quadro: no espelhado o numero e desvirado pra nao virar "E"
 const NUMERO3 = DADOS.numero3;   // calculado pelo construir.py
+const LQ = 80;   // largura do quadro das folhas de queda (cabe o corpo deitado)
 function espelhar(img, nome) {
   const c = novoCanvas(img.width, img.height), g = c.getContext('2d');
-  const n = img.width / QL;
-  for (let i = 0; i < n; i++) { g.save(); g.translate(i * QL + QL, 0); g.scale(-1, 1); g.drawImage(img, i * QL, 0, QL, QA, 0, 0, QL, QA); g.restore(); }
+  const L = /Queda$/.test(nome) ? LQ : QL, n = img.width / L;
+  for (let i = 0; i < n; i++) { g.save(); g.translate(i * L + L, 0); g.scale(-1, 1); g.drawImage(img, i * L, 0, L, QA, 0, 0, L, QA); g.restore(); }
   const caixas = NUMERO3[nome] || [];
   for (let i = 0; i < n; i++) {
     const b = caixas[i]; if (!b) continue;
-    const w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, dx = i * QL + (QL - 1 - b[2]);
+    const w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, dx = i * L + (L - 1 - b[2]);
     g.clearRect(dx, b[1], w, h);
-    g.drawImage(img, i * QL + b[0], b[1], w, h, dx, b[1], w, h);
+    g.drawImage(img, i * L + b[0], b[1], w, h, dx, b[1], w, h);
   }
   return c;
 }
@@ -114,7 +115,7 @@ function espelhar(img, nome) {
 const TEMPO_AGACHAR = 0.07, TEMPO_POUSO = 0.1;   // pulo: agacha um instante antes de subir e depois de pousar (so visual, nao atrasa o controle)
 function spritePers(e) {
   const d = DEF_PERS[e.id];
-  const ag = poseAgarrao(e) || quadroAcao(e); if (ag) return ag;   // agarrado por zumbi: empurra com o proprio braco (sistemas/zumbis.js)
+  const ag = quadroAcao(e) || poseAgarrao(e); if (ag) return ag;   // agarrado por zumbi: empurra com o proprio braco (sistemas/zumbis.js)
   if (e.pegando && d.pegar) return [d.pegar, quadroPegar(e), 1, 'pegar'];
   if (d.pulo) {   // folha de pulo: 0 agachar, 1 subir, 2 topo, 3 cair, 4 pousar
     if (e.anim === 'pulo') return e.tPulo < TEMPO_AGACHAR ? [d.pulo, 0, 1, 'pulo'] : [d.pulo, e.vy < -90 ? 1 : 2, 0, 'pulo'];
@@ -182,18 +183,16 @@ function desenhar() {
     const img = e.olha < 0 ? espelho[nome] : imgs[nome];
     const dx = fino(e.x + e.w / 2 - cx) - QL / 2;
     const ddy = fino(e.y + e.h - cy) - 63 + dy;
-    const caido = tombarMorto(e, dx, ddy) || deitarAcao(e, dx, ddy);
-    const V = poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
+    const caido = tipo !== 'queda' && tombarMorto(e, dx, ddy);
+    const V = tipo === 'queda' ? null : poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
     const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
     if (afunda) { ctx.save(); ctx.beginPath(); ctx.rect(dx - 20, ddy - 20, QL + 40, 20 + 63); ctx.clip(); ctx.translate(0, afunda); }
-    desenharVivo(ctx, img, q, dx, ddy, V, e.olha);
-    desenharRosto(ctx, e.id, tipo, q, dx + (V ? V.cabX : 0), ddy + (V ? V.cabY : 0), e.olha);
-    desenharFeridas(e, dx, ddy);
+    desenharCorpo(e, img, q, dx, ddy, V, tipo);   // com o sangue dele (sistemas/sangue.js)
     desenharItemNaMao(e, dx, ddy);
     if (afunda) ctx.restore();
     if (caido) ctx.restore();
     desenharEfeitosAcao(e, dx, ddy);
-    if (i === atual && !(e.acao && e.acao.trava)) desenharArma(e, cx, cy);
+    if (i === atual && tipo !== 'queda' && !(e.acao && e.acao.trava)) desenharArma(e, cx, cy);
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(fino(e.x - cx) + 0.5, fino(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
   }
   desenharMaosZumbis(cx, cy);   // mao do zumbi por cima de quem ele agarrou

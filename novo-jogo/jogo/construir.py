@@ -41,6 +41,7 @@ ARQUIVOS = [
     'sistemas/cena5.js',      # Cena 5: escolhas, alerta no celular, porta arrombada e a luta (usa cena2 a cena4)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
+    'sistemas/sangue.js',     # sangue pintado no proprio corpo, braco arrancado
     'sistemas/zumbis.js',
     'sistemas/dor.js',
     'motor/laco.js',
@@ -88,6 +89,9 @@ def main():
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
         # folhas de rostos (emocao e boca) so tem a cara: nada de "3" pra procurar
+        if nome.endswith('Queda'):   # quadros de 80 px (ferramentas/desenhar_quedas.py ja diz onde esta o "3")
+            tres = json.load(open(os.path.join(os.path.dirname(a), 'queda_3.json'), encoding='utf-8'))
+            numero3[nome] = tres.get(nome, [None] * (Image.open(a).width // 80)); continue
         numero3[nome] = [None] * (Image.open(a).width // ql) if nome.endswith('Rostos') else caixas_do_3(a, ql, qa)
     # folhas provisorias: outra folha com cores trocadas (so pras cenas, ate chegar a arte certa)
     import io

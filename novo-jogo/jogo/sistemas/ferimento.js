@@ -82,7 +82,7 @@ function morrerPers(e, causa) {
 }
 function renascer(e) {
   const j = DADOS.fase.jogaveis.find(q => q.id === e.id) || DADOS.fase.jogaveis[0];
-  e.x = j.col * T + T / 2 - e.w / 2; e.y = j.chao * T - e.h; e.vx = e.vy = 0; e.pisca = 1; e.acao = null;
+  e.x = j.col * T + T / 2 - e.w / 2; e.y = j.chao * T - e.h; e.vx = e.vy = 0; e.pisca = 1; e.acao = null; e.respingo = 0;
   soltarAgarrao(e, false);
   delete saude[e.id];
   mudarEmocao(e.id, 'neutro', 'renasceu');
@@ -94,6 +94,7 @@ function passoFerimento(dt) {
   const R = ZD.reacao.adrenalina, RG = ZD.dano.regenera;
   for (const e of pers) {
     passoAcao(e, dt, e === pers[atual]);
+    if (e.respingo > 0) e.respingo = Math.max(0, e.respingo - dt / 45);   // o sangue dos outros vai secando
     const s = saude[e.id]; if (!s) continue;
     if (s.morto > 0) { s.morto -= dt; if (s.morto <= 0) renascer(e); continue; }
     s.tSemDano += dt;
@@ -135,33 +136,6 @@ function multPulo(e) { const s = saude[e.id]; return s && s.adrenalina <= 0 && t
 function tremidaMira(e) { return saude[e.id] && temFerida(e, 'braco') ? ZD.efeitos.braco.tremidaMira : 0; }
 function multPegar(e) { return saude[e.id] && temFerida(e, 'braco') ? ZD.efeitos.braco.pegarMaisLento : 1; }
 
-// ---- desenho da ferida no corpo (por cima do sprite) ----
-function desenharFeridas(e, dx, ddy) {
-  const s = saude[e.id]; if (!s) return;
-  e.ferPos = s.feridas.length ? [dx, ddy] : null;   // a dor redesenha por cima da tela lavada (sistemas/dor.js), senao o sangue fica marrom
-  for (const f of s.feridas) {
-    const p = posFerida(e, f), x = dx + p.fx, y = ddy + p.fy;
-    const fresca = f.t < f.ate;
-    if (f.tipo === 'pancada') {   // roxo
-      px(ctx, x - 1, y - 1, 3, 2, '#4a1d5c'); px(ctx, x, y - 1, 1, 1, '#7a3a8a');
-      continue;
-    }
-    if (f.tipo === 'arranhao' || f.tipo === 'chumbo_amigo') {
-      // tres riscos de garra
-      for (let k = 0; k < 3; k++) { px(ctx, x - 1 + k, y - 1 + k, 1, 2, '#7a0f14'); px(ctx, x + k, y - 1 + k, 1, 1, fresca ? '#d3343a' : '#8e2a2c'); }
-    } else {
-      // mordida: carne aberta com marca de dente em volta
-      px(ctx, x - 2, y - 1, 5, 3, '#5c0a0f'); px(ctx, x - 1, y - 1, 3, 2, fresca ? '#c42a30' : '#7d1f22');
-      px(ctx, x - 3, y - 2, 1, 1, '#3a0508'); px(ctx, x + 3, y - 2, 1, 1, '#3a0508'); px(ctx, x - 3, y + 2, 1, 1, '#3a0508'); px(ctx, x + 3, y + 2, 1, 1, '#3a0508');
-    }
-    if (fresca) {   // sangue escorrendo
-      const n = 1 + Math.floor((f.t * 5) % 5);
-      px(ctx, x, y + 2, 1, n, '#d81f27'); px(ctx, x, y + 2 + n, 1, 1, '#ff4b4f');   // gota na ponta: le como liquido, nao como objeto
-      if (f.tipo !== 'arranhao') px(ctx, x - 1, y + 2, 1, Math.max(1, n - 2), '#8a1015');
-    }
-  }
-}
-
 function estadoSaude() {
   const out = {};
   for (const e of pers) {
@@ -169,7 +143,7 @@ function estadoSaude() {
     if (!s) { out[e.nome] = { vida: ZD.dano.vida, feridas: [], infectado: false }; continue; }
     out[e.nome] = {
       vida: Math.round(s.vida), morto: s.morto > 0, causaMorte: s.morto > 0 ? s.causa : undefined,
-      feridas: s.feridas.map(f => ({ parte: f.parte, tipo: f.tipo, sangrando: f.t < f.ate, ha: Math.round(f.t) })),
+      feridas: s.feridas.map(f => ({ parte: f.parte, tipo: f.tipo, sangrando: f.t < f.ate, ha: Math.round(f.t) })), semBraco: !!s.semBraco,
       infectado: s.infectado, agarrado: !!s.agarrado,
       adrenalina: s.adrenalina > 0 ? +s.adrenalina.toFixed(1) : 0, cansado: s.cansado > 0,
       reacao: s.reacaoT > 0 ? s.reacao : null,

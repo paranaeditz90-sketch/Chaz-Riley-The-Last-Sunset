@@ -14,6 +14,7 @@ const manchas = novoCanvas(LARG, ALT), mctx = manchas.getContext('2d');
 function pintarMancha(x, y, cor, w, h) { mctx.fillStyle = cor; mctx.fillRect(Math.round(x), Math.round(y), w || 1, h || 1); }
 const CORES_SANGUE = ['#8a1015', '#a8161c', '#c42a30', '#6e0b10'];
 function jorrarSangue(x, y, n, dir, forca) {
+  respingarPerto(x, y, n);
   for (let i = 0; i < n; i++) {
     const v = (40 + Math.random() * 110) * (forca || 1);
     gotas.push({ x, y, vx: dir * v * (0.4 + Math.random()) + (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 120 * (forca || 1),
@@ -236,7 +237,10 @@ function passoAgarrao(dt) {
     g.t += dt; e.vx = 0;
     if (g.devorando) {   // no chao com os zumbis em cima: nao tem como sair
       const d = g.devorando; d.t += dt; g.empurrando = false;
-      while (d.mordidas < AG.mordidasNoChao.length && d.t >= AG.mordidasNoChao[d.mordidas] && s.morto <= 0) { morderAgarrado(e, g.zumbis[d.mordidas % g.zumbis.length], true); d.mordidas++; }
+      while (d.mordidas < AG.mordidasNoChao.length && d.t >= AG.mordidasNoChao[d.mordidas] && s.morto <= 0) {
+        const z = g.zumbis[d.mordidas % g.zumbis.length]; morderAgarrado(e, z, true); d.mordidas++;
+        if (d.mordidas === 2) arrancarBraco_pers(e, -z.lado);   // derrubado: arrancam o braco
+      }
       if (d.t >= AG.devorarDura) { evento('devorado', { quem: e.id, zumbis: g.zumbis.length }); morrerPers(e, 'devorado'); }
       continue;
     }
@@ -535,7 +539,6 @@ function desenharMaosZumbis(cx, cy) {
 function poseAgarrao(e) {
   const s = saude[e.id], d = DEF_PERS[e.id];
   if (!s || s.morto > 0 || !d) return null;
-  if (s.agarrado && s.agarrado.devorando && d.pulo) return [d.pulo, 0, 1, 'pulo'];   // derrubado: agachado, afundando (sistemas/acoes.js)
   if (!d.pegar) return null;
   if (s.agarrado) return [d.pegar, s.agarrado.empurrando ? 4 : 3, 1, 'pegar'];
   if (s.empurrouT > 0) return [d.pegar, 4, 1, 'pegar'];

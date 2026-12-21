@@ -78,6 +78,9 @@
   "altura": 48
  },
  "sprites": {
+  "chazQueda": "assets/sprites/chaz_queda.png",
+  "rilleyQueda": "assets/sprites/rilley_queda.png",
+  "frankieQueda": "assets/sprites/frankie_queda.png",
   "chazAndar": "assets/sprites/chaz_andar.png",
   "chazParado": "assets/sprites/chaz_parado.png",
   "chazCorrer": "assets/sprites/chaz_correr.png",
@@ -104,6 +107,7 @@
   "oncaParado": "assets/sprites/npcs/onca_parado.png",
   "pandaParado": "assets/sprites/npcs/panda_parado.png"
  },
+ "_notas_queda": "folhaQueda: quadros de queda, chao e levantar (80x64), gerados por ferramentas/desenhar_quedas.py",
  "_notas_jogaveis": "andar/parado: nome da folha em sprites. pulo: folha do pulo (0 agachar, 1 subir, 2 topo, 3 cair, 4 pousar); sem ela usa quadroPulo/quadroQueda da folha de andar. pegar: folha de pegar item (5 quadros). As folhas {id}Rostos sao as caras das emocoes e as bocas de fala (sistemas/rostos.js), geradas por emocoes/gerador/exportar.py. quadrosAndar: quantos quadros tem o loop de andar. quadroPulo/quadroQueda: quadro da folha de andar usado no ar. atrasoParado: em que quadro o loop parado comeca (o Rilley comeca no meio pra nao piscar junto com o Chaz). correr/quadrosCorrer: folha e quadros da corrida (opcional; quem nao tem corre com a folha de andar, mais rapido). dupla: com quem a conversa companheiro acontece (opcional; quem nao tem nao conversa com outro jogavel).",
  "jogaveis": {
   "chaz": {
@@ -113,7 +117,7 @@
    "parado": "chazParado",
    "correr": "chazCorrer",
    "pulo": "chazPulo",
-   "pegar": "chazPegar",
+   "pegar": "chazPegar", "folhaQueda": "chazQueda",
    "quadrosCorrer": 8,
    "quadroPulo": 2,
    "quadroQueda": 6,
@@ -129,7 +133,7 @@
    "parado": "rilleyParado",
    "correr": "rilleyCorrer",
    "pulo": "rilleyPulo",
-   "pegar": "rilleyPegar",
+   "pegar": "rilleyPegar", "folhaQueda": "rilleyQueda",
    "quadrosCorrer": 8,
    "quadroPulo": 2,
    "quadroQueda": 6,
@@ -145,7 +149,7 @@
    "parado": "frankieParado",
    "correr": "frankieCorrer",
    "pulo": "frankiePulo",
-   "pegar": "frankiePegar",
+   "pegar": "frankiePegar", "folhaQueda": "frankieQueda",
    "quadrosCorrer": 8,
    "quadroPulo": 2,
    "quadroQueda": 6,

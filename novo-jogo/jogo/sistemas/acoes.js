@@ -12,10 +12,11 @@ const ACOES = {
   mordida: { dur: 0.7, pose: (k, t) => ({ cabX: 4 * sobeDesce(k * 0.8 + 0.1) + (Math.floor(t * 30) % 2 ? 1 : 0) * (1 - k), cabY: 2 * sobeDesce(k), tron: 2 * sobeDesce(k), est: -3 * sobeDesce(k) }) },
   // tiro do parceiro: jogado pra tras
   tiro: { dur: 0.55, boca: true, pose: k => ({ cabX: 5 * sobeDesce(k * 0.85 + 0.15), cabY: 1, tron: 3 * sobeDesce(k), est: -3 * sobeDesce(k) }) },
-  // pousos (altura decidida em pousou); trava = nao anda enquanto dura
-  pouso_forte: { dur: 0.5, trava: true, pose: k => { const f = k < 0.4 ? 1 : (1 - k) / 0.6; return { est: -7 * f, cabY: f }; } },
-  queda_feia: { dur: 1.8, trava: true, boca: true, pose: (k, t) => { const f = k < 0.5 ? 1 : (1 - k) / 0.5; return { est: -8 * f, cabY: 3 * f, cabX: 2 * f + (k > 0.5 && Math.floor(t * 9) % 2 ? 1 : 0), afunda: 8 * f }; } },
-  estatelado: { dur: 2.6, trava: true, boca: true, pose: (k, t) => { if (k < 0.45) return {}; const f = k < 0.7 ? 1 : (1 - k) / 0.3; return { est: -8 * f, cabY: 3 * f, cabX: Math.floor(t * 5) % 2 ? 1 : -1, afunda: 8 * f }; } },
+  // pousos (altura decidida em pousou); trava = nao anda enquanto dura.
+  // quadros = [ate quando (s), folha, quadro]: 'q' = folha de queda (desenhada), 'pulo' = agachar/pousar da folha de pulo
+  pouso_forte: { dur: 0.5, trava: true, quadros: [[0.18, 'q', 0], [0.34, 'pulo', 0], [0.5, 'pulo', 4]] },
+  queda_feia: { dur: 1.8, trava: true, boca: true, quadros: [[0.16, 'q', 0], [0.3, 'q', 1], [0.65, 'q', 8], [0.85, 'q', 9], [1.05, 'q', 8], [1.25, 'q', 9], [1.55, 'q', 10], [1.8, 'pulo', 4]] },
+  estatelado: { dur: 2.8, trava: true, boca: true, quadros: [[0.12, 'q', 0], [0.22, 'q', 1], [0.7, 'q', 2], [0.8, 'q', 3], [0.95, 'q', 2], [1.15, 'q', 4], [1.35, 'q', 5], [1.7, 'q', 6], [2.0, 'q', 7], [2.3, 'q', 8], [2.55, 'q', 10], [2.8, 'pulo', 4]] },
   // abrir armario: alcanca, abre, remexe
   abrir: { dur: 1.5, trava: true, pose: (k, t) => (k < 0.4 ? { cabX: 2 * sobeDesce(k / 0.4) } : { cabX: 3, cabY: 2 + (Math.floor(t * 7) % 2), tron: 1 }) },
   // parado ha um tempo: cada um se distrai
@@ -109,18 +110,10 @@ function montarPose(e, p) {
      rabo: [0, 0], corpo: corpoDe(e.id), v: e.acaoCv || (e.acaoCv = {}) };
 }
 function poseAcao(e) {
-  // no chao com zumbi em cima (sistemas/zumbis.js): vai afundando, tenta levantar uma vez e cai
-  const s = typeof saude !== 'undefined' ? saude[e.id] : null, g = s && s.morto <= 0 ? s.agarrado : null;
-  if (g && g.devorando) {
-    const t = g.devorando.t, dura = DADOS.zumbis.agarrao.devorarDura;
-    const tentaLevantar = t > dura * 0.45 && t < dura * 0.6;
-    const fundo = tentaLevantar ? 2 : Math.min(7, 2 + t / dura * 8), treme = Math.floor(tempo * 22) % 2;
-    const base = e.acao ? ACOES[e.acao.tipo].pose(e.acao.t / ACOES[e.acao.tipo].dur, e.acao.t) : {};
-    return montarPose(e, { cabX: (base.cabX || 0) * (e.acao ? e.acao.dir : 1) + (treme ? 1 : -1), cabY: (tentaLevantar ? -1 : 1), tron: treme, est: -fundo, afunda: tentaLevantar ? 2 : Math.min(9, t / dura * 12) });
-  }
   const a = e.acao;
   if (a) {
-    const d = ACOES[a.tipo], p = d.pose(a.t / d.dur, a.t);
+    const d = ACOES[a.tipo]; if (!d.pose) return null;   // acao com quadros desenhados (quadroAcao)
+    const p = d.pose(a.t / d.dur, a.t);
     const lado = a.tipo === 'golpe' || a.tipo === 'mordida' || a.tipo === 'tiro' ? a.dir : e.olha;   // golpe: pro lado de onde nao veio
     return montarPose(e, { cabX: (p.cabX || 0) * lado, cabY: p.cabY, tron: (p.tron || 0) * lado, est: p.est, afunda: p.afunda });
   }
@@ -136,19 +129,26 @@ function poseAcao(e) {
 function caindoFeio(e) { return !e.noChao && e.vy > 0 && e.y - e.yTopo > QUEDA.forte; }
 // quadro do sprite que a acao pede (null = o normal)
 function quadroAcao(e) {
-  const d = DEF_PERS[e.id];
+  const d = DEF_PERS[e.id], Q = d.folhaQueda, sv = saude[e.id];
+  const quadro = (folha, q) => (folha === 'q' ? [Q, q, 1, 'queda'] : [d[folha], q, 1, folha]);
+  if (sv && sv.morto > 0) return Q ? quadro('q', sv.semBraco && temQuadroSemBraco(Q) ? 11 : 2) : null;   // corpo caido de brucos
+  if (sv && sv.agarrado && sv.agarrado.devorando && Q) {   // derrubado: ajoelha, tenta levantar, cai de brucos
+    const t = sv.agarrado.devorando.t / DADOS.zumbis.agarrao.devorarDura, alt = Math.floor(tempo * 8) % 2;
+    if (t < 0.08) return quadro('pulo', 0);
+    if (t < 0.28) return quadro('q', alt);
+    if (t < 0.48) return quadro('q', 8 + alt);
+    if (t < 0.6) return quadro('q', 10);
+    if (t < 0.76) return quadro('q', 4);
+    return quadro('q', sv.semBraco && temQuadroSemBraco(Q) ? 11 : 2 + alt);
+  }
   if (caindoFeio(e) && d.pulo) return [d.pulo, Math.floor(tempo * 14) % 2 ? 3 : 1, 0, 'pulo'];   // debatendo no ar
   const a = e.acao; if (!a) return null;
+  const A = ACOES[a.tipo];
+  if (A.quadros && Q) { const f = A.quadros.find(q => a.t < q[0]) || A.quadros[A.quadros.length - 1]; return quadro(f[1], f[2]); }
   if (a.tipo === 'abrir' && d.pegar) return [d.pegar, a.t < 0.2 ? 0 : a.t < 0.45 ? 1 : 2, 1, 'pegar'];
   return null;
 }
-// estatelado: deitado de cara no chao (o desenho.js da o restore depois do sprite)
-function deitarAcao(e, dx, ddy) {
-  const a = e.acao; if (!a || a.tipo !== 'estatelado' || a.t / ACOES.estatelado.dur >= 0.45) return false;
-  const ax = dx + QL / 2, ay = ddy + 62;
-  ctx.save(); ctx.translate(ax, ay - 22); ctx.rotate(e.olha * Math.PI / 2); ctx.translate(-ax, -ay + 9);
-  return true;
-}
+const temQuadroSemBraco = folha => imgs[folha] && imgs[folha].width >= LQ * 12;
 // vento na queda, estrelinhas de tonto, gota de suor na beirada
 function desenharEfeitosAcao(e, dx, ddy) {
   if (caindoFeio(e)) for (let i = 0; i < 5; i++) {
