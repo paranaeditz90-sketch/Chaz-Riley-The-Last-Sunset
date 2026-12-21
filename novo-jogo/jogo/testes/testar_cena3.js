@@ -60,7 +60,7 @@ setTimeout(()=>{
  ok(!!C3 && C3.cenario==='apartamento' && C3.conversaAoFalar===true,'apartamento3 existe, usa o cenario do apartamento e tem conversaAoFalar');
  ok(C3.passos.filter(p=>p.fala).length===ESPERADO.length && C3.passos.filter(p=>p.fala).every((p,i)=>p.fala===ESPERADO[i][0]&&p.texto===ESPERADO[i][1]),'as '+ESPERADO.length+' falas do roteiro estao nos dados, na ordem e com o texto exato');
  ok(!(C3.atores||{}).frankie && Object.keys(C3.atores).sort().join()==='chaz,lm,rilley','Frankie fora da Parte 3 (so citada); em cena so Chaz, LM e Rilley');
- ok(C3.passos.slice(-1)[0].acao==='fim' && C3.passos.slice(-1)[0].texto==='continua...','termina na tela de continua');
+ ok(C3.passos.slice(-1)[0].acao==='corte' && C3.passos.slice(-1)[0].para==='corredor4','termina cortando pra Parte 4 (corredor4)');
  ok(J.DADOS.cenas.apartamento2.passos.slice(-1)[0].para==='apartamento3','a Parte 2 corta pra ela');
  ok(['tv_liga','tv_abertura','tv_desliga','caneca_pega'].every(k=>J.DADOS.sons.eventos?J.DADOS.sons.eventos[k]:true),'sons novos cadastrados (se a pagina expoe a lista)');
 
@@ -71,7 +71,7 @@ setTimeout(()=>{
  const falas=[]; let tv={}, caneca=false, lmSentou=false, lmPulou=false, rilleyOculta=false, portaAberta=false, atoresVisiveis=new Set(), ordem=[], ultima=null, lmAntesDoSofa=null, tvLigadaAntesDaFala=null, rilleyJanela=false;
  let tCena=0, sons=new Set();
  const vistoTV=m=>{ tv[m]=true; };
- for(let k=0;k<120*400 && !(J.cena.ativa&&J.cena.fim);k++){
+ for(let k=0;k<120*400 && !(J.cena.ativa&&J.cena.id==='apartamento3'&&J.cena.i>=C3.passos.length-1);k++){   // para no ultimo passo (o corte pra Parte 4), com a cena ainda montada
   const cc=J.cena; if(!cc.ativa) break;
   for(const id in cc.atores) if(!cc.atores[id].oculto) atoresVisiveis.add(id);
   if(cc.tv) vistoTV(cc.tv.modo);
@@ -91,7 +91,7 @@ setTimeout(()=>{
  }
  const vistas=J.cena.falasVistas;
  ok(vistas.length===ESPERADO.length && ESPERADO.every((e,i)=>vistas[i]&&vistas[i].falanteId===e[0]&&vistas[i].texto===e[1]),'as '+ESPERADO.length+' falas aparecem na ordem e com o texto exato ('+vistas.length+')');
- ok(J.cena.fim && els.fimCena.classList.contains('on'),'termina na tela de continua ('+tCena.toFixed(0)+' s)');
+ ok(J.cena.ativa && J.cena.id==='apartamento3' && C3.passos[J.cena.i].acao==='corte' && !J.cena.fim,'chega no corte pra Parte 4 em vez de parar na tela de continua ('+tCena.toFixed(0)+' s)');
  ok(!atoresVisiveis.has('frankie'),'Frankie nunca aparece');
  ok(caneca,'a Rilley pega a caneca de cafe');
  ok(rilleyJanela,'a Rilley vai ate a janela com a caneca');
@@ -109,6 +109,8 @@ setTimeout(()=>{
  const sonsT=new Set(sonsTocados);
  ok(['tv_liga','tv_abertura','caneca_pega','porta_abre','porta_fecha','suspiro','sentar'].every(t=>sonsT.has(t)),'sons da Parte 3 chamados (tv, caneca, porta, suspiro, sentar)');
  ok(![...sonsT].some(t=>/chaves|abertura_real/i.test(t)),'nenhum som com audio original do Chaves (so o jingle generico nosso)');
+
+ { const antes=J.cena.id; for(let k=0;k<120*3 && J.cena.id===antes;k++) J.atualizar(dt); ok(J.cena.ativa && J.cena.id==='corredor4','o corte leva mesmo pra Parte 4 (corredor4): '+J.cena.id); }
 
  // ---- TV desligada nas outras cenas, e desenho da TV nao quebra ----
  J.sairDaCena(false); J.comecarCena('apartamento'); step(50); J.desenhar();

@@ -27,12 +27,12 @@ setTimeout(()=>{
  const J=sandbox.jogo, E=J.ent, dt=1/120;
  const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
  const CE=J.DADOS.cenas;
- ok(['elevador','apartamento','bloco','apartamento2','apartamento3'].every(id=>CE[id].conversaAoFalar===true),'as cenas de gente conversando parada tem conversaAoFalar');
+ ok(['elevador','apartamento','bloco','apartamento2','apartamento3','corredor4','apartamento4'].every(id=>CE[id].conversaAoFalar===true),'as cenas de gente conversando parada tem conversaAoFalar');
  ok(['onibus','rua','mercado'].every(id=>!CE[id].conversaAoFalar),'onibus, rua e mercado (sentado, sozinho, andando) ficam como o roteiro mandou');
 
  const falas=[]; let ultima=null, anterior=[];
  J.comecarCena('elevador');
- for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento3');k++){
+ for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento4');k++){
   const cc=J.cena; if(!cc.ativa) break;
   const C=cc.c2; E.dirT=!!(C&&C.jog); E.esqT=false;
   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
@@ -56,11 +56,11 @@ setTimeout(()=>{
   }
   J.atualizar(dt);
  }
- ok(falas.length>=25,'conferi '+falas.length+' falas de gente parada conversando nas 5 cenas');
+ ok(falas.length>=25,'conferi '+falas.length+' falas de gente parada conversando nas 7 cenas');
  const ruins=falas.filter(f=>!f.falanteDeFrente||!f.ouvinteDeFrente);
  ruins.forEach(f=>console.log('   ruim:',JSON.stringify(f)));
  ok(ruins.length===0,'ninguem fala pra costas de quem escuta, nem escuta de costas pra quem fala');
- ok(['elevador','apartamento','bloco','apartamento2','apartamento3'].every(id=>falas.some(f=>f.cena===id)),'as 5 cenas de conversa foram conferidas: '+[...new Set(falas.map(f=>f.cena))].join(', '));
+ ok(['elevador','apartamento','bloco','apartamento2','apartamento3','corredor4','apartamento4'].every(id=>falas.some(f=>f.cena===id)),'as 7 cenas de conversa foram conferidas: '+[...new Set(falas.map(f=>f.cena))].join(', '));
 
  // regra: a fala pode escolher com quem fala ("para") e pode desligar ("para": false)
  J.comecarCena('bloco');

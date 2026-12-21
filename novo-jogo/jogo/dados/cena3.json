@@ -70,8 +70,8 @@
         {"acao": "andar", "quem": "rilley", "ate": 30},
         {"acao": "ocultar", "quem": "rilley"},
         {"acao": "porta", "estado": "fechar", "seg": 0.5},
-        {"acao": "esperar", "seg": 1.6},
-        {"acao": "fim", "texto": "continua..."}
+        {"acao": "esperar", "seg": 1.2},
+        {"acao": "corte", "para": "corredor4", "_encenacao": "corta pra Parte 4: a Rilley chegando na porta da Frankie"}
       ],
       "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
       "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}

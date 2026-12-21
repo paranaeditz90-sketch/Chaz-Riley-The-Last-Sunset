@@ -88,7 +88,11 @@ Chaz: Eles tão certos mano.
 LM: claro...
 
 ## Depois da Cena 2: Parte 3
-A Parte 2 termina cortando pra `apartamento3` (`dados/cena3.json`, `sistemas/cena3.js`, teste `testes/testar_cena3.js`). A tela "continua..." agora fica no fim da Parte 3.
+A Parte 2 termina cortando pra `apartamento3` (`dados/cena3.json`, `sistemas/cena3.js`, teste `testes/testar_cena3.js`). A Parte 3 corta pra Parte 4 (abaixo).
+
+## Depois da Parte 3: Parte 4
+`corredor4` (Rilley bate na porta da Frankie, ponto de amizade) corta pra `apartamento4` (Rilley e Frankie entram no AP, a TV corta do Chaves pro jornal, a câmera dá zoom até a tela da TV, a repórter fala, o zoom volta). Dados em `dados/cena4.json`, código em `sistemas/cena4.js`, teste `testes/testar_cena4.js`. A tela "continua..." fica no fim da Parte 4 (depois de "que foi?", com a Rilley encarando o LM).
+O corredor é comprido (800 px, a câmera acompanha), sem parede nas pontas: elevador à esquerda (placa "← ELEVADOR"), porta dos meninos, porta da Frankie e, à direita, vizinhos e a saída de emergência (pedido do LM: o corredor leva até o elevador).
 
 ## Regras do LM que valem pra Cena 2
 - Falas e fatos exatamente como escritos, inclusive palavrão e "trusse" (piada de propósito).

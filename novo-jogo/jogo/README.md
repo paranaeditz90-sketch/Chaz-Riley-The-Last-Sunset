@@ -20,11 +20,11 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 
 | Quero mexer em... | Arquivo |
 |---|---|
-| Cenas (história com falas, sem controle do jogador) | `dados/cenas.json` (Cena 1), `dados/cena2.json` (Cena 2, que tem trechos jogáveis) e `dados/cena3.json` (Parte 3: TV, café, o Chaves) |
+| Cenas (história com falas, sem controle do jogador) | `dados/cenas.json` (Cena 1), `dados/cena2.json` (Cena 2, que tem trechos jogáveis) `dados/cena3.json` (Parte 3: TV, café, o Chaves) e `dados/cena4.json` (Parte 4: corredor, aviso de amizade, jornal) |
 | Falas e escolhas | `dados/dialogos.json` |
 | Nome e cor de quem fala | `dados/falantes.json` |
 | Pulo, velocidade, gravidade | `dados/fisica.json` |
-| Números da escopeta | `dados/arma.json` |
+| Armas (as 7: números, munição, som, durabilidade) | `dados/armas.json` + `sistemas/arma.js` |
 | Terreno, NPCs, alvos, onde cada um começa | `dados/fase_teste.json` |
 | Sprites e animação dos jogáveis | `dados/personagens.json` + `assets/sprites/` |
 | Qual som toca em cada evento | `dados/sons.json` |
@@ -37,6 +37,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | Cenários desenhados por código (elevador, ônibus, apartamento) | `sistemas/cenarios.js` |
 | Cena 2: rua, mercado, ambulância, trecho jogável, zoom, abraço, escopeta | `sistemas/cena2.js` (ações novas dos passos estão descritas no `_sobre` de `dados/cena2.json`) |
 | Parte 3: TV do apartamento (chuvisco, canal, abertura provisória), caneca de café, botão Cena 3 | `sistemas/cena3.js` (ações `tv` e `caneca`; `pular` e `mochilaInicial` estão no `cena.js`; descrição no `_como_funciona` de `dados/cena3.json`) |
+| Parte 4: corredor do prédio, 3 batidas na porta, aviso de amizade (estilo Detroit), jornal na TV e zoom da câmera até a tela, botão Cena 4 | `sistemas/cena4.js` (ações `bater`, `relacao`, `zoomTV`, e a `tv` com `estado: jornal` no `cena3.js`; descrição no `_como_funciona` de `dados/cena4.json`) |
 | Quem fala olha pra quem ouve (`conversaAoFalar` na cena, `para` / `para: false` na fala) | `sistemas/cena.js` (`orientarConversa`) |
 | Movimento natural em cima dos sprites (cabeça quica ao andar, tronco balança, rabo abana; NPC respira e gingado) | `sistemas/movimento.js` + `corpo` em `dados/personagens.json` (onde ficam cabeça, tronco e rabo de cada um). Correr e pulo de quem tem folha de pulo não são mexidos |
 | Emoção na cara e boca mexendo na fala | `sistemas/rostos.js` + `dados/rostos.json` (gerado) |
@@ -54,7 +55,7 @@ node testes/testar.js
 
 Precisa de Python 3 com Pillow e de Node. Nenhuma biblioteca a mais. O teste tem que terminar com `TUDO OK`.
 
-Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
+Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_cena4.js` (Parte 4: falas exatas, batidas, aviso de amizade, jornal e zoom), `testar_armas.js` (as 7 armas), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
 
 Se mudar só a organização do código (sem querer mudar o jogo), compare com a versão anterior:
 
@@ -106,7 +107,7 @@ Em `dados/fase_teste.json`, em `npcs`: id, nome, coluna, `conversa` (id em `dial
 
 ### Uma arma
 
-Hoje tem uma arma só. Pra ajustar, mude os números em `dados/arma.json`. Uma segunda arma vai precisar de um pouco de código em `sistemas/arma.js` (trocar de arma), e aí cada arma vira um arquivo em `dados/`.
+Hoje são 7 armas (escopeta, pistola, fuzil, taco, pé de cabra, frigideira e faca), todas em `dados/armas.json`: quem entra na ordem de troca (`ordem`), as de fogo (cartuchos, pente, alcance, dano perto e longe, ruído que atrai zumbi, recuo) e as de corpo (alcance, dano, golpe, empurrão, atordoar, durabilidade; quebram). Pra criar uma nova basta uma entrada nova no JSON (e uma arma no chão em `dados/fase_teste.json`). Troca: Q (ou os números 1-9, ou o botão no celular). O som das armas novas é sintetizado e provisório; pistola e fuzil usam gravação CC0.
 
 ### Uma cena
 

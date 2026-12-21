@@ -92,7 +92,8 @@ function acaoExtra(p) {
     cena.esperando = { tipo: 'tempo', seg: p.seg || 0.4 }; return true;
   }
   if (a === 'cafe') { proximoPasso(); return true; }   // o cafe ja fica pingando no apartamento da cena (cafe: true)
-  return typeof acaoCena3 === 'function' ? acaoCena3(p) : false;   // tv, caneca (sistemas/cena3.js)
+  if (typeof acaoCena3 === 'function' && acaoCena3(p)) return true;   // tv, caneca (sistemas/cena3.js)
+  return typeof acaoCena4 === 'function' ? acaoCena4(p) : false;       // bater, relacao, zoomTV (sistemas/cena4.js)
 }
 
 // ---------- o que acontece a cada passo de tempo ----------
@@ -114,6 +115,7 @@ function passoExtra(dt) {
   }
   sireneAtualizar(C);
   if (typeof passoCena3 === 'function') passoCena3(dt);   // TV e caneca (sistemas/cena3.js)
+  if (typeof passoCena4 === 'function') passoCena4(dt);   // batidas, aviso de amizade e zoom da TV (sistemas/cena4.js)
 }
 function passoZoom(dt, C) {
   const Z = C.zoom;
@@ -204,6 +206,7 @@ function passoAbraco(dt, C) {
 }
 function aoSairDaCena() {
   sirenePara();
+  if (typeof aoSairDaCena4 === 'function') aoSairDaCena4();   // esconde o aviso de amizade (sistemas/cena4.js)
   document.body.classList.remove('cenaJogavel');
 }
 
@@ -698,5 +701,6 @@ function estadoCenaExtra(est) {
   }
   if (cena.def.cenario === 'mercado') est.mercado = { geladeira: C.gel > 0.5 ? 'aberta' : C.gel > 0 ? 'abrindo/fechando' : 'fechada', latasTiradas: C.latasTiradas };
   if (typeof estadoCena3 === 'function') estadoCena3(est);
+  if (typeof estadoCena4 === 'function') estadoCena4(est);
   if (C.zoom.z > 1.001) est.zoom = { fator: +C.zoom.z.toFixed(2), em: { x: C.zoom.x, y: C.zoom.y } };
 }

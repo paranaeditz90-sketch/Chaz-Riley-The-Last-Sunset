@@ -1,0 +1,132 @@
+{
+  "_como_funciona": [
+    "Cena 4 (Parte 4 do roteiro do LM, de 21/12, palavra por palavra): duas cenas curtas (corredor da Frankie e o AP dos meninos) ligadas por corte. Mesma estrutura da cena2.json; o construir.py junta tudo.",
+    "Acoes novas: bater {quem, vezes} (batidas na porta, um 'toc' e um pulinho em cada); relacao {entre: [a, b], rotulo, delta, seg} (aviso de relacao estilo Detroit: Become Human: as duas carinhas, 'Rilley & Frankie', 'Amizade ▲' e a barrinha; a conta de amizade fica guardada); zoomTV {estado: entrar | sair, seg} (a camera aproxima ate a tela da TV encher a area de cima da caixa de fala); tv {estado: jornal} (corta o programa e entra o plantao; mudo + instante: a TV ja nasce ligada sem tocar a abertura de novo).",
+    "Falante com via: 'tv' mostra um iconezinho de TV no retrato e '· na TV' no nome. O retrato do falante 'todos' usa 4 cabecas em grade 2x2 (esc: 0.5).",
+    "_encenacao: o que o passo acrescenta de encenacao (precisa do OK do LM). Nao e fala nem rubrica do roteiro.",
+    "A REPORTER nao tem sprite: na tela da TV ela e uma SILHUETA placeholder (sem rosto) e no retrato da caixa e a letra R. O LM precisa decidir quem/como ela e (um dos NPCs ja aprovados, um sprite novo do Gemini...).",
+    "A fala longa da reporter esta dividida em 4 caixas nas quebras de frase (o texto, somado, e exatamente o do LM): cabe melhor na tela do celular."
+  ],
+  "falantes": {
+    "frankie_rilley": {
+      "nome": "Frankie e Rilley", "cor": "#8a3a3a", "voz": ["voz_frankie", "voz_rilley"],
+      "retrato": {"duo": [{"id": "frankie", "sprite": "frankieParado", "dx": -12}, {"id": "rilley", "sprite": "rilleyParado", "dx": 11}]},
+      "_sobre": "fala em dupla: as duas cabecas no retrato (Frankie atras, a esquerda; Rilley na frente, a direita)"
+    },
+    "todos": {
+      "nome": "Chaz, Frankie, LM e Rilley", "cor": "#5a4a4e",
+      "retrato": {"duo": [
+        {"id": "chaz", "sprite": "chazParado", "dx": 0, "dy": 0, "esc": 0.5},
+        {"id": "frankie", "sprite": "frankieParado", "dx": 24, "dy": 0, "esc": 0.5},
+        {"id": "lm", "sprite": "lmParado", "dx": 0, "dy": 20, "esc": 0.5},
+        {"id": "rilley", "sprite": "rilleyParado", "dx": 24, "dy": 20, "esc": 0.5}
+      ]},
+      "_sobre": "os quatro falam juntos (o '...' do roteiro): quatro cabecas em grade 2x2; sem voz (e silencio)"
+    },
+    "reporter": {
+      "nome": "Repórter", "cor": "#7a2230", "retrato": {"letra": "R"},
+      "_provisorio": "sem sprite: letra R no retrato e silhueta na tela da TV. Falas sempre com via: tv"
+    }
+  },
+  "sons": {
+    "tv_corta": {"onda": "square", "volume": 0.04, "notas": [[1000, 0.11], [0, 0.04], [1000, 0.11], [0, 0.04], [760, 0.3]], "_nota": "alerta generico NOSSO (dois bipes e um tom mais grave); nao imita o sinal de emergencia de verdade"},
+    "batida_porta": {"onda": "triangle", "volume": 0.16, "notas": [[210, 0.03], [120, 0.05], [80, 0.04]], "_nota": "PROVISORIO: 'toc' sintetico"},
+    "relacao_sobe": {"onda": "triangle", "volume": 0.05, "notas": [[660, 0.07], [880, 0.07], [1320, 0.2]], "_nota": "PROVISORIO: tres notinhas subindo, no estilo do aviso de relacao"}
+  },
+  "cenas": {
+    "corredor4": {
+      "titulo": "Parte 9: a porta da Frankie",
+      "somAmbiente": [{"som": "amb_apartamento", "vol": 0.5}, {"som": "amb_rua_transito", "vol": 0.08}],
+      "cenario": "corredor",
+      "conversaAoFalar": true,
+      "portas": {"frankie": 1},
+      "corredor": {
+        "_notas": "corredor comprido do predio (a camera acompanha). Da esquerda pra direita: elevador, porta dos meninos (fechada), porta da Frankie, vizinhos e a saida de emergencia. Nao tem parede nas pontas visiveis: o corredor continua ate o elevador.",
+        "largura": 800, "altura": 88, "portaGaroto": 335, "portaFrankie": 445, "elevador": 225
+      },
+      "atores": {
+        "rilley": {"x": 405, "olha": 1},
+        "frankie": {"x": 445, "olha": -1, "oculto": true}
+      },
+      "passos": [
+        {"acao": "esperar", "seg": 1.2, "rubrica": "Cena corta, rilley batendo na porta de Frankie.", "_encenacao": "a Rilley ja esta na porta da Frankie (a Parte 3 terminou com ela saindo do AP dos meninos); a luz do corredor e de sensor, acesa"},
+        {"acao": "bater", "quem": "rilley", "vezes": 3, "_encenacao": "tres batidas (som provisorio)"},
+        {"fala": "rilley", "texto": "Frankie? Tá viva? Os meninos já tão lá na festa do pijama..."},
+        {"acao": "porta", "qual": "frankie", "estado": "abrir", "seg": 0.7, "esperar": false},
+        {"acao": "esperar", "seg": 0.45},
+        {"acao": "mostrar", "quem": "frankie", "_encenacao": "a Frankie aparece na porta aberta, olhando pra Rilley"},
+        {"fala": "frankie", "emocao": "surpreso", "texto": "*abrindo a porta* Ué? Não era amanhã?!"},
+        {"fala": "rilley", "texto": "Não... E quem falou que era amanhã?"},
+        {"fala": "frankie", "emocao": "neutro", "texto": "o Chaz..."},
+        {"fala": "frankie_rilley", "emocoes": {"frankie": "bravo", "rilley": "bravo"}, "texto": "Filha da puta."},
+        {"fala": "rilley", "emocao": "neutro", "emocoes": {"frankie": "neutro"}, "texto": "Enfim, bora?"},
+        {"fala": "frankie", "emocao": "feliz", "texto": "Já nasci pronta!"},
+        {"acao": "porta", "qual": "frankie", "estado": "fechar", "seg": 0.5, "esperar": false, "_encenacao": "a Frankie fecha a porta atras de si e as duas vao pro AP dos meninos (a porta da esquerda)"},
+        {"acao": "relacao", "entre": ["rilley", "frankie"], "rotulo": "Amizade", "delta": 1, "seg": 3.0, "rubrica": "Ponto de amizade sobe entre rilley e Frankie, estilo Detroit Become Human"},
+        {"acao": "corte", "para": "apartamento4"}
+      ],
+      "luz": {"ambiente": "#3e3858", "acesa": "#c8bca0", "lampada": "#fff0cf", "fachada": "#8c86b0"}
+    },
+    "apartamento4": {
+      "titulo": "Parte 10: o AP e o jornal",
+      "somAmbiente": [{"som": "amb_apartamento", "vol": 1}, {"som": "amb_rua_transito", "vol": 0.12}],
+      "cenario": "apartamento",
+      "conversaAoFalar": true,
+      "portaInicial": 1,
+      "cafe": true,
+      "mochilaInicial": {"onde": "chao", "x": 240, "de": "lm"},
+      "apartamento": {
+        "_notas": "o mesmo apartamento da Cena 1, 2 e 3. Os atores ficam fora da tela da TV (x 84 a 108) pro zoom do jornal pegar a TV limpa.",
+        "largura": 250, "altura": 88, "porta": 30, "interruptor": 46, "sofa": 156,
+        "tv": {"x": 96}
+      },
+      "atores": {
+        "rilley": {"x": 30, "olha": 1, "oculto": true},
+        "frankie": {"x": 22, "olha": 1, "oculto": true},
+        "chaz": {"x": 124, "olha": -1},
+        "lm": {"x": 150, "olha": -1, "sentado": true}
+      },
+      "passos": [
+        {"acao": "tv", "estado": "abertura", "mudo": true, "instante": true, "_encenacao": "o Chaves ainda esta passando (placeholder, sem audio original)"},
+        {"acao": "esperar", "seg": 1.2, "rubrica": "Cena corta, rilley e Frankie entrando no AP de LM e Chaz"},
+        {"acao": "porta", "estado": "abrir", "seg": 0.5},
+        {"acao": "mostrar", "quem": "rilley"},
+        {"acao": "mostrar", "quem": "frankie"},
+        {"acao": "andar", "quem": "rilley", "ate": 62, "esperar": false},
+        {"acao": "andar", "quem": "frankie", "ate": 36},
+        {"acao": "porta", "estado": "fechar", "seg": 0.5, "esperar": false},
+        {"fala": "frankie_rilley", "efeito": "grito", "pulam": ["frankie", "rilley"], "emocoes": {"frankie": "bravo", "rilley": "bravo", "chaz": "assustado", "lm": "feliz"}, "texto": "CHAZ!"},
+        {"fala": "lm", "emocao": "feliz", "texto": "Se fudeu Chaz *rindo*"},
+        {"fala": "chaz", "efeito": "grito", "emocao": "assustado", "texto": "EU NAO FIZ NADA!"},
+        {"fala": "frankie", "efeito": "grito", "emocao": "bravo", "texto": "OQUE TU NAO FEZ, TU FALOU QUE ERA AMANHÃ"},
+        {"fala": "chaz", "efeito": "grito", "emocao": "assustado", "texto": "EU SOU UMA VITIMA! A CULPA É DO LM!"},
+        {"fala": "lm", "efeito": "grito", "emocao": "surpreso", "texto": "O QUE? O QUE EU FIZ?!!"},
+        {"fala": "chaz", "emocao": "neutro", "texto": "..."},
+        {"fala": "chaz", "texto": "pior que é, o que exatamente ele fez?"},
+        {"fala": "lm", "efeito": "grito", "emocao": "bravo", "texto": "TU QUE FEZ!"},
+        {"fala": "frankie", "emocao": "bravo", "texto": "Tu falou que era amanhã o dia da festa do pijama..."},
+        {"fala": "chaz", "efeito": "grito", "emocao": "surpreso", "emocoes": {"frankie": "neutro", "rilley": "neutro", "lm": "neutro"}, "texto": "AHHH...."},
+        {"fala": "chaz", "emocao": "feliz", "texto": "Tendi."},
+        {"acao": "tv", "estado": "jornal", "seg": 1.0, "rubrica": "A televisão corta o chaves, indo para o jornal.", "_encenacao": "o programa corta seco pro plantao (chuvisco rapido e o jornal)"},
+        {"acao": "zoomTV", "estado": "entrar", "seg": 2.6, "rubrica": "A câmera dando zoom até preencher a tela a cena da tv.", "_encenacao": "a camera vai na direcao da TV ate o jornal encher a area de cima da caixa de fala"},
+        {"fala": "reporter", "via": "tv", "texto": "Interrompemos nossa programação com informações urgentes."},
+        {"fala": "reporter", "via": "tv", "texto": "As autoridades de saúde e a Polícia Militar acabam de decretar estado de emergência na região central após uma onda repentina de agressões extremas."},
+        {"fala": "reporter", "via": "tv", "texto": "Testemunhas relatam que os agressores apresentam comportamento errático, insensibilidade à dor e tentam morder as vítimas."},
+        {"fala": "reporter", "via": "tv", "texto": "O Ministério da Saúde ainda não confirmou se há relação com o surto viral registrado mais cedo nos hospitais, mas orienta que todos permaneçam em casa, tranquem portas e janelas e evitem qualquer contato físico com pessoas feridas ou desorientadas."},
+        {"acao": "zoomTV", "estado": "sair", "seg": 1.5, "_encenacao": "a camera volta pro quarto (o jornal continua na TV)"},
+        {"fala": "todos", "emocoes": {"chaz": "assustado", "frankie": "assustado", "lm": "assustado", "rilley": "assustado"}, "texto": "..."},
+        {"fala": "lm", "emocao": "neutro", "texto": "Temporada nova de COVID-19?"},
+        {"fala": "chaz", "emocao": "neutro", "texto": "Sei lá, mas é bom nois ficar trancado hoje."},
+        {"fala": "lm", "texto": "Porra... Aí complica né?"},
+        {"fala": "frankie", "emocao": "triste", "texto": "Odeio ficar em casa sozinha..."},
+        {"fala": "lm", "texto": "Odeio ficar sem café."},
+        {"fala": "rilley", "emocao": "bravo", "texto": "*encarando LM* "},
+        {"fala": "lm", "emocao": "surpreso", "texto": "que foi?"},
+        {"acao": "esperar", "seg": 1.6},
+        {"acao": "fim", "texto": "continua..."}
+      ],
+      "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
+      "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}
+    }
+  }
+}

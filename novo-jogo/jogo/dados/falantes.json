@@ -22,7 +22,7 @@
     "retrato": {
       "sprite": "frankieParado"
     },
-    "_sobre": "ainda sem falas; cor ruiva das orelhas"
+    "voz": "voz_frankie", "_sobre": "cachorra cavalier de orelhas ruivas; voz provisoria (latido animado mais agudo)"
   },
   "lm": {
     "nome": "LM",

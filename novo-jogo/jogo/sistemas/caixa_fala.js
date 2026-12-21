@@ -16,6 +16,7 @@ function medirFala() {
   const dpr = window.devicePixelRatio || 1;
   padFala = Math.ceil(((window.innerHeight - r.top) || 0) * dpr / escala) + 4;
 }
+let retratoTmp = null, retratoTmpCtx = null;
 function desenharRetrato(id, via) {
   const f = FALANTES[id] || FALANTES.narrador;
   rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.imageSmoothingEnabled = false;
@@ -24,13 +25,27 @@ function desenharRetrato(id, via) {
   // sprite: a cabeca do parado; duo: duas cabecas lado a lado (a de tras primeiro), cada uma com a propria emocao e boca
   const partes = r.duo || (r.sprite ? [{ id, sprite: r.sprite, dx: 0 }] : null);
   if (partes && partes.every(p => imgs[p.sprite])) {
-    for (const p of partes) { rctx.drawImage(imgs[p.sprite], 2, 0, 48, 40, p.dx, 0, 48, 40); desenharRostoRetrato(rctx, p.id, 2, 0, 48, 40, p.dx); }   // retrato provisorio: cabeca do sprite, com a emocao e a boca
+    for (const p of partes) {
+      if (p.esc) {   // cabeca menor (esc = 0.5: quatro cabecas numa grade 2x2, em dx/dy)
+        if (!retratoTmp) { retratoTmp = novoCanvas(48, 40); retratoTmpCtx = retratoTmp.getContext('2d'); }
+        retratoTmpCtx.setTransform(1, 0, 0, 1, 0, 0); retratoTmpCtx.imageSmoothingEnabled = false; retratoTmpCtx.clearRect(0, 0, 48, 40);
+        retratoTmpCtx.drawImage(imgs[p.sprite], 2, 0, 48, 40, 0, 0, 48, 40); desenharRostoRetrato(retratoTmpCtx, p.id, 2, 0, 48, 40, 0);
+        rctx.drawImage(retratoTmp, 0, 0, 48, 40, p.dx || 0, p.dy || 0, 48 * p.esc, 40 * p.esc);
+      } else { rctx.drawImage(imgs[p.sprite], 2, 0, 48, 40, p.dx, 0, 48, 40); desenharRostoRetrato(rctx, p.id, 2, 0, 48, 40, p.dx); }   // retrato provisorio: cabeca do sprite, com a emocao e a boca
+    }
   }
   else {
     const letra = r.letra || '';
     rctx.fillStyle = f.cor; rctx.fillRect(4, 4, 40, 32);       // retrato provisorio: letra do personagem
     rctx.fillStyle = '#f3ead8'; rctx.font = '700 ' + (letra.length > 1 ? 15 : 20) + 'px system-ui,sans-serif';
-    rctx.textAlign = 'center'; rctx.textBaseline = 'middle'; rctx.fillText(letra || '...', via === 'telefone' ? 20 : 24, 21);
+    rctx.textAlign = 'center'; rctx.textBaseline = 'middle'; rctx.fillText(letra || '...', via === 'telefone' || via === 'tv' ? 20 : 24, 21);
+  }
+  if (via === 'tv') {   // icone de TV no canto: a voz vem da televisao
+    rctx.fillStyle = '#14100e'; rctx.fillRect(28, 20, 18, 16);
+    rctx.fillStyle = '#2c3038'; rctx.fillRect(29, 21, 16, 12);
+    rctx.fillStyle = '#9fd6ff'; rctx.fillRect(30, 22, 14, 10);
+    rctx.fillStyle = '#c0202a'; rctx.fillRect(30, 29, 14, 3);
+    rctx.fillStyle = '#6c727c'; rctx.fillRect(35, 34, 4, 1);
   }
   if (via === 'telefone') {   // icone de celular no canto: a voz vem do telefone
     rctx.fillStyle = '#14100e'; rctx.fillRect(33, 17, 12, 21);
@@ -41,7 +56,7 @@ function desenharRetrato(id, via) {
 }
 function uiFalaNo() {
   const f = FALANTES[dialogo.falante] || FALANTES.narrador;
-  falaNome.textContent = (f.nome || '') + (dialogo.via === 'telefone' && f.nome ? ' · no telefone' : '');
+  falaNome.textContent = (f.nome || '') + (dialogo.via === 'telefone' && f.nome ? ' · no telefone' : dialogo.via === 'tv' && f.nome ? ' · na TV' : '');
   falaNome.style.display = f.nome ? '' : 'none';
   falaNome.style.background = f.cor;
   if (falaEl.style.setProperty) falaEl.style.setProperty('--cor', f.cor);   // a moldura do retrato e a etiqueta usam a cor de quem fala (os testes usam um DOM de mentira sem setProperty)

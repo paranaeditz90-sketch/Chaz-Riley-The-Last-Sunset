@@ -1097,7 +1097,9 @@ function desenharCena() {
   else if (c === 'apartamento') desenharApartamento();
   else if (c === 'rua') desenharRua();
   else if (c === 'mercado') desenharMercado();
+  else if (c === 'corredor') desenharCorredor();   // sistemas/cena4.js
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
+  if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)
   transicaoPixel(cena.fade);
 }

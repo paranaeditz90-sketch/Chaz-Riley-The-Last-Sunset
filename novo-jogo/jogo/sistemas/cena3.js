@@ -23,12 +23,13 @@ const btCena3 = document.getElementById('btCena3');
 if (btCena3) btCena3.addEventListener('click', ev => { ev.preventDefault(); comecarCena('apartamento3'); });
 
 // ---------- acoes do roteiro ----------
-// tv {estado: ligar | abertura | desligar, seg}   ·   caneca {quem, estado: pegar | largar}
+// tv {estado: ligar | abertura | jornal | desligar, seg, mudo, instante}   ·   caneca {quem, estado: pegar | largar}
 function acaoCena3(p) {
   const a = p.acao, at = p.quem && cena.atores[p.quem];
   if (a === 'tv') {
     if (p.estado === 'ligar') { tvMudar('ligando'); som('tv_liga'); }
-    else if (p.estado === 'abertura') { tvMudar('abertura'); som('tv_abertura'); }
+    else if (p.estado === 'abertura') { tvMudar('abertura'); if (!p.mudo) som('tv_abertura'); if (p.instante) tvEstado().v = 1; }   // mudo: o seriado ja estava passando; instante: ja nasce ligada
+    else if (p.estado === 'jornal') { tvMudar('jornal'); som('tv_corta'); }   // corta o programa e entra o plantao
     else if (p.estado === 'desligar') { tvMudar('desligada'); som('tv_desliga'); }
     if (p.seg) { cena.esperando = { tipo: 'tempo', seg: p.seg }; return true; }
     proximoPasso(); return true;
@@ -69,10 +70,13 @@ function desenharTV(ox, chaoY, cfg) {
   const sx = x0 + 3, sy = ty + 2, sw = 24, sh = 15;
   px(ctx, sx, sy, sw, sh, '#12141a');
   const t = T.t, tt = cena.t;
+  cena.tvRect = { x: sx, y: sy, w: sw, h: sh };   // onde fica a tela (o zoom da cena 4 usa)
   if (T.modo === 'desligada') {
     px(ctx, sx + 2, sy + 2, 6, 1, '#1c2028'); px(ctx, sx + 2, sy + 3, 3, 1, '#1c2028');   // reflexo do vidro
     if (T.v > 0.02) { ctx.globalAlpha = T.v; px(ctx, sx, sy, sw, sh, '#cfd6e6'); ctx.globalAlpha = 1; }   // apagando: ultimo clarao
-  } else if (T.modo === 'ligando') {   // chuvisco
+  } else if (T.modo === 'jornal' && t >= 0.3) {   // plantao (sistemas/cena4.js)
+    ctx.drawImage(jornalNaTV(tt), 0, 0, 48, 30, sx, sy, sw, sh);
+  } else if (T.modo === 'ligando' || T.modo === 'jornal') {   // chuvisco (e o corte seco entre o programa e o plantao)
     const q = Math.floor(tt * 28);
     for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x += 2) { const n = hash(x + q * 7, y, 91); px(ctx, sx + x, sy + y, 2, 1, n < 0.4 ? '#e8ecf4' : n < 0.7 ? '#8a90a0' : '#3a3e4a'); }
   } else if (T.modo === 'canal') {   // um canal qualquer: degrade azul e uma faixa clara rolando
@@ -92,7 +96,7 @@ function desenharTV(ox, chaoY, cfg) {
   const v = T.v;
   if (v > 0.02) {
     const pisca = 0.9 + 0.1 * Math.sin(tt * 23) + (T.modo === 'ligando' ? 0.15 * hash(Math.floor(tt * 30), 1, 92) : 0);
-    const cor = T.modo === 'abertura' ? '#ffeab0' : T.modo === 'ligando' ? '#dfe6f4' : '#9cc4ff';
+    const cor = T.modo === 'abertura' ? '#ffeab0' : T.modo === 'ligando' ? '#dfe6f4' : T.modo === 'jornal' ? '#b8d0ff' : '#9cc4ff';
     luzPintar(sx, sy, sw, sh, '#ffffff');
     luzPonto(sx + sw / 2, sy + sh / 2, (58 + 22 * v) * pisca, misturar(LUZ.ambiente, cor, 0.8 * Math.min(1, v)), 5, 0.8);
     brilhoPonto(sx + sw / 2, sy + sh / 2, 16, cor, 0.26 * v * pisca, 3);
@@ -114,6 +118,6 @@ function desenharCaneca(dx, dy, f, a) {
 
 // ---------- o que a IA (e os testes) enxergam ----------
 function estadoCena3(est) {
-  if (cena.tv) est.tv = { estado: cena.tv.modo === 'desligada' ? 'desligada' : cena.tv.modo === 'ligando' ? 'ligando (chuvisco)' : cena.tv.modo === 'canal' ? 'ligada num canal qualquer' : 'abertura do seriado (placeholder, sem audio original)', brilho: +cena.tv.v.toFixed(2) };
+  if (cena.tv) est.tv = { estado: cena.tv.modo === 'desligada' ? 'desligada' : cena.tv.modo === 'ligando' ? 'ligando (chuvisco)' : cena.tv.modo === 'canal' ? 'ligada num canal qualquer' : cena.tv.modo === 'jornal' ? 'jornal (plantao: estado de emergencia; reporter e silhueta placeholder)' : 'abertura do seriado (placeholder, sem audio original)', brilho: +cena.tv.v.toFixed(2) };
   for (const k in cena.atores) if (cena.atores[k].caneca && est.atores[k]) est.atores[k].naMao = 'caneca de cafe';
 }

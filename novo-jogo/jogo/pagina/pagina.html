@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b1310">
 <title>Fase de teste: Chaz e Rilley (motor)</title>
-<meta name="claude:search" content="Jogo de plataforma 2D em pixel art, estilo RPG chibi com bichos antropomórficos. Abre com a história em cenas animadas, com som ambiente e um latido ou miado a cada fala: elevador, ônibus ao pôr do sol, apartamento, rua no frio às 18h com ambulância, mercado, frente do prédio e o apartamento de novo (com TV e café), com falas em caixas com retrato e trechos em que o jogador anda e corre. Depois vem a fase de teste: andar, correr, pular, conversar, atirar com a escopeta e enfrentar zumbis. Botões para celular, botão de som e painel de estado em JSON.">
+<meta name="claude:search" content="Jogo de plataforma 2D em pixel art, estilo RPG chibi com bichos antropomórficos. Abre com a história em cenas animadas, com som ambiente e um latido ou miado a cada fala: elevador, ônibus ao pôr do sol, apartamento, rua no frio às 18h com ambulância, mercado, frente do prédio, apartamento com TV e café, corredor com a Frankie e um jornal de emergência na TV, com falas em caixas com retrato e trechos em que o jogador anda e corre. Depois vem a fase de teste: andar, correr, pular, conversar, trocar entre 7 armas e enfrentar zumbis. Botões para celular, botão de som e painel de estado em JSON.">
 <style>
 /*ESTILO*/
 </style>
@@ -23,6 +23,7 @@
   <button class="bt" id="btCena">Ver cena</button>
   <button class="bt" id="btCena2">Cena 2</button>
   <button class="bt" id="btCena3">Cena 3</button>
+  <button class="bt" id="btCena4">Cena 4</button>
   <button class="bt" id="btEstado">Estado</button>
   <button class="bt" id="btSom">Som: tudo</button>
   <button class="bt" id="btCheia">Tela cheia</button>
@@ -36,6 +37,12 @@
     <div id="atirar" class="redondo"><div><span id="rotuloAtirar">Atirar</span><small id="municao">6/6</small></div></div>
     <div id="pulo" class="redondo">Pular</div>
   </div>
+</div>
+<div id="relacao" aria-live="polite">
+  <canvas id="relRetA" width="24" height="20"></canvas>
+  <span class="rel-elo">&#9829;</span>
+  <canvas id="relRetB" width="24" height="20"></canvas>
+  <div class="rel-texto"><b id="relNomes">Rilley &amp; Frankie</b><span id="relRotulo">Amizade</span><div id="relPips"></div></div>
 </div>
 <div id="fala">
   <div id="retratoCx"><canvas id="retrato" width="48" height="40"></canvas></div>

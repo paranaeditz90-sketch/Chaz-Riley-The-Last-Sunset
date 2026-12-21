@@ -417,6 +417,13 @@
    "taxa": 0.95,
    "variacao": 0.06
   },
+  "voz_frankie": {
+   "arquivos": ["voz_cachorro/chaz_latido_1_colinpoh.mp3", "voz_cachorro/chaz_latido_2_colinpoh.mp3", "voz_cachorro/chaz_latido_3_colinpoh.mp3"],
+   "volume": 0.45,
+   "canal": "voz",
+   "taxa": 1.45,
+   "variacao": 0.08
+  },
   "voz_rilley": {
    "arquivos": [
     "voz_gato/rilley_miau_1.mp3",

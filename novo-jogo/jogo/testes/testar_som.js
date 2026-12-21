@@ -29,10 +29,11 @@ setTimeout(()=>{
  const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
 
  // ---- dados: voz de quem fala ----
- ok(['voz_chaz','voz_lm','voz_rilley'].every(k=>S[k]&&S[k].arquivos.length>=3&&S[k].canal==='voz'&&S[k].variacao>0),'Chaz, LM e Rilley tem 3+ sons de voz, no canal voz, com variacao de tom');
- ok(J.FALANTES.chaz.voz==='voz_chaz'&&J.FALANTES.lm.voz==='voz_lm'&&J.FALANTES.rilley.voz==='voz_rilley','cada protagonista tem a sua voz (Chaz e LM latem, Rilley mia)');
+ ok(['voz_chaz','voz_lm','voz_rilley','voz_frankie'].every(k=>S[k]&&S[k].arquivos.length>=3&&S[k].canal==='voz'&&S[k].variacao>0),'Chaz, LM, Rilley e Frankie tem 3+ sons de voz, no canal voz, com variacao de tom');
+ ok(J.FALANTES.chaz.voz==='voz_chaz'&&J.FALANTES.lm.voz==='voz_lm'&&J.FALANTES.rilley.voz==='voz_rilley'&&J.FALANTES.frankie.voz==='voz_frankie','cada protagonista tem a sua voz (Chaz, LM e Frankie latem, Rilley mia)');
+ ok(Array.isArray(J.FALANTES.frankie_rilley.voz)&&J.FALANTES.frankie_rilley.voz.join()==='voz_frankie,voz_rilley','a fala em dupla (Frankie e Rilley) toca latido e miado');
  ok(Array.isArray(J.FALANTES.rilley_chaz.voz)&&J.FALANTES.rilley_chaz.voz.join()==='voz_rilley,voz_chaz','a fala em dupla (Rilley e Chaz) toca miado e latido');
- ok(Object.keys(J.FALANTES).filter(k=>J.FALANTES[k].voz).sort().join()==='chaz,lm,rilley,rilley_chaz','so os bichos protagonistas tem voz (humanos e NPCs ficam sem)');
+ ok(Object.keys(J.FALANTES).filter(k=>J.FALANTES[k].voz).sort().join()==='chaz,frankie,frankie_rilley,lm,rilley,rilley_chaz','so os bichos protagonistas tem voz (humanos e NPCs ficam sem)');
  ok(Object.keys(J.FALANTES).every(k=>!J.FALANTES[k].voz||[].concat(J.FALANTES[k].voz).every(v=>S[v]&&S[v].arquivos.length)),'toda voz aponta pra um evento com arquivo');
 
  // ---- dados: loops e ambiente ----
@@ -43,16 +44,16 @@ setTimeout(()=>{
  ok(['onibus_chega','onibus_freio','onibus_parte','elevador_chega'].every(k=>S[k].arquivos.length&&!S[k].sintese),'onibus e elevador usam gravacao (nao a sintese)');
  ok(['pneu_cantando','buzina_distante','latido_distante'].every(k=>S[k]&&S[k].arquivos.length&&!S[k].loop),'pneu cantando, buzina e latido ao longe existem');
  const IDS=Object.keys(CE).filter(id=>CE[id].passos);
- ok(IDS.length===8&&IDS.every(id=>Array.isArray(CE[id].somAmbiente)&&CE[id].somAmbiente.length),'as 8 cenas tem ambiente ('+IDS.join(', ')+')');
+ ok(IDS.length===10&&IDS.every(id=>Array.isArray(CE[id].somAmbiente)&&CE[id].somAmbiente.length),'as 10 cenas tem ambiente ('+IDS.join(', ')+')');
  ok(IDS.every(id=>CE[id].somAmbiente.every(a=>a.som?(S[a.som]&&S[a.som].loop):(S[a.pontual]&&!S[a.pontual].loop&&a.cada&&a.cada[0]<a.cada[1]))),'cada item de ambiente aponta pra um loop ou pra um som pontual com intervalo');
  ok(CE.rua.somAmbiente.some(a=>a.pontual==='pneu_cantando')&&CE.rua.somAmbiente.some(a=>a.pontual==='buzina_distante'),'rua tem pneu cantando e buzina ao longe');
  ok(J.DADOS.fase.somAmbiente&&J.DADOS.fase.somAmbiente.length,'a fase de teste tem ambiente (vento e latido ao longe)');
  ok(J.estadoSom().ambiente.join()===J.DADOS.fase.somAmbiente.map(a=>a.som||'~'+a.pontual).join()||J.cena.ativa,'sem cena, o ambiente e o da fase');
 
- // ---- o jogo inteiro: Cena 1 e Cena 2 ----
+ // ---- o jogo inteiro: Cenas 1 a 4 ----
  const ambPorCena={}, falasPorCena={};
  J.comecarCena('elevador');
- for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento3');k++){
+ for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento4');k++){
   const cc=J.cena; if(!cc.ativa) break;
   const C=cc.c2; E.dirT=!!(C&&C.jog); E.esqT=false;
   if(!ambPorCena[cc.id]) ambPorCena[cc.id]=J.estadoSom().ambiente.join();
@@ -61,14 +62,14 @@ setTimeout(()=>{
   J.atualizar(dt);
  }
  const vistas=Object.keys(falasPorCena);
- ok(vistas.join()==='elevador,onibus,apartamento,rua,mercado,bloco,apartamento2,apartamento3','a sequencia toda rodou: '+vistas.join(' > '));
+ ok(vistas.join()==='elevador,onibus,apartamento,rua,mercado,bloco,apartamento2,apartamento3,corredor4,apartamento4','a sequencia toda rodou: '+vistas.join(' > '));
  ok(vistas.every(id=>ambPorCena[id]===CE[id].somAmbiente.map(a=>a.som||'~'+a.pontual).join()),'o ambiente de cada cena e o que a cena pede');
  const novas=sonsTocados.filter(s=>s.e==='fala_nova');
  const total=vistas.reduce((n,id)=>n+falasPorCena[id].length,0);
  ok(novas.length===total&&total>40,'toda fala nova manda um som de voz: '+novas.length+' sons pra '+total+' falas');
  ok(vistas.every(id=>falasPorCena[id].every(f=>novas.some(n=>n.d.falante===f.falanteId))),'cada falante que falou foi anunciado ao som');
  const quemLatiu=new Set(novas.map(n=>n.d.falante).filter(f=>J.FALANTES[f]&&J.FALANTES[f].voz));
- ok(['chaz','lm','rilley','rilley_chaz'].every(f=>quemLatiu.has(f)),'Chaz, LM, Rilley e a dupla tiveram voz nas cenas: '+[...quemLatiu].join(', '));
+ ok(['chaz','lm','rilley','rilley_chaz','frankie','frankie_rilley'].every(f=>quemLatiu.has(f)),'Chaz, LM, Rilley, Frankie e as duplas tiveram voz nas cenas: '+[...quemLatiu].join(', '));
  ok(novas.some(n=>n.d.efeito==='grito'),'o grito chega ao som com efeito grito (mais alto e mais agudo)');
  ok(sonsTocados.some(s=>s.e==='sirene'),'a ambulancia chama o evento da sirene');
 

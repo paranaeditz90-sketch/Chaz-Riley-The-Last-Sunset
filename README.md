@@ -12,6 +12,8 @@ python3 construir.py      # gera saida/jogo.html (imagens e sons dentro do arqui
 node testes/testar.js     # tem que terminar com TUDO OK
 node testes/testar_cena2.js   # a Cena 2 inteira (idem)
 node testes/testar_cena3.js   # a Parte 3 (apartamento, TV, Rilley saindo)
+node testes/testar_cena4.js   # a Parte 4 (corredor, Frankie, aviso de amizade, jornal com zoom)
+node testes/testar_armas.js   # as 7 armas (troca, munição, golpe, quebra)
 ```
 
 Precisa de Python 3 com Pillow e de Node. O `jogo/README.md` diz qual arquivo mexer pra cada coisa (falas, física, arma, cenas, sprites, sons).

@@ -47,6 +47,15 @@ Encenação minha (pedir OK): corte entre a Parte 2 e a 3 (a escopeta já está 
 PROVISÓRIO: a abertura do Chaves é só um céu com nuvem e uma bola pulando, e o som é um jingle genérico nosso (sintetizado). O áudio e a imagem originais são protegidos por direito autoral e NÃO entram no jogo.
 Pra conferir com o LM: na Parte 2 o refri custa 10 reais (rubrica do mercado) e o Chaz diz "uns 20 reais" na Parte 3: foi escrito assim; pode ser de propósito (ele mentindo) ou engano.
 
+## História feita: Parte 4 / Cena 4 (no jogo, falta o OK do LM na encenação)
+Roteiro do LM de 21/12, palavra por palavra, em `novo-jogo/jogo/dados/cena4.json` (a Parte 3 corta pra ela; botão Cena 4 na tela de teste). Duas cenas: `corredor4` (Rilley bate na porta da Frankie, ela abre, "Filha da puta." em dupla, "Já nasci pronta!") e `apartamento4` (Rilley e Frankie entram no AP, gritaria, o jornal corta o Chaves, câmera dá zoom até a tela, repórter, "..." dos quatro, "Odeio ficar sem café.", Rilley encarando o LM, "continua...").
+Ponto de amizade estilo Detroit: aviso no canto ("Rilley & Frankie · Amizade ▲", 10 pontinhos) e a conta fica guardada (`estado.cena.relacoes`).
+Encenação minha (pedir OK): corredor comprido com elevador à esquerda (o LM mandou: sem parede, o corredor leva ao elevador); 3 batidas; a Frankie aparece na porta; Rilley e Frankie ficam à esquerda da TV pro zoom pegar a tela limpa; falas em MAIÚSCULAS ganharam o efeito de grito (treme e pulinho); as emoções foram deduzidas do texto (o roteiro não marca); a fala da repórter foi dividida em 4 caixas nas quebras de frase (texto idêntico); o "..." de "Chaz, Frankie, LM e Rilley" aparece com as 4 caras em grade 2x2.
+PROVISÓRIO / pra conferir com o LM: a repórter NÃO tem sprite (silhueta sem rosto no jornal; precisa de um prompt do Gemini se ele quiser uma de verdade); a voz da Frankie é o latido do Chaz em tom mais agudo (CC0), provisória; sons de batida, aviso de amizade e corte da TV são sintetizados; o Chaves continua só placeholder (sem áudio nem imagem originais).
+
+## Armas (21/12/2026)
+7 armas em `novo-jogo/jogo/dados/armas.json` (escopeta, pistola, fuzil, taco, pé de cabra, frigideira, faca): troca com Q ou 1-9, munição por arma, golpe corpo a corpo com arco e empurrão, arma quebra, ruído atrai zumbi. Todo o grupo divide o mesmo armamento. Falta o LM testar e dizer se quer outras armas/balanceamento; sons das armas de corpo são sintetizados (provisórios).
+
 ## Movimento dos sprites e conversa (21/12/2026)
 - `sistemas/movimento.js`: só no ANDAR (o LM disse que correr e pulo já estão bons): cabeça quica a cada passada, tronco balança, rabo abana no ritmo; NPCs de um quadro só respiram e gingam ao deslizar. Fatia cabeça / tronco / pés / rabo do mesmo quadro, sem desenhar sprite novo.
 - Bug da conversa: nas cenas com `conversaAoFalar` quem fala vira pra quem ouve e o ouvinte vira pra quem fala (`para` escolhe com quem, `para: false` desliga).
