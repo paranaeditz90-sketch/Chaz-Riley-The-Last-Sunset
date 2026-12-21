@@ -231,3 +231,7 @@ Voz da Frankie (`voz_frankie`): não tem gravação própria. Reaproveita os mes
 Páginas: opengameart.org/content/female-scream-1 e opengameart.org/content/various-sound-effects-0, conferidas em 21/12/2026 (nenhuma cláusula sobre IA). Escolhidos por medida (volume e tom ao longo do tempo), NÃO por ouvido: o LM precisa ouvir.
 Os tiros da rua, do fundo e do corredor são os mesmos arquivos do fuzil e da pistola, tocados com filtro de abafado (`filtro` em `jogo/dados/sons.json`). O gemido dos zumbis passou a usar os três arquivos da pasta `zumbi/`.
 Sintetizados por nós (sem arquivo): alerta_celular, alerta_ok, relacao_desce, zumbi_empurra, vinheta_plantao, jornal_corte. O alerta NÃO imita o sinal oficial da Defesa Civil.
+
+## Vida do cenário (vida/)
+
+Sintetizados por nós com `ferramentas/sintetizar_vida.py` (ruído e senoides, sem gravação de ninguém): pingo, geladeira, agua, descarga, panela, bip, carro, helicoptero, alarme, asa. Sem licença de terceiro, sem crédito. A sirene ao longe é o `sirene_loop` que já existia, abafado. Não foram conferidos de ouvido.

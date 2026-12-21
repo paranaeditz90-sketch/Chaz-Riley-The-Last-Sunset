@@ -1020,6 +1020,7 @@ function desenharApartamento() {
       px(ctx, wx + 14, wy, 2, 24, '#2e2228'); px(ctx, wx - 3, wy + 24, 36, 2, '#7a6470');
       if (acesa) { px(ctx, wx, wy, 6, 24, '#c8506a'); luzPintar(wx, wy, 30, 24, '#ffffff'); luzPonto(wx + 15, wy + 30, 26, '#ffd890', 4, 0.5); }
       if (hash(c, a, 83) < 0.3) { px(ctx, wx + 34, wy + 10, 10, 8, '#8a8a8a'); px(ctx, wx + 35, wy + 11, 8, 1, '#b0b0b0'); }   // ar-condicionado
+      if (typeof vidaFachada === 'function') vidaFachada(wx, wy, c, a, acesa);   // sistemas/vida.js
     }
   }
   luzPintar(ox, oy + teto, L, Hc, amb);
@@ -1095,6 +1096,8 @@ function desenharApartamento() {
     brilhoPonto(lx, oy + teto + 11, 10, '#fff0c0', 0.35 * lt, 3);
     luzFeixe(jx - 2, jy + jh, jw + 4, chaoY - jy - jh, -46, misturar(misturar(amb, LC.acesa || '#c9b8b0', lt), LC.sol || '#ff9e5c', 0.5), 2);
   }
+  cena.vidaOrigem = { ox, chaoY };
+  if (typeof vidaApartamento === 'function') vidaApartamento(ox, chaoY, oy, teto);   // sistemas/vida.js
   luzSemRecorte();
   if (typeof extrasCenario === 'function') extrasCenario('apartamento', ox, oy, chaoY);   // sistemas/cena2.js
   // atores (cortados nas paredes e no chao do comodo). Quem senta no sofa tem o encosto atras (desenhado antes) e as pernas penduradas na frente (sistemas/sentado.js)
@@ -1102,6 +1105,7 @@ function desenharApartamento() {
   if (typeof lutaNoFundo === 'function') lutaNoFundo(ox, chaoY);     // porta quebrada, corpos (sistemas/cena5.js)
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
   if (typeof lutaNaFrente === 'function') lutaNaFrente(ox, chaoY);   // zumbis, sangue e clarao (sistemas/cena5.js)
+  if (typeof vidaApartamentoFrente === 'function') vidaApartamentoFrente(ox, chaoY, oy, teto);
   ctx.restore();
   // corte: teto, chao (madeira) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');

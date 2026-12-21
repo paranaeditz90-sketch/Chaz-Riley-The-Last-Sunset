@@ -508,6 +508,7 @@ function desenharRua() {
   px(ctx, 0, meioFio - 1, vistaL, 1, '#1a1722');
   { const sx = X(esq);   // faixa de pedestres atravessando a rua
     for (let k = 0; k < 6; k++) { const x = sx + 2 + k * 9; if (x < vistaL && x + 5 > 0) px(ctx, x, estrada + 1, 5, meioFio - estrada - 2, '#cfcad8'); } }
+  if (typeof vidaRua === 'function') vidaRua(estrada, meioFio);   // um carro passando (sistemas/vida.js)
   // poste de luz, pontos e coisas da calcada (ficam atras de quem anda)
   const baseCalc = oy + 104;
   for (let k = 0; ; k++) {

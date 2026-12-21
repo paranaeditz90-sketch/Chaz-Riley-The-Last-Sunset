@@ -90,9 +90,9 @@ function apQuarto(ox, chaoY, Hc, noite) {
   brilhoPonto(ox + 456, chaoY - 38, 15, '#6aa8ff', 0.22 + 0.03 * Math.sin(t * 7), 3); luzPonto(ox + 456, chaoY - 36, 40, misturar(LUZ.ambiente, '#8fb8ff', 0.6), 4, 0.9);
   // guarda-roupa com uma porta entreaberta
   r(478, 84, 22, 84, '#5e4430'); r(479, 83, 10, 78, '#7a5a3e'); r(490, 83, 10, 78, '#7a5a3e'); r(487, 46, 1, 5, '#e0c27a'); r(491, 46, 1, 5, '#e0c27a'); r(488, 83, 2, 78, '#2a1e16'); r(488, 40, 2, 9, '#a83a3a'); r(478, 85, 22, 1, '#8a6a48'); r(481, 91, 14, 6, '#a08058'); r(481, 91, 14, 1, '#c0a078');
-  // abajur na cabeceira: sempre aceso
+  // abajur na cabeceira: aceso, a menos que alguem apague (sistemas/vida.js)
   r(369, 34, 4, 2, '#8a6440'); r(370, 39, 2, 5, '#c0a078'); r(368, 45, 6, 6, '#ffd9a0');
-  luzPonto(ox + 372, chaoY - 40, 62, misturar(LUZ.ambiente, '#ffd6a0', 0.75), 4, 1); brilhoPonto(ox + 371, chaoY - 42, 9, '#ffd9a0', 0.35, 3);
+  if (!(cena.vida && cena.vida.abajurApagado)) { luzPonto(ox + 372, chaoY - 40, 62, misturar(LUZ.ambiente, '#ffd6a0', 0.75), 4, 1); brilhoPonto(ox + 371, chaoY - 42, 9, '#ffd9a0', 0.35, 3); }
 }
 // paredes cortadas entre os comodos: a verga em cima da passagem (eles andam por baixo)
 function apParedes(ox, chaoY, Hc) {

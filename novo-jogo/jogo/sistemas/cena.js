@@ -398,6 +398,7 @@ function passoCena(dt) {
   cena.misturaVista = Math.min(1, cena.misturaVista + dt / 0.6);
   for (const k in cena.atores) if (!cena.atores[k].controlado && !cena.atores[k].patrulha) moverAtor(cena.atores[k], dt);   // quem o jogador controla ou patrulha anda no cena2.js
   if (typeof passoExtra === 'function') passoExtra(dt);
+  if (typeof passoVida === 'function') passoVida(dt);
   if (cena.def.cenario === 'elevador') passoElevador(dt);
   // portas (do elevador, do apartamento, da rua): 1 fechada, 0 aberta
   for (const k in cena.portas) {
@@ -502,4 +503,7 @@ const btCena = document.getElementById('btCena');
 if (CENA_INICIO) { btCena.textContent = CENAS.botao || 'Ver cena'; btCena.addEventListener('click', ev => { ev.preventDefault(); comecarCena(CENA_INICIO); }); }
 else btCena.style.display = 'none';
 // tocar em qualquer lugar da tela tambem passa a fala da cena
-tela.addEventListener('pointerdown', ev => { if (cena.ativa && dialogo.ativo && dialogo.cena) { ev.preventDefault(); avancarFala(); } });
+tela.addEventListener('pointerdown', ev => {
+  if (typeof tocarNoCenario === 'function' && tocarNoCenario(ev)) { ev.preventDefault(); return; }   // tocou numa coisa do cenario: ela reage e a fala espera
+  if (cena.ativa && dialogo.ativo && dialogo.cena) { ev.preventDefault(); avancarFala(); }
+});
