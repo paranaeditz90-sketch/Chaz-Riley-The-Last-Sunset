@@ -1,5 +1,7 @@
 {
  "_sobre": "Personagens jogaveis e as folhas de sprite. Cada folha e uma tira horizontal de quadros do mesmo tamanho.",
+ "_notas_voz": "voz do grito de dor: grave (menino) ou aguda (menina). Quem nao estiver aqui grita grave.",
+ "vozDor": {"chaz": "grave", "lm": "grave", "rilley": "grave", "frankie": "aguda"},
  "quadro": {
   "largura": 52,
   "altura": 64

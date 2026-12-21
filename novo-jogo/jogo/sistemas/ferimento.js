@@ -21,7 +21,7 @@ function machucar(e, tipo, dir, opts) {
   if (!d || s.morto > 0) return null;
   const parte = opts.parte || sorteia(d.partes);
   const dano = Math.round(d.dano * (ZD.dano.multParte[parte] || 1));
-  s.vida = Math.max(0, s.vida - dano); s.tSemDano = 0;
+  s.vida = Math.max(opts.naoMata ? 1 : 0, s.vida - dano); s.tSemDano = 0;
   const f = { parte, tipo, t: 0, cura: d.cura, dps: d.sangra[0], ate: d.sangra[1], ox: Math.round(Math.random() * 3 - 1), oy: Math.round(Math.random() * 3 - 1) };
   s.feridas.push(f); if (s.feridas.length > 8) s.feridas.shift();
   const mordida = tipo !== 'arranhao';
@@ -32,9 +32,17 @@ function machucar(e, tipo, dir, opts) {
   jorrarSangue(p.x, p.y, mordida ? 26 : 12, dir || -e.olha, mordida ? 1.4 : 1);
   evento('ferido', { quem: e.id, tipo, parte, dano, vida: s.vida });
   som(mordida ? 'mordida' : 'arranhao', { parte });
+  if (mordida && s.vida > 0) gritar(e);
+  iniciarAcao(e, mordida ? 'mordida' : 'golpe', { dir: dir || -e.olha });
   if (e === pers[atual]) dorGolpe(dir || -e.olha, mordida);
   if (s.vida <= 0) morrerPers(e, mordida ? 'mordido ate morrer' : 'ferimentos');
   return f;
+}
+
+// grito de dor (ou de morte) com a voz de cada um: menina grita mais agudo (dados/personagens.json vozDor)
+function gritar(e, morte) {
+  const voz = (DADOS.personagens.vozDor || {})[e.id] || 'grave';
+  som((morte ? 'grito_morte_' : 'grito_dor_') + voz, { quem: e.id });
 }
 
 // cara de dor com variacao: cada um tem uma tendencia, a situacao puxa pra um lado
@@ -63,17 +71,20 @@ function morrerPers(e, causa) {
   const s = saudeDe(e);
   if (s.morto > 0) return;
   s.morto = ZD.dano.renasceEm; s.causa = causa; s.vida = 0;
-  e.vx = 0;
+  e.vx = 0; e.acao = null;
+  // quem estava agarrando fica em cima do corpo comendo (sistemas/zumbis.js)
+  if (s.agarrado) { for (const z of s.agarrado.zumbis) if (z.estado === 'agarrando') { z.estado = 'comendo'; z.alvo = e.id; z.bote = 0; } s.agarrado = null; }
   jorrarSangue(e.x + e.w / 2, e.y + e.h - 20, 40, 0, 1.6);
   poca(e.x + e.w / 2, e.y + e.h, 22);
   evento('morreu', { quem: e.id, causa });
   som('morreu');
+  if (causa !== 'devorado') gritar(e, true);   // devorado ja gritou quando foi derrubado
 }
 function renascer(e) {
   const j = DADOS.fase.jogaveis.find(q => q.id === e.id) || DADOS.fase.jogaveis[0];
-  e.x = j.col * T + T / 2 - e.w / 2; e.y = j.chao * T - e.h; e.vx = e.vy = 0; e.pisca = 1;
-  delete saude[e.id];
+  e.x = j.col * T + T / 2 - e.w / 2; e.y = j.chao * T - e.h; e.vx = e.vy = 0; e.pisca = 1; e.acao = null;
   soltarAgarrao(e, false);
+  delete saude[e.id];
   mudarEmocao(e.id, 'neutro', 'renasceu');
   evento('renasceu', { quem: e.id });
 }
@@ -81,6 +92,7 @@ function renascer(e) {
 function passoFerimento(dt) {
   const R = ZD.reacao.adrenalina, RG = ZD.dano.regenera;
   for (const e of pers) {
+    passoAcao(e, dt);
     const s = saude[e.id]; if (!s) continue;
     if (s.morto > 0) { s.morto -= dt; if (s.morto <= 0) renascer(e); continue; }
     s.tSemDano += dt;
@@ -95,6 +107,7 @@ function passoFerimento(dt) {
       if (s.gotejo <= 0) { s.gotejo = 0.18 + Math.random() * 0.25; const f = s.feridas[s.feridas.length - 1], p = posFerida(e, f); pingarSangue(p.x, p.y); }
     }
     if (!sangrando && s.tSemDano > RG.depoisDe && s.vida < ZD.dano.vida) s.vida = Math.min(ZD.dano.vida, s.vida + RG.porSegundo * dt);
+    if (s.agarrado && s.agarrado.devorando) s.vida = Math.max(1, s.vida);   // a morte vem no fim da cena de ser derrubado
     if (s.vida <= 0) { morrerPers(e, 'sangrou'); continue; }
     if (s.adrenalina > 0) { s.adrenalina -= dt; if (s.adrenalina <= 0) { s.cansado = R.cansadoDura; evento('adrenalina_acabou', { quem: e.id }); } }
     else if (s.cansado > 0) s.cansado -= dt;

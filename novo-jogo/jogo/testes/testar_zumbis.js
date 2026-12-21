@@ -48,7 +48,7 @@ setTimeout(()=>{
  const limpar=()=>{J.zumbis.length=0; delete J.saude[c.id]; J.dor.pausa=0; solt(); por(c,50); c.olha=1; step(5);};
  limpar();
  // ---- ve e persegue ----
- let z=novo(54,-1); step(30); ok(z.estado==='perseguindo' && z.vx<0,'zumbi ve o Chaz na frente e vai atras');
+ let z=novo(54,-1); step(70); ok(z.estado==='perseguindo' && z.vx<0,'zumbi ve o Chaz na frente e vai atras');
  // ---- agarrao: parado = agarra ----
  let agarrou=false; step(600,()=>{ if(J.saude.chaz&&J.saude.chaz.agarrado) agarrou=true; });
  ok(agarrou,'Chaz parado: zumbi agarra (estilo GnB)');
@@ -59,27 +59,41 @@ setTimeout(()=>{
  const xa=lugar(); E.dirT=true; step(120); E.dirT=false;
  ok(Math.abs(lugar()-xa)<0.5,'agarrado nao anda');
  const cart=J.arma.cartuchos; J.atirar(); ok(J.arma.cartuchos===cart,'agarrado nao atira');
- ok(sa.vida===100,'so agarrar nao tira vida (morde no segundo zumbi ou no terceiro agarrao)');
+ ok(sa.vida===100,'so agarrar nao tira vida (um zumbi sozinho nunca morde)');
  ok(['assustado','bravo'].includes(J.emocaoDe('chaz')),'reacao na cara ao ser agarrado: '+J.emocaoDe('chaz'));
  // solta sozinho, sem botao
  let soltou=false, tonto=false; step(120*6,()=>{ if(!soltou && J.saude.chaz && !J.saude.chaz.agarrado){ soltou=true; tonto=z.atordoado>0 && z.vx*(z.x-c.x)>0; } });
  ok(soltou && evs().some(e=>e.tipo==='soltou_do_agarrao'),'depois de uns segundos o Chaz empurra sozinho (sem barra)');
  ok(tonto,'zumbi e jogado pra tras e fica tonto');
- // ---- terceiro agarrao seguido morde ----
- limpar(); z=novo(52,-1); let mordeu=false;
- step(120*30,()=>{ if(evs().some(e=>e.tipo==='zumbi_mordeu')) mordeu=true; });
- ok(mordeu && z.seguidos.length<3,'terceiro agarrao seguido do mesmo zumbi: mordida');
- sa=J.saude.chaz; ok(sa.infectado && sa.feridas.some(f=>f.tipo==='mordida'),'mordida marca infectado e ferida de mordida ('+sa.feridas.map(f=>f.parte).join(',')+')');
- // ---- segundo zumbi agarrando junto morde ----
- limpar(); const za=novo(52,-1,'a'); step(200);
- const zb=novo(48,1,'b'); let mord2=false; step(400,()=>{ if(evs().some(e=>e.tipo==='zumbi_mordeu'&&/outro/.test(e.porque||''))) mord2=true; });
- ok(mord2,'segundo zumbi agarrando junto: mordida');
- // ---- 4 agarrando: devorado ----
- limpar(); const zs=[novo(52,-1,'d1'),novo(48,1,'d2'),novo(53,-1,'d3'),novo(47,1,'d4')];
- let devorado=false; step(120*4,()=>{ if(J.saude.chaz&&J.saude.chaz.morto>0&&J.saude.chaz.causa==='devorado') devorado=true; });
- ok(devorado,'quatro zumbis agarrando: devorado');
- ok(J.presoPorZumbi(c),'morto nao se mexe');
- J.zumbis.length=0; step(120*4); ok(!J.saude.chaz && evs().some(e=>e.tipo==='renasceu') && Math.abs(c.x+c.w/2-(50*16+8))<20,'renasce no comeco depois de uns segundos');
+ // ---- um zumbi sozinho nunca morde, nem insistindo ----
+ limpar(); z=novo(52,-1); let mordeu=false, agarroes=0, antes=false;
+ step(120*30,()=>{ const g=!!(J.saude.chaz&&J.saude.chaz.agarrado); if(g&&!antes) agarroes++; antes=g; if(J.saude.chaz&&J.saude.chaz.feridas.some(f=>f.tipo==='mordida')) mordeu=true; });
+ ok(agarroes>=3 && !mordeu,'um zumbi sozinho agarra varias vezes ('+agarroes+') e nunca morde');
+ // ---- segundo zumbi: da a volta, pega por tras e morde; o personagem grita ----
+ limpar(); const za=novo(52,-1,'a'); step(200); ok(J.saude.chaz.agarrado,'primeiro zumbi agarrou');
+ const zb=novo(55,-1,'b'); sonsTocados.length=0; let atras=false, viu=false, mord2=null, vidaBote=null;
+ step(120*5,()=>{ const g=J.saude.chaz&&J.saude.chaz.agarrado; if(zb.estado==='contornando') viu=true;
+   if(zb.estado==='agarrando'){ atras=zb.porTras && (zb.x-c.x)*(za.x-c.x)<0; if(zb.bote>0) vidaBote=J.saude.chaz.vida; }
+   if(!mord2) mord2=evs().find(e=>e.tipo==='zumbi_mordeu'&&e.zumbi===zb.id)||null; });
+ ok(viu,'segundo zumbi contorna em vez de atravessar mordendo');
+ ok(atras,'segundo zumbi pega pelo lado oposto ao primeiro (por tras)');
+ ok(vidaBote===100 && mord2 && mord2.porTras,'mordida so depois do bote ('+(mord2&&mord2.parte)+')');
+ ok(sonsTocados.includes('grito_dor_grave'),'Chaz grita de dor (voz grave)');
+ sa=J.saude.chaz; ok(sa.infectado && sa.feridas.some(f=>f.tipo==='mordida') && sa.vida<100,'mordida marca infectado, ferida e tira vida');
+ ok(J.ROSTOS!==undefined && za.porTras===false,'o da frente continua sendo o da frente');
+ const fr=P.find(q=>q.id==='frankie'); sonsTocados.length=0; J.machucar(fr,'mordida',1); ok(sonsTocados.includes('grito_dor_aguda'),'Frankie grita agudo'); delete J.saude.frankie; J.dor.pausa=0;
+ // ---- 3 agarrando: derrubado, mordido no chao e devorado ----
+ limpar(); novo(52,-1,'d1'); novo(48,1,'d2'); novo(53,-1,'d3');
+ let caiu=-1, morreu=-1, gritos=sonsTocados.length=0; step(120*12,i=>{ const s=J.saude.chaz; if(!s) return; if(caiu<0&&s.agarrado&&s.agarrado.devorando) caiu=i; if(morreu<0&&s.morto>0&&s.causa==='devorado') morreu=i; if(morreu>=0 && s.morto<0.5) return; }, true);
+ ok(caiu>=0,'tres zumbis agarrando: derrubado');
+ ok(morreu>caiu+120*2.5,'a morte vem depois da cena no chao ('+((morreu-caiu)/120).toFixed(1)+' s), nao na hora');
+ ok(sonsTocados.includes('grito_morte_grave'),'grito de morte ao ser derrubado');
+ // morrendo longe do comeco: os zumbis ficam comendo ali, nao deslizam atras dele ate o renascimento
+ J.ligarZumbis(false); limpar(); por(c,70); novo(72,-1,'e1'); novo(68,1,'e2'); novo(73,-1,'e3');
+ let comendo=false, renasceu=false; step(120*14,()=>{ if(renasceu) return; if(J.zumbis.some(q=>q.estado==='comendo')) comendo=true; if(comendo&&!J.saude.chaz) renasceu=true; });
+ ok(comendo,'depois da morte os zumbis ficam comendo em cima');
+ step(120*2);
+ ok(renasceu && J.zumbis.every(q=>q.estado!=='agarrando'&&q.estado!=='comendo'&&q.x>60*16),'renasceu: ninguem veio deslizando atras ('+J.zumbis.map(q=>q.estado+'@'+Math.round(q.x/16)).join(' ')+')');
  // ---- arranhao: fugindo ----
  limpar(); z=novo(52,-1); z.estado='preparando'; z.preparo=0.005; c.olha=-1; c.vx=-40; c.x=z.x-c.w-1; E.esqT=true; step(3); E.esqT=false;
  sa=J.saude.chaz; ok(sa && sa.feridas.some(f=>f.tipo==='arranhao') && !sa.agarrado,'indo pra longe: zumbi arranha em vez de agarrar');

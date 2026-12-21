@@ -39,6 +39,7 @@ ARQUIVOS = [
     'sistemas/cena3.js',      # Cena 3: TV do apartamento, caneca de cafe (usa cena2.js)
     'sistemas/cena4.js',      # Cena 4: corredor, aviso de amizade, jornal e zoom na TV (usa cena2.js e cena3.js)
     'sistemas/cena5.js',      # Cena 5: escolhas, alerta no celular, porta arrombada e a luta (usa cena2 a cena4)
+    'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/zumbis.js',
     'sistemas/dor.js',

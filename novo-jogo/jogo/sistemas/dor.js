@@ -84,6 +84,9 @@ function desenharDor() {
     ctx.drawImage(vinhetaDor(W, H, f), 0, 0, W, H);
     ctx.globalAlpha = 1;
   }
+  if (s && s.morto <= 0 && s.agarrado && s.agarrado.devorando) {   // derrubado: a tela vai escurecendo em vermelho
+    ctx.globalAlpha = 0.6 * Math.min(1, s.agarrado.devorando.t / DADOS.zumbis.agarrao.devorarDura); px(ctx, 0, 0, W, H, '#2a0306'); ctx.globalAlpha = 1;
+  }
   if (dor.clarao > 0) { ctx.globalAlpha = Math.min(0.45, dor.clarao * 0.7); px(ctx, 0, 0, W, H, '#c0141c'); ctx.globalAlpha = 1; }
   if (s && s.morto > 0) {
     const k = Math.min(1, (ZD.dano.renasceEm - s.morto) / 1.2);

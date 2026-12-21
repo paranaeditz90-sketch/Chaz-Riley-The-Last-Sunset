@@ -235,3 +235,12 @@ Sintetizados por nós (sem arquivo): alerta_celular, alerta_ok, relacao_desce, z
 ## Vida do cenário (vida/)
 
 Sintetizados por nós com `ferramentas/sintetizar_vida.py` (ruído e senoides, sem gravação de ninguém): pingo, geladeira, agua, descarga, panela, bip, carro, helicoptero, alarme, asa. Sem licença de terceiro, sem crédito. A sirene ao longe é o `sirene_loop` que já existia, abafado. Não foram conferidos de ouvido.
+
+## Gritos de dor dos personagens (dor/)
+
+| Arquivo | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|
+| dor_grave_1..3.mp3, morte_grave_1..2.mp3 | OpenGameArt 'Grunts (Male Death and Pain)' (death pain grunts.wav), thebardofblasphemy | CC0 | não |
+| dor_aguda_1..3.mp3 | OpenGameArt 'Female RPG Voice Starter Pack' (Type 1, damaged1..3), cicifyre | CC0 | não (crédito apreciado) |
+
+Páginas: opengameart.org/content/grunts-male-death-and-pain e opengameart.org/content/female-rpg-voice-starter-pack, conferidas em 21/12/2026 (nenhuma cláusula sobre IA). Cortados e nivelados por nós. Escolhidos por medida (duração, volume, tom), NÃO por ouvido.

@@ -182,11 +182,14 @@ function desenhar() {
     const dx = Math.round(e.x + e.w / 2 - cx) - QL / 2;
     const ddy = Math.round(e.y + e.h - cy) - 63 + dy;
     const caido = tombarMorto(e, dx, ddy);
-    const V = vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
+    const V = poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
+    const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
+    if (afunda) { ctx.save(); ctx.beginPath(); ctx.rect(dx - 20, ddy - 20, QL + 40, 20 + 63); ctx.clip(); ctx.translate(0, afunda); }
     desenharVivo(ctx, img, q, dx, ddy, V, e.olha);
     desenharRosto(ctx, e.id, tipo, q, dx + (V ? V.cabX : 0), ddy + (V ? V.cabY : 0), e.olha);
     desenharFeridas(e, dx, ddy);
     desenharItemNaMao(e, dx, ddy);
+    if (afunda) ctx.restore();
     if (caido) ctx.restore();
     if (i === atual) desenharArma(e, cx, cy);
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(Math.round(e.x - cx) + 0.5, Math.round(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
