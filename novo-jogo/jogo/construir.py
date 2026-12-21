@@ -36,6 +36,7 @@ ARQUIVOS = [
     'sistemas/cena2.js',      # Cena 2: trecho jogavel, ambulancia, mercado, rua (usa cena.js e cenarios.js)
     'sistemas/cena3.js',      # Cena 3: TV do apartamento, caneca de cafe (usa cena2.js)
     'sistemas/cena4.js',      # Cena 4: corredor, aviso de amizade, jornal e zoom na TV (usa cena2.js e cena3.js)
+    'sistemas/cena5.js',      # Cena 5: escolhas, alerta no celular, porta arrombada e a luta (usa cena2 a cena4)
     'sistemas/ferimento.js',
     'sistemas/zumbis.js',
     'sistemas/dor.js',
@@ -73,6 +74,7 @@ def main():
     cena2 = dados('cena2.json')
     cena3 = dados('cena3.json')   # Cena 3 (Parte 3 do roteiro): mesma estrutura da cena2.json
     cena4 = dados('cena4.json')   # Cena 4 (Parte 4 do roteiro): idem
+    cena5 = dados('cena5.json')   # Cena 5 (Parte 5 do roteiro): idem, com escolhas e pontos de amizade
     pers.setdefault('soEmCena', {}).update(cena2.get('soEmCena', {}))
     for nome, arq in cena2.get('sprites', {}).items():
         a = caminho(arq)
@@ -103,7 +105,7 @@ def main():
     pasta_sons = caminho(sons_cfg['pasta'])
     # loops (sons/loops.json, feito por sons/ferramentas/processar_novos.py): tamanho do miolo e margem circular de cada arquivo
     loops_cfg = json.load(open(os.path.join(pasta_sons, 'loops.json'), encoding='utf-8'))
-    sons = {}
+    sons, arquivos_som = {}, []
     for evento, s in sons_cfg['eventos'].items():
         if evento.startswith('_'): continue
         arqs = []
@@ -111,10 +113,14 @@ def main():
             a = os.path.join(pasta_sons, f)
             if not os.path.exists(a): sys.exit('falta o som ' + f + ' (evento ' + evento + ')')
             arqs.append(data_uri(a))
+        # cada arquivo entra uma vez so, mesmo que varios sons usem (tiro na mao, tiro la fora, tiro no corredor)
+        for u in arqs:
+            if u not in arquivos_som: arquivos_som.append(u)
+        arqs = [arquivos_som.index(u) for u in arqs]
         sons[evento] = {'arquivos': arqs, 'volume': s.get('volume', 1)}
         if 'sintese' in s: sons[evento]['sintese'] = s['sintese']
         # canal: 'sfx' (padrao), 'amb' (ambiente) ou 'voz' (latidos e miados); variacao: quanto o tom muda a cada vez (0.06 = 6%)
-        for k in ('canal', 'variacao', 'taxa'):
+        for k in ('canal', 'variacao', 'taxa', 'filtro'):
             if k in s: sons[evento][k] = s[k]
         if s.get('loop'):
             per = loops_cfg['periodos'].get(s['arquivos'][0])
@@ -131,11 +137,11 @@ def main():
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
 
     armas = dados('armas.json')   # sons sinteticos provisorios das armas (golpe, troca, quebra)
-    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(cena4.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
+    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(cena4.get('sons', {}).items()) + list(cena5.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
-    falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {}))
+    falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {}))
 
     D = {
         'imagens': imagens,
@@ -147,8 +153,10 @@ def main():
         'dialogos': dados('dialogos.json'),
         'armas': armas,
         'cenas': cenas,
+        'relacoes': cena5.get('relacoes', {}),
         'rostos': dados('rostos.json'),
         'sons': sons,
+        'arquivosSom': arquivos_som,
         'zumbis': zumbis,
     }
     js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'

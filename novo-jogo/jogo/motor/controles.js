@@ -22,8 +22,10 @@ window.addEventListener('keydown', ev => {
   if (cenaAtiva() && !dialogo.ativo) {
     if (TECLA[ev.code] || ev.code === 'Tab') ev.preventDefault();
     if (ev.code === 'KeyI' && !ev.repeat) alternarPainel();
+    if (lutaAtiva() && ['KeyJ', 'KeyX', 'KeyF', 'Space', 'Enter'].includes(ev.code)) { ev.preventDefault(); if (!ev.repeat) atirarNaLuta(); return; }   // Cena 5
+    if (alertaEsperaOk() && ['Space', 'Enter'].includes(ev.code)) { ev.preventDefault(); if (!ev.repeat) apertarOkAlerta(); return; }
     const k = TECLA[ev.code];
-    if (k && k !== 'p' && jogavelAtivo()) { teclas[k] = true; sincTeclas(); }   // trecho jogavel da cena 2: andar e correr (sem pular)
+    if (k && k !== 'p' && (jogavelAtivo() || lutaAtiva())) { teclas[k] = true; sincTeclas(); }   // trecho jogavel da cena 2: andar e correr (sem pular)
     return;
   }
   if (dialogo.ativo) {   // teclado na conversa
@@ -75,7 +77,7 @@ btCorrer.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAt
 // atirar e falar
 const rotuloAtirarEl = document.getElementById('rotuloAtirar');
 const btAtirar = document.getElementById('atirar'), btFalar = document.getElementById('falar'), municaoEl = document.getElementById('municao');
-btAtirar.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva()) return; btAtirar.classList.add('on'); atirar(); });
+btAtirar.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva()) { if (lutaAtiva()) { btAtirar.classList.add('on'); atirarNaLuta(); } return; } btAtirar.classList.add('on'); atirar(); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => btAtirar.addEventListener(n, () => btAtirar.classList.remove('on')));
 btFalar.addEventListener('click', ev => { ev.preventDefault(); if (!cenaAtiva()) interagir(); });
 const btTrocarArma = document.getElementById('trocarArma');

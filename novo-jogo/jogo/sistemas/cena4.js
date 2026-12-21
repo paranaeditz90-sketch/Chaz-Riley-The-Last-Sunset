@@ -33,23 +33,46 @@ function pintarCabecaRel(cv, personagem) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 24, 20);
   if (imgs[sprite]) c.drawImage(imgs[sprite], 2, 0, 48, 40, 0, 0, 24, 20);   // cabeca do sprite parado, na metade do tamanho
 }
+// os pontos vao de 0 a REL_PONTOS e podem subir ou descer. Todo par comeca em REL_INICIAL (dados/cena5.json, relacoes.inicial): ja sao amigos
+const REL_INICIAL = (DADOS.relacoes || {}).inicial || 0;
+const relFila = [];   // avisos esperando a vez (uma escolha muda varios pares de uma vez)
+function relacaoDe(a, b) { const k = chaveRel(a, b); return relacoes[k] || (relacoes[k] = { amizade: REL_INICIAL }); }
 function mostrarRelacao(p) {
-  const [a, b] = p.entre, k = chaveRel(a, b), r = relacoes[k] || (relacoes[k] = { amizade: 0 });
-  const de = r.amizade; r.amizade = Math.min(REL_PONTOS, r.amizade + (p.delta === undefined ? 1 : p.delta));
-  toastRel = { de, para: r.amizade, t: 0, dur: p.dur || 3.4, entre: [a, b] };
+  const [a, b] = p.entre, r = relacaoDe(a, b), delta = p.delta === undefined ? 1 : p.delta, de = r.amizade;
+  r.amizade = Math.max(0, Math.min(REL_PONTOS, de + delta));   // o ponto vale na hora; o aviso pode esperar a vez
+  evento('relacao_mudou', { entre: [a, b], rotulo: p.rotulo || 'Amizade', de, para: r.amizade });
+  relFila.push({ de, para: r.amizade, sobe: delta >= 0, t: 0, dur: p.dur || 3.4, entre: [a, b], rotulo: p.rotulo || 'Amizade' });
+  if (!toastRel) proximoAvisoRel(); else toastRel.dur = Math.min(toastRel.dur, 2);
+}
+function proximoAvisoRel() {
+  const A = relFila.shift(); if (!A) { esconderRelacao(); return; }
+  toastRel = A; if (relFila.length) A.dur = Math.min(A.dur, 2);
+  const [a, b] = A.entre;
   if (relEl) {
     const nome = id => (FALANTES[id] && FALANTES[id].nome) || id;
     document.getElementById('relNomes').textContent = nome(a) + ' & ' + nome(b);
-    document.getElementById('relRotulo').textContent = (p.rotulo || 'Amizade') + (r.amizade >= de ? ' ▲' : ' ▼');
+    document.getElementById('relRotulo').textContent = A.rotulo + (A.sobe ? ' \u25B2' : ' \u25BC');
     pintarCabecaRel(relRet.a, a); pintarCabecaRel(relRet.b, b);
     relPips.innerHTML = '';
-    for (let i = 0; i < REL_PONTOS; i++) { const e = document.createElement('i'); if (i < de) e.classList.add('cheio'); else if (i < r.amizade) e.classList.add('novo'); relPips.appendChild(e); }
-    relEl.classList.add('on');
+    for (let i = 0; i < REL_PONTOS; i++) {
+      const e = document.createElement('i');
+      if (i < Math.min(A.de, A.para)) e.classList.add('cheio'); else if (i < A.para) e.classList.add('novo'); else if (i < A.de) e.classList.add('perdeu');
+      relPips.appendChild(e);
+    }
+    relEl.classList.toggle('desce', !A.sobe); relEl.classList.add('on');
   }
-  som('relacao_sobe');
-  evento('relacao_mudou', { entre: [a, b], rotulo: p.rotulo || 'Amizade', de, para: r.amizade });
+  som(A.sobe ? 'relacao_sobe' : 'relacao_desce');
 }
-function esconderRelacao() { toastRel = null; if (relEl) relEl.classList.remove('on'); }
+function esconderRelacao() { toastRel = null; relFila.length = 0; if (relEl) relEl.classList.remove('on'); }
+// Rever uma cena nao pode somar ponto de novo: ao entrar numa cena pelo roteiro guarda como estavam os pontos; ao recomecar
+// (botao, replay) volta pra essa foto (ou pro comeco, se nunca passou por ela).
+const relFotos = {};
+function relacoesAoComecar(id, continuar) {
+  esconderRelacao();
+  if (continuar) { relFotos[id] = JSON.stringify(relacoes); return; }
+  for (const k in relacoes) delete relacoes[k];
+  Object.assign(relacoes, JSON.parse(relFotos[id] || '{}'));
+}
 
 // ---------- acoes do roteiro ----------
 // bater {quem, vezes}  ·  relacao {entre: [a, b], rotulo, delta, seg}  ·  zoomTV {estado: entrar | sair, seg}
@@ -93,7 +116,7 @@ function passoCena4(dt) {
   }
   const Z = cena.zoomTV;
   if (Z && Z.k !== Z.alvo) { const d = Z.alvo - Z.k, s = dt / Z.seg; Z.k = Math.abs(d) <= s ? Z.alvo : Z.k + Math.sign(d) * s; }
-  if (toastRel) { toastRel.t += dt; if (toastRel.t >= toastRel.dur) esconderRelacao(); }
+  if (toastRel) { toastRel.t += dt; if (toastRel.t >= toastRel.dur) proximoAvisoRel(); }
 }
 function aoSairDaCena4() { esconderRelacao(); }
 

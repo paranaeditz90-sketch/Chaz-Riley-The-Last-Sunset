@@ -29,6 +29,7 @@ function acaoCena3(p) {
   if (a === 'tv') {
     if (p.estado === 'ligar') { tvMudar('ligando'); som('tv_liga'); }
     else if (p.estado === 'abertura') { tvMudar('abertura'); if (!p.mudo) som('tv_abertura'); if (p.instante) tvEstado().v = 1; }   // mudo: o seriado ja estava passando; instante: ja nasce ligada
+    else if (p.estado === 'jornal' && p.instante) { tvMudar('jornal'); tvEstado().t = 9; tvEstado().v = 1; cena.jornal = { tela: 'vivo', t0: -9, corte: false }; }   // o plantao ja estava passando
     else if (p.estado === 'jornal') { tvMudar('jornal'); som('tv_corta'); jornalIniciar('vinheta', false); }   // corta o programa e entra o plantao
     else if (p.estado === 'desligar') { tvMudar('desligada'); som('tv_desliga'); }
     if (p.seg) { cena.esperando = { tipo: 'tempo', seg: p.seg }; return true; }

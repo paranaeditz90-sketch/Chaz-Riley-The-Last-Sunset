@@ -82,7 +82,11 @@ function uiFalaTexto() {
   const fecha = pronto && !resolverProx(DIALOGOS[dialogo.conversa].nos[dialogo.no].prox, dialogo.conversa);
   falaSeta.textContent = fecha ? '\u25A0' : '\u25BC';   // seta: tem mais; quadrado: a conversa acaba aqui
   falaSeta.title = fecha ? 'toque pra fechar' : 'toque pra seguir';
-  if (pronto && dialogo.opcoes.length && !opcoesEl.childElementCount) {
+  if (pronto) montarOpcoes();
+  if (falaEl.classList.contains('aberta')) medirFala();
+}
+function montarOpcoes() {
+  if (dialogo.opcoes.length && !opcoesEl.childElementCount) {
     dialogo.opcoes.forEach((o, i) => {
       const b = document.createElement('button');
       b.className = 'opcao' + (i === dialogo.sel ? ' sel' : '');
@@ -93,7 +97,6 @@ function uiFalaTexto() {
       opcoesEl.appendChild(b);
     });
   }
-  if (falaEl.classList.contains('aberta')) medirFala();
 }
 // fala de cena: o texto vai aparecendo e a rubrica (*...*) entra no lugar dela como indicacao, em letra menor
 function uiFalaTextoCena() {
@@ -101,7 +104,8 @@ function uiFalaTextoCena() {
   const riso = (dialogo.rubricas || []).some(r => r.pos <= dialogo.mostrado && /risad|ri[sr]/i.test(r.texto));
   document.getElementById('retratoCx').classList.toggle('riso', riso && dialogo.efeito === 'riso');
   const pronto = textoCompleto();
-  falaSeta.classList.toggle('on', pronto);
+  falaSeta.classList.toggle('on', pronto && !dialogo.opcoes.length);
+  if (pronto) montarOpcoes();
   falaSeta.textContent = '\u25BC'; falaSeta.title = 'toque pra seguir';
   if (falaEl.classList.contains('aberta')) medirFala();
 }

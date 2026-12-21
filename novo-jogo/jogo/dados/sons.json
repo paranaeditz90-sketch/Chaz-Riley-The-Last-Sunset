@@ -394,6 +394,13 @@
    "canal": "amb",
    "variacao": 0.05
   },
+  "grito_fora": {"arquivos": ["cena5/grito_fora_auravoice.mp3"], "volume": 0.5, "filtro": 1500},
+  "tiro_fora": {"arquivos": ["armas/fuzil_tiro_ar15.mp3", "armas/pistola_tiro_walther_ppq.mp3"], "volume": 0.4, "variacao": 0.06, "filtro": 900},
+  "tiro_fundo": {"arquivos": ["armas/fuzil_tiro_ar15.mp3"], "volume": 0.1, "variacao": 0.08, "filtro": 420},
+  "tiro_corredor": {"arquivos": ["armas/pistola_tiro_walther_ppq.mp3"], "volume": 0.85, "variacao": 0.05, "filtro": 1100},
+  "porta_pancada": {"arquivos": ["cena5/porta_pancada_1_someweirdo.mp3", "cena5/porta_pancada_2_someweirdo.mp3"], "volume": 0.8, "variacao": 0.08},
+  "porta_arromba": {"arquivos": ["cena5/porta_arromba_someweirdo.mp3"], "volume": 0.9},
+  "zumbi_gemido": {"arquivos": ["zumbi/zumbi_1_under7dude.mp3", "zumbi/zumbi_2_under7dude.mp3", "zumbi/zumbi_3_under7dude.mp3"], "volume": 0.4, "variacao": 0.08},
   "voz_chaz": {
    "arquivos": [
     "voz_cachorro/chaz_latido_1_colinpoh.mp3",

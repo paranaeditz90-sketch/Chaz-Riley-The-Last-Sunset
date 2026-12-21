@@ -138,7 +138,7 @@
         {"fala": "rilley", "emocao": "bravo", "texto": "*encarando LM* "},
         {"fala": "lm", "emocao": "surpreso", "texto": "que foi?"},
         {"acao": "esperar", "seg": 1.6},
-        {"acao": "fim", "texto": "continua..."}
+        {"acao": "corte", "para": "apartamento5"}
       ],
       "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
       "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}

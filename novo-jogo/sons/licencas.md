@@ -218,3 +218,16 @@ Gerados na hora pelo navegador (ondas e notas escritas à mão em `jogo/dados/*.
 `tv_abertura` é um arpejo genérico nosso e **não imita** a abertura do Chaves: o áudio original é protegido por direito autoral e não entra no jogo.
 
 Voz da Frankie (`voz_frankie`): não tem gravação própria. Reaproveita os mesmos 3 latidos limpos do Chaz (`chaz_latido_1..3_colinpoh`, CC0) tocados mais agudos (taxa 1.45) pra soar como cachorro pequeno. É provisório: quando houver gravação de uma Cavalier de verdade, trocar em `jogo/dados/sons.json`. (Os `chaz_animado_*_pauliuw` foram testados e descartados: volume médio de −36 dB, quase só silêncio com um estalo.)
+
+## Cena 5: alerta, grito, porta e zumbis (cena5/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| grito_fora_auravoice.mp3 | 0.9 | OpenGameArt 'Female Scream 1' (female_scream_1.ogg), AuraVoice | CC0 | não |
+| porta_pancada_1_someweirdo.mp3 | 0.8 | OpenGameArt 'Various sound effects' (bangs.wav), Some Weirdo (Julie Damsgaard) | CC0 | não |
+| porta_pancada_2_someweirdo.mp3 | 0.8 | OpenGameArt 'Various sound effects' (bangs.wav), Some Weirdo (Julie Damsgaard) | CC0 | não |
+| porta_arromba_someweirdo.mp3 | 1.8 | OpenGameArt 'Various sound effects' (crush.wav + break_stone.wav somados), Some Weirdo (Julie Damsgaard) | CC0 | não |
+
+Páginas: opengameart.org/content/female-scream-1 e opengameart.org/content/various-sound-effects-0, conferidas em 21/12/2026 (nenhuma cláusula sobre IA). Escolhidos por medida (volume e tom ao longo do tempo), NÃO por ouvido: o LM precisa ouvir.
+Os tiros da rua, do fundo e do corredor são os mesmos arquivos do fuzil e da pistola, tocados com filtro de abafado (`filtro` em `jogo/dados/sons.json`). O gemido dos zumbis passou a usar os três arquivos da pasta `zumbi/`.
+Sintetizados por nós (sem arquivo): alerta_celular, alerta_ok, relacao_desce, zumbi_empurra, vinheta_plantao, jornal_corte. O alerta NÃO imita o sinal oficial da Defesa Civil.

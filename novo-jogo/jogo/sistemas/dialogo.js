@@ -81,6 +81,7 @@ function avancarFala() {
 function escolher(i) {
   if (!dialogo.ativo || !textoCompleto()) return;
   const op = dialogo.opcoes[i]; if (!op) return;
+  if (dialogo.cena) { escolherNaCena(i); return; }   // escolha do roteiro (sistemas/cena5.js)
   if (op.marcar) Object.assign(flags, op.marcar);
   const reg = { t: +tempo.toFixed(2), personagem: pers[atual].nome, conversa: dialogo.conversa, com: dialogo.com, no: dialogo.no,
     pergunta: dialogo.texto, escolha: op.texto, marca: op.marca, opcoes: dialogo.opcoes.map(o => ({ texto: o.texto, marca: o.marca })) };

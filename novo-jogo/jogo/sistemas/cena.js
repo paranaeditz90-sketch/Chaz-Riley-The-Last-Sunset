@@ -66,6 +66,8 @@ function comecarCena(id, continuar) {
     falando: null
   };
   if (def.mochilaInicial) cena.objetos.mochila = Object.assign({ de: 'lm', onde: 'chao', x: 0, cai: 0 }, def.mochilaInicial);   // a mochila ja esta no lugar (passou um tempo entre as cenas)
+  if (typeof limparCena5 === 'function') limparCena5();
+  if (typeof relacoesAoComecar === 'function') relacoesAoComecar(id, continuar);   // rever uma cena nao soma ponto de amizade de novo
   if (!continuar) sequencia = [];
   sequencia.push(id);
   const reg = cenasVistas[id] || (cenasVistas[id] = { vezes: 0, terminou: false, pulou: false, falasVistas: [] });

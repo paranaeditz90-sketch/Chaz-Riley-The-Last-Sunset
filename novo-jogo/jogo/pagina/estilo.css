@@ -64,11 +64,13 @@ body.conversando #btTrocar{opacity:.4}
 /* ---------- cenas com roteiro ---------- */
 #btPularCena{display:none}
 body.emCena #btPularCena{display:inline-block}
-body.emCena #btCena,body.emCena #btCena2,body.emCena #btCena3,body.emCena #btCena4,body.emCena #btTrocar,body.emCena #nome{display:none}
+body.emCena #btCena,body.emCena #btCena2,body.emCena #btCena3,body.emCena #btCena4,body.emCena #btCena5,body.emCena #btTrocar,body.emCena #nome{display:none}
 body.emCena #controles{visibility:hidden}
 /* trecho jogavel da cena 2 (o jogador anda com o LM na rua e com o Chaz no mercado): so o direcional e o Correr */
 body.emCena.cenaJogavel #controles{visibility:visible}
 body.emCena.cenaJogavel #pulo,body.emCena.cenaJogavel #atirar,body.emCena.cenaJogavel #falar,body.emCena.cenaJogavel #trocarArma{display:none}
+body.emCena.cenaLuta #controles{visibility:visible}
+body.emCena.cenaLuta #pulo,body.emCena.cenaLuta #falar,body.emCena.cenaLuta #trocarArma,body.emCena.cenaLuta #correr{display:none}
 #topo #btPularCena{margin-left:auto}
 #falaTexto .rubrica{font:italic 500 13px/1.35 system-ui,sans-serif;color:#7a6a5c}
 #falaTexto.grito{font-size:21px;letter-spacing:.5px}
@@ -99,3 +101,31 @@ body.emCena #relacao{display:flex}
 @keyframes batida{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes pip{0%{background:rgba(243,234,216,.2);box-shadow:none}35%{background:#fff;box-shadow:0 0 8px 2px #7ad0ff}100%{background:#7ad0ff;box-shadow:none}}
 @media (max-width:480px){#relacao{top:calc(98px + env(safe-area-inset-top))}}
+
+#relacao.desce{border-left-color:#ff6b6b}
+#relacao.desce .rel-texto span{color:#ff8a8a}
+#relacao.desce .rel-elo{color:#7a7f92;animation:none}
+#relPips i.perdeu{background:rgba(243,234,216,.2);animation:perde 1.2s ease-out .35s both}
+@keyframes perde{0%{background:#7ad0ff}30%{background:#ff6b6b;box-shadow:0 0 8px 2px #ff6b6b}100%{background:rgba(243,234,216,.2);box-shadow:none}}
+
+/* ---------- Cena 5: alerta no celular do Chaz e dica da luta ---------- */
+#alertaCel{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2;display:none;align-items:center;justify-content:center;background:rgba(6,6,14,.62);padding:calc(50px + env(safe-area-inset-top)) 12px 165px;box-sizing:border-box;overflow:hidden}
+#alertaCel.on{display:flex}
+#alertaCel .cel{width:min(430px,100%);max-height:100%;box-sizing:border-box;background:#0b0c10;border:5px solid #2b2d36;border-radius:26px;padding:7px 12px 14px;box-shadow:0 0 0 2px #0b0c10,0 14px 44px rgba(0,0,0,.6);animation:celSobe .45s cubic-bezier(.2,.9,.3,1.1) both;color:#eceef4;font-family:system-ui,sans-serif}
+#alertaCel.sai .cel{animation:celDesce .28s ease-in both}
+.cel-barra{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:2px 8px 8px;opacity:.85}
+.cel-icones i{display:inline-block;width:4px;margin-left:2px;background:#eceef4;height:5px}
+.cel-icones i:nth-child(2){height:8px}.cel-icones i:nth-child(3){height:11px}
+.cel-caixa{background:#23252e;border-radius:18px;padding:13px 16px 9px}
+.cel-caixa b{display:flex;align-items:center;gap:8px;font-size:17px}
+.cel-caixa svg{width:22px;height:20px;flex:none}
+.cel-caixa p{margin:8px 0 6px;font-size:14px;line-height:1.38;color:#d3d6e0}
+#btAlertaOk{display:block;width:100%;background:none;border:0;border-top:1px solid #3a3d49;color:#8ab8ff;font:700 16px system-ui,sans-serif;padding:11px 0 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+#alertaCel.pede #btAlertaOk{animation:okPulsa .8s ease-in-out infinite;border-radius:10px;color:#fff}
+#btAlertaOk.on{background:#4a6cff!important;color:#fff}
+@keyframes okPulsa{0%,100%{background:rgba(90,130,255,.18)}50%{background:rgba(90,130,255,.6)}}
+@keyframes celSobe{from{transform:translateY(70%) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes celDesce{to{transform:translateY(60%) scale(.5);opacity:0}}
+@media (orientation:landscape) and (max-height:500px){#alertaCel{padding-top:48px;padding-bottom:128px}#alertaCel .cel{width:min(560px,100%);padding:3px 9px 7px;border-radius:20px;border-width:4px}.cel-barra{padding:0 8px 3px;font-size:11px}.cel-caixa{padding:8px 13px 2px;border-radius:14px}.cel-caixa b{font-size:15px}.cel-caixa p{font-size:12.5px;line-height:1.3;margin:4px 0 3px}#btAlertaOk{padding:5px 0 4px;min-height:34px;font-size:15px}}
+#dicaLuta{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:3;display:none;pointer-events:none;color:#f3ead8;background:rgba(20,8,8,.72);border:1px solid rgba(255,120,110,.5);font:700 14px system-ui,sans-serif;padding:7px 14px;border-radius:9px;white-space:nowrap}
+#dicaLuta.on{display:block}

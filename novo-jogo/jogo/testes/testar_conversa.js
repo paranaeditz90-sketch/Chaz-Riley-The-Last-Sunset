@@ -27,16 +27,17 @@ setTimeout(()=>{
  const J=sandbox.jogo, E=J.ent, dt=1/120;
  const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
  const CE=J.DADOS.cenas;
- ok(['elevador','apartamento','bloco','apartamento2','apartamento3','corredor4','apartamento4'].every(id=>CE[id].conversaAoFalar===true),'as cenas de gente conversando parada tem conversaAoFalar');
+ ok(['elevador','apartamento','bloco','apartamento2','apartamento3','corredor4','apartamento4','apartamento5'].every(id=>CE[id].conversaAoFalar===true),'as cenas de gente conversando parada tem conversaAoFalar');
  ok(['onibus','rua','mercado'].every(id=>!CE[id].conversaAoFalar),'onibus, rua e mercado (sentado, sozinho, andando) ficam como o roteiro mandou');
 
  const falas=[]; let ultima=null, anterior=[];
  J.comecarCena('elevador');
- for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento4');k++){
+ for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento5');k++){
   const cc=J.cena; if(!cc.ativa) break;
   const C=cc.c2; E.dirT=!!(C&&C.jog); E.esqT=false;
+  if(J.dialogo.escolha&&J.dialogo.t>0.5) J.escolher(J.dialogo.escolha==='arma1'?0:1);   // Parte 5: pega a arma e depois guarda (sem luta; as outras combinacoes estao em testar_cena5.js)
   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
-  if(J.dialogo.ativo&&J.dialogo.cena&&cc.falando!==ultima){
+  if(J.dialogo.ativo&&J.dialogo.cena&&cc.falando&&cc.falando!==ultima){
    ultima=cc.falando; const A=cc.atores, f=cc.falando;
    const duo=((J.FALANTES[f.quem]||{}).retrato||{}).duo, quem=(duo?duo.map(m=>m.id):[f.quem]).filter(i=>A[i]);
    const parado=a=>a&&!a.oculto&&!a.silhueta&&!a.sentado&&!a.controlado&&a.anim==='parado'&&a.alvoX===null;
@@ -56,11 +57,11 @@ setTimeout(()=>{
   }
   J.atualizar(dt);
  }
- ok(falas.length>=25,'conferi '+falas.length+' falas de gente parada conversando nas 7 cenas');
+ ok(falas.length>=25,'conferi '+falas.length+' falas de gente parada conversando nas 8 cenas');
  const ruins=falas.filter(f=>!f.falanteDeFrente||!f.ouvinteDeFrente);
  ruins.forEach(f=>console.log('   ruim:',JSON.stringify(f)));
  ok(ruins.length===0,'ninguem fala pra costas de quem escuta, nem escuta de costas pra quem fala');
- ok(['elevador','apartamento','bloco','apartamento2','apartamento3','corredor4','apartamento4'].every(id=>falas.some(f=>f.cena===id)),'as 7 cenas de conversa foram conferidas: '+[...new Set(falas.map(f=>f.cena))].join(', '));
+ ok(['elevador','apartamento','bloco','apartamento2','apartamento3','corredor4','apartamento4','apartamento5'].every(id=>falas.some(f=>f.cena===id)),'as 8 cenas de conversa foram conferidas: '+[...new Set(falas.map(f=>f.cena))].join(', '));
 
  // regra: a fala pode escolher com quem fala ("para") e pode desligar ("para": false)
  J.comecarCena('bloco');

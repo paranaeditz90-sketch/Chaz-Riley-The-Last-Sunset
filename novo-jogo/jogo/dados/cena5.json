@@ -1,0 +1,154 @@
+{
+  "_como_funciona": "Parte 5 do roteiro do LM (21/12/2026). Mesma estrutura das outras cenas, com DUAS novidades do motor: escolha do jogador e desvio. escolha {id, pergunta, opcoes: [{texto, textoSe: {flag, texto}, marca, marcar, ir}], demora}: abre os botoes; ir = nome do rotulo pra onde o roteiro pula. rotulo {id}: um ponto do roteiro. vai {para}: pula pro rotulo. vaiSe {flag, para, senao}: pula conforme um marcador. Acoes desta cena (sistemas/cena5.js): alertaCel, tiros, susto, guardarArma, pancada, arrombar, luta. _encenacao = coisa que o LM nao escreveu, precisa do OK dele.",
+  "relacoes": {
+    "_nota": "Pontos de amizade (0 a 10). Todo mundo comeca em 5 porque ja sao amigos: sem isso, perder ponto nao aparecia (ja comecava no zero).",
+    "inicial": 5, "maximo": 10
+  },
+  "falantes": {
+    "voz_fora": {
+      "nome": "Voz lá fora", "cor": "#4a3f5c", "retrato": {"letra": "?"},
+      "_sobre": "alguem na rua, nunca aparece"
+    }
+  },
+  "sons": {
+    "alerta_celular": {"onda": "square", "volume": 0.06, "notas": [[1175, 0.16], [784, 0.16], [1175, 0.16], [784, 0.16], [1175, 0.16], [784, 0.16], [0, 0.12], [1175, 0.16], [784, 0.16], [1175, 0.16], [784, 0.16]], "_nota": "alerta NOSSO, dois tons alternados; nao imita o sinal oficial da Defesa Civil"},
+    "alerta_ok": {"onda": "sine", "volume": 0.12, "notas": [[1320, 0.03], [0, 0.02], [880, 0.05]], "_nota": "toque no OK"},
+    "relacao_desce": {"onda": "triangle", "volume": 0.06, "notas": [[660, 0.08], [520, 0.08], [330, 0.24]], "_nota": "PROVISORIO: o contrario do relacao_sobe"},
+    "zumbi_empurra": {"onda": "triangle", "volume": 0.2, "notas": [[150, 0.04], [90, 0.09]], "_nota": "PROVISORIO: empurrao"}
+  },
+  "cenas": {
+    "apartamento5": {
+      "titulo": "Parte 11: o alerta",
+      "somAmbiente": [{"som": "amb_apartamento", "vol": 1}, {"som": "amb_vento", "vol": 0.18}],
+      "cenario": "apartamento", "conversaAoFalar": true, "portaInicial": 1, "cafe": false,
+      "mochilaInicial": {"onde": "chao", "x": 236, "de": "lm"},
+      "apartamento": {
+        "_notas": "o AP de sempre, de noite: a hora do celular (21:47) veio da imagem que o LM mandou, e a Chaz ate estranha 'Unhas? Essa hora?'",
+        "largura": 250, "altura": 88, "porta": 30, "interruptor": 46, "sofa": 156, "tv": {"x": 96}, "ceu": "noite"
+      },
+      "atores": {
+        "rilley": {"x": 62, "olha": 1}, "chaz": {"x": 102, "olha": 1},
+        "lm": {"x": 144, "olha": -1, "sentado": true}, "frankie": {"x": 178, "olha": -1, "sentado": true}
+      },
+      "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
+      "luz": {"ambiente": "#2c2c56", "acesa": "#bdaeb0", "lampada": "#fff0cf", "sol": "#4a5a9a", "corredor": "#ffe2a8", "fora": "#14162e", "fachada": "#5a5c8c"},
+      "passos": [
+        {"acao": "marcar", "flags": {"lmArmado": false}},
+        {"acao": "tv", "estado": "jornal", "instante": true, "_encenacao": "o plantao continua passando na TV, sem som"},
+        {"acao": "esperar", "seg": 1.4},
+        {"acao": "alertaCel", "estado": "tocar", "seg": 2, "rubrica": "os celulares de todos toca um alerta da defesa civil"},
+        {"acao": "andar", "quem": "lm", "ate": 136, "rubrica": "LM encostando"},
+        {"acao": "olhar", "quem": "lm", "para": -1},
+        {"acao": "alertaCel", "estado": "abrir", "dono": "chaz", "seg": 0.7, "rubrica": "essa tela focando do celular do Chaz"},
+        {"fala": "chaz", "emocao": "surpreso", "para": false, "texto": "Surto biológico?"},
+        {"fala": "lm", "emocao": "surpreso", "para": false, "texto": "puta que pariu... Tu ainda usa Samsung?"},
+        {"fala": "chaz", "emocao": "neutro", "para": false, "texto": "..."},
+        {"fala": "lm", "emocao": "neutro", "para": false, "texto": "*pega o celular e clica em Ok para remover o aviso*"},
+        {"acao": "alertaCel", "estado": "ok", "seg": 5, "_encenacao": "o jogador pode apertar o OK na tela do celular; se demorar, o LM aperta sozinho"},
+        {"fala": "lm", "texto": "Oque significa esse \"surto biológico\"?"},
+        {"fala": "frankie", "emocao": "surpreso", "texto": "Arma nuclear?"},
+        {"fala": "rilley", "emocao": "assustado", "texto": "Pior... É contagioso segundo o próprio aviso."},
+        {"acao": "som", "evento": "grito_fora", "rubrica": "Um grito lá fora quebra a fala de todos dentro do AP. Logo em seguida sons de tiro"},
+        {"acao": "susto", "quem": "todos"},
+        {"acao": "esperar", "seg": 0.9},
+        {"acao": "tiros", "som": "tiro_fora", "vezes": 4, "cada": 0.34, "seg": 1.7},
+        {"fala": "voz_fora", "efeito": "grito", "para": false, "texto": "NAO! ---- DEIXA ELES --- *Vocês não conseguem ouvir tudo*"},
+        {"acao": "tiros", "som": "tiro_fora", "vezes": 2, "cada": 0.4, "seg": 1.1, "_encenacao": "mais dois tiros cortam a voz"},
+
+        {"acao": "escolha", "id": "arma1", "quem": "lm", "pergunta": "O que o LM faz?", "opcoes": [
+          {"texto": "Pegar arma", "marca": "pegar", "marcar": {"lmArmado": true}, "ir": "pegou1"},
+          {"texto": "Não pegar arma por enquanto.", "marca": "nao_pegar", "marcar": {"lmArmado": false}, "ir": "nao1"}
+        ]},
+
+        {"acao": "rotulo", "id": "pegou1"},
+        {"acao": "andar", "quem": "lm", "ate": 222},
+        {"acao": "escopeta", "quem": "lm", "seg": 0.7, "_encenacao": "ele tira a escopeta da mochila (a mesma da Cena 2)"},
+        {"acao": "relacao", "entre": ["lm", "frankie"], "delta": -1},
+        {"acao": "relacao", "entre": ["lm", "rilley"], "delta": 1},
+        {"acao": "andar", "quem": "lm", "ate": 214},
+        {"acao": "olhar", "quem": "lm", "para": -1},
+        {"acao": "olhar", "quem": "frankie", "para": 1},
+        {"fala": "frankie", "efeito": "grito", "emocao": "bravo", "para": "lm", "texto": "PORRA?? LM? P-PORQUE TU TEM UMA ARMA?"},
+        {"fala": "lm", "emocao": "neutro", "texto": "defesa pessoal, só pra nois se sentir seguro"},
+        {"fala": "chaz", "emocao": "surpreso", "texto": "..."},
+        {"fala": "rilley", "emocao": "neutro", "texto": "Pelo menos pra isso."},
+        {"acao": "andar", "quem": "lm", "ate": 138},
+        {"acao": "olhar", "quem": "frankie", "para": -1},
+        {"acao": "vai", "para": "junta1"},
+
+        {"acao": "rotulo", "id": "nao1"},
+        {"acao": "relacao", "entre": ["lm", "frankie"], "delta": 1},
+        {"acao": "relacao", "entre": ["lm", "chaz"], "delta": 1},
+        {"acao": "relacao", "entre": ["lm", "rilley"], "delta": -1},
+        {"fala": "chaz", "emocao": "assustado", "texto": "Ok, o que nois faz?"},
+        {"acao": "olhar", "quem": "rilley", "para": 1},
+        {"fala": "rilley", "emocao": "neutro", "para": false, "texto": "*olha para a mochila de LM, onde tá a arma*"},
+        {"fala": "rilley", "texto": "Só trancar a porta, é o que temos."},
+        {"acao": "andar", "quem": "rilley", "ate": 42, "_encenacao": "a Rilley vai ate a porta e tranca"},
+        {"acao": "olhar", "quem": "rilley", "para": -1},
+        {"acao": "som", "evento": "chave"},
+        {"acao": "esperar", "seg": 0.7},
+        {"acao": "andar", "quem": "rilley", "ate": 62},
+
+        {"acao": "rotulo", "id": "junta1"},
+        {"fala": "frankie", "emocao": "triste", "para": false, "texto": "Isso vai acabar logo? Preciso fazer as unhas. "},
+        {"fala": "chaz", "emocao": "surpreso", "texto": "Unhas? Essa hora?"},
+        {"fala": "frankie", "emocao": "surpreso", "texto": "Qualé, eh... Tipo... Um banho de lua..."},
+        {"fala": "frankie", "emocao": "neutro", "texto": "Só que de unha."},
+        {"acao": "olharPara", "alvo": "frankie", "quem": "todos", "seg": 1.4, "rubrica": "Todos olhando para Frankie"},
+        {"fala": "frankie", "texto": "..."},
+        {"fala": "lm", "efeito": "riso", "emocao": "feliz", "texto": "*rindo*  Puta que pariu, que mentira fudida de ruim kakaka"},
+        {"fala": "rilley", "emocao": "bravo", "texto": "Não é hora pra isso, Frankie."},
+        {"fala": "frankie", "emocao": "triste", "texto": "Tá legal.. "},
+        {"fala": "chaz", "emocao": "neutro", "texto": "Tu tá assistindo muito Henry danger."},
+        {"fala": "frankie", "emocao": "feliz", "texto": "Melhor seriado, tá legal?"},
+        {"fala": "lm", "emocao": "feliz", "cortada": true, "texto": "Não melhor que chaves-"},
+        {"fala": "rilley", "emocao": "bravo", "texto": "Da pra vocês ficarem quietos? Ouçam... ", "_rubrica_do_lm": "Rilley corta a frase"},
+        {"acao": "tv", "estado": "desligar", "seg": 0.9, "_encenacao": "a TV apaga pra dar silencio"},
+        {"acao": "tiros", "som": "tiro_fundo", "vezes": 6, "cada": 0.62, "seg": 4.4, "emocoes": {"chaz": "assustado", "frankie": "assustado", "lm": "neutro", "rilley": "assustado"}, "rubrica": "Som de tiros ao fundo, bem ao fundo. Quase imperspectivel"},
+
+        {"acao": "escolha", "id": "arma2", "quem": "lm", "pergunta": "O que o LM faz?",
+          "demora": {"apos": 8, "repete": 9, "som": "tiro_corredor", "vezes": 3, "cada": 0.42},
+          "_demora": "se o jogador demorar a escolher, toca som de tiro atras da porta, no corredor",
+          "opcoes": [
+          {"texto": "Pegar arma", "textoSe": {"flag": "lmArmado", "texto": "Ficar com a arma na mão"}, "marca": "pegar", "marcar": {"lmArmado": true}, "ir": "pegou2"},
+          {"texto": "Não pegar arma por enquanto.", "textoSe": {"flag": "lmArmado", "texto": "Guardar a arma por enquanto."}, "marca": "nao_pegar", "marcar": {"lmArmado": false}, "ir": "nao2"}
+        ], "_textoSe": "se ele ja pegou a arma na primeira escolha, 'Pegar arma' nao faz sentido: o botao muda de texto, o efeito e o mesmo"},
+
+        {"acao": "rotulo", "id": "pegou2"},
+        {"acao": "pegarArma", "quem": "lm", "em": 222},
+        {"acao": "relacao", "entre": ["lm", "frankie"], "delta": -1},
+        {"acao": "relacao", "entre": ["lm", "rilley"], "delta": 1},
+        {"acao": "emocao", "quem": "frankie", "emocao": "bravo"},
+        {"acao": "andar", "quem": "lm", "ate": 160},
+        {"acao": "olhar", "quem": "lm", "para": -1},
+        {"acao": "esperar", "seg": 1},
+        {"acao": "pancada", "forca": 1},
+        {"acao": "susto", "quem": "todos", "_encenacao": "do 'zumbis arrombam a porta' ate a luta, a coreografia e minha"},
+        {"acao": "esperar", "seg": 0.7},
+        {"acao": "andar", "quem": "rilley", "ate": 188, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "rilley", "para": -1}},
+        {"acao": "andar", "quem": "chaz", "ate": 204, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "chaz", "para": -1}},
+        {"acao": "andar", "quem": "frankie", "ate": 224, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "frankie", "para": -1}},
+        {"acao": "emocao", "quem": "lm", "emocao": "bravo"},
+        {"acao": "arrombar", "seg": 2.8, "rubrica": "zumbis arrombam a porta. 5 zumbis"},
+        {"acao": "luta", "quem": "lm", "zumbis": 5, "de": 66, "ate": 176},
+        {"acao": "esperar", "seg": 1.2},
+        {"acao": "emocao", "quem": "lm", "emocao": "assustado"},
+        {"acao": "esperar", "seg": 2.2},
+        {"acao": "fim", "texto": "continua..."},
+
+        {"acao": "rotulo", "id": "nao2"},
+        {"acao": "guardarArma", "quem": "lm", "em": 222},
+        {"acao": "relacao", "entre": ["lm", "frankie"], "delta": 1},
+        {"acao": "relacao", "entre": ["lm", "chaz"], "delta": 1},
+        {"acao": "relacao", "entre": ["lm", "rilley"], "delta": -1},
+        {"acao": "esperar", "seg": 1.2},
+        {"acao": "tiros", "som": "tiro_corredor", "vezes": 5, "cada": 0.46, "seg": 2.6, "rubrica": "apenas o som dos tiros"},
+        {"acao": "susto", "quem": "todos"},
+        {"acao": "olharPara", "alvo": "porta", "quem": "todos", "seg": 1.4},
+        {"acao": "tiros", "som": "tiro_corredor", "vezes": 1, "cada": 0.4, "seg": 3, "_encenacao": "um ultimo tiro e silencio"},
+        {"acao": "fim", "texto": "continua..."}
+      ]
+    }
+  }
+}

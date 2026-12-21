@@ -70,7 +70,7 @@ setTimeout(()=>{
  ok(CE.apartamento3.passos.slice(-1)[0].para==='corredor4'&&C1.passos.slice(-1)[0].para==='apartamento4','a Parte 3 corta pro corredor, o corredor corta pro AP');
  ok(falasDe(C1).length===FALAS_CORREDOR.length&&falasDe(C1).every((p,i)=>p.fala===FALAS_CORREDOR[i][0]&&p.texto===FALAS_CORREDOR[i][1]),'as '+FALAS_CORREDOR.length+' falas do corredor estao nos dados, na ordem e com o texto exato');
  ok(falasDe(C2).length===FALAS_AP.length&&falasDe(C2).every((p,i)=>p.fala===FALAS_AP[i][0]&&p.texto===FALAS_AP[i][1]),'as '+FALAS_AP.length+' falas do AP estao nos dados, na ordem e com o texto exato');
- ok(C2.passos.slice(-1)[0].acao==='fim'&&C2.passos.slice(-1)[0].texto==='continua...','termina na tela de continua');
+ ok(C2.passos.slice(-1)[0].acao==='corte'&&C2.passos.slice(-1)[0].para==='apartamento5','a Parte 4 emenda na Parte 5');
  { const rep=falasDe(C2).filter(p=>p.fala==='reporter'); ok(rep.length===4&&rep.every(p=>p.via==='tv')&&rep.map(p=>p.texto).join(' ')==='Interrompemos nossa programação com informações urgentes. As autoridades de saúde e a Polícia Militar acabam de decretar estado de emergência na região central após uma onda repentina de agressões extremas. Testemunhas relatam que os agressores apresentam comportamento errático, insensibilidade à dor e tentam morder as vítimas. O Ministério da Saúde ainda não confirmou se há relação com o surto viral registrado mais cedo nos hospitais, mas orienta que todos permaneçam em casa, tranquem portas e janelas e evitem qualquer contato físico com pessoas feridas ou desorientadas.','a fala da repórter vai na TV (via tv), em 4 caixas que, juntas, dão o texto do roteiro sem tirar nem por'); }
  ok(Object.keys(C1.atores).sort().join()==='frankie,rilley'&&Object.keys(C2.atores).sort().join()==='chaz,frankie,lm,rilley','em cena: corredor so Rilley e Frankie; AP os quatro');
  { const F=J.FALANTES; ok(!!F.frankie_rilley&&!!F.todos&&!!F.reporter&&F.todos.retrato.duo.length===4&&F.todos.retrato.duo.every(h=>h.esc===0.5),'falantes novos: dupla Frankie e Rilley, "todos" (4 cabecas em grade 2x2) e a Repórter'); }
@@ -105,11 +105,11 @@ setTimeout(()=>{
  { const f=vistas.corredor4||[]; ok(f.length===FALAS_CORREDOR.length&&FALAS_CORREDOR.every((e,i)=>f[i]&&f[i].falanteId===e[0]&&f[i].texto===e[1]),'as '+FALAS_CORREDOR.length+' falas do corredor aparecem na ordem e com o texto exato ('+f.length+')'); }
  ok(rilleyBateu&&sonsC.filter(s=>s==='batida_porta').length===3,'a Rilley bate 3 vezes na porta ('+sonsC.filter(s=>s==='batida_porta').length+' batidas)');
  ok(portaAbriu&&frankieApareceu,'a porta da Frankie abre e a Frankie aparece');
- ok(avisoNaTela&&aviso&&aviso.entre.join()==='rilley,frankie'&&aviso.de===0&&aviso.para===1,'o aviso de amizade aparece (Rilley e Frankie, 0 -> 1): '+JSON.stringify(aviso));
- ok(relacoesGuardadas&&relacoesGuardadas['frankie+rilley']&&relacoesGuardadas['frankie+rilley'].amizade===1,'a amizade fica guardada ('+JSON.stringify(relacoesGuardadas)+')');
+ ok(avisoNaTela&&aviso&&aviso.entre.join()==='rilley,frankie'&&aviso.de===5&&aviso.para===6,'o aviso de amizade aparece (Rilley e Frankie, 5 -> 6): '+JSON.stringify(aviso));
+ ok(relacoesGuardadas&&relacoesGuardadas['frankie+rilley']&&relacoesGuardadas['frankie+rilley'].amizade===6,'a amizade fica guardada ('+JSON.stringify(relacoesGuardadas)+')');
  ok(sonsC.includes('relacao_sobe'),'o aviso de amizade toca o som');
- ok(evRel&&evRel.para===1&&evRel.de===0&&evRel.entre.join()==='rilley,frankie','o evento relacao_mudou chega pra IA: '+JSON.stringify(evRel));
- ok(estC().relacoes&&estC().relacoes['frankie+rilley'].amizade===1,'o estado pra IA guarda a relacao depois da cena (amizade '+JSON.stringify((estC().relacoes||{})['frankie+rilley'])+')');
+ ok(evRel&&evRel.para===6&&evRel.de===5&&evRel.entre.join()==='rilley,frankie','o evento relacao_mudou chega pra IA: '+JSON.stringify(evRel));
+ ok(estC().relacoes&&estC().relacoes['frankie+rilley'].amizade===6,'o estado pra IA guarda a relacao depois da cena (amizade '+JSON.stringify((estC().relacoes||{})['frankie+rilley'])+')');
  { const q=ordem.filter(o=>o.cena==='corredor4'); const i=q.findIndex(o=>o.q==='frankie_rilley'); ok(i>=0&&q[i].em==='bravo/bravo','"Filha da puta." e dito em dupla e as duas ficam bravas ('+(q[i]||{}).em+')'); }
 
  // ---- o AP: entrada, gritos, jornal, zoom ----
@@ -141,7 +141,7 @@ setTimeout(()=>{
  ok(sonsA.includes('vinheta_plantao')&&sonsA.filter(s=>s==='jornal_corte').length===2,'a vinheta e os cortes de tela tocam som ('+sonsA.filter(s=>s==='jornal_corte').length+' cortes)');
  { const ap=J.FALANTES.apresentador, ao=J.FALANTES.apresentadora, ps=C2.passos.filter(p=>p.fala==='apresentador'||p.fala==='apresentadora'); ok(ap&&ao&&ap.retrato.sprite==='pandaParado'&&ao.retrato.sprite==='oncaParado'&&ps.length===2&&ps.every(p=>p.via==='tv'),'apresentadores: o panda e a onça (NPCs aprovados), sempre via TV'); }
  ok(!aviso2,'o aviso de amizade nao reaparece no AP');
- ok(J.cena.fim&&els.fimCena.classList.contains('on'),'termina na tela de continua ('+tCena.toFixed(0)+' s)');
+ ok(J.cena.id==='apartamento5'&&!J.cena.fim,'corta mesmo pra Parte 5 ('+tCena.toFixed(0)+' s)');
  ok(!estC().zoomTV,'depois do fim nao sobra zoom ('+JSON.stringify(estC().zoomTV)+')');
 
  // ---- pular a cena no meio nao deixa nada preso (zoom, aviso) ----

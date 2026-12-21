@@ -40,6 +40,7 @@ function atualizarCamX(esq, dir) {
   let lo = esq, hi = dir;
   if (xs.length) { lo = Math.min(lo, Math.min(...xs) - 30); hi = Math.max(hi, Math.max(...xs) + 30); }
   let centro = (lo + hi) / 2;
+  if (typeof focoDaLuta === 'function') xs.push(...focoDaLuta());   // na luta a camera tambem olha pra porta e pros zumbis
   if (hi - lo > vistaL) {
     if (xs.length) centro = (Math.min(...xs) + Math.max(...xs)) / 2;
     const meia = vistaL / 2 - 4;
@@ -1026,7 +1027,8 @@ function desenharApartamento() {
   const jx = ox + 168, jy = oy + teto + 12, jw = 44, jh = 32;
   px(ctx, jx - 3, jy - 3, jw + 6, jh + 6, '#6a4a2e');
   ctx.save(); ctx.beginPath(); ctx.rect(jx, jy, jw, jh); ctx.clip();
-  const ceu = ['#2a2c52', '#3a2d5e', '#6a3a6e', '#a84c6c', '#e0684f', '#ff9a5a'];
+  const noite = cfg.ceu === 'noite';
+  const ceu = noite ? ['#0c1026', '#10142e', '#151a38', '#1b2144', '#232a50', '#2e3460'] : ['#2a2c52', '#3a2d5e', '#6a3a6e', '#a84c6c', '#e0684f', '#ff9a5a'];
   for (let i = 0; i < ceu.length; i++) px(ctx, jx, jy + Math.round(jh * i / ceu.length), jw, Math.ceil(jh / ceu.length), ceu[i]);
   if (hash(1, 1, 1) >= 0) { px(ctx, jx + 30, jy + 5, 1, 1, '#fff3c8'); px(ctx, jx + 9, jy + 3, 1, 1, '#c8c8f0'); }
   for (let k = 0; k < 7; k++) { const bw = 5 + Math.floor(hash(k, 3, 9) * 6), bh = 6 + Math.floor(hash(k, 4, 9) * 14); px(ctx, jx + k * 7 - 2, jy + jh - bh, bw, bh, '#221a2a'); for (let w = 0; w < 3; w++) if (hash(k, 5 + w, 9) < 0.5) px(ctx, jx + k * 7 + w * 2, jy + jh - bh + 3 + w * 3, 1, 1, '#ffd88a'); }
@@ -1052,7 +1054,8 @@ function desenharApartamento() {
   px(ctx, pdx, pdy, pw, ph, '#c8a070'); px(ctx, pdx, pdy + ph - 6, pw, 6, '#8a6a4a');
   px(ctx, pdx, pdy, pw, 8, '#e8d0a0');
   const pwv = Math.max(3, Math.round(pw * (1 - aberta * 0.85)));
-  px(ctx, pdx, pdy, pwv, ph, '#7a5232'); px(ctx, pdx + pwv - 1, pdy, 1, ph, '#5a3c24');
+  const tp = typeof tremPorta === 'function' ? tremPorta() : 0;   // porta levando pancada (sistemas/cena5.js)
+  px(ctx, pdx + tp, pdy, pwv, ph, '#7a5232'); px(ctx, pdx + tp + pwv - 1, pdy, 1, ph, '#5a3c24');
   if (pwv > 10) { px(ctx, pdx + 3, pdy + 6, pwv - 6, 20, '#6e4a2c'); px(ctx, pdx + 3, pdy + 32, pwv - 6, 22, '#6e4a2c'); px(ctx, pdx + pwv - 5, pdy + 32, 2, 2, '#e0c27a'); }
   if (aberta > 0) {
     luzPintar(pdx + pwv, pdy, pw - pwv, ph, LC.corredor || '#ffe2a8');
@@ -1078,8 +1081,8 @@ function desenharApartamento() {
   // a luz do lugar: janela (sol que sobrou) e, depois que a Rilley acende, a lampada
   luzPintar(jx, jy, jw, jh, '#ffffff');
   luzFeixe(jx - 2, jy + jh, jw + 4, chaoY - jy - jh, -46, misturar(amb, LC.sol || '#ff9e5c', 0.8), 3);
-  brilhoFeixe(jx, jy, jw, chaoY - jy, -46, '#ff9e5c', 0.09 * (1 - lt * 0.6), 3);
-  poeiraLuz(jx - 46, jy, jw + 30, chaoY - jy, 10, '#ffd0a0', cena.t, 11);
+  brilhoFeixe(jx, jy, jw, chaoY - jy, -46, noite ? '#5a6ab0' : '#ff9e5c', 0.09 * (1 - lt * 0.6), 3);
+  poeiraLuz(jx - 46, jy, jw + 30, chaoY - jy, 10, noite ? '#8a94c8' : '#ffd0a0', cena.t, 11);
   LUZ.fontes.push({ x: jx + jw / 2, y: jy + jh / 2, raio: 110, cor: LC.sol || '#ff9e5c' });
   if (lt > 0) {
     luzPintar(ox, oy + teto, L, Hc, misturar(amb, LC.acesa || '#c9b8b0', lt));
@@ -1092,12 +1095,15 @@ function desenharApartamento() {
   if (typeof extrasCenario === 'function') extrasCenario('apartamento', ox, oy, chaoY);   // sistemas/cena2.js
   // atores (cortados nas paredes e no chao do comodo). Quem senta no sofa tem o encosto atras (desenhado antes) e as pernas penduradas na frente (sistemas/sentado.js)
   ctx.save(); ctx.beginPath(); ctx.rect(ox - parede, oy, L + parede * 2, teto + Hc + piso); ctx.clip();
+  if (typeof lutaNoFundo === 'function') lutaNoFundo(ox, chaoY);     // porta quebrada, corpos (sistemas/cena5.js)
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
+  if (typeof lutaNaFrente === 'function') lutaNaFrente(ox, chaoY);   // zumbis, sangue e clarao (sistemas/cena5.js)
   ctx.restore();
   // corte: teto, chao (madeira) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#8a5a36'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#a8744a');
   for (let x = 0; x < L; x += 18) px(ctx, ox + x, chaoY + 1, 1, piso - 1, '#6a4428');
+  if (typeof lutaNoChao === 'function') lutaNoChao(ox, chaoY);
   px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   luzAplicar(0.6);
   cena.luzDoLugar = lt >= 1 ? 'luz do teto acesa (a Rilley acendeu)' : lt > 0 ? 'luz do teto acendendo' : 'apartamento escuro: so o resto do por do sol pela janela' + (aberta > 0 ? ' e a luz do corredor pela porta' : '');
@@ -1118,5 +1124,6 @@ function desenharCena() {
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)
+  if (typeof tremerCena === 'function') tremerCena();   // tranco da camera (sistemas/cena5.js)
   transicaoPixel(cena.fade);
 }

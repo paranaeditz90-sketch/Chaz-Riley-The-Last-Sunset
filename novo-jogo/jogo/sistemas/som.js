@@ -26,6 +26,7 @@ function som(evento, dados) {
 // Tudo passa por 3 canais que somam no master: sfx (efeitos), amb (ambiente) e voz (latidos e miados).
 // O botao "Som" no topo troca o modo: tudo / sem voz / mudo. O ambiente abaixa sozinho quando alguem fala.
 const SONS = DADOS.sons;   // evento -> { arquivos: [data URI...], volume, canal, variacao, loop, loopIni }
+for (const k in SONS) if (SONS[k].arquivos) SONS[k].arquivos = SONS[k].arquivos.map(a => (typeof a === 'number' ? DADOS.arquivosSom[a] : a));   // no arquivo vem so o numero: o audio fica guardado uma vez
 const TEM_SONS = Object.keys(SONS).some(k => (SONS[k].arquivos && SONS[k].arquivos.length) || SONS[k].sintese);
 let audioCtx = null, audioErro = '';
 const buffers = new Map();   // data URI -> AudioBuffer (ou null enquanto decodifica)
@@ -138,7 +139,11 @@ function tocarSom(evento, opc) {
     // variacao: cada vez sai um pouco mais agudo ou grave (nao repete igualzinho)
     fonte.buffer = b; fonte.playbackRate.value = (s.taxa || 1) * (opc.taxa || 1) * (1 + (Math.random() * 2 - 1) * (s.variacao || 0));
     ganho.gain.value = (s.volume == null ? 1 : s.volume) * (opc.volume == null ? 1 : opc.volume);
-    fonte.connect(ganho); ganho.connect(destinoDe(s));
+    fonte.connect(ganho);
+    if (s.filtro) {   // som abafado (atras da parede, longe): corta os agudos acima de "filtro" Hz
+      const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = s.filtro; f.Q.value = 0.4;
+      ganho.connect(f); f.connect(destinoDe(s));
+    } else ganho.connect(destinoDe(s));
     fonte.start(audioCtx.currentTime + (opc.atraso || 0));
     return { fonte, ganho };
   } catch (e) { console.warn('[som] falha ao tocar', evento, e); return null; }

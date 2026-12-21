@@ -93,7 +93,8 @@ function acaoExtra(p) {
   }
   if (a === 'cafe') { proximoPasso(); return true; }   // o cafe ja fica pingando no apartamento da cena (cafe: true)
   if (typeof acaoCena3 === 'function' && acaoCena3(p)) return true;   // tv, caneca (sistemas/cena3.js)
-  return typeof acaoCena4 === 'function' ? acaoCena4(p) : false;       // bater, relacao, zoomTV (sistemas/cena4.js)
+  if (typeof acaoCena4 === 'function' && acaoCena4(p)) return true;   // bater, relacao, zoomTV (sistemas/cena4.js)
+  return typeof acaoCena5 === 'function' ? acaoCena5(p) : false;       // escolha, alertaCel, luta... (sistemas/cena5.js)
 }
 
 // ---------- o que acontece a cada passo de tempo ----------
@@ -116,6 +117,7 @@ function passoExtra(dt) {
   sireneAtualizar(C);
   if (typeof passoCena3 === 'function') passoCena3(dt);   // TV e caneca (sistemas/cena3.js)
   if (typeof passoCena4 === 'function') passoCena4(dt);   // batidas, aviso de amizade e zoom da TV (sistemas/cena4.js)
+  if (typeof passoCena5 === 'function') passoCena5(dt);   // alerta, tiros, porta e luta (sistemas/cena5.js)
 }
 function passoZoom(dt, C) {
   const Z = C.zoom;
@@ -207,6 +209,7 @@ function passoAbraco(dt, C) {
 function aoSairDaCena() {
   sirenePara();
   if (typeof aoSairDaCena4 === 'function') aoSairDaCena4();   // esconde o aviso de amizade (sistemas/cena4.js)
+  if (typeof aoSairDaCena5 === 'function') aoSairDaCena5();   // fecha o celular e a luta (sistemas/cena5.js)
   document.body.classList.remove('cenaJogavel');
 }
 
@@ -345,7 +348,8 @@ function desenharExtraAtor(a, dx, dy, q) {
   if (a.anim === 'pegando' && C && C.pegar) {
     if ((a.tPegar || 0) >= PEGAR.porQuadro * PEGAR.quadroNaMao) { const [hx, hy] = PEGAR.mao[q] || PEGAR.mao[0]; desenharLataVermelha(dx + (f < 0 ? QL - 1 - hx : hx), dy + hy); }
   } else if (a.lata) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
-  if (a.arma) desenharEscopetaNaMao(dx, dy, f);
+  if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f);   // na luta ele aponta (sistemas/cena5.js)
+  if (typeof desenharAlertaNaMao === 'function') desenharAlertaNaMao(a, dx, dy, f);
   if (a.caneca) desenharCaneca(dx, dy, f, a);
   if (cena.cel.quem === a.id && cena.cel.estado === 'olhando') desenharCelularOlhando(dx, dy, f);
   const J = C && C.jog;
@@ -702,5 +706,6 @@ function estadoCenaExtra(est) {
   if (cena.def.cenario === 'mercado') est.mercado = { geladeira: C.gel > 0.5 ? 'aberta' : C.gel > 0 ? 'abrindo/fechando' : 'fechada', latasTiradas: C.latasTiradas };
   if (typeof estadoCena3 === 'function') estadoCena3(est);
   if (typeof estadoCena4 === 'function') estadoCena4(est);
+  if (typeof estadoCena5 === 'function') estadoCena5(est);
   if (C.zoom.z > 1.001) est.zoom = { fator: +C.zoom.z.toFixed(2), em: { x: C.zoom.x, y: C.zoom.y } };
 }

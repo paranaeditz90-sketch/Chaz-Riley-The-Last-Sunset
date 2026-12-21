@@ -44,25 +44,26 @@ setTimeout(()=>{
  ok(['onibus_chega','onibus_freio','onibus_parte','elevador_chega'].every(k=>S[k].arquivos.length&&!S[k].sintese),'onibus e elevador usam gravacao (nao a sintese)');
  ok(['pneu_cantando','buzina_distante','latido_distante'].every(k=>S[k]&&S[k].arquivos.length&&!S[k].loop),'pneu cantando, buzina e latido ao longe existem');
  const IDS=Object.keys(CE).filter(id=>CE[id].passos);
- ok(IDS.length===10&&IDS.every(id=>Array.isArray(CE[id].somAmbiente)&&CE[id].somAmbiente.length),'as 10 cenas tem ambiente ('+IDS.join(', ')+')');
+ ok(IDS.length===11&&IDS.every(id=>Array.isArray(CE[id].somAmbiente)&&CE[id].somAmbiente.length),'as 11 cenas tem ambiente ('+IDS.join(', ')+')');
  ok(IDS.every(id=>CE[id].somAmbiente.every(a=>a.som?(S[a.som]&&S[a.som].loop):(S[a.pontual]&&!S[a.pontual].loop&&a.cada&&a.cada[0]<a.cada[1]))),'cada item de ambiente aponta pra um loop ou pra um som pontual com intervalo');
  ok(CE.rua.somAmbiente.some(a=>a.pontual==='pneu_cantando')&&CE.rua.somAmbiente.some(a=>a.pontual==='buzina_distante'),'rua tem pneu cantando e buzina ao longe');
  ok(J.DADOS.fase.somAmbiente&&J.DADOS.fase.somAmbiente.length,'a fase de teste tem ambiente (vento e latido ao longe)');
  ok(J.estadoSom().ambiente.join()===J.DADOS.fase.somAmbiente.map(a=>a.som||'~'+a.pontual).join()||J.cena.ativa,'sem cena, o ambiente e o da fase');
 
- // ---- o jogo inteiro: Cenas 1 a 4 ----
+ // ---- o jogo inteiro: da Cena 1 ate a Parte 5 ----
  const ambPorCena={}, falasPorCena={};
  J.comecarCena('elevador');
- for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento4');k++){
+ for(let k=0;k<120*1500 && !(J.cena.ativa&&J.cena.fim&&J.cena.id==='apartamento5');k++){
   const cc=J.cena; if(!cc.ativa) break;
   const C=cc.c2; E.dirT=!!(C&&C.jog); E.esqT=false;
   if(!ambPorCena[cc.id]) ambPorCena[cc.id]=J.estadoSom().ambiente.join();
   falasPorCena[cc.id]=cc.falasVistas.slice();
+  if(J.dialogo.escolha&&J.dialogo.t>0.5) J.escolher(J.dialogo.escolha==='arma1'?0:1);   // Parte 5: pega a arma e depois guarda (sem luta; as outras combinacoes estao em testar_cena5.js)
   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
   J.atualizar(dt);
  }
  const vistas=Object.keys(falasPorCena);
- ok(vistas.join()==='elevador,onibus,apartamento,rua,mercado,bloco,apartamento2,apartamento3,corredor4,apartamento4','a sequencia toda rodou: '+vistas.join(' > '));
+ ok(vistas.join()==='elevador,onibus,apartamento,rua,mercado,bloco,apartamento2,apartamento3,corredor4,apartamento4,apartamento5','a sequencia toda rodou: '+vistas.join(' > '));
  ok(vistas.every(id=>ambPorCena[id]===CE[id].somAmbiente.map(a=>a.som||'~'+a.pontual).join()),'o ambiente de cada cena e o que a cena pede');
  const novas=sonsTocados.filter(s=>s.e==='fala_nova');
  const total=vistas.reduce((n,id)=>n+falasPorCena[id].length,0);
