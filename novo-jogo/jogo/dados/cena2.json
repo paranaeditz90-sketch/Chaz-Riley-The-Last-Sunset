@@ -10,7 +10,7 @@
   "falantes": {
     "alguem": {"nome": "Algum personagem", "cor": "#6a5a48", "retrato": {"sprite": "ursoParado"}, "_provisorio": "o roteiro chama assim; e o urso"},
     "amigo": {"nome": "Amigo", "cor": "#4a5a6a", "retrato": {"sprite": "pandaParado"}, "_provisorio": "o roteiro diz 'amigo do outro personagem (talvez)'; e o panda"},
-    "rilley_chaz": {"nome": "Rilley e Chaz", "cor": "#5a3a4e", "retrato": {"duo": [{"id": "chaz", "sprite": "chazParado", "dx": -12}, {"id": "rilley", "sprite": "rilleyParado", "dx": 11}]}, "_sobre": "fala em dupla: as duas cabecas no retrato, a de tras primeiro (na mesma ordem da cena: Chaz a esquerda, Rilley a direita)"}
+    "rilley_chaz": {"nome": "Rilley e Chaz", "cor": "#5a3a4e", "voz": ["voz_rilley", "voz_chaz"], "retrato": {"duo": [{"id": "chaz", "sprite": "chazParado", "dx": -12}, {"id": "rilley", "sprite": "rilleyParado", "dx": 11}]}, "_sobre": "fala em dupla: as duas cabecas no retrato, a de tras primeiro (na mesma ordem da cena: Chaz a esquerda, Rilley a direita)"}
   },
   "sprites": {
     "carameloParado": "assets/sprites/npcs/caramelo_parado.png"
@@ -30,6 +30,7 @@
   "cenas": {
     "rua": {
       "titulo": "Parte 4: a rua (LM)",
+      "somAmbiente": [{"som": "amb_rua_transito", "vol": 0.9}, {"som": "amb_vento", "vol": 0.35}, {"pontual": "latido_distante", "cada": [25, 50], "vol": 0.3}, {"pontual": "buzina_distante", "cada": [45, 90], "vol": 0.35}, {"pontual": "pneu_cantando", "cada": [80, 150], "vol": 0.35}],
       "cenario": "rua",
       "rua": {"inicio": -30, "fim": 1330, "onibusX": 0, "ponto": 168, "esquina": 1150, "hora": "18:00", "foco": "lm"},
       "atores": {
@@ -58,6 +59,7 @@
     },
     "mercado": {
       "titulo": "Parte 5: o mercado (Chaz)",
+      "somAmbiente": [{"som": "amb_mercado", "vol": 0.9}],
       "cenario": "mercado",
       "mercado": {"inicio": -24, "fim": 900, "arroz": 104, "geladeira": 822, "foco": "chaz"},
       "atores": {
@@ -89,6 +91,7 @@
     },
     "bloco": {
       "titulo": "Parte 6: na frente do bloco",
+      "somAmbiente": [{"som": "amb_rua_transito", "vol": 0.45}, {"som": "amb_vento", "vol": 0.4}, {"som": "amb_elevador", "vol": 0.35}, {"pontual": "latido_distante", "cada": [30, 60], "vol": 0.25}],
       "cenario": "elevador",
       "elevador": {
         "_notas": "igual ao elevador da Cena 1 (mesmo predio).",
@@ -158,6 +161,7 @@
     },
     "apartamento2": {
       "titulo": "Parte 7: o apartamento (LM chega)",
+      "somAmbiente": [{"som": "amb_apartamento", "vol": 1}, {"som": "amb_rua_transito", "vol": 0.12}],
       "cenario": "apartamento",
       "portaInicial": 1,
       "cafe": true,

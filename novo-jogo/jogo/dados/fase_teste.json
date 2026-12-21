@@ -1,5 +1,6 @@
 {
   "_sobre": "Fase de teste. Tudo em BLOCOS (1 bloco = 16 px), contando da esquerda (coluna 0) e de cima (linha 0). Esquerda: campo de tiro | meio: praca (comeco, Seu Moacir, radio) | direita: percurso de plataforma.",
+  "somAmbiente": [{"som": "amb_vento", "vol": 0.5}, {"pontual": "latido_distante", "cada": [30, 70], "vol": 0.3}],
   "colunas": 200,
   "linhas": 22,
   "percursoComeca": 60,

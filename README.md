@@ -69,4 +69,4 @@ Outras pendências:
 
 - O LM (personagem) não tem folha de pegar, então no agarrão ele só balança, sem o braço empurrando.
 - O golpe/arranhão do zumbi ainda não foi refeito (o LM disse que eles "atacam de um jeito estranho").
-- Sons dos zumbis e da Cena 1 são sintetizados (provisórios), e a ferida cura sozinha com o tempo.
+- Sons dos zumbis, celular, catraca e alguns da Cena 1 e 2 ainda são sintetizados (provisórios); ambiente, sirene, ônibus e voz (latido/miado) já são gravações reais. A ferida cura sozinha com o tempo.

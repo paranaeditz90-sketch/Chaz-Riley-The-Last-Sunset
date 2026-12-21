@@ -65,6 +65,7 @@ function irPara(noId) {
   dialogo.sel = 0;
   dialogo.historico.push({ no: noId, falante: dialogo.falante, texto: no.texto });
   uiFalaNo();
+  som('fala_nova', { falante: dialogo.falante });
 }
 function textoCompleto() { return dialogo.mostrado >= dialogo.texto.length; }
 function avancarFala() {

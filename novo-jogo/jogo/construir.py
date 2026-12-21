@@ -95,8 +95,11 @@ def main():
 
     sons_cfg = dados('sons.json')
     pasta_sons = caminho(sons_cfg['pasta'])
+    # loops (sons/loops.json, feito por sons/ferramentas/processar_novos.py): tamanho do miolo e margem circular de cada arquivo
+    loops_cfg = json.load(open(os.path.join(pasta_sons, 'loops.json'), encoding='utf-8'))
     sons = {}
     for evento, s in sons_cfg['eventos'].items():
+        if evento.startswith('_'): continue
         arqs = []
         for f in s.get('arquivos', []):
             a = os.path.join(pasta_sons, f)
@@ -104,6 +107,13 @@ def main():
             arqs.append(data_uri(a))
         sons[evento] = {'arquivos': arqs, 'volume': s.get('volume', 1)}
         if 'sintese' in s: sons[evento]['sintese'] = s['sintese']
+        # canal: 'sfx' (padrao), 'amb' (ambiente) ou 'voz' (latidos e miados); variacao: quanto o tom muda a cada vez (0.06 = 6%)
+        for k in ('canal', 'variacao', 'taxa'):
+            if k in s: sons[evento][k] = s[k]
+        if s.get('loop'):
+            per = loops_cfg['periodos'].get(s['arquivos'][0])
+            if per is None: sys.exit('o loop ' + s['arquivos'][0] + ' nao esta em sons/loops.json (rode sons/ferramentas/processar_novos.py)')
+            sons[evento]['loop'] = per; sons[evento]['loopIni'] = loops_cfg['margem']
 
     # zumbis: sprites e sons provisorios ficam em dados/zumbis.json
     zumbis = dados('zumbis.json')

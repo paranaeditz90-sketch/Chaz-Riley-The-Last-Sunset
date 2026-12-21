@@ -73,6 +73,7 @@ function comecarCena(id, continuar) {
   document.getElementById('fimCena').classList.remove('on');
   ent.pedido = false; soltarTudo();
   evento('cena_inicio', { cena: id });
+  somAmbiente(def.somAmbiente || []);   // o que toca de fundo nessa cena (loops com fade)
   proximoPasso();
   return true;
 }
@@ -215,6 +216,7 @@ function abrirFalaCena(p) {
   evento('cena_fala', { cena: cena.id, falante: p.fala, texto: p.texto });
   if (abrindo) { uiFala(true); som('fala_abre', { cena: cena.id }); }
   uiFalaNo();
+  som('fala_nova', { falante: p.fala, efeito: p.efeito || null });   // latido do Chaz/LM, miado da Rilley
   if (p.efeito === 'grito') { som('grito', { falante: p.fala }); falaEl.classList.remove('treme'); void falaEl.offsetWidth; falaEl.classList.add('treme'); }
   const at = cena.atores[p.fala];
   if (at && p.efeito === 'grito') at.pulo = 0.22;
@@ -244,6 +246,7 @@ function sairDaCena(pulou) {
   }
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
   if (typeof aoSairDaCena === 'function') aoSairDaCena();   // desliga sirene e modo jogavel (sistemas/cena2.js)
+  somAmbiente(null);                                        // volta o som de fundo da fase de teste
   cena = { ativa: false, ultima: cena.id };
   document.body.classList.remove('emCena');
   document.getElementById('fimCena').classList.remove('on');

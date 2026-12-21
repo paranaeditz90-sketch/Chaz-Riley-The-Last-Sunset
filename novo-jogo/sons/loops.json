@@ -1,0 +1,12 @@
+{
+ "margem": 0.1,
+ "periodos": {
+  "ambiente/amb_apartamento.mp3": 15.7,
+  "ambiente/amb_elevador.mp3": 9.0,
+  "ambiente/amb_mercado.mp3": 16.0,
+  "ambiente/amb_onibus_motor.mp3": 16.0,
+  "ambiente/amb_rua_transito.mp3": 17.0,
+  "ambiente/amb_vento.mp3": 12.0,
+  "ambulancia/sirene_loop.mp3": 4.98
+ }
+}

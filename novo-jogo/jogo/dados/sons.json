@@ -5,7 +5,8 @@
   "Formato: \"tiro\": {\"arquivos\": [\"armas/escopeta_tiro.mp3\"], \"volume\": 0.8}. Com mais de um arquivo, sorteia um.",
   "Os caminhos contam a partir da pasta indicada em pasta (a pasta de sons do projeto). O construir.py embute os arquivos no HTML.",
   "Evento sem arquivo fica mudo. Lista vazia = jogo mudo, igual antes.",
-  "Sem arquivo, um evento pode usar um som sintetizado provisorio: \"sintese\": {\"onda\": \"square\", \"notas\": [[freq_hz, segundos], ...], \"volume\": 0.1}. Nota com freq 0 = pausa. Quando chegar o arquivo de verdade, poe em arquivos e apaga a sintese."
+  "Sem arquivo, um evento pode usar um som sintetizado provisorio: \"sintese\": {\"onda\": \"square\", \"notas\": [[freq_hz, segundos], ...], \"volume\": 0.1}. Nota com freq 0 = pausa. Quando chegar o arquivo de verdade, poe em arquivos e apaga a sintese.",
+  "Som novo: canal \"amb\" (ambiente), \"voz\" (latidos e miados) ou \"sfx\" (padrao). \"variacao\": 0.06 muda o tom +-6% a cada vez. \"loop\": true so com arquivo que esta em sons/loops.json (feito por sons/ferramentas/processar_novos.py). Ambiente por cena: campo somAmbiente da cena. Voz: campo voz do falante (falantes.json)."
  ],
  "pasta": "../sons",
  "eventos": {
@@ -121,21 +122,10 @@
    }
   },
   "elevador_chega": {
-   "arquivos": [],
-   "sintese": {
-    "onda": "sine",
-    "notas": [
-     [
-      1046,
-      0.18
-     ],
-     [
-      880,
-      0.45
-     ]
-    ],
-    "volume": 0.2
-   }
+   "arquivos": [
+    "elevador/ding.mp3"
+   ],
+   "volume": 0.8
   },
   "chave": {
    "arquivos": [],
@@ -246,99 +236,22 @@
    }
   },
   "onibus_chega": {
-   "arquivos": [],
-   "sintese": {
-    "onda": "sawtooth",
-    "notas": [
-     [
-      92,
-      0.5
-     ],
-     [
-      86,
-      0.5
-     ],
-     [
-      80,
-      0.6
-     ],
-     [
-      74,
-      0.7
-     ],
-     [
-      68,
-      0.8
-     ]
-    ],
-    "volume": 0.035
-   }
+   "arquivos": [
+    "onibus/chega.mp3"
+   ],
+   "volume": 0.85
   },
   "onibus_freio": {
-   "arquivos": [],
-   "sintese": {
-    "onda": "square",
-    "notas": [
-     [
-      2350,
-      0.05
-     ],
-     [
-      2250,
-      0.07
-     ],
-     [
-      2150,
-      0.09
-     ],
-     [
-      0,
-      0.06
-     ],
-     [
-      180,
-      0.05
-     ],
-     [
-      0,
-      0.02
-     ],
-     [
-      140,
-      0.08
-     ]
-    ],
-    "volume": 0.025
-   }
+   "arquivos": [
+    "onibus/freio.mp3"
+   ],
+   "volume": 0.85
   },
   "onibus_parte": {
-   "arquivos": [],
-   "sintese": {
-    "onda": "sawtooth",
-    "notas": [
-     [
-      62,
-      0.4
-     ],
-     [
-      70,
-      0.4
-     ],
-     [
-      80,
-      0.4
-     ],
-     [
-      92,
-      0.5
-     ],
-     [
-      104,
-      0.6
-     ]
-    ],
-    "volume": 0.035
-   }
+   "arquivos": [
+    "onibus/parte.mp3"
+   ],
+   "volume": 0.85
   },
   "mochila": {
    "arquivos": [],
@@ -385,6 +298,122 @@
     ],
     "volume": 0.05
    }
+  },
+  "amb_rua_transito": {
+   "arquivos": [
+    "ambiente/amb_rua_transito.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_vento": {
+   "arquivos": [
+    "ambiente/amb_vento.mp3"
+   ],
+   "volume": 0.8,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_mercado": {
+   "arquivos": [
+    "ambiente/amb_mercado.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_apartamento": {
+   "arquivos": [
+    "ambiente/amb_apartamento.mp3"
+   ],
+   "volume": 1.0,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_elevador": {
+   "arquivos": [
+    "ambiente/amb_elevador.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_onibus_motor": {
+   "arquivos": [
+    "ambiente/amb_onibus_motor.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "sirene_loop": {
+   "arquivos": [
+    "ambulancia/sirene_loop.mp3"
+   ],
+   "volume": 0.7,
+   "canal": "sfx",
+   "loop": true
+  },
+  "latido_distante": {
+   "arquivos": [
+    "ambiente/latido_rua_davidmenke.mp3",
+    "ambiente/latido_quintal_brandonmorris.mp3",
+    "ambiente/latido_bravo_ivolipa.mp3"
+   ],
+   "volume": 0.8,
+   "canal": "amb",
+   "variacao": 0.04
+  },
+  "buzina_distante": {
+   "arquivos": [
+    "carro/buzina.mp3"
+   ],
+   "volume": 0.6,
+   "canal": "amb",
+   "variacao": 0.12
+  },
+  "pneu_cantando": {
+   "arquivos": [
+    "carro/pneu_cantando_1.mp3",
+    "carro/pneu_cantando_2.mp3"
+   ],
+   "volume": 0.7,
+   "canal": "amb",
+   "variacao": 0.05
+  },
+  "voz_chaz": {
+   "arquivos": [
+    "voz_cachorro/chaz_latido_1_colinpoh.mp3",
+    "voz_cachorro/chaz_latido_2_colinpoh.mp3",
+    "voz_cachorro/chaz_latido_3_colinpoh.mp3"
+   ],
+   "volume": 0.45,
+   "canal": "voz",
+   "taxa": 1.06,
+   "variacao": 0.07
+  },
+  "voz_lm": {
+   "arquivos": [
+    "voz_cachorro/lm_latido_labrador_1_iccleste.mp3",
+    "voz_cachorro/lm_latido_labrador_2_iccleste.mp3",
+    "voz_cachorro/lm_latido_grosso_jomungus.mp3",
+    "voz_cachorro/lm_latido_grande_wdomino.mp3"
+   ],
+   "volume": 0.5,
+   "canal": "voz",
+   "taxa": 0.95,
+   "variacao": 0.06
+  },
+  "voz_rilley": {
+   "arquivos": [
+    "voz_gato/rilley_miau_1.mp3",
+    "voz_gato/rilley_miau_2.mp3",
+    "voz_gato/rilley_miau_3.mp3"
+   ],
+   "volume": 0.55,
+   "canal": "voz",
+   "variacao": 0.08
   }
  }
 }

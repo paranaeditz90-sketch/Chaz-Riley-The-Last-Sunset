@@ -14,12 +14,12 @@ Falta o LM ver e aprovar a encenação (lista no fim de "Encenação").
 - Mercado: zoom na etiqueta do arroz (preço inventado, ex. R$ 29,90, precisa do OK); onça e caramelo empurrando carrinho com compras; grupo = urso ("Algum personagem") e panda ("Amigo"), um de cada lado do corredor, Chaz passa no meio; geladeira abre, Chaz usa a animação de pegar, lata vermelha GENÉRICA sem logo (perguntar ao LM se pode), etiqueta "R$ 10,00".
 - Bloco: Chaz chega pela calçada com a lata, LM vem atravessando a rua; "abraço" provisório (chegam colados, pulinho, felizes) porque não tem sprite de abraço; a fala do "e-" é cortada sozinha; depois o mesmo caminho da Cena 1 (porta da rua, botão, elevador, sobe, falas dentro do elevador, para, corredor).
 - Apê: Rilley na cozinha com coador e vapor, café escorrendo; LM larga a mochila no chão e aparece com a escopeta na mão; Rilley e Chaz assustados com pulinho; "Rilley e Chaz juntos" como um falante só, com grito.
-- Sons novos sintetizados provisórios: sirene, porta da geladeira, lata.
+- Sons: a sirene agora é a gravação real em loop (`sons/ambulancia/sirene_loop.mp3`, doppler feito pelo jogo); porta da geladeira e lata ainda são sintetizados. Cada cena tem `somAmbiente` (loops e sons de vez em quando).
 
 Provisório / inventado, esperando o LM:
 - Preço do arroz R$ 29,90 (o roteiro só diz "o preço do arroz"). A lata é vermelha genérica, sem logo (o roteiro diz Coca de R$ 10).
 - Abraço: não existe sprite de abraço; os dois chegam colados, dão pulinho e ficam felizes, com corações. O LM (personagem) também não tem folha de pegar/pulo (só parado, andar, correr).
-- Sons e sirene sintetizados, ambulância desenhada em código, dedos da lata e da escopeta na mão do LM por posição chutada.
+- Sons de geladeira, lata e abraço sintetizados, ambulância desenhada em código, dedos da lata e da escopeta na mão do LM por posição chutada.
 - O céu do bloco usa o mesmo lusco-fusco frio da rua (na Cena 1 o mesmo cenário tem sol laranja).
 
 ## Roteiro do LM (copiado da mensagem dele de 20/12 19:44 UTC, sem mudar nada)

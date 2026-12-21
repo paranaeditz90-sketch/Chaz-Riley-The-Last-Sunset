@@ -168,4 +168,47 @@ Nenhuma página conferida tem cláusula proibindo uso com IA.
 | back_001.mp3 | 0.1 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
 | scroll_001.mp3 | 1.0 | Kenney (kenney.nl) (Interface Sounds) | CC0 | não |
 
-Créditos a pôr no jogo (só o obrigatório): Raccoon Chatter por jnargus (CC-BY 3.0); GrowlSnarl por Jamius (CC-BY 4.0), se usar. O resto é CC0, crédito opcional (gentileza: Free Firearm Sound Library, Kenney, Kerzoven, qubodup, davidmenke, ivolipa, Under7dude).
+## Ambiente, ambulância, carros, ônibus e miados (rodada de sons reais)
+
+Baixados direto das páginas (OpenGameArt) e das prévias públicas do Freesound; licença conferida na página de cada som (`CC0 1.0`, sem cláusula de IA). Processados por `sons/ferramentas/processar_novos.py` (corte, mono 22 kHz, loop com crossfade, normalização, MP3). Loops: o arquivo tem 0,1 s de margem circular de cada lado; o tamanho do miolo está em `sons/loops.json`.
+
+### Ambientes em loop (um por lugar) (ambiente/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| amb_rua_transito.mp3 | 17.3 | OpenGameArt 'High traffic road sounds', enviado por Snabisch; a página cita 'CC0 Audio - Uploader: IgnasD', trecho de 32 a 51 s | CC0 | não |
+| amb_vento.mp3 | 12.3 | OpenGameArt 'Mild Wind Background Noise', Bashar3A, trecho de 30 a 44 s | CC0 | não |
+| amb_mercado.mp3 | 16.3 | Freesound 328732, ivolipa, trecho de 22 a 40 s | CC0 | não |
+| amb_apartamento.mp3 | 16.0 | Freesound 329533, leonelmail ('Room Tone In An Apartment Living Room 2') | CC0 | não |
+| amb_elevador.mp3 | 9.3 | Freesound 389534, J0hnLang ('Elevator_ambience_1') | CC0 | não |
+| amb_onibus_motor.mp3 | 16.3 | Freesound 870856, CHallSmith ('Bus, Interior, Engine Idles'), trecho de 6 a 24 s | CC0 | não |
+
+### Ambulância e carros (ambulancia/, carro/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| sirene_loop.mp3 | 5.3 | Freesound 802759, matilde_camara ('Ambulance siren'), um ciclo do 'uiii' (0,6 a 5,7 s) | CC0 | não |
+| pneu_cantando_1.mp3 | 1.6 | Freesound 233558, waveplaySFX ('[SFX] car screech 2') | CC0 | não |
+| pneu_cantando_2.mp3 | 2.7 | Freesound 271337, therisingorder ('Car peels off') | CC0 | não |
+| buzina.mp3 | 0.5 | OpenGameArt 'Car Sound Effects Pack (Low Quality)', GGBotNet (Car_Horn) | CC0 | não |
+
+### Ônibus e elevador (onibus/, elevador/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| chega.mp3 | 4.0 | Freesound 769568, limiik ('bus_arrive_braking1'), primeira parte | CC0 | não |
+| freio.mp3 | 2.1 | Freesound 769568, limiik, segunda parte | CC0 | não |
+| parte.mp3 | 7.0 | Freesound 393763, bcatalog ('Bus Leaving From a Bus Stop') | CC0 | não |
+| ding.mp3 | 0.9 | OpenGameArt 'Elevator ding', fvcalderan | CC0 | não |
+
+### Voz da Rilley: um miado por fala (voz_gato/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| rilley_miau_1.mp3 | 1.3 | Freesound 110011, tuberatanka ('cat meow') | CC0 | não |
+| rilley_miau_2.mp3 | 1.0 | Freesound 479272, steffcaffrey ('New Cat Meow 1') | CC0 | não |
+| rilley_miau_3.mp3 | 1.2 | Freesound 732521, Lukey1028 ('Begging Meow') | CC0 | não |
+
+Vozes dos cachorros (já estavam na pasta `voz_cachorro/`, agora ligadas no jogo): Chaz usa `chaz_latido_1..3_colinpoh`; LM usa `lm_latido_labrador_1/2_iccleste`, `lm_latido_grosso_jomungus`, `lm_latido_grande_wdomino`. Os arquivos `*_pauliuw` e `lm_woof_grave_soundensemble` ficaram de fora: têm um pico alto e quase nada de som (RMS -35 dB), pareciam estourados.
+
+Créditos a pôr no jogo (só o obrigatório): Raccoon Chatter por jnargus (CC-BY 3.0); GrowlSnarl por Jamius (CC-BY 4.0), se usar. O resto é CC0, crédito opcional (gentileza: Free Firearm Sound Library, Kenney, Kerzoven, qubodup, davidmenke, ivolipa, Under7dude, Snabisch/IgnasD, Bashar3A, leonelmail, J0hnLang, CHallSmith, matilde_camara, waveplaySFX, therisingorder, GGBotNet, limiik, bcatalog, fvcalderan, tuberatanka, steffcaffrey, Lukey1028).

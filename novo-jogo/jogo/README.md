@@ -123,6 +123,13 @@ Sons sem arquivo podem usar `"sintese"` em `sons.json` (notas geradas pelo naveg
 
 Os nomes de evento estão listados no topo de `sons.json`.
 
+### Ambiente, voz de quem fala e loops
+- **Canais:** cada evento pode ter `"canal": "sfx"` (padrão), `"amb"` (ambiente) ou `"voz"` (latidos e miados), e `"variacao": 0.06` (o tom muda até 6% a cada vez, pra não soar igual). O botão `Som` no topo troca entre tudo / sem bichos (corta o canal voz) / mudo. O ambiente abaixa sozinho enquanto a caixa de fala está aberta.
+- **Voz:** o campo `voz` de cada falante em `falantes.json` diz qual evento toca a cada fala nova (`"voz": "voz_chaz"`; uma lista toca vários, como a dupla Rilley + Chaz). Quem não tem `voz` fica mudo (humanos e NPCs). Fala com `"efeito": "grito"` sai mais alta e mais aguda.
+- **Ambiente por cena:** o campo `somAmbiente` da cena é uma lista: `{"som": "amb_rua_transito", "vol": 0.9}` liga um loop (com fade ao entrar e sair), `{"pontual": "buzina_distante", "cada": [45, 90], "vol": 0.35}` toca um som a cada tantos segundos sorteados. A fase de teste usa o `somAmbiente` do `fase_teste.json`.
+- **Loops sem emenda:** evento com `"loop": true` precisa de um arquivo gerado por `sons/ferramentas/processar_novos.py` (ele faz o crossfade, põe 0,1 s de margem circular e anota o tamanho do miolo em `sons/loops.json`). O `construir.py` lê esse json.
+- **Teste:** `node testes/testar_som.js` (dados, uma voz por fala, ambiente por cena). Sem navegador não tem áudio de verdade: o áudio decodificando, os loops e o botão mudo foram conferidos num Chromium com Playwright (analisador de sinal ligado na saída), mas só um ouvido humano diz se soa bom.
+
 ## Versão antiga
 
 `novo-jogo/prototipo/` é a versão de antes da organização (um arquivo só). Fica lá só pra comparação. O jogo agora é este aqui.

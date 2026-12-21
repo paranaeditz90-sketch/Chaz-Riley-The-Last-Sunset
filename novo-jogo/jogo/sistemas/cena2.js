@@ -206,9 +206,13 @@ function aoSairDaCena() {
   document.body.classList.remove('cenaJogavel');
 }
 
-// ---------- sirene da ambulancia (provisoria, sintetizada: nao e arquivo de som) ----------
+// ---------- sirene da ambulancia ----------
+// toca a gravacao real em loop (sons/ambulancia/sirene_loop.mp3, CC0); o doppler e o volume por distancia vem do jogo.
+// Se a gravacao ainda nao decodificou, cai na sirene sintetizada (so um quebra-galho).
 let sirene = null;
 function sireneLigar() {
+  const l = abrirLoop('sirene_loop', { vol: 0, filtro: true, entra: 0.05 });
+  if (l) { sirene = { loop: l }; return; }
   try {
     const o = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(), lg = audioCtx.createGain();
     const f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
@@ -217,27 +221,38 @@ function sireneLigar() {
     f.type = 'lowpass'; f.frequency.value = 2400; f.Q.value = 0.7;
     g.gain.value = 0;
     lfo.connect(lg); lg.connect(o.frequency);
-    o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    o.connect(f); f.connect(g); g.connect(canais.sfx || audioCtx.destination);
     o.start(); lfo.start();
     sirene = { o, lfo, g };
   } catch (e) { sirene = null; }
 }
 function sirenePara() {
   if (!sirene) return;
-  try { const t = audioCtx.currentTime; sirene.g.gain.setTargetAtTime(0, t, 0.05); sirene.o.stop(t + 0.3); sirene.lfo.stop(t + 0.3); } catch (e) {}
+  try {
+    if (sirene.loop) fecharLoop(sirene.loop, 0.1);
+    else { const t = audioCtx.currentTime; sirene.g.gain.setTargetAtTime(0, t, 0.05); sirene.o.stop(t + 0.3); sirene.lfo.stop(t + 0.3); }
+  } catch (e) {}
   sirene = null;
 }
-// efeito doppler de mentirinha: mais agudo vindo, mais grave indo; mais alta quanto mais perto do LM
+// efeito doppler de mentirinha: mais agudo vindo, mais grave indo; mais alta e mais clara quanto mais perto do LM
 function sireneAtualizar(C) {
   const A = C.amb;
   if (!A || A.estado === 'foi') return;
-  if (!audioCtx || audioCtx.state !== 'running') return;
+  if (!audioPronto()) return;
   if (!sirene) sireneLigar();
   if (!sirene) return;
   const lm = cena.atores.lm, dx = A.x - (lm ? lm.x : 0), t = audioCtx.currentTime;
+  const perto = 1 / (1 + (dx / 160) * (dx / 160)), cents = 190 * Math.tanh(dx / 70);
   try {
-    sirene.g.gain.setTargetAtTime(0.17 / (1 + (dx / 160) * (dx / 160)), t, 0.05);
-    sirene.o.detune.setTargetAtTime(190 * Math.tanh(dx / 70), t, 0.04);
+    if (sirene.loop) {
+      const l = sirene.loop;
+      l.ganho.gain.setTargetAtTime((SONS.sirene_loop.volume == null ? 1 : SONS.sirene_loop.volume) * perto, t, 0.05);
+      l.fonte.playbackRate.setTargetAtTime(Math.pow(2, cents / 1200), t, 0.04);
+      if (l.filtro) l.filtro.frequency.setTargetAtTime(1400 + 5000 * perto, t, 0.05);
+    } else {
+      sirene.g.gain.setTargetAtTime(0.17 * perto, t, 0.05);
+      sirene.o.detune.setTargetAtTime(cents, t, 0.04);
+    }
   } catch (e) {}
 }
 

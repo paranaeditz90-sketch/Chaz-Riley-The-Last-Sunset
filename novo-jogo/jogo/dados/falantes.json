@@ -1,18 +1,20 @@
 {
-  "_sobre": "Quem fala nas conversas: nome na etiqueta, cor do texto e retrato. retrato.sprite usa a cabeca do sprite parado; retrato.letra mostra uma letra na cor; null esconde o retrato.",
+  "_sobre": "Quem fala nas conversas: nome na etiqueta, cor do texto e retrato. retrato.sprite usa a cabeca do sprite parado; retrato.letra mostra uma letra na cor; null esconde o retrato. voz: evento de som que toca a cada fala nova (latido do Chaz e do LM, miado da Rilley); uma lista toca varios.",
   "chaz": {
     "nome": "Chaz",
     "cor": "#2458b3",
     "retrato": {
       "sprite": "chazParado"
-    }
+    },
+    "voz": "voz_chaz"
   },
   "rilley": {
     "nome": "Rilley",
     "cor": "#7b1e2e",
     "retrato": {
       "sprite": "rilleyParado"
-    }
+    },
+    "voz": "voz_rilley"
   },
   "frankie": {
     "nome": "Frankie",
@@ -27,7 +29,8 @@
     "cor": "#474b52",
     "retrato": {
       "sprite": "lmParado"
-    }
+    },
+    "voz": "voz_lm"
   },
   "moacir": {
     "nome": "Seu Moacir",

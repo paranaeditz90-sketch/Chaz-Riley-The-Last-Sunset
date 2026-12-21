@@ -17,6 +17,7 @@
   "botao": "Cena 1",
   "elevador": {
     "titulo": "Parte 1: o elevador",
+    "somAmbiente": [{"som": "amb_elevador", "vol": 1}],
     "cenario": "elevador",
     "elevador": {
       "_notas": "largura/altura: por dentro, em px. andarAltura: px entre um andar e outro. velocidade: px/s subindo. aceleracao: px/s por segundo na arrancada e na freada.",
@@ -97,6 +98,7 @@
   },
   "onibus": {
     "titulo": "Parte 2: o ônibus do LM",
+    "somAmbiente": [{"som": "amb_onibus_motor", "vol": 0.9}, {"som": "amb_rua_transito", "vol": 0.25}],
     "cenario": "onibus",
     "onibus": {
       "_notas": "largura/altura: por dentro, em px. Frente do onibus na esquerda: motorista, porta com degraus (de x a x), catraca, bancos (centro de cada banco). ponto: x da placa do ponto de onibus (fica pra tras quando o onibus sai). alcas: x das alcas de segurar.",
@@ -168,6 +170,7 @@
   },
   "apartamento": {
     "titulo": "Parte 3: o apartamento",
+    "somAmbiente": [{"som": "amb_apartamento", "vol": 1}, {"som": "amb_rua_transito", "vol": 0.12}],
     "cenario": "apartamento",
     "portaInicial": 1,
     "apartamento": {
