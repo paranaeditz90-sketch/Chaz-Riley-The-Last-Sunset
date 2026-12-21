@@ -94,7 +94,7 @@
         "rilley": {"x": 30, "olha": 1, "oculto": true},
         "frankie": {"x": 22, "olha": 1, "oculto": true},
         "chaz": {"x": 124, "olha": -1},
-        "lm": {"x": 150, "olha": -1, "sentado": true}
+        "lm": {"x": 158, "olha": -1, "sentado": true}
       },
       "passos": [
         {"acao": "tv", "estado": "abertura", "mudo": true, "instante": true, "_encenacao": "o Chaves ainda esta passando (placeholder, sem audio original)"},

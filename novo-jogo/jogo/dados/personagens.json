@@ -48,7 +48,7 @@
  "_notas_sentado": "Pose sentada montada por codigo (sistemas/sentado.js) a partir do quadro parado: cabeca+tronco ate o 'quadril', rabo mais baixo, duas pernas dobradas desenhadas por codigo (SENT_PERNA) com as cores do sprite. assento = altura do assento (px acima do chao) por cenario. padrao = numeros de todo mundo; cada sprite (id do SPRITE, ex.: urso) so poe o que muda. coxaAlta = px da coxa acima da linha do quadril; coxaX = onde a anca comeca, a partir do meio do corpo; longe = px que a perna de longe aparece a frente da de perto; dedos = risco dos dedos no pe; estica = ate quantos px a canela estica pra chegar no chao; afunda = px que o quadril afunda na almofada; rabo.desce/recua = px que o rabo desce / vai pra tras; quadril = linha do quadro onde o tronco acaba (padrao: corpo.tronco); cores = {corpo, claro, sombra, contorno} da coxa quando a leitura automatica das cores da perna erra; cauda = [de, ate, linha de, linha ate] do rabo (padrao: corpo.cauda; NPC sem rabo definido nao mexe nele).",
  "sentado": {
   "assento": {
-   "apartamento": 20,
+   "apartamento": 15,
    "onibus": 15
   },
   "padrao": {

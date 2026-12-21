@@ -43,7 +43,12 @@ setTimeout(()=>{
 
  // ---- dados: assento por cenario e numeros do sentado ----
  ok(D.sentado&&D.sentado.assento&&D.sentado.assento.apartamento>0&&D.sentado.assento.onibus>0,'dados/personagens.json tem a altura do assento do apartamento e do onibus');
- ok(D.sentado.assento.apartamento>D.sentado.assento.onibus,'o sofa (apartamento) e mais alto que o banco do onibus');
+ // pe no chao: sentado em qualquer movel, ninguem fica com o pe no ar (o LM reclamou do personagem "voando" no sofa)
+ for(const cen of ['apartamento','onibus']) for(const id of QUEM){
+   const P=S.params(id), at={id,sprite:id,x:150,olha:1,sentado:true,pulo:0,assento:J.DADOS.personagens.sentado.assento[cen]};
+   const E=S.estado(at,{quadrosParado:8},1,P,null);
+   ok(E.pe>=0&&E.pe<=1,id+' ('+cen+'): o pe encosta no chao (folga '+E.pe+' px, canela +'+E.ext+')');
+ }
  ok(typeof S==='object'&&S.params&&S.montar,'window.jogo.sentado existe (pra teste e pra IA)');
  J.comecarCena('apartamento3'); step(5);
  ok(S.alturaAssento({})===D.sentado.assento.apartamento,'assento do apartamento: '+S.alturaAssento({}));

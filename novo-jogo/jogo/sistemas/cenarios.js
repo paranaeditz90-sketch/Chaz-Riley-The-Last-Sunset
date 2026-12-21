@@ -174,6 +174,32 @@ function desenharSuspiro(dx, dy, olha, t) {
   }
   ctx.globalAlpha = 1;
 }
+// SOFA: feito na medida de quem senta. O assento fica a SOFA_ASSENTO px do chao (o mesmo numero de dados/personagens.json, sentado.assento.apartamento):
+// e a altura em que a perna dobrada alcanca o chao. Mais alto que isso o pe fica no ar e o personagem parece voando.
+const SOFA_ASSENTO = 15;
+function desenharSofa(sx, chaoY, ox) {
+  const r = (x, y, w, h, cor) => px(ctx, sx + x, chaoY - y, w, h, cor);
+  // tapete e sombra do movel
+  r(-52, 2, 104, 2, '#8a3a4a'); r(-50, 2, 100, 1, '#a85060'); r(-38, 2, 76, 1, '#5a2634');
+  // encosto: duas almofadas altas
+  r(-34, 32, 68, 18, '#33435a'); r(-32, 33, 64, 1, '#33435a');
+  for (const x of [-32, 1]) { r(x, 32, 31, 16, '#5a6e8a'); r(x + 1, 32, 29, 1, '#7a90aa'); r(x, 31, 1, 14, '#6a80a0'); r(x + 30, 31, 1, 14, '#475a75'); r(x + 15, 25, 1, 1, '#3e5068'); }
+  r(-32, 18, 64, 2, '#3e5068');   // a sombra onde o encosto encontra o assento
+  // assento: o tampo visto de cima (claro) e a frente das almofadas
+  for (const x of [-32, 1]) { r(x, 16, 31, 4, '#7488a6'); r(x, 16, 31, 1, '#8a9ebc'); r(x, 12, 31, 5, '#526782'); r(x, 12, 31, 1, '#64799a'); r(x, 8, 31, 1, '#3e5068'); }
+  r(0, 16, 1, 9, '#33435a');
+  r(-32, 7, 64, 4, '#3e5068'); r(-32, 4, 64, 1, '#2c3a4e');
+  // almofada solta no canto
+  r(19, 27, 11, 11, '#a84e42'); r(20, 27, 10, 10, '#c86a5a'); r(20, 27, 10, 1, '#e08a7a'); r(24, 22, 2, 1, '#a84e42');
+  // o assento afunda onde tem gente sentada
+  for (const id in cena.atores) {
+    const a = cena.atores[id]; if (!a.sentado || a.oculto) continue;
+    const x = Math.round(ox + a.x - sx); if (Math.abs(x) > 30) continue;
+    r(x - 10, 16, 20, 1, '#526782'); r(x - 8, 15, 16, 1, '#64799a'); r(x - 9, 12, 18, 1, '#475a75');
+  }
+  // bracos e pes
+  for (const x of [-41, 32]) { r(x + 1, 25, 7, 1, '#7a90aa'); r(x, 24, 9, 21, '#4a5e7a'); r(x, 24, 9, 1, '#6a80a0'); r(x, 23, 1, 19, '#5a6e8a'); r(x + 8, 23, 1, 20, '#33435a'); r(x + 2, 21, 5, 14, '#526782'); r(x, 4, 9, 1, '#2c3a4e'); r(x + 2, 3, 4, 3, '#2a2018'); }
+}
 // mochila largada (no sofa): cai e quica um pouco quando chega
 function desenharMochilaLargada(x, ySeat) {
   const mo = cena.objetos.mochila; if (!mo) return;
@@ -1036,15 +1062,9 @@ function desenharApartamento() {
   }
   // tapete e sofa
   const sx = ox + (cfg.sofa || 156);
-  px(ctx, sx - 40, chaoY - 2, 80, 2, '#8a3a4a'); px(ctx, sx - 38, chaoY - 2, 76, 1, '#a85060');
-  px(ctx, sx - 28, chaoY - 26, 56, 14, '#5a6e8a'); px(ctx, sx - 28, chaoY - 26, 56, 1, '#7a90aa');
-  px(ctx, sx - 32, chaoY - 20, 64, 14, '#4a5e7a'); px(ctx, sx - 32, chaoY - 20, 64, 1, '#6a80a0');
-  px(ctx, sx - 2, chaoY - 26, 1, 14, '#3e5068');
-  px(ctx, sx - 32, chaoY - 24, 6, 18, '#3e5068'); px(ctx, sx + 26, chaoY - 24, 6, 18, '#3e5068');
-  px(ctx, sx - 28, chaoY - 6, 3, 6, '#2a2018'); px(ctx, sx + 24, chaoY - 6, 3, 6, '#2a2018');
-  px(ctx, sx + 12, chaoY - 24, 10, 7, '#c86a5a'); px(ctx, sx + 12, chaoY - 24, 10, 1, '#e08a7a');   // almofada
+  desenharSofa(sx, chaoY, ox);
   const mo = cena.objetos.mochila;
-  if (mo && mo.onde === 'sofa') desenharMochilaLargada(ox + mo.x, chaoY - 20);
+  if (mo && mo.onde === 'sofa') desenharMochilaLargada(ox + mo.x, chaoY - SOFA_ASSENTO);
   // cozinha: balcao e geladeira
   px(ctx, ox + 212, chaoY - 26, 22, 26, '#8a6a4a'); px(ctx, ox + 210, chaoY - 28, 26, 3, '#cfc6b4');
   px(ctx, ox + 214, chaoY - 20, 8, 14, '#7a5a3a'); px(ctx, ox + 224, chaoY - 20, 8, 14, '#7a5a3a');
