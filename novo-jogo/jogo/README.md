@@ -24,7 +24,8 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | Falas e escolhas | `dados/dialogos.json` |
 | Nome e cor de quem fala | `dados/falantes.json` |
 | Pulo, velocidade, gravidade | `dados/fisica.json` |
-| Armas (as 7: números, munição, som, durabilidade) | `dados/armas.json` + `sistemas/arma.js` |
+| Armas (as 15: números, munição, som, durabilidade, onde fica guardada) | `dados/armas.json` + `sistemas/arma.js` |
+| Desenho (pixel art) de cada arma | `sistemas/armas_arte.js` |
 | Terreno, NPCs, alvos, onde cada um começa | `dados/fase_teste.json` |
 | Sprites e animação dos jogáveis | `dados/personagens.json` + `assets/sprites/` |
 | Qual som toca em cada evento | `dados/sons.json` |
@@ -56,7 +57,7 @@ node testes/testar.js
 
 Precisa de Python 3 com Pillow e de Node. Nenhuma biblioteca a mais. O teste tem que terminar com `TUDO OK`.
 
-Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_cena4.js` (Parte 4: falas exatas, batidas, aviso de amizade, jornal e zoom), `testar_armas.js` (as 7 armas), `testar_sentado.js` (pose sentada de todos), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
+Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_cena4.js` (Parte 4: falas exatas, batidas, aviso de amizade, jornal e zoom), `testar_armas.js` (as 15 armas), `testar_sentado.js` (pose sentada de todos), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
 
 Se mudar só a organização do código (sem querer mudar o jogo), compare com a versão anterior:
 
@@ -108,7 +109,7 @@ Em `dados/fase_teste.json`, em `npcs`: id, nome, coluna, `conversa` (id em `dial
 
 ### Uma arma
 
-Hoje são 7 armas (escopeta, pistola, fuzil, taco, pé de cabra, frigideira e faca), todas em `dados/armas.json`: quem entra na ordem de troca (`ordem`), as de fogo (cartuchos, pente, alcance, dano perto e longe, ruído que atrai zumbi, recuo) e as de corpo (alcance, dano, golpe, empurrão, atordoar, durabilidade; quebram). Pra criar uma nova basta uma entrada nova no JSON (e uma arma no chão em `dados/fase_teste.json`). Troca: Q (ou os números 1-9, ou o botão no celular). O som das armas novas é sintetizado e provisório; pistola e fuzil usam gravação CC0.
+Hoje são 15 armas: de fogo (escopeta, pistola, revólver, submetralhadora, fuzil, cano serrado e besta) e de golpe (taco, taco com pregos, pé de cabra, machado, facão, marreta, frigideira e faca), todas em `dados/armas.json`: ordem de troca (`ordem`), as de fogo (cartuchos, recarga, alcance, dano perto e longe, ruído que atrai zumbi, recuo, `automatica`), as de golpe (alcance, dano, `estilo` do golpe, empurrão, atordoar, durabilidade; quebram), onde fica guardada (`guardada`: costas, cintura ou bainha) e os sons (`som`). Pra criar uma nova: uma entrada no JSON, o desenho em `sistemas/armas_arte.js` e uma arma no chão em `dados/fase_teste.json`. Sem uso, a arma vai pras costas ou pra cintura; volta pra pata ao atirar, golpear, recarregar, trocar ou quando tem zumbi perto. Troca: Q (ou os números 1-9, ou o botão no celular). Cada arma tem som gravado próprio (ver `sons/licencas.md`; os de besta são CC-BY 3.0 e precisam de crédito).
 
 ### Uma cena
 

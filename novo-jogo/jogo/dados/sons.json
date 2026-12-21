@@ -25,11 +25,11 @@
    "volume": 0.85
   },
   "tiro_pistola": {
-   "arquivos": ["armas/pistola_tiro_walther_ppq.mp3"],
+   "arquivos": ["armas/pistola_tiro_ppq_cheio.mp3"],
    "volume": 0.8
   },
   "tiro_fuzil": {
-   "arquivos": ["armas/fuzil_tiro_ar15.mp3"],
+   "arquivos": ["armas/fuzil_tiro_ar15_cheio.mp3"],
    "volume": 0.85
   },
   "recarga_pente": {
@@ -470,6 +470,36 @@
    "volume": 0.55,
    "canal": "voz",
    "variacao": 0.08
-  }
+  },
+  "tiro_revolver": {"arquivos": ["armas/revolver_tiro.mp3"], "volume": 0.85, "variacao": 0.04},
+  "tiro_smg": {"arquivos": ["armas/smg_tiro.mp3"], "volume": 0.6, "variacao": 0.06},
+  "tiro_serrada": {"arquivos": ["armas/serrada_tiro.mp3"], "volume": 0.95, "variacao": 0.04},
+  "tiro_besta": {"arquivos": ["armas/besta_tiro.mp3"], "volume": 0.7, "variacao": 0.05},
+  "virote_bate": {"arquivos": ["armas/virote_bate.mp3"], "volume": 0.6, "variacao": 0.08},
+  "recarga_revolver": {"arquivos": ["armas/revolver_bala.mp3"], "volume": 0.7, "variacao": 0.07},
+  "recarga_smg": {"arquivos": ["armas/smg_pente.mp3"], "volume": 0.75},
+  "recarga_serrada": {"arquivos": ["armas/serrada_recarga.mp3"], "volume": 0.8},
+  "recarga_besta": {"arquivos": ["armas/besta_recarga.mp3"], "volume": 0.8},
+  "sem_municao": {"arquivos": ["armas/sem_municao.mp3"], "volume": 0.6, "variacao": 0.05},
+  "sacar_curta": {"arquivos": ["armas/sacar_curta.mp3"], "volume": 0.55, "variacao": 0.04},
+  "sacar_longa": {"arquivos": ["armas/sacar_longa.mp3"], "volume": 0.55, "variacao": 0.04},
+  "sacar_corpo": {"arquivos": ["armas/sacar_corpo.mp3"], "volume": 0.6, "variacao": 0.08},
+  "sacar_lamina": {"arquivos": ["armas/sacar_lamina.mp3"], "volume": 0.55, "variacao": 0.05},
+  "arma_troca": {"arquivos": ["armas/sacar_curta.mp3"], "volume": 0.55, "variacao": 0.04},
+  "golpe": {"arquivos": ["armas/golpe_1.mp3", "armas/golpe_2.mp3"], "volume": 0.55, "variacao": 0.08},
+  "golpe_leve": {"arquivos": ["armas/golpe_leve.mp3"], "volume": 0.5, "variacao": 0.1},
+  "golpe_lamina": {"arquivos": ["armas/golpe_lamina.mp3"], "volume": 0.55, "variacao": 0.07},
+  "golpe_pesado": {"arquivos": ["armas/golpe_pesado.mp3"], "volume": 0.65, "variacao": 0.07},
+  "golpe_acerta": {"arquivos": ["armas/acerta_madeira_1.mp3", "armas/acerta_madeira_2.mp3"], "volume": 0.75, "variacao": 0.07},
+  "golpe_metal": {"arquivos": ["armas/acerta_panela_1.mp3", "armas/acerta_panela_2.mp3"], "volume": 0.75, "variacao": 0.05},
+  "acerta_ferro": {"arquivos": ["armas/acerta_ferro.mp3"], "volume": 0.75, "variacao": 0.07},
+  "acerta_lamina": {"arquivos": ["armas/acerta_lamina.mp3"], "volume": 0.7, "variacao": 0.09},
+  "acerta_machado": {"arquivos": ["armas/acerta_machado.mp3"], "volume": 0.8, "variacao": 0.06},
+  "acerta_marreta": {"arquivos": ["armas/acerta_marreta.mp3"], "volume": 0.9, "variacao": 0.05},
+  "acerta_pregos": {"arquivos": ["armas/acerta_pregos.mp3"], "volume": 0.75, "variacao": 0.07},
+  "arma_quebra": {"arquivos": ["armas/arma_quebra.mp3"], "volume": 0.75, "variacao": 0.05},
+  "chumbo_parede": {"arquivos": ["armas/chumbo_parede.mp3"], "volume": 0.35, "variacao": 0.15},
+  "acerto_alvo": {"arquivos": ["armas/acerto_alvo.mp3"], "volume": 0.45, "variacao": 0.12},
+  "capsula": {"arquivos": ["armas/capsula.mp3"], "volume": 0.3, "variacao": 0.18}
  }
 }

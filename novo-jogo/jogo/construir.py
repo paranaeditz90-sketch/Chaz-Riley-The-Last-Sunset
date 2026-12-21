@@ -19,6 +19,7 @@ ARQUIVOS = [
     'sistemas/npcs.js',
     'sistemas/itens.js',
     'sistemas/rostos.js',
+    'sistemas/armas_arte.js',  # o pixel art de cada arma e o giro
     'sistemas/arma.js',
     'sistemas/alvos.js',
     'sistemas/estado_ia.js',

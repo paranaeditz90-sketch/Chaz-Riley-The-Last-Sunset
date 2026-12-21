@@ -326,14 +326,8 @@ function desenharCelularOlhando(dx, dy, f) {
   px(ctx, f > 0 ? x + 8 : x + 6, ey + 5, 4, 2, '#1b1310');                       // pontinha apontando pro celular
   px(ctx, ex - 1, ey - 1, w + 2, 10, '#1b1310'); px(ctx, ex, ey, w, 8, '#14202a'); escreverPx(ctx, hora, ex + 3, ey + 2, '#9fd6ff');
 }
-function desenharEscopetaNaMao(dx, dy, f) {   // segurada na diagonal (cano pra cima e pra frente), a escopeta de teste do jogo
-  const hx = f > 0 ? dx + 37 : dx + QL - 1 - 37, hy = dy + 46;
-  for (let i = 0; i <= 28; i++) {
-    const x = hx + f * (i - 7), y = Math.round(hy + 4 - i * 0.62);
-    const cor = i < 8 ? '#6b4a31' : i >= 13 && i <= 18 ? '#8d6545' : '#2a1d16';
-    px(ctx, f > 0 ? x : x - 1, y, 2, 2, cor);
-    if (i >= 8 && i !== 14 && i !== 15) px(ctx, f > 0 ? x : x - 1, y, 1, 1, '#4b4f57');
-  }
+function desenharEscopetaNaMao(dx, dy, f, quem) {   // segurada com as duas patas, o cano um pouco pra baixo (sistemas/arma.js)
+  desenharArmaNoAtor(ctx, 'escopeta', quem, dx + QL / 2, dy + 63, f, { ang: 10 });
 }
 function desenharSetinha(x, y, f) {
   const y0 = y + Math.round(Math.sin(cena.t * 6) * 1.5);
@@ -348,7 +342,7 @@ function desenharExtraAtor(a, dx, dy, q) {
   if (a.anim === 'pegando' && C && C.pegar) {
     if ((a.tPegar || 0) >= PEGAR.porQuadro * PEGAR.quadroNaMao) { const [hx, hy] = PEGAR.mao[q] || PEGAR.mao[0]; desenharLataVermelha(dx + (f < 0 ? QL - 1 - hx : hx), dy + hy); }
   } else if (a.lata) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
-  if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f);   // na luta ele aponta (sistemas/cena5.js)
+  if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f, a.id);   // na luta ele aponta (sistemas/cena5.js)
   if (typeof desenharAlertaNaMao === 'function') desenharAlertaNaMao(a, dx, dy, f);
   if (a.caneca) desenharCaneca(dx, dy, f, a);
   if (cena.cel.quem === a.id && cena.cel.estado === 'olhando') desenharCelularOlhando(dx, dy, f);

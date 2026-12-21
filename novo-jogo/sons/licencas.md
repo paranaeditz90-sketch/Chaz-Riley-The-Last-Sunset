@@ -252,3 +252,61 @@ Sintetizados por nós com `ferramentas/sintetizar_vida.py` (ruído e senoides, s
 | gato_morte_1 | Freesound 682082 'Cat Yowl 5' | CC0 | não |
 
 Baixados em 21/12/2026 (prévia mp3 HQ do Freesound, filtro CC0). caog_ = mesmo som mais grave (LM); cadela_ mais agudo (Frankie). Escolhidos por medida (duração, volume, tom) e pelo título, NÃO por ouvido.
+
+## Armas, segunda leva (armas/): tiros mais cheios, golpes, recargas e troca
+
+Todos feitos por `ferramentas/processar_armas.py`, que mistura, corta e equaliza originais baixados de opengameart.org (os originais não ficam no repositório; a receita exata de cada arquivo, com nome do original e o trecho usado, está no próprio script). Páginas conferidas em 21/12/2026. **Nenhum foi escolhido de ouvido** (só por medida e forma de onda): o LM precisa ouvir. Os eventos `golpe`, `golpe_acerta`, `golpe_metal`, `arma_troca` e `arma_quebra`, antes sintetizados, passaram a usar arquivo.
+
+Pacotes (todos em opengameart.org/content/...):
+
+| Apelido | Pacote | Autor | Licença |
+|---|---|---|---|
+| FFSL | the-free-firearm-sound-library | Jaszczak, Nelson, Heras, Nanney | CC0 |
+| HRS | handgun-reload-sound-effect | página do pacote | CC0 |
+| GRS | gun-reload-sounds | Joaken | CC0 |
+| EC2 | equipment-clicks-ii | LFA | CC0 |
+| SRS | shotgun-reload-sound-effects | página do pacote | CC0 |
+| XBOW | crossbow-sounds | **HolgiB** | **CC-BY 3.0** (também GPL 2.0; usamos CC-BY 3.0) |
+| SWISH | swishes-sound-pack | artisticdude | CC0 |
+| MELEE | 3-melee-sounds | qubodup / remaxim | CC0 |
+| MW | 100-cc0-metal-and-wood-sfx | Barina | CC0 |
+| SFX100 | 100-cc0-sfx | página do pacote | CC0 |
+| BREAK | 75-cc0-breaking-falling-hit-sfx | página do pacote | CC0 |
+| HITS | 37-hitspunches | página do pacote | CC0 |
+| SPLAT | 2-wooden-squish-splatter-sequences | Pompei2 / Clint Bellanger | CC0 |
+| SWORD | 20-sword-sound-effects-attacks-and-clashes | StarNinjas | CC0 |
+| RPG | 80-cc0-rpg-sfx | página do pacote | CC0 |
+
+| Arquivo | Fontes | Crédito obrigatório |
+|---|---|---|
+| pistola_tiro_ppq_cheio.mp3 | FFSL (Walther PPQ) | não |
+| fuzil_tiro_ar15_cheio.mp3 | FFSL (AR-15) | não |
+| revolver_tiro.mp3 | FFSL (Smith & Wesson 642) | não |
+| smg_tiro.mp3 | FFSL (Carl Gustav M45) | não |
+| serrada_tiro.mp3 | FFSL (Mossberg 190, Benelli Nova) | não |
+| besta_tiro.mp3 | XBOW + SWISH | **sim: HolgiB** |
+| virote_bate.mp3 | MW + XBOW | **sim: HolgiB** |
+| revolver_bala.mp3 | EC2 + HRS | não |
+| smg_pente.mp3 | HRS + GRS | não |
+| serrada_recarga.mp3 | HRS + MW + SRS + GRS | não |
+| besta_recarga.mp3 | MW + HRS + EC2 | não |
+| sem_municao.mp3 | HRS | não |
+| sacar_curta.mp3 | EC2 + HRS | não |
+| sacar_longa.mp3 | GRS | não |
+| sacar_corpo.mp3 | SWISH + MW | não |
+| sacar_lamina.mp3 | SWORD | não |
+| golpe_1.mp3, golpe_2.mp3, golpe_leve.mp3 | SWISH | não |
+| golpe_lamina.mp3 | SWISH + SWORD | não |
+| golpe_pesado.mp3 | MELEE | não |
+| acerta_madeira_1.mp3, acerta_madeira_2.mp3 | MW + HITS | não |
+| acerta_panela_1.mp3, acerta_panela_2.mp3 | SFX100 (+ HITS) | não |
+| acerta_ferro.mp3 | SFX100 + HITS | não |
+| acerta_lamina.mp3 | HITS + SPLAT + RPG | não |
+| acerta_machado.mp3 | MW + SPLAT + HITS | não |
+| acerta_marreta.mp3 | MW + HITS + BREAK | não |
+| acerta_pregos.mp3 | MW + RPG + HITS + SPLAT | não |
+| arma_quebra.mp3 | MW + BREAK | não |
+| chumbo_parede.mp3, capsula.mp3 | BREAK | não |
+| acerto_alvo.mp3 | MW | não |
+
+**Crédito a pôr no jogo (obrigatório):** sons de besta por HolgiB (opengameart.org/content/crossbow-sounds), CC-BY 3.0, modificados.

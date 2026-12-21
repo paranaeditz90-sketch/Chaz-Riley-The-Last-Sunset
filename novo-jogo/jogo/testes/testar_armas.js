@@ -41,7 +41,8 @@ setTimeout(()=>{
 
  // ---- dados ----
  const A=J.ARMAS, ordem=Object.keys(A);
- ok(['escopeta','pistola','fuzil','taco','pe_de_cabra','frigideira','faca'].every(id=>A[id]),'as 7 armas existem em dados/armas.json');
+ ok(['escopeta','pistola','revolver','submetralhadora','fuzil','serrada','besta','taco','taco_pregos','pe_de_cabra','machado','facao','marreta','frigideira','faca'].every(id=>A[id])&&ordem.length===15,'as 15 armas existem em dados/armas.json');
+ ok(J.DADOS.armas.ordem.length===ordem.length&&J.DADOS.armas.ordem.every(id=>A[id]),'toda arma esta na ordem (e a ordem so tem arma que existe)');
  ok(Object.values(A).every(a=>a.nome&&(a.tipo==='fogo'||a.tipo==='corpo')&&a.visual&&a.ruido>0),'toda arma tem nome, tipo, visual e barulho');
  ok(Object.values(A).filter(a=>a.tipo==='fogo').every(a=>a.cartuchos>0&&a.cadencia>0&&a.velChumbo>0&&a.alcance>0&&a.dano&&a.boca&&a.som&&a.som.tiro),'arma de fogo tem cartuchos, cadencia, velocidade, alcance, dano, boca e som');
  ok(Object.values(A).filter(a=>a.tipo==='corpo').every(a=>a.alcance>0&&a.dano>0&&a.cadencia>0&&a.golpeTempo>0&&a.durabilidade>0),'arma de golpe tem alcance, dano, cadencia, tempo do golpe e durabilidade');
@@ -65,7 +66,7 @@ setTimeout(()=>{
  J.darArma('pistola');
  ok(J.maos.tem.includes('pistola')&&J.arma.id==='pistola'&&J.arma.cartuchos===12&&J.ARMA.chumbos===1,'pegou a pistola: foi pra mao com pente cheio (12)');
  ok(J.maos.tem.join()==='escopeta,pistola','armamento fica na ordem do armas.json');
- ok(tocou('arma_troca'),'trocar de arma faz som');
+ ok(tocou('sacar_curta'),'trocar de arma faz o som de sacar daquela arma');
  seg(1.0); sonsTocados.length=0;
  J.atirar(); ok(J.arma.cartuchos===11&&J.chumbos.length===1&&tocou('tiro_pistola'),'pistola: 1 bala por tiro, som real da pistola');
  ok(J.chumbos[0].alcance===300&&J.chumbos[0].dano.perto===4,'a bala leva alcance e dano da pistola');
@@ -166,13 +167,52 @@ setTimeout(()=>{
  // ---- pegar do chao ----
  limpar(); J.zumbis.length=0;
  const itemPistola=J.itens.find(i=>i.arma==='pistola'); ok(!!itemPistola,'tem a pistola no chao da fase de teste');
- ok(J.itens.filter(i=>i.arma).length===6,'6 armas pra pegar na fase de teste (faca, pistola, fuzil, taco, pe de cabra, frigideira)');
+ const noChao=J.itens.filter(i=>i.arma).map(i=>i.arma);
+ ok(noChao.length===14&&ordem.filter(id=>id!=='escopeta').every(id=>noChao.includes(id)),'todas as armas (menos a escopeta, que ja vem) estao pra pegar na fase de teste');
  J.maos.tem.splice(J.maos.tem.indexOf('pistola'),1);   // tira da mao pra pegar de novo do chao
  const col=Math.round((itemPistola.x-8)/16); por(c,col-1); c.olha=1; step(5); seg(0.2);
  J.interagir(); seg(2.0);
  ok(J.maos.tem.includes('pistola')&&J.arma.id==='pistola','pegar a pistola do chao entra no armamento e ja vai pra mao');
  ok(est().armas.includes('pistola')&&est().arma.id==='pistola'&&est().arma.cartuchos==='12/12','estado pra IA mostra arma na mao, municao e armamento');
  ok(J.inventario[c.id]&&J.inventario[c.id].some(i=>i.id==='arma_pistola'),'a arma tambem aparece no inventario');
+
+ // ---- armas novas ----
+ J.ligarZumbis(false); limpar();
+ J.darArma('revolver'); seg(0.6); sonsTocados.length=0; J.atirar();
+ ok(J.arma.cartuchos===5&&J.chumbos.length===1&&tocou('tiro_revolver')&&J.chumbos[0].dano.perto===8,'revolver: 6 balas, 1 por tiro, forte, som proprio');
+ J.chumbos.length=0; seg(0.7); J.comecarRecarga(); seg(0.4); ok(J.arma.cartuchos===6&&tocou('recarga_revolver'),'revolver recarrega bala por bala');
+ J.darArma('submetralhadora'); seg(0.6); sonsTocados.length=0; J.arma.segurando=true; J.atirar(); seg(1.0); J.arma.segurando=false;
+ ok(J.arma.cartuchos<=32-9&&sonsTocados.filter(n=>n==='tiro_smg').length>=9,'submetralhadora: segurando o botao sai rajada ('+(32-J.arma.cartuchos)+' tiros em 1 s)');
+ const resto=J.arma.cartuchos; seg(0.5); ok(J.arma.cartuchos===resto,'soltou o botao: para de atirar'); J.chumbos.length=0;
+ J.darArma('serrada'); seg(0.6); sonsTocados.length=0; J.atirar();
+ ok(J.arma.cartuchos===1&&J.chumbos.length===11&&tocou('tiro_serrada'),'cano serrado: 2 cartuchos, chuva de chumbo');
+ J.chumbos.length=0; seg(0.4); J.atirar(); J.chumbos.length=0; seg(0.35); ok(J.arma.recarregando&&tocou('recarga_serrada'),'cano serrado vazio: abre e recarrega os 2');
+ seg(2.0); ok(J.arma.cartuchos===2,'2/2 de novo');
+ limpar(); J.ligarZumbis(true); J.zumbis.length=0; z=novo(36,1,'longe3'); z.area=[30*16,40*16]; z.olha=1; z.estado='vagando'; seg(0.05);
+ J.darArma('besta'); seg(0.6); sonsTocados.length=0; J.atirar();
+ ok(J.chumbos.length===1&&J.chumbos[0].virote&&tocou('tiro_besta'),'besta: atira um virote');
+ J.chumbos.length=0; seg(0.1); ok(z.estado==='vagando','besta e quase muda: nao atrai o zumbi a 200 px ('+z.estado+')');
+ J.ligarZumbis(false); J.zumbis.length=0;
+ seg(2.0); ok(J.arma.cartuchos===1&&tocou('recarga_besta'),'besta rearma sozinha (um virote por vez)');
+ J.chumbos.length=0; limpar(); c.olha=-1; const cr=J.ARMA.velChumbo; J.atirar(); seg(1.5); ok(J.chumbos.length===0&&cr>0,'virote some (bate na parede ou chega no alcance)'); c.olha=1;
+ for(const [id,snd] of [['machado','golpe_pesado'],['facao','golpe_lamina'],['marreta','golpe_pesado'],['taco_pregos','golpe']]){
+   J.darArma(id); limpar(); seg(1.4); z=novo(51,-1,id); z.x=c.x+c.w+4; z.vx=0; sonsTocados.length=0; J.atirar(); seg(0.6);
+   ok(tocou(snd)&&machucado(z)&&tocou(A[id].som.acerta),id+': golpe machuca e tem som proprio');
+ }
+ J.zumbis.length=0;
+
+ // ---- na pata ou guardada (nas costas / na cintura) ----
+ J.ligarZumbis(false); limpar(); J.equipar('escopeta'); seg(0.6);
+ ok(Object.values(A).every(x=>['costas','cintura','bainha'].includes(x.guardada)),'toda arma diz onde fica guardada');
+ seg(6); ok(J.arma.fora===0,'sem uso e sem zumbi por perto a arma fica guardada');
+ J.atirar(); ok(J.arma.fora===1,'atirou: a arma ja esta na pata'); J.chumbos.length=0;
+ seg(2); ok(J.arma.fora===1,'continua na pata um tempo depois de usar');
+ seg(6); ok(J.arma.fora===0,'e volta a ser guardada');
+ J.equipar('pistola'); step(6); const meio=J.arma.fora; seg(0.3); ok(meio>0&&meio<1&&J.arma.fora===1,'trocar de arma: ela sai do lugar aos poucos (sacando)');
+ seg(6); z=novo(56,-1,'perto'); z.area=[55*16,58*16]; z.x=c.x+c.w+90; z.estado='vagando'; seg(0.3); ok(J.arma.fora===1,'com zumbi por perto a arma ja fica na pata');
+ J.zumbis.length=0; delete J.saude[c.id]; J.dor.pausa=0;
+ let erroGuarda=null; try{ for(const id of Object.keys(A)){ J.maos.tem.includes(id)||J.maos.tem.push(id); J.equipar(id); for(const f of [0,0.3,0.7,1]){ J.arma.fora=f; c.olha=f>0.5?-1:1; J.desenhar(); } } }catch(e){ erroGuarda=e; }
+ ok(!erroGuarda,'desenha cada arma guardada, sacando e na pata'+(erroGuarda?': '+erroGuarda.message:'')); c.olha=1;
 
  // ---- desenho nao quebra (todas as armas, na mao e no chao) ----
  let erroDesenho=null;

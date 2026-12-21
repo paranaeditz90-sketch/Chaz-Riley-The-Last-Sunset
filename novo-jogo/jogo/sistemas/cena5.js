@@ -372,7 +372,7 @@ function lutaNaFrente(ox, chaoY) {
     for (const [fx, fy] of z.furos) px(ctx, dx + QL / 2 + fx * z.olha, chaoY + fy, 1, 1, '#5c0a0f');
   }
   for (const g of L.gotas) px(ctx, ox + Math.round(g.x), chaoY + Math.round(g.y), g.s, g.s, g.cor);
-  if (L.clarao > 0) { const at = cena.atores[L.quem], x = ox + Math.round(at.x) + at.olha * 27; const cfg = cena.def.apartamento || {}; luzRecorte(ox, chaoY - (cfg.altura || 106), cfg.largura || 500, (cfg.altura || 106) + 4); luzPonto(x, chaoY - 26, 84, '#ffe6b0', 4, 0.8); luzSemRecorte(); brilhoPonto(x, chaoY - 26, 16, '#fff0c0', 0.8, 3); }
+  if (L.clarao > 0) { const at = cena.atores[L.quem], x = ox + Math.round(at.x) + at.olha * 31; const cfg = cena.def.apartamento || {}; luzRecorte(ox, chaoY - (cfg.altura || 106), cfg.largura || 500, (cfg.altura || 106) + 4); luzPonto(x, chaoY - 22, 84, '#ffe6b0', 4, 0.8); luzSemRecorte(); brilhoPonto(x, chaoY - 22, 16, '#fff0c0', 0.8, 3); }
 }
 function lutaNoChao(ox, chaoY) {   // por cima do piso
   const L = cena.luta; if (!L) return;
@@ -384,7 +384,7 @@ function desenharMira(a, dx, dy, f) {
   const L = cena.luta, mira = (cena.arromba && a.arma) || (L && L.quem === a.id && (L.ativa || L.fimT > 0));
   if (!mira) return false;
   const rec = L && L.recuo > 0 ? 2 : 0;
-  desenharArmaPeca(ctx, 'escopeta', dx + QL / 2 + f * (22 - rec), dy + 37, f, { bombeou: !L || L.bombeou, clarao: !!L && L.clarao > 0 });
+  desenharArmaNoAtor(ctx, 'escopeta', a.id, dx + QL / 2, dy + 63, f, { coice: rec, bombeou: !L || L.bombeou, clarao: !!L && L.clarao > 0 });
   return true;
 }
 
