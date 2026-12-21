@@ -1,5 +1,7 @@
 # Chaz-Riley-The-Last-Sunset
 
+Leia primeiro: [CONTEXTO.md](CONTEXTO.md)
+
 Jogo de RP do LM em HTML: plataforma de lado (tipo Mario) com RP, pixel art chibi, Chaz, Rilley, LM e Frankie. Tudo fica em `novo-jogo/`.
 
 ## Como gerar e testar o jogo
