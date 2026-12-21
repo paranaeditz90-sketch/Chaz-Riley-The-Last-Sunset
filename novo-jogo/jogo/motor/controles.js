@@ -19,7 +19,13 @@ const teclas = {};
 const TECLA = { ArrowLeft: 'e', KeyA: 'e', ArrowRight: 'd', KeyD: 'd', Space: 'p', ArrowUp: 'p', KeyW: 'p', KeyZ: 'p', KeyK: 'p', ShiftLeft: 'c', ShiftRight: 'c' };
 window.addEventListener('keydown', ev => {
   if (cenaAtiva() && ev.code === 'Escape' && !ev.repeat) { ev.preventDefault(); sairDaCena(true); return; }   // Esc pula a cena
-  if (cenaAtiva() && !dialogo.ativo) { if (TECLA[ev.code] || ev.code === 'Tab') ev.preventDefault(); if (ev.code === 'KeyI' && !ev.repeat) alternarPainel(); return; }
+  if (cenaAtiva() && !dialogo.ativo) {
+    if (TECLA[ev.code] || ev.code === 'Tab') ev.preventDefault();
+    if (ev.code === 'KeyI' && !ev.repeat) alternarPainel();
+    const k = TECLA[ev.code];
+    if (k && k !== 'p' && jogavelAtivo()) { teclas[k] = true; sincTeclas(); }   // trecho jogavel da cena 2: andar e correr (sem pular)
+    return;
+  }
   if (dialogo.ativo) {   // teclado na conversa
     const n = dialogo.opcoes.length;
     if (['Space', 'Enter', 'KeyE', 'KeyZ', 'KeyK', 'NumpadEnter'].includes(ev.code)) { ev.preventDefault(); if (ev.repeat) return; if (n && textoCompleto()) escolher(dialogo.sel); else avancarFala(); return; }
@@ -62,7 +68,7 @@ btPulo.addEventListener('pointerdown', ev => { ev.preventDefault(); try { btPulo
 
 // correr no celular: o botao liga e desliga (fica ligado sem precisar segurar)
 const btCorrer = document.getElementById('correr');
-btCorrer.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva()) return; ent.correrToque = !ent.correrToque; btCorrer.classList.toggle('on', ent.correrToque); recalcEntrada(); });
+btCorrer.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva() && !jogavelAtivo()) return; ent.correrToque = !ent.correrToque; btCorrer.classList.toggle('on', ent.correrToque); recalcEntrada(); });
 
 // atirar e falar
 const btAtirar = document.getElementById('atirar'), btFalar = document.getElementById('falar'), municaoEl = document.getElementById('municao');

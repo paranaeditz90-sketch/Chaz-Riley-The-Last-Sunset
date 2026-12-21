@@ -125,7 +125,9 @@ function desenharAtor(a, sx, pes) {
   if (a.silhueta) { if (!a.sentado) sombraPe(Math.round(sx), yPe, 18, 0.28); desenharSilhueta(a, sx, pes); return null; }
   const d = DEF_ATOR[a.sprite || a.id]; if (!d) return null;
   let nome, q, dyAnim, tipo;
-  if (a.anim === 'andar' && !d.desliza) { nome = d.andar; q = a.quadro; dyAnim = 0; tipo = 'andar'; }
+  if (a.anim === 'pegando' && d.pegar) { nome = d.pegar; q = Math.min(4, Math.floor((a.tPegar || 0) / 0.1)); dyAnim = 1; tipo = 'pegar'; }
+  else if (a.anim === 'correr' && d.correr) { nome = d.correr; q = a.quadro % (d.quadrosCorrer || 8); dyAnim = 0; tipo = 'correr'; }
+  else if ((a.anim === 'andar' || a.anim === 'correr') && !d.desliza) { nome = d.andar; q = a.quadro % (d.quadrosAndar || 8); dyAnim = 0; tipo = 'andar'; }
   else { nome = d.parado; q = (Math.floor(a.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado; dyAnim = 1; tipo = 'parado'; }
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
   const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / 0.22) * Math.PI) * 3) : 0;
@@ -134,7 +136,7 @@ function desenharAtor(a, sx, pes) {
   const img = a.olha < 0 ? espelho[nome] : imgs[nome];
   if (!a.sentado) sombraPe(Math.round(sx), yPe, 22, 0.3);
   if (img && d.desliza && a.anim === 'andar') {   // sem andar ainda: desliza deixando rastro (copias em pixel, sem borrao)
-    const dir = a.alvoX !== null && a.alvoX < a.x ? -1 : 1;
+    const dir = a.olha < 0 ? -1 : 1;
     [0.34, 0.18, 0.08].forEach((al, k) => { ctx.globalAlpha = al; ctx.drawImage(img, q * QL, 0, QL, QA, dx - dir * (k + 1) * 3, dy, QL, QA); });
     ctx.globalAlpha = 1;
   }
@@ -150,6 +152,7 @@ function desenharAtor(a, sx, pes) {
     }
   }
   for (const e of cena.efeitos) if (e.tipo === 'suspiro' && e.quem === a.id) desenharSuspiro(dx, dy, a.olha, e.t);
+  if (typeof desenharExtraAtor === 'function') desenharExtraAtor(a, dx, dy, q);   // sistemas/cena2.js
   return { dx, dy };
 }
 function atoresEmOrdem() {   // silhuetas atras, depois quem tem sprite
@@ -225,13 +228,14 @@ function aproximar(z, cx, cy) {
 // ---------- ELEVADOR (corte do predio: escada a esquerda, poco no meio, corredores e a rua a direita) ----------
 const CEU_TARDE = ['#2b2350', '#4a2d62', '#7a3a6e', '#b04c6c', '#e0684f', '#f59a4e', '#ffc46b'];
 // ceu do por do sol em faixas, terminando em "hz" (linha do horizonte, na altura do olho)
-function ceuFaixas(x, w, hz, altura) {
-  const nb = CEU_TARDE.length, topo = hz - altura;
-  if (topo > 0) px(ctx, x, 0, w, topo, CEU_TARDE[0]);
+function ceuFaixas(x, w, hz, altura, pal) {
+  pal = pal || CEU_TARDE;
+  const nb = pal.length, topo = hz - altura;
+  if (topo > 0) px(ctx, x, 0, w, topo, pal[0]);
   for (let i = 0; i < nb; i++) {
     const y0 = Math.round(topo + altura * i / nb), y1 = Math.round(topo + altura * (i + 1) / nb);
-    px(ctx, x, y0, w, y1 - y0, CEU_TARDE[i]);
-    if (i + 1 < nb) for (let xx = (y1 & 1); xx < w; xx += 2) px(ctx, x + xx, y1 - 1, 1, 1, CEU_TARDE[i + 1]);
+    px(ctx, x, y0, w, y1 - y0, pal[i]);
+    if (i + 1 < nb) for (let xx = (y1 & 1); xx < w; xx += 2) px(ctx, x + xx, y1 - 1, 1, 1, pal[i + 1]);
   }
 }
 // a rua vista do terreo: ceu, sol baixo, predios longe, calcada, poste aceso
@@ -244,13 +248,16 @@ function desenharRuaElevador(x0, gy, hz, X, LC, t, xm, ym) {
   const w = vistaL - x0; if (w <= 0) return;
   if (xm > x0) { luzPintar(x0, ym, Math.min(w, xm - x0), vistaA - ym, LC.rua || '#fff0dc'); if (xm < vistaL) luzPintar(xm, 0, vistaL - xm, vistaA, LC.rua || '#fff0dc'); }
   else luzPintar(x0, 0, w, vistaA, LC.rua || '#fff0dc');
-  ceuFaixas(x0, w, hz, 150);
+  const frio = !!(cena.def.elevador || {}).ceuFrio;   // Cena 2: passou das 18h, o sol ja baixou (ceu frio, sem sol)
+  ceuFaixas(x0, w, hz, 150, frio ? CEU_FRIO : CEU_TARDE);
   // sol baixo atras dos predios
   const sx = X(470), sy = hz - 14;
-  discoPx(ctx, sx, sy, 10, 10, '#ffe08a'); discoPx(ctx, sx, sy, 6, 6, '#fff3c8');
-  recorteRua(x0, xm, ym);
-  brilhoPonto(sx, sy, 26, '#ff9a50', 0.22, 4);
-  luzSemRecorte();
+  if (!frio) {
+    discoPx(ctx, sx, sy, 10, 10, '#ffe08a'); discoPx(ctx, sx, sy, 6, 6, '#fff3c8');
+    recorteRua(x0, xm, ym);
+    brilhoPonto(sx, sy, 26, '#ff9a50', 0.22, 4);
+    luzSemRecorte();
+  }
   // predios longe (na linha do horizonte, com janelas acesas)
   let bx = 404;
   for (let b = 0; X(bx) < vistaL; b++) {
@@ -265,17 +272,20 @@ function desenharRuaElevador(x0, gy, hz, X, LC, t, xm, ym) {
   // calcada, meio-fio e rua
   px(ctx, x0, gy, w, 6, '#9a9088'); px(ctx, x0, gy, w, 1, '#c2b8ac');
   for (let k = 404; X(k) < vistaL; k += 16) px(ctx, X(k), gy + 1, 1, 5, '#857b72');
-  const mf = Math.max(x0, X(560));
+  const calcadaFim = (cena.def.elevador || {}).calcadaFim || 560;   // onde a calcada acaba e comeca a rua
+  const mf = Math.max(x0, X(calcadaFim));
   if (mf < vistaL) { px(ctx, mf, gy, vistaL - mf, 6, '#2e2a30'); px(ctx, mf, gy, 2, 6, '#c2b8ac'); for (let k = 580; X(k) < vistaL; k += 22) px(ctx, X(k), gy + 2, 9, 1, '#d8c27a'); }
   px(ctx, x0, gy + 6, w, vistaA, '#141012');
-  // poste aceso
-  const pxp = X(536);
+  // postes acesos (um a cada 220 px de calcada)
+  for (let pw = 536; pw < calcadaFim; pw += 220) {
+  const pxp = X(pw);
   if (pxp > x0 - 10 && pxp < vistaL + 10) {
     px(ctx, pxp, gy - 84, 3, 84, '#2a2628'); px(ctx, pxp, gy - 84, 12, 2, '#2a2628');
     px(ctx, pxp + 8, gy - 82, 7, 3, '#ffe9b0');
     recorteRua(x0, xm, ym);
     brilhoCone(pxp + 11, gy - 80, gy, 2, 16, '#ffd890', 0.10, 3);
     luzSemRecorte();
+  }
   }
 }
 
@@ -1054,6 +1064,7 @@ function desenharApartamento() {
     luzFeixe(jx - 2, jy + jh, jw + 4, chaoY - jy - jh, -46, misturar(misturar(amb, LC.acesa || '#c9b8b0', lt), LC.sol || '#ff9e5c', 0.5), 2);
   }
   luzSemRecorte();
+  if (typeof extrasCenario === 'function') extrasCenario('apartamento', ox, oy, chaoY);   // sistemas/cena2.js
   // atores
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
   // corte: teto, chao (madeira) e paredes do lado
@@ -1074,6 +1085,8 @@ function desenharCena() {
   if (c === 'elevador') desenharElevador();
   else if (c === 'onibus') desenharOnibus();
   else if (c === 'apartamento') desenharApartamento();
+  else if (c === 'rua') desenharRua();
+  else if (c === 'mercado') desenharMercado();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   transicaoPixel(cena.fade);

@@ -3,7 +3,7 @@
 Tudo o que foi decidido até agora, pra quem continuar o jogo saber onde paramos. Detalhes técnicos no README.md; notas de onde parou em `novo-jogo/planos/estado_cena2.md` e `novo-jogo/planos/estado_zumbis.md`.
 
 ## Onde está o código
-- Este branch (`claude/project-thread-dapwfb`). O `main` ainda tem só o README antigo; o LM não decidiu se passa pro main.
+- Trabalho atual no branch `claude/affectionate-goodall-l4w6f0` (veio do `claude/project-thread-dapwfb`). O `main` ainda tem só o README antigo; o LM não decidiu se passa pro main.
 - Motor em `novo-jogo/jogo/`: `cd novo-jogo/jogo && python3 construir.py` gera `saida/jogo.html`.
 - Plano de sobrevivência: `novo-jogo/planos/sobrevivencia.md`.
 - Branch antigo `ccr-1cd22bca-uvkcdu` (23/11) tem outro "Capítulo 1" (game/, docs/, pixel-art/), nunca mexido.
@@ -35,10 +35,14 @@ Ideias de design: o jogador entende quem é quem pela observação (ex.: Seu Moa
 Elevador, ônibus, apartamento; Chaz é mandado ao mercado Santo Antônio comprar refri. Polida: luz por lugar (poente na janela, sensor no corredor, lâmpada do apê), fila do ponto com urso/onça/panda, corredor do 4º com portas 41-44 e luz de sensor até a 45, Rilley vira pro Chaz no apê, reflexo do LM no vidro do ônibus (só cabeça/ombros, espelhado, cores dele apagadas, some no céu claro e aparece sobre morro/poste).
 Falta: reflexo nítido quando passa prédio/sombra escura. Provisórios: mochila marcador, motorista silhueta, sons.
 
-## História escrita, ainda não feita: Cena 2
-Roteiro completo do LM, palavra por palavra, em `novo-jogo/planos/estado_cena2.md`, com o plano técnico (nada de código escrito).
-Resumo: 18:00, LM sai do ônibus no frio sem jaqueta; trecho jogável de 1 quarteirão até uma ambulância passar com sirene. Chaz no mercado vendo preço do arroz; trecho jogável entre NPCs com carrinho, ouve um grupo ("o bagulho tá ficando sério" / "tu tá jogando demais Project Zomboid"), pega Coca de R$10. LM e Chaz se encontram na frente do bloco, abraço, piada do "trusse", sobem no elevador. No apê o Rilley faz café, LM mostra a escopeta: "PUTA QUE PARIU LM!?", "é autorizada... pela minha mãe".
-Regras: falas exatamente como ele escreveu (palavrão e "trusse" são de propósito); encenação pode ser proposta, mas mostrar pro LM aprovar; usar NPCs já aprovados; não gastar geração do PixelLab sem perguntar.
+## História feita: Cena 2 (no jogo, falta o OK do LM na encenação)
+Roteiro dele, palavra por palavra, em `novo-jogo/planos/estado_cena2.md`, que também diz onde está cada arquivo. A Cena 1 agora corta direto pra ela; na tela de teste tem os botões Cena 1 e Cena 2.
+Resumo: 18:00, LM sai do ônibus no frio sem jaqueta; trecho jogável de 1 quarteirão até uma ambulância passar com sirene. Chaz no mercado vendo preço do arroz; trecho jogável entre NPCs com carrinho, ouve um grupo ("o bagulho tá ficando sério" / "tu tá jogando demais Project Zomboid"), pega a lata de R$10. LM e Chaz se encontram na frente do bloco, abraço, piada do "trusse", sobem no elevador. No apê o Rilley faz café, LM mostra a escopeta: "PUTA QUE PARIU LM!?", "é autorizada... pela minha mãe". Termina em "continua...".
+Regras: falas exatamente como ele escreveu (palavrão e "trusse" são de propósito); encenação pode ser proposta, mas mostrar pro LM aprovar; usar NPCs já aprovados; não gastar geração do PixelLab sem perguntar; Frankie fora das Cenas 1 e 2.
+Inventado/provisório (pedir OK): preço do arroz R$ 29,90, lata vermelha sem logo, abraço sem sprite (pulinho e corações), LM sem folha de pegar/pulo, sons e sirene sintetizados.
+
+## Caixa de fala (refeita em 21/12/2026)
+Retrato com moldura na cor de quem fala, etiqueta do nome pendurada na borda de cima, texto centralizado e a caixa já nasce do tamanho final (o texto que ainda não apareceu entra escondido, então a palavra não pula de linha). O LM agora tem retrato de sprite (antes era só a letra). `retrato.duo` em `falantes.json` mostra duas cabeças (usado em "Rilley e Chaz"); os dois mexem a boca juntos. A setinha ▼ virou só o triângulo piscando (■ na última fala de conversa normal); o texto "toque pra seguir" saiu da tela. Rubrica no fim da fala ("... *dando risada*") não aparecia por causa de um bug de posição; corrigido.
 
 ## Zumbis (fase de teste, depois da praça)
 Inspirado no Guts and Blackpowder (Roblox):
@@ -62,13 +66,8 @@ Plano APROVADO em 7 etapas (`sobrevivencia.md`); etapa 1 = relógio (1 dia = 24 
 - Aprovar vozes LM/Chaz e passos.
 - Passar este branch pro main.
 
-## Pedido do LM que ficou pendente
-Instalar estas skills de pixel art/gamedev em `.claude/skills/` do repo (remover os `.git` internos, organizar os `SKILL.md` pra ficarem ativos, commit/push):
-- https://github.com/mankidev/codixel
-- https://github.com/dris1153/pixel-anims
-- https://github.com/patch-gg/pixelfx
-- https://github.com/willibrandon/pixel-plugin
-- https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+## Skills instaladas (pedido do LM, feito)
+As 31 skills ficam em `.claude/skills/` (codixel, pixel-anims, pixelfx, as 4 do pixel-plugin e 24 de gamedev), com `.claude/skills/README.md`. As 4 do pixel-plugin precisam do Aseprite e do servidor `pixel-mcp`, que não roda em sessão na nuvem; os binários ficaram de fora.
 
 ## Jeito do LM
 Português casual, direto, sem enrolação. Prefere aprender construindo. Testa no celular.

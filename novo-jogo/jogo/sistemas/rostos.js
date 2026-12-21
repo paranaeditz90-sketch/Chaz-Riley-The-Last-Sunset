@@ -32,7 +32,11 @@ function proximaEmocao() {
 // boca de quem esta falando: mexe enquanto as letras aparecem, fecha no espaco e na pontuacao
 const CICLO_BOCA = ['meio', 'aberta', 'meio', null];
 function bocaDe(id, retrato) {
-  if (!dialogo.ativo || dialogo.falante !== id || textoCompleto()) return null;
+  if (!dialogo.ativo || textoCompleto()) return null;
+  if (dialogo.falante !== id) {   // fala em dupla (retrato.duo): os dois mexem a boca juntos
+    const duo = ((FALANTES[dialogo.falante] || {}).retrato || {}).duo;
+    if (!duo || !duo.some(m => m.id === id)) return null;
+  }
   if (dialogo.via === 'telefone' && !retrato) return null;   // a voz vem do celular, nao da boca de quem esta na tela
   const c = dialogo.texto[dialogo.mostrado - 1] || ' ';
   if (/[\s.,!?:;…\-]/.test(c)) return null;
@@ -58,9 +62,10 @@ function desenharRosto(c, id, tipo, q, x, y, olha) {
   if (boca) c.drawImage(img, (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL, 0, QL, QA, x + ox, y + oy, QL, QA);
 }
 // a mesma cara no retrato da caixa de fala (recorte da cabeca do parado quadro 0)
-function desenharRostoRetrato(c, id, sx, sy, w, h) {
+function desenharRostoRetrato(c, id, sx, sy, w, h, dx) {
+  dx = dx || 0;
   const R = ROSTOS.personagens[id]; if (!R || !imgs[R.folha]) return;
   const em = emocaoDe(id), boca = bocaDe(id, true);
-  if (em !== 'neutro') c.drawImage(imgs[R.folha], ROSTOS.emocoes.indexOf(em) * 2 * QL + sx, sy, w, h, 0, 0, w, h);
-  if (boca) c.drawImage(imgs[R.folha], (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL + sx, sy, w, h, 0, 0, w, h);
+  if (em !== 'neutro') c.drawImage(imgs[R.folha], ROSTOS.emocoes.indexOf(em) * 2 * QL + sx, sy, w, h, dx, 0, w, h);
+  if (boca) c.drawImage(imgs[R.folha], (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL + sx, sy, w, h, dx, 0, w, h);
 }

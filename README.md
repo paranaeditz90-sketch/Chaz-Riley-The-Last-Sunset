@@ -10,6 +10,7 @@ Jogo de RP do LM em HTML: plataforma de lado (tipo Mario) com RP, pixel art chib
 cd novo-jogo/jogo
 python3 construir.py      # gera saida/jogo.html (imagens e sons dentro do arquivo)
 node testes/testar.js     # tem que terminar com TUDO OK
+node testes/testar_cena2.js   # a Cena 2 inteira (idem)
 ```
 
 Precisa de Python 3 com Pillow e de Node. O `jogo/README.md` diz qual arquivo mexer pra cada coisa (falas, física, arma, cenas, sprites, sons).
@@ -57,9 +58,9 @@ O resto das pastas de personagens e testes é histórico e rascunho.
 O trabalho no canal foi parado no meio pra seguir aqui no Claude Code. Os detalhes de onde cada coisa parou estão em:
 
 - `novo-jogo/planos/estado_zumbis.md`: zumbis (agarrão, ferimento, dor, gore) e a troca dos braços extras pela reação no próprio sprite. O LM ainda não viu nem aprovou essa última versão.
-- `novo-jogo/planos/estado_cena2.md`: Cena 2. Nada dela está no jogo ainda; tem o plano, a encenação proposta e o roteiro do LM.
+- `novo-jogo/planos/estado_cena2.md`: Cena 2, que já está no jogo (botão Cena 2 na tela de teste). Tem onde está cada arquivo, a encenação que falta o LM aprovar e o roteiro dele.
 
-O jogo gera normal e `node testes/testar.js` dá TUDO OK. O teste dos zumbis (`node testes/testar_zumbis.js`) falha em boa parte das rodadas, por causa do trabalho pela metade:
+O jogo gera normal, e `node testes/testar.js` e `node testes/testar_cena2.js` dão TUDO OK. O teste dos zumbis (`node testes/testar_zumbis.js`) falha em boa parte das rodadas, por causa do trabalho pela metade:
 
 - **"agarrado nao anda":** falha às vezes desde o cabo de guerra do agarrão. O teste exige que a vítima fique parada (menos de 0.5 px), mas agora ela balança ±1.5 px de propósito.
 - **"zumbi ouve o tiro e vai ver":** falha mais ou menos 1 em cada 3 rodadas. Causa ainda não investigada.

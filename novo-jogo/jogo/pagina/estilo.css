@@ -1,9 +1,9 @@
 /* Visual da pagina: tela, botoes de toque, caixa de fala, painel de estado. */
 html,body{margin:0;height:100%;background:#1b1310;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif;color:#f3ead8}
 #tela{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-#topo{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px;align-items:center;pointer-events:none;z-index:3}
+#topo{position:fixed;top:calc(6px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none;z-index:3}
 #nome{font-weight:700;font-size:14px;text-shadow:0 1px 0 #000,0 0 3px #000;margin-right:auto}
-.bt{pointer-events:auto;touch-action:manipulation;background:rgba(20,14,12,.6);border:2px solid rgba(243,234,216,.5);color:#f3ead8;border-radius:10px;font:600 13px system-ui,sans-serif;padding:7px 10px;cursor:pointer}
+.bt{pointer-events:auto;touch-action:manipulation;background:rgba(20,14,12,.6);border:2px solid rgba(243,234,216,.5);color:#f3ead8;border-radius:10px;font:600 13px system-ui,sans-serif;padding:7px 10px;cursor:pointer;white-space:nowrap}
 .bt:active{background:rgba(243,234,216,.3)}
 #controles{position:fixed;left:0;right:0;bottom:0;padding:12px calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:2}
 #direcional{pointer-events:auto;touch-action:none;display:flex;width:172px;height:84px;border-radius:16px;background:rgba(20,14,12,.35);border:2px solid rgba(243,234,216,.4);overflow:hidden}
@@ -31,22 +31,26 @@ html,body{margin:0;height:100%;background:#1b1310;overflow:hidden;touch-action:n
 }
 body.conversando #controles{visibility:hidden}
 body.conversando #btTrocar{opacity:.4}
-/* caixa de fala */
-#fala{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;display:none;gap:10px;background:#f3ead8;color:#2a1d16;border:3px solid #2a1d16;box-shadow:0 0 0 3px #f3ead8,0 0 0 6px #2a1d16,0 6px 0 6px rgba(0,0,0,.35);padding:10px 12px 12px;z-index:4;touch-action:manipulation}
+/* caixa de fala: papel creme, retrato com moldura na cor de quem fala e a etiqueta do nome pendurada na borda de cima */
+#fala{--cor:#474b52;--rw:84px;--rh:70px;position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;display:none;align-items:center;gap:12px;background:#f3ead8;color:#2a1d16;border:3px solid #2a1d16;box-shadow:inset 0 0 0 2px #f3ead8,inset 0 0 0 3px #cdbd9a,0 0 0 3px #f3ead8,0 0 0 6px #2a1d16,0 6px 0 6px rgba(0,0,0,.35);padding:15px 14px 13px 11px;z-index:4;touch-action:manipulation}
 #fala.aberta{display:flex}
-#retratoCx{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px}
-#retrato{width:84px;height:70px;image-rendering:pixelated;image-rendering:crisp-edges;background:#d9ccb3;border:2px solid #2a1d16}
-#falaCorpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-#falaNome{align-self:flex-start;font:800 13px system-ui,sans-serif;color:#fff;padding:2px 8px;border:2px solid #2a1d16;letter-spacing:.3px}
-#falaTexto{font:700 16px/1.35 ui-monospace,Menlo,Consolas,monospace;min-height:44px;white-space:pre-wrap;word-break:break-word}
-#falaSeta{align-self:flex-end;font-size:13px;animation:pisca .8s steps(2) infinite;visibility:hidden}
+#retratoCx{flex:none;width:calc(var(--rw) + 6px);display:flex;flex-direction:column;align-items:center}
+#retrato{display:block;width:var(--rw);height:var(--rh);image-rendering:pixelated;image-rendering:crisp-edges;background:linear-gradient(180deg,#efe2c4,#d8c7a0);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 20%,#f4e8ca),color-mix(in srgb,var(--cor) 46%,#d9c9a2));border:3px solid #2a1d16;box-shadow:inset 0 0 0 2px var(--cor),inset 0 -6px 0 rgba(42,29,22,.16)}
+#falaCorpo{flex:1;min-width:0;min-height:calc(var(--rh) + 6px);display:flex;flex-direction:column;justify-content:center;gap:8px}
+#falaNome{position:absolute;top:-20px;left:calc(11px + var(--rw) + 6px + 12px);max-width:calc(100% - var(--rw) - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 13px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5);background:var(--cor);padding:3px 10px 4px;border:3px solid #2a1d16;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);letter-spacing:.4px}
+#falaTexto{font:700 17px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;padding-right:20px}
+#falaTexto .resto{visibility:hidden}
+#falaSeta{position:absolute;right:13px;bottom:7px;font-size:12px;line-height:1;color:var(--cor);animation:pisca .8s steps(2) infinite;visibility:hidden}
 #falaSeta.on{visibility:visible}
 @keyframes pisca{50%{opacity:0}}
 #opcoes{display:flex;flex-direction:column;gap:6px}
 .opcao{text-align:left;background:#fffaf0;color:#2a1d16;border:2px solid #2a1d16;font:700 15px/1.3 system-ui,sans-serif;padding:9px 10px;cursor:pointer;touch-action:manipulation;border-radius:0}
 .opcao.sel{background:#2a1d16;color:#f3ead8}
 .opcao b{opacity:.6;margin-right:6px}
-@media (orientation:landscape) and (max-height:500px){#fala{padding:8px 10px 10px}#retratoCx{width:70px}#retrato{width:70px;height:58px}#falaTexto{font-size:15px;min-height:40px}.opcao{padding:6px 10px;font-size:14px}}
+@media (min-width:640px) and (min-height:501px){#fala{--rw:96px;--rh:80px}#falaTexto{font-size:18px}}
+@media (max-width:480px){#avisoSom{top:calc(92px + env(safe-area-inset-top))}}   /* a barra do topo quebra em duas linhas no celular em pe */
+@media (max-width:480px){#fala{--rw:72px;--rh:60px;gap:10px}#falaTexto{font-size:16px;padding-right:16px}}
+@media (orientation:landscape) and (max-height:500px){#fala{--rw:72px;--rh:60px;padding:14px 12px 10px 9px;gap:10px}#falaTexto{font-size:16px}#falaNome{font-size:12px}.opcao{padding:6px 10px;font-size:14px}}
 @media (hover:hover) and (pointer:fine){#controles{opacity:.55}}
 #painel{position:fixed;top:calc(50px + env(safe-area-inset-top));left:8px;right:8px;max-height:62vh;display:none;flex-direction:column;gap:6px;background:rgba(15,10,9,.94);border:2px solid #5a463a;border-radius:10px;padding:8px;z-index:5}
 #painel.aberto{display:flex}
@@ -58,8 +62,11 @@ body.conversando #btTrocar{opacity:.4}
 /* ---------- cenas com roteiro ---------- */
 #btPularCena{display:none}
 body.emCena #btPularCena{display:inline-block}
-body.emCena #btCena,body.emCena #btTrocar,body.emCena #nome{display:none}
+body.emCena #btCena,body.emCena #btCena2,body.emCena #btTrocar,body.emCena #nome{display:none}
 body.emCena #controles{visibility:hidden}
+/* trecho jogavel da cena 2 (o jogador anda com o LM na rua e com o Chaz no mercado): so o direcional e o Correr */
+body.emCena.cenaJogavel #controles{visibility:visible}
+body.emCena.cenaJogavel #pulo,body.emCena.cenaJogavel #atirar,body.emCena.cenaJogavel #falar{display:none}
 #topo #btPularCena{margin-left:auto}
 #falaTexto .rubrica{font:italic 500 13px/1.35 system-ui,sans-serif;color:#7a6a5c}
 #falaTexto.grito{font-size:21px;letter-spacing:.5px}

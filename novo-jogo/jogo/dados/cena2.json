@@ -1,0 +1,208 @@
+{
+  "_como_funciona": [
+    "Cena 2 (roteiro do LM de 20/12, palavra por palavra): rua (LM jogavel + ambulancia), mercado (Chaz jogavel), bloco (reaproveita o cenario do elevador) e apartamento2 (cenario do apartamento, com a Rilley fazendo cafe). O construir.py junta isso com cenas.json, falantes.json e personagens.json.",
+    "Acoes novas desta cena (as outras sao as de cenas.json): jogavel {quem, ate, de, dica}: o jogador anda com setas/A-D (Shift ou botao Correr corre) ate x >= ate; onibus2 {estado: partir, seg}; ambulancia {}: passa na rua, espera ela sumir; zoom {para, x, y, seg}: aproxima a camera num ponto (x do mundo, y em px abaixo(+)/acima(-) do chao); pegar {quem, item, onde}: Chaz pega a lata na geladeira (usa a folha de pegar); abraco {a, b}: provisorio, sem sprite de abraco; escopeta {quem}: o ator segura a escopeta; cafe {estado}: coador pingando no apartamento.",
+    "Fala com cortada: true avanca sozinha logo depois do texto (pro 'e-' do Chaz ser cortado pelo LM). Fala com pulam: [ids] faz esses atores darem um pulinho (pro grito dos dois juntos).",
+    "Ator com carrinho: true leva carrinho de compras; patrulha {de, ate, vel} anda de um lado pro outro sozinho (NPCs ainda sem andar: deslizam com rastro). lata: true = lata de refri na mao; arma: true = escopeta na mao.",
+    "_encenacao: o que o passo acrescenta de encenacao (precisa do OK do LM). Nao e fala nem rubrica do roteiro.",
+    "PRECOS INVENTADOS (precisam do OK do LM): arroz R$ 29,90 (o roteiro so diz 'o preco do arroz'). A lata e vermelha generica, sem logo (o roteiro diz refri de coca cola, 10 reais)."
+  ],
+  "falantes": {
+    "alguem": {"nome": "Algum personagem", "cor": "#6a5a48", "retrato": {"sprite": "ursoParado"}, "_provisorio": "o roteiro chama assim; e o urso"},
+    "amigo": {"nome": "Amigo", "cor": "#4a5a6a", "retrato": {"sprite": "pandaParado"}, "_provisorio": "o roteiro diz 'amigo do outro personagem (talvez)'; e o panda"},
+    "rilley_chaz": {"nome": "Rilley e Chaz", "cor": "#5a3a4e", "retrato": {"duo": [{"id": "chaz", "sprite": "chazParado", "dx": -12}, {"id": "rilley", "sprite": "rilleyParado", "dx": 11}]}, "_sobre": "fala em dupla: as duas cabecas no retrato, a de tras primeiro (na mesma ordem da cena: Chaz a esquerda, Rilley a direita)"}
+  },
+  "sprites": {
+    "carameloParado": "assets/sprites/npcs/caramelo_parado.png"
+  },
+  "soEmCena": {
+    "caramelo": {
+      "nome": "Caramelo", "andar": "carameloParado", "quadrosAndar": 1, "parado": "carameloParado", "quadrosParado": 1,
+      "tempoQuadroParado": 1, "atrasoParado": 0, "desliza": true,
+      "_sobre": "NPC parado aprovado (novo-jogo/npcs/sprites/). Sem andar: desliza com rastro."
+    }
+  },
+  "sons": {
+    "geladeira": {"onda": "triangle", "volume": 0.14, "notas": [[190, 0.05], [0, 0.02], [140, 0.1]]},
+    "lata_pega": {"onda": "square", "volume": 0.05, "notas": [[1900, 0.03], [1350, 0.05]]},
+    "abraco": {"onda": "sine", "volume": 0.16, "notas": [[150, 0.06], [0, 0.05], [175, 0.08]]}
+  },
+  "cenas": {
+    "rua": {
+      "titulo": "Parte 4: a rua (LM)",
+      "cenario": "rua",
+      "rua": {"inicio": -30, "fim": 1330, "onibusX": 0, "ponto": 168, "esquina": 1150, "hora": "18:00", "foco": "lm"},
+      "atores": {
+        "lm": {"x": 58, "olha": 1, "oculto": true}
+      },
+      "passos": [
+        {"acao": "esperar", "seg": 0.9, "rubrica": "Cena seguinte, LM saindo do ônibus. São 18:00 da tarde.", "_encenacao": "o onibus esta parado no ponto, porta aberta, luzes do fim de tarde"},
+        {"acao": "mostrar", "quem": "lm"},
+        {"acao": "andar", "quem": "lm", "ate": 124, "_encenacao": "LM desce do onibus"},
+        {"acao": "esperar", "seg": 0.25},
+        {"acao": "porta", "estado": "fechar", "seg": 0.5, "_encenacao": "a porta fecha e o onibus vai embora"},
+        {"acao": "onibus2", "estado": "partir", "seg": 3.2},
+        {"acao": "celular", "quem": "lm", "estado": "olhando", "seg": 2.4, "rubrica": "Ele confere o próprio celular", "_encenacao": "a tela do celular mostra 18:00"},
+        {"fala": "lm", "texto": "Puta que pariu..."},
+        {"fala": "lm", "texto": "Tomara que dê tempo de chegar antes das 18:30. Não quero ficar aqui fora no frio, nem trusse jaqueta."},
+        {"acao": "celular", "quem": "lm", "estado": "guardado", "seg": 0.3},
+        {"acao": "jogavel", "quem": "lm", "ate": 1060, "de": 30, "dica": true, "rubrica": "LM jogável. Após 1 quarteirão do jogador andando com LM, uma ambulância passa muito rápido. Sirene alta", "_encenacao": "seta piscando mostrando que da pra andar; fôlego de frio saindo da boca; a esquina aparece no fim do quarteirão"},
+        {"acao": "ambulancia", "_encenacao": "ambulancia branca com faixa vermelha, luzes vermelha e azul piscando em tudo, passa atras do LM; LM vira pra olhar"},
+        {"fala": "lm", "texto": "Ué... Que merda foi essa?", "emocao": "surpreso"},
+        {"fala": "lm", "efeito": "riso", "texto": "Tão com pressa de cagar eu acho *dando risada*", "emocao": "feliz"},
+        {"acao": "esperar", "seg": 0.5},
+        {"acao": "corte", "para": "mercado"}
+      ],
+      "portaInicial": 0,
+      "luz": {"ambiente": "#a198bf", "poste": "#ffd890", "loja": "#ffcf7a", "ceu": "#c8c0e8", "amb": "#ff5a4a", "amb2": "#4a7aff"}
+    },
+    "mercado": {
+      "titulo": "Parte 5: o mercado (Chaz)",
+      "cenario": "mercado",
+      "mercado": {"inicio": -24, "fim": 900, "arroz": 104, "geladeira": 822, "foco": "chaz"},
+      "atores": {
+        "chaz": {"x": 52, "olha": 1},
+        "onca": {"x": 300, "olha": 1, "dy": -12, "sprite": "onca", "carrinho": true, "patrulha": {"de": 120, "ate": 470, "vel": 32}},
+        "caramelo": {"x": 760, "olha": -1, "dy": -12, "sprite": "caramelo", "carrinho": true, "patrulha": {"de": 700, "ate": 880, "vel": 28}},
+        "alguem": {"x": 520, "olha": 1, "sprite": "urso"},
+        "amigo": {"x": 650, "olha": -1, "sprite": "panda"}
+      },
+      "passos": [
+        {"acao": "zoom", "para": 3.4, "x": 90, "y": -34, "seg": 0, "_encenacao": "comeca perto da etiqueta de preco do arroz"},
+        {"acao": "esperar", "seg": 1.6, "rubrica": "Chaz olhando o preço do arroz, apenas por olhar"},
+        {"acao": "zoom", "para": 1, "seg": 0.9},
+        {"fala": "chaz", "texto": "Cacete... Dia 20 preciso fazer as compras do mês."},
+        {"acao": "jogavel", "quem": "chaz", "ate": 584, "de": 10, "dica": true, "rubrica": "Chaz jogavel, alguns personagens andando com carrinho de compras com coisas dentro. Derrepente, após o jogador passar por um grupo de personagens, Chaz escuta algo"},
+        {"acao": "emocao", "quem": "chaz", "emocao": "surpreso", "_encenacao": "Chaz escuta algo"},
+        {"acao": "olhar", "quem": "chaz", "para": -1},
+        {"fala": "alguem", "texto": "Cara.. o bagulho da ficando sério.."},
+        {"fala": "amigo", "texto": "Para de ser idiota, isso é ficção. Tu tá jogando demais aquele jogo \"Project zomboid\""},
+        {"acao": "emocao", "quem": "chaz", "emocao": "neutro"},
+        {"acao": "olhar", "quem": "chaz", "para": 1},
+        {"acao": "jogavel", "quem": "chaz", "ate": 800, "de": 10, "rubrica": "Chaz apenas passando entre eles"},
+        {"acao": "pegar", "quem": "chaz", "item": "lata", "onde": "geladeira", "rubrica": "pega um refrigerante de coca cola. 10 reais", "_encenacao": "a porta da geladeira abre, Chaz usa a animacao de pegar, aproxima na etiqueta R$ 10,00"},
+        {"fala": "chaz", "texto": "Acho que era desse que ele pediu... Sei la."},
+        {"acao": "esperar", "seg": 0.4},
+        {"acao": "corte", "para": "bloco"}
+      ],
+      "luz": {"ambiente": "#c4bcc8", "tubo": "#eaf4ff", "geladeira": "#bfe8ff"}
+    },
+    "bloco": {
+      "titulo": "Parte 6: na frente do bloco",
+      "cenario": "elevador",
+      "elevador": {
+        "_notas": "igual ao elevador da Cena 1 (mesmo predio).",
+        "largura": 160, "altura": 84, "porta": 62, "andarAltura": 150, "velocidade": 24, "aceleracao": 20, "ceuFrio": true,
+        "hall": {"portaRua": 400, "botao": 182},
+        "corredorFim": 700,
+        "calcadaFim": 1000
+      },
+      "atores": {
+        "chaz": {"x": 590, "olha": -1, "lata": true},
+        "lm": {"x": 810, "olha": -1, "mochila": true}
+      },
+      "passos": [
+        {"acao": "esperar", "seg": 0.5, "rubrica": "Cena corta, LM e Chaz chegando juntos na frente do bloco do apartamento, LM um pouco longe"},
+        {"acao": "andar", "quem": "chaz", "ate": 500, "esperar": false},
+        {"acao": "andar", "quem": "lm", "ate": 652},
+        {"fala": "lm", "efeito": "grito", "texto": "CHAZ?!! É TU??"},
+        {"acao": "olhar", "quem": "chaz", "para": 1},
+        {"fala": "chaz", "efeito": "grito", "emocao": "assustado", "texto": "*assustado* CARACA! EAE IRMÃO!! *Eles se aproximam, se abraçam*"},
+        {"acao": "andar", "quem": "lm", "ate": 528, "esperar": false, "_encenacao": "abraco provisorio: chegam colados, pulinho, felizes (nao tem sprite de abraco)"},
+        {"acao": "andar", "quem": "chaz", "ate": 510},
+        {"acao": "abraco", "a": "chaz", "b": "lm"},
+        {"fala": "lm", "texto": "Como tá cara? Tá tudo certo? Ninguém mexeu contigo?"},
+        {"fala": "chaz", "cortada": true, "texto": "Nah, tá tudo de boa. O rilley tá levemente puto comigo e-"},
+        {"acao": "esperar", "seg": 0.15, "rubrica": "LM corta o Chaz"},
+        {"fala": "lm", "texto": "Como assim?", "emocao": "surpreso"},
+        {"fala": "chaz", "texto": "Calma mano, o rilley é gente boa. É que eu tinha esquecido um refri hehe..", "emocao": "neutro"},
+        {"fala": "lm", "texto": "Ahh..."},
+        {"fala": "lm", "texto": "Então tu que é cabeção mesmo né?"},
+        {"fala": "chaz", "texto": "Ehh... Tipo isso."},
+        {"acao": "porta", "qual": "rua", "estado": "abrir", "seg": 0.45, "rubrica": "Eles entram dentro do apartamento, mesma parte do elevador", "_encenacao": "mesmo caminho da Cena 1: porta da rua, botao, elevador"},
+        {"acao": "andar", "quem": "lm", "ate": 300, "esperar": false},
+        {"acao": "esperar", "seg": 0.4},
+        {"acao": "andar", "quem": "chaz", "ate": 196, "esperar": false},
+        {"acao": "andar", "quem": "lm", "ate": 236},
+        {"acao": "porta", "qual": "rua", "estado": "fechar", "seg": 0.7, "esperar": false},
+        {"acao": "andar", "quem": "chaz", "ate": 196},
+        {"acao": "botao", "quem": "chaz", "seg": 0.4},
+        {"acao": "esperar", "seg": 1.3},
+        {"acao": "som", "evento": "elevador_chega"},
+        {"acao": "porta", "estado": "abrir", "seg": 0.8},
+        {"acao": "andar", "quem": "lm", "ate": 56, "esperar": false},
+        {"acao": "esperar", "seg": 0.3},
+        {"acao": "andar", "quem": "chaz", "ate": 106},
+        {"acao": "olhar", "quem": "lm", "para": 1},
+        {"acao": "esperar", "seg": 0.25},
+        {"acao": "porta", "estado": "fechar", "seg": 0.9},
+        {"acao": "subir"},
+        {"acao": "esperar", "seg": 1.6},
+        {"fala": "chaz", "texto": "Enfim, bem vindo cara. Tava com mó saudade de tu.", "emocao": "feliz"},
+        {"fala": "lm", "texto": "valeu irmão. Aliás, não trusse blusa, tu tem na teu AP?"},
+        {"fala": "chaz", "texto": "Trusse?", "emocao": "surpreso"},
+        {"fala": "lm", "texto": "Trouxer... Trusse... Trouxar..."},
+        {"fala": "chaz", "texto": "Tu não quis dizer \"Esqueci de trazer a minha\"?", "emocao": "neutro"},
+        {"fala": "lm", "texto": "Vai toma no cu. Tu entendeu."},
+        {"fala": "chaz", "efeito": "riso", "texto": "*rindo*", "emocao": "feliz"},
+        {"acao": "parar", "rubrica": "Elevador para e eles entram no apartamento"},
+        {"acao": "esperar", "seg": 0.4},
+        {"acao": "porta", "estado": "abrir", "seg": 0.9},
+        {"acao": "esperar", "seg": 0.4},
+        {"acao": "corte", "para": "apartamento2"}
+      ],
+      "portaInicial": 1,
+      "portas": {"rua": 1},
+      "luzes": {"corredor": {"tipo": "tubo", "acesa": false}},
+      "luz": {"ambiente": "#3f3850", "cabine": "#f4e0c0", "corredor": "#ffe7c2", "hall": "#ffdcae", "sol": "#a89ad8", "saida": "#4dff86", "rua": "#cfc8ec"}
+    },
+    "apartamento2": {
+      "titulo": "Parte 7: o apartamento (LM chega)",
+      "cenario": "apartamento",
+      "portaInicial": 1,
+      "cafe": true,
+      "apartamento": {
+        "_notas": "o mesmo apartamento da Cena 1.",
+        "largura": 250, "altura": 88, "porta": 30, "interruptor": 46, "sofa": 156
+      },
+      "atores": {
+        "rilley": {"x": 204, "olha": 1},
+        "lm": {"x": 30, "olha": 1, "oculto": true, "mochila": true},
+        "chaz": {"x": 30, "olha": 1, "oculto": true, "lata": true}
+      },
+      "passos": [
+        {"acao": "som", "evento": "chave"},
+        {"acao": "esperar", "seg": 1.0, "_encenacao": "Rilley ja esta na cozinha fazendo cafe; a luz do teto ja esta acesa"},
+        {"acao": "porta", "estado": "abrir", "seg": 0.6},
+        {"acao": "mostrar", "quem": "lm"},
+        {"acao": "andar", "quem": "lm", "ate": 96, "esperar": false},
+        {"acao": "esperar", "seg": 0.5},
+        {"acao": "mostrar", "quem": "chaz"},
+        {"acao": "andar", "quem": "chaz", "ate": 66},
+        {"acao": "olhar", "quem": "rilley", "para": -1},
+        {"fala": "lm", "efeito": "grito", "texto": "DAE RILLEY!! COMO TA?"},
+        {"fala": "rilley", "texto": "Eae... *Escoando o café* To bão e tu?"},
+        {"fala": "lm", "texto": "tô loco de bão. Se liga no que eu trusse! *LM tira a mochila das costas, tirando a arma escopeta*"},
+        {"acao": "mochila", "quem": "lm", "onde": "chao", "x": 96, "_encenacao": "LM larga a mochila no chao"},
+        {"acao": "escopeta", "quem": "lm", "rubrica": "Rilley e Chaz olham assustados"},
+        {"acao": "emocao", "quem": "rilley", "emocao": "assustado"},
+        {"acao": "emocao", "quem": "chaz", "emocao": "assustado"},
+        {"acao": "esperar", "seg": 0.6},
+        {"fala": "rilley_chaz", "efeito": "grito", "pulam": ["rilley", "chaz"], "texto": "PUTA QUE PARIU LM!?"},
+        {"fala": "lm", "texto": "Ué, o que deu?"},
+        {"fala": "rilley", "texto": "se a polícia te pega com isso, tu se fode mano!", "emocao": "bravo"},
+        {"fala": "lm", "texto": "Relaxa, é autorizada"},
+        {"fala": "chaz", "texto": "por quem?", "emocao": "neutro"},
+        {"fala": "lm", "texto": "pela minha mãe"},
+        {"fala": "chaz", "texto": "... Irmão.."},
+        {"fala": "lm", "texto": "tô zoando, quero dizer, é meu e da minha mãe. Mas temos autorização pela polícia de andar armado com isso. So não posso atirar sem ser por \"legítima defesa\"."},
+        {"fala": "chaz", "texto": "Eles tão certos mano."},
+        {"fala": "lm", "texto": "claro..."},
+        {"acao": "esperar", "seg": 0.6},
+        {"acao": "fim", "texto": "continua..."}
+      ],
+      "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
+      "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}
+    }
+  }
+}

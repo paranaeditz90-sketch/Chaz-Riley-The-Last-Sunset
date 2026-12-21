@@ -1,37 +1,26 @@
-# Cena 2: onde parou (21/12/2026 00:18 UTC)
+# Cena 2: no jogo (21/12/2026)
 
-Trabalho parado a pedido do LM (vai seguir no Claude Code, repo Chaz-Riley-The-Last-Sunset).
+A Cena 2 está feita e roda do começo ao fim: rua > mercado > bloco > apartamento2 (depois da Cena 1, que agora corta direto pra ela em vez de parar em "continua..."). Na tela de teste tem o botão **Cena 2** (e **Cena 1**). A tela de "continua..." agora aparece no fim do apartamento2.
+Falta o LM ver e aprovar a encenação (lista no fim de "Encenação").
 
-## O que da Cena 2 já está no jogo
-Nada. Nenhum arquivo do motor (novo-jogo/jogo/) foi mexido por esta tarefa. A Cena 1 continua terminando em "continua..." no apartamento.
-Só existe a pasta vazia novo-jogo/cena2/ (pra prévias) e as notas de trabalho em
-/mnt/project-files/.task-notes/cmsg_01F3NXGKQ8pVAtPN1iYcXXyY29wLqoZeo49CEYvQJkddgx/working-notes.md.
+## Onde está cada coisa
+- `dados/cena2.json`: as 4 cenas, falantes novos (`alguem` = urso, `amigo` = panda, `rilley_chaz` = retrato em dupla), sprite do caramelo, sons sintetizados (geladeira, lata, abraço). O `construir.py` junta isso nas cenas e nos falantes.
+- `sistemas/cena2.js`: ações novas dos passos (`jogavel`, `onibus2`, `ambulancia`, `zoom`, `pegar`, `abraco`, `escopeta`, `cafe`), trecho jogável (o jogador anda com setas/A-D, Shift ou botão Correr corre), carrinhos de vai-e-vem, ambulância com sirene WebAudio e doppler, desenho da rua (18:00, céu frio, sem sol), do mercado, da lata, da escopeta na mão, do celular com a hora, e o café do apê.
+- Ganchos nos arquivos compartilhados: `cena.js` (`acaoExtra`, `passoExtra`, `estadoCenaExtra`, `aoSairDaCena`; fala `cortada` e `pulam`), `cenarios.js` (anims `pegando` e `correr`, `calcadaFim` e `ceuFrio` no cenário elevador), `controles.js` (setas liberadas no trecho jogável), `estilo.css` (controles só direcional + Correr no jogável).
+- Testes: `testes/testar_cena2.js` (cena inteira, falas exatas, ações novas, retratos) e o `testar.js` (a Cena 1 agora para quando corta pra rua).
 
-## O que ficou pela metade (só planejado, nada escrito)
-Plano, mexendo o mínimo nos arquivos compartilhados:
-- dados/cena2.json (NOVO): cenas `rua`, `mercado`, `bloco` (reusa cenario "elevador") e `apartamento2` (reusa cenario "apartamento", luz do teto acesa); falantes extras (NPCs com retrato do sprite: ursoParado, pandaParado); sprite do caramelo; sons sintetizados (sirene etc.).
-- sistemas/cena2.js (NOVO, entra no ARQUIVOS do construir.py depois de sistemas/cenarios.js e antes de motor/laco.js):
-  - `Object.assign(CENAS, DADOS.cena2.cenas)`, `Object.assign(FALANTES, DADOS.cena2.falantes)`, `DEF_ATOR.caramelo = {... desliza: true}`; letras novas na FONTE (':', 'R', '$', ',') pro "18:00" e "R$ 10,00".
-  - `acaoExtra(p)`: passos novos `jogavel` ({quem, ate}: jogador anda com ent.dir, Shift/botão Correr usa a folha de correr, termina quando x >= ate), `ambulancia`, `onibus2` (busão da rua chegando/indo), `escopeta`, `cafe`, `abraco`, `pegar`, celular estado `olhando` (tela com 18:00), fala com `cortada: true` (avança sozinha, pro "e-").
-  - `passoExtra(dt)`: ator `controlado`, NPCs de carrinho em vai-e-vem (`patrulha`), ambulância (~400 px/s), fôlego de frio do LM de tempos em tempos.
-  - `jogavelAtivo()`, `estadoCenaExtra(est)` (estado legível pra IA).
-  - Desenho: `desenharRua()` (lusco-fusco 18:00 sem sol, prédios/lojas do outro lado, rua atrás da calçada, postes de luz amarela, esquina no fim do quarteirão), `desenharMercado()` (tubos fluorescentes, um piscando, gôndolas coloridas, sacos de arroz com etiqueta de preço, geladeira de refri iluminada), `desenharExtraAtor(a,dx,dy)` (lata na mão, escopeta na mão igual ao desenharArma), `extrasCenario(nome,ox,oy,chaoY)` (coador de café com vapor na cozinha do apê).
-  - `tocarSirene()`: sirene WebAudio (sobe e desce, efeito doppler quando passa) + `som('sirene')` pro registro.
-- Ganchos pequenos nos arquivos compartilhados (reler antes, outras tarefas mexem neles):
-  - construir.py: `'cena2': dados('cena2.json')` no D; carregar `sprites` e `sons` do cena2.json igual faz com zumbis.json; copiar npcs/sprites/caramelo_parado.png pra jogo/assets/sprites/npcs/.
-  - sistemas/cena.js: antes do `proximoPasso(); // acao desconhecida` chamar `if (typeof acaoExtra === 'function' && acaoExtra(p)) return;`; em passoCena pular moverAtor de quem tem `controlado` e chamar `passoExtra(dt)`; estadoCena chamar `estadoCenaExtra(est)`.
-  - sistemas/cenarios.js: no desenharCena `else if (c === 'rua') desenharRua(); else if (c === 'mercado') desenharMercado();`; desenharAtor aceitar anim `correr` (d.correr) e `pegar` (d.pegar) e chamar `desenharExtraAtor` no fim; desenharApartamento chamar `extrasCenario` antes dos atores.
-  - motor/controles.js: no keydown, antes do bloqueio da cena: se `jogavelAtivo()`, deixar as setas/A-D/Shift passarem pro `teclas`; botão Correr liberado no jogável.
-  - pagina/estilo.css: `body.emCena.cenaJogavel #controles{visibility:visible}` e esconder #falar, #atirar, #pulo nesse modo.
-  - dados/cenas.json: último passo do apartamento (`fim` "continua...") vira `{"acao":"corte","para":"rua"}`.
-  - testes/testar.js: o laço da Cena 1 para quando a cena vira uma da Cena 2 e o teste "termina na tela de continua" vira "corta pra Cena 2"; teste novo testes/testar_cena2.js dirigindo o jogável por E.dirT.
-
-## Encenação planejada (precisa do OK do LM, nada disso é fala nova)
+## Encenação (já no jogo; precisa do OK do LM, nada disso é fala nova)
 - Rua: busão para no ponto, porta abre, LM desce, busão vai embora; LM olha o celular (18:00 na tela); fôlego de frio saindo da boca; seta piscando mostrando que dá pra andar; esquina no fim do quarteirão; ambulância branca com faixa vermelha, luzes vermelha/azul piscando em tudo, rastros de velocidade, passando atrás do LM; LM vira pra olhar.
 - Mercado: zoom na etiqueta do arroz (preço inventado, ex. R$ 29,90, precisa do OK); onça e caramelo empurrando carrinho com compras; grupo = urso ("Algum personagem") e panda ("Amigo"), um de cada lado do corredor, Chaz passa no meio; geladeira abre, Chaz usa a animação de pegar, lata vermelha GENÉRICA sem logo (perguntar ao LM se pode), etiqueta "R$ 10,00".
 - Bloco: Chaz chega pela calçada com a lata, LM vem atravessando a rua; "abraço" provisório (chegam colados, pulinho, felizes) porque não tem sprite de abraço; a fala do "e-" é cortada sozinha; depois o mesmo caminho da Cena 1 (porta da rua, botão, elevador, sobe, falas dentro do elevador, para, corredor).
 - Apê: Rilley na cozinha com coador e vapor, café escorrendo; LM larga a mochila no chão e aparece com a escopeta na mão; Rilley e Chaz assustados com pulinho; "Rilley e Chaz juntos" como um falante só, com grito.
 - Sons novos sintetizados provisórios: sirene, porta da geladeira, lata.
+
+Provisório / inventado, esperando o LM:
+- Preço do arroz R$ 29,90 (o roteiro só diz "o preço do arroz"). A lata é vermelha genérica, sem logo (o roteiro diz Coca de R$ 10).
+- Abraço: não existe sprite de abraço; os dois chegam colados, dão pulinho e ficam felizes, com corações. O LM (personagem) também não tem folha de pegar/pulo (só parado, andar, correr).
+- Sons e sirene sintetizados, ambulância desenhada em código, dedos da lata e da escopeta na mão do LM por posição chutada.
+- O céu do bloco usa o mesmo lusco-fusco frio da rua (na Cena 1 o mesmo cenário tem sol laranja).
 
 ## Roteiro do LM (copiado da mensagem dele de 20/12 19:44 UTC, sem mudar nada)
 

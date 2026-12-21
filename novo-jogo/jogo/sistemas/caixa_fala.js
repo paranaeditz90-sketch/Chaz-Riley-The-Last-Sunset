@@ -21,7 +21,11 @@ function desenharRetrato(id, via) {
   rctx.setTransform(1, 0, 0, 1, 0, 0); rctx.imageSmoothingEnabled = false;
   rctx.clearRect(0, 0, 48, 40);
   const r = f.retrato || {};
-  if (r.sprite && imgs[r.sprite]) { rctx.drawImage(imgs[r.sprite], 2, 0, 48, 40, 0, 0, 48, 40); desenharRostoRetrato(rctx, id, 2, 0, 48, 40); }   // retrato provisorio: cabeca do sprite, com a emocao e a boca
+  // sprite: a cabeca do parado; duo: duas cabecas lado a lado (a de tras primeiro), cada uma com a propria emocao e boca
+  const partes = r.duo || (r.sprite ? [{ id, sprite: r.sprite, dx: 0 }] : null);
+  if (partes && partes.every(p => imgs[p.sprite])) {
+    for (const p of partes) { rctx.drawImage(imgs[p.sprite], 2, 0, 48, 40, p.dx, 0, 48, 40); desenharRostoRetrato(rctx, p.id, 2, 0, 48, 40, p.dx); }   // retrato provisorio: cabeca do sprite, com a emocao e a boca
+  }
   else {
     const letra = r.letra || '';
     rctx.fillStyle = f.cor; rctx.fillRect(4, 4, 40, 32);       // retrato provisorio: letra do personagem
@@ -40,6 +44,7 @@ function uiFalaNo() {
   falaNome.textContent = (f.nome || '') + (dialogo.via === 'telefone' && f.nome ? ' · no telefone' : '');
   falaNome.style.display = f.nome ? '' : 'none';
   falaNome.style.background = f.cor;
+  if (falaEl.style.setProperty) falaEl.style.setProperty('--cor', f.cor);   // a moldura do retrato e a etiqueta usam a cor de quem fala (os testes usam um DOM de mentira sem setProperty)
   falaTexto.style.color = f.cor;
   falaTexto.style.fontStyle = dialogo.falante === 'narrador' ? 'italic' : 'normal';
   document.getElementById('retratoCx').style.display = f.retrato ? '' : 'none';
@@ -52,13 +57,16 @@ function uiFalaNo() {
 let ultimoRetrato = '';
 function uiFalaTexto() {
   if (!dialogo.ativo) return;
-  const chaveRet = dialogo.falante + '|' + emocaoDe(dialogo.falante) + '|' + bocaDe(dialogo.falante, true);
+  const rf = (FALANTES[dialogo.falante] || {}).retrato || {};
+  const chaveRet = dialogo.falante + '|' + (rf.duo || [{ id: dialogo.falante }]).map(m => emocaoDe(m.id) + '.' + bocaDe(m.id, true)).join('|');
   if (chaveRet !== ultimoRetrato) { ultimoRetrato = chaveRet; desenharRetrato(dialogo.falante, dialogo.via); }
   if (dialogo.cena) { uiFalaTextoCena(); return; }
-  falaTexto.textContent = dialogo.texto.slice(0, dialogo.mostrado);
+  montarTextoFala(dialogo.texto, dialogo.mostrado, []);
   const pronto = textoCompleto();
   falaSeta.classList.toggle('on', pronto && !dialogo.opcoes.length);
-  falaSeta.innerHTML = '&#9660; ' + (pronto && !resolverProx(DIALOGOS[dialogo.conversa].nos[dialogo.no].prox, dialogo.conversa) ? 'toque pra fechar' : 'toque pra seguir');
+  const fecha = pronto && !resolverProx(DIALOGOS[dialogo.conversa].nos[dialogo.no].prox, dialogo.conversa);
+  falaSeta.textContent = fecha ? '\u25A0' : '\u25BC';   // seta: tem mais; quadrado: a conversa acaba aqui
+  falaSeta.title = fecha ? 'toque pra fechar' : 'toque pra seguir';
   if (pronto && dialogo.opcoes.length && !opcoesEl.childElementCount) {
     dialogo.opcoes.forEach((o, i) => {
       const b = document.createElement('button');
@@ -74,24 +82,37 @@ function uiFalaTexto() {
 }
 // fala de cena: o texto vai aparecendo e a rubrica (*...*) entra no lugar dela como indicacao, em letra menor
 function uiFalaTextoCena() {
-  falaTexto.textContent = '';
-  let de = 0, riso = false;
-  for (const r of dialogo.rubricas || []) {
-    if (r.pos > dialogo.mostrado) break;
-    falaTexto.appendChild(document.createTextNode(dialogo.texto.slice(de, r.pos)));
-    const sp = document.createElement('span'); sp.className = 'rubrica'; sp.textContent = '(' + r.texto + ')';
-    if (r.pos > 0 && dialogo.texto[r.pos - 1] !== ' ') falaTexto.appendChild(document.createTextNode(' '));
-    falaTexto.appendChild(sp);
-    if (r.pos < dialogo.texto.length && dialogo.texto[r.pos] !== ' ') falaTexto.appendChild(document.createTextNode(' '));
-    de = r.pos;
-    if (/risad|ri[sr]/i.test(r.texto)) riso = true;
-  }
-  falaTexto.appendChild(document.createTextNode(dialogo.texto.slice(de, dialogo.mostrado)));
+  montarTextoFala(dialogo.texto, dialogo.mostrado, dialogo.rubricas || []);
+  const riso = (dialogo.rubricas || []).some(r => r.pos <= dialogo.mostrado && /risad|ri[sr]/i.test(r.texto));
   document.getElementById('retratoCx').classList.toggle('riso', riso && dialogo.efeito === 'riso');
   const pronto = textoCompleto();
   falaSeta.classList.toggle('on', pronto);
-  falaSeta.innerHTML = '&#9660; toque pra seguir';
+  falaSeta.textContent = '\u25BC'; falaSeta.title = 'toque pra seguir';
   if (falaEl.classList.contains('aberta')) medirFala();
+}
+// escreve a fala letra a letra. O que ainda nao apareceu entra escondido (visibility:hidden, classe resto):
+// a caixa ja nasce do tamanho final, a palavra nao pula de linha no meio e a camera nao balanca enquanto digita.
+// As rubricas (*...*) entram no lugar delas como indicacao em letra menor, quando o texto chega nelas.
+function montarTextoFala(T, M, rubricas) {
+  falaTexto.textContent = '';
+  let resto = null, de = 0;
+  const alvo = () => resto || falaTexto;
+  const esconder = () => { if (!resto) { resto = document.createElement('span'); resto.className = 'resto'; falaTexto.appendChild(resto); } };
+  const trecho = ate => {
+    const vis = Math.min(ate, M);
+    if (vis > de) alvo().appendChild(document.createTextNode(T.slice(de, vis)));
+    if (ate > Math.max(de, M)) { esconder(); resto.appendChild(document.createTextNode(T.slice(Math.max(de, M), ate))); }
+  };
+  for (const r of rubricas) {
+    trecho(r.pos);
+    if (r.pos > M) esconder();
+    const sp = document.createElement('span'); sp.className = 'rubrica'; sp.textContent = '(' + r.texto + ')';
+    if (r.pos > 0 && T[r.pos - 1] !== ' ') alvo().appendChild(document.createTextNode(' '));
+    alvo().appendChild(sp);
+    if (r.pos < T.length && T[r.pos] !== ' ') alvo().appendChild(document.createTextNode(' '));
+    de = r.pos;
+  }
+  trecho(T.length);
 }
 function uiOpcoesSel() { [...opcoesEl.children].forEach((b, i) => b.classList.toggle('sel', i === dialogo.sel)); }
 falaEl.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!dialogo.ativo) return; if (dialogo.opcoes.length && textoCompleto()) return; avancarFala(); });

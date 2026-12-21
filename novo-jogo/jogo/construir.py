@@ -31,6 +31,7 @@ ARQUIVOS = [
     'sistemas/cena.js',
     'sistemas/luz.js',
     'sistemas/cenarios.js',
+    'sistemas/cena2.js',      # Cena 2: trecho jogavel, ambulancia, mercado, rua (usa cena.js e cenarios.js)
     'sistemas/ferimento.js',
     'sistemas/zumbis.js',
     'sistemas/dor.js',
@@ -64,6 +65,13 @@ def main():
     pers = dados('personagens.json')
     ql, qa = pers['quadro']['largura'], pers['quadro']['altura']
     imagens, numero3 = {}, {}
+    # Cena 2 (dados/cena2.json): cenas, falantes, NPC caramelo e sons novos entram junto dos da Cena 1
+    cena2 = dados('cena2.json')
+    pers.setdefault('soEmCena', {}).update(cena2.get('soEmCena', {}))
+    for nome, arq in cena2.get('sprites', {}).items():
+        a = caminho(arq)
+        if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
+        imagens[nome] = data_uri(a); numero3[nome] = [None] * (Image.open(a).width // ql)
     for nome, arq in pers['sprites'].items():
         a = caminho(arq)
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
@@ -106,16 +114,21 @@ def main():
     for evento, sint in zumbis.get('sons', {}).items():
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
 
+    for evento, sint in cena2.get('sons', {}).items():
+        sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
+    falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {}))
+
     D = {
         'imagens': imagens,
         'numero3': numero3,
         'personagens': pers,
         'fisica': dados('fisica.json'),
         'fase': dados('fase_teste.json'),
-        'falantes': dados('falantes.json'),
+        'falantes': falantes,
         'dialogos': dados('dialogos.json'),
         'arma': dados('arma.json'),
-        'cenas': dados('cenas.json'),
+        'cenas': cenas,
         'rostos': dados('rostos.json'),
         'sons': sons,
         'zumbis': zumbis,

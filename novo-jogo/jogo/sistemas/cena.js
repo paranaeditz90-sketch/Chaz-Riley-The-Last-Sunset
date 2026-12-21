@@ -20,14 +20,19 @@ function separarRubricas(texto) {
     if (!falado || /\s$/.test(falado)) s = s.replace(/^\s+/, '');
     falado += s;
   });
-  return { falado: falado.replace(/\s+$/, ''), rubricas };
+  falado = falado.replace(/\s+$/, '');
+  for (const r of rubricas) r.pos = Math.min(r.pos, falado.length);   // rubrica no fim da fala ("... *dando risada*"): sem isso ela ficava 1 letra alem do fim e nunca aparecia
+  return { falado, rubricas };
 }
 
 function novoAtor(id, def) {
   return { id, x: def.x, olha: def.olha || 1, alvoX: null, anim: 'parado', quadro: 0, dist: 0, tParado: 0,
     mochila: !!def.mochila, pulo: 0, dy: def.dy || 0, dyAlvo: null, x0: def.x, dy0: def.dy || 0,
     oculto: !!def.oculto, sentado: !!def.sentado, silhueta: !!def.silhueta, cor: def.cor || '#3c3a36', aoChegar: null,
-    sprite: def.sprite || id };   // sprite: de quem e o desenho (a fila do onibus usa os NPCs urso, onca e panda)
+    sprite: def.sprite || id,   // sprite: de quem e o desenho (a fila do onibus usa os NPCs urso, onca e panda)
+    // Cena 2 (sistemas/cena2.js): carrinho de compras, vai-e-vem sozinho, lata de refri na mao, escopeta na mao
+    carrinho: !!def.carrinho, patrulha: def.patrulha ? Object.assign({}, def.patrulha) : null, lata: !!def.lata, arma: !!def.arma,
+    controlado: false, vel: 0 };
 }
 
 // comeca uma cena. continuar = true quando veio de um corte (a sequencia segue)
@@ -168,6 +173,7 @@ function proximoPasso() {
     cena.esperando = { tipo: 'corte' }; return;
   }
   if (a === 'fim') { mostrarFim(p.texto || ''); return; }
+  if (typeof acaoExtra === 'function' && acaoExtra(p)) return;   // acoes da Cena 2 (sistemas/cena2.js)
   proximoPasso();   // acao desconhecida: pula
 }
 
@@ -196,6 +202,8 @@ function abrirFalaCena(p) {
     falante: p.fala, texto: falado, rubricas, efeito: p.efeito || null, via: p.via || null,
     mostrado: 0, acum: 0, opcoes: [], sel: 0, historico: [], rubricasVistas: 0 };
   cena.falando = { quem: p.fala, efeito: p.efeito || null, via: p.via || null };
+  if (p.cortada) { cena.falando.cortada = true; cena.cortadaT = 0; }   // avanca sozinha logo depois do texto (o "e-" cortado)
+  for (const id of p.pulam || []) if (cena.atores[id]) cena.atores[id].pulo = 0.22;   // varios atores dao o pulinho do grito
   // emocao: a de quem fala (fica ate outra fala ou acao mudar); emocoes: {id: emocao} de outros atores
   if (p.emocao) mudarEmocao(p.fala, p.emocao, 'cena');
   for (const k in p.emocoes || {}) mudarEmocao(k, p.emocoes[k], 'cena');
@@ -235,6 +243,7 @@ function sairDaCena(pulou) {
     evento('cena_fim', { cena: cena.id, pulou: true, noPasso: cena.i + 1 });
   }
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
+  if (typeof aoSairDaCena === 'function') aoSairDaCena();   // desliga sirene e modo jogavel (sistemas/cena2.js)
   cena = { ativa: false, ultima: cena.id };
   document.body.classList.remove('emCena');
   document.getElementById('fimCena').classList.remove('on');
@@ -335,7 +344,8 @@ function passoCena(dt) {
   if (!cena.ativa) return;
   cena.t += dt; cena.tPasso += dt; cena.tVista += dt;
   cena.misturaVista = Math.min(1, cena.misturaVista + dt / 0.6);
-  for (const k in cena.atores) moverAtor(cena.atores[k], dt);
+  for (const k in cena.atores) if (!cena.atores[k].controlado && !cena.atores[k].patrulha) moverAtor(cena.atores[k], dt);   // quem o jogador controla ou patrulha anda no cena2.js
+  if (typeof passoExtra === 'function') passoExtra(dt);
   if (cena.def.cenario === 'elevador') passoElevador(dt);
   // portas (do elevador, do apartamento, da rua): 1 fechada, 0 aberta
   for (const k in cena.portas) {
@@ -427,6 +437,7 @@ function estadoCena() {
   if (cena.objetos.mochila) est.mochila = 'largada: ' + cena.objetos.mochila.onde + ' (de ' + cena.objetos.mochila.de + ')';
   if (cena.luzDoLugar) est.iluminacao = cena.luzDoLugar;
   if (cena.fade > 0) est.tela = cena.fade >= 1 ? 'preta (corte)' : 'escurecendo/clareando';
+  if (typeof estadoCenaExtra === 'function') estadoCenaExtra(est);   // rua, mercado, jogavel (sistemas/cena2.js)
   return est;
 }
 

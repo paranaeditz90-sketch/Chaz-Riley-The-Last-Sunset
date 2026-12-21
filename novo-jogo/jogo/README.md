@@ -20,7 +20,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 
 | Quero mexer em... | Arquivo |
 |---|---|
-| Cenas (história com falas, sem controle do jogador) | `dados/cenas.json` |
+| Cenas (história com falas, sem controle do jogador) | `dados/cenas.json` (Cena 1) e `dados/cena2.json` (Cena 2, que tem trechos jogáveis) |
 | Falas e escolhas | `dados/dialogos.json` |
 | Nome e cor de quem fala | `dados/falantes.json` |
 | Pulo, velocidade, gravidade | `dados/fisica.json` |
@@ -35,6 +35,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | Botões e teclado | `motor/controles.js` |
 | Como a cena roda (passos, pular, tela "continua") | `sistemas/cena.js` |
 | Cenários desenhados por código (elevador, ônibus, apartamento) | `sistemas/cenarios.js` |
+| Cena 2: rua, mercado, ambulância, trecho jogável, zoom, abraço, escopeta | `sistemas/cena2.js` (ações novas dos passos estão descritas no `_sobre` de `dados/cena2.json`) |
 | Emoção na cara e boca mexendo na fala | `sistemas/rostos.js` + `dados/rostos.json` (gerado) |
 | Itens no chão que dá pra pegar | `sistemas/itens.js` + `itens` em `dados/fase_teste.json` |
 
@@ -85,7 +86,7 @@ Na fase de teste, o botão Emoção (ou a tecla M) troca a cara de quem está jo
 
 ### Um personagem que fala
 
-Em `dados/falantes.json`: `"dona_ana": {"nome": "Dona Ana", "cor": "#6a3d7a", "retrato": {"letra": "A"}}`. Quando tiver retrato de verdade, troque por `{"sprite": "nome_da_imagem"}`.
+Em `dados/falantes.json`: `"dona_ana": {"nome": "Dona Ana", "cor": "#6a3d7a", "retrato": {"letra": "A"}}`. Quando tiver retrato de verdade, troque por `{"sprite": "nome_da_imagem"}`. Pra dois falando juntos: `{"duo": [{"id": "chaz", "sprite": "chazParado", "dx": -12}, {"id": "rilley", "sprite": "rilleyParado", "dx": 11}]}` (a primeira cabeça fica atrás).
 
 ### Um NPC na fase
 
@@ -106,7 +107,7 @@ Hoje tem uma arma só. Pra ajustar, mude os números em `dados/arma.json`. Uma s
 
 As cenas ficam em `dados/cenas.json`. Cada cena tem uma lista de `passos`, que rodam em ordem:
 
-- `{"fala": "chaz", "texto": "..."}`: uma fala, igual está no roteiro. Texto entre `*asteriscos*` vira indicação de ação (aparece em itálico, não é falado). `"via": "telefone"` põe o ícone de celular no retrato. `"efeito": "grito"` treme a caixa.
+- `{"fala": "chaz", "texto": "..."}`: uma fala, igual está no roteiro. Texto entre `*asteriscos*` vira indicação de ação (aparece em itálico, não é falado). `"via": "telefone"` põe o ícone de celular no retrato. `"efeito": "grito"` treme a caixa. `"cortada": true` faz a fala seguir sozinha logo depois do texto (o "e-" cortado) e `"pulam": ["rilley", "chaz"]` dá o pulinho do grito em vários atores.
 - `{"acao": "..."}`: o que acontece na tela (andar, olhar, porta, celular, catraca, vista, som, corte, fim). Os campos de cada ação estão no `_como_usar` do próprio arquivo.
 - `"abrirAoIniciar"` diz qual cena abre quando o jogo carrega. O botão "Pular" (ou Esc) vai direto pra tela "continua", que leva à fase de teste.
 

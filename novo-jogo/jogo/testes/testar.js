@@ -30,7 +30,7 @@ setTimeout(()=>{
  const solt=()=>{E.dirT=E.esqT=E.puloT=false;};
  const est=()=>J.montarEstado();
 
- // ---- cena de abertura (elevador -> onibus -> apartamento) ----
+ // ---- cena de abertura (elevador -> onibus -> apartamento); no fim dela o jogo corta direto pra Cena 2 (rua), que o testar_cena2.js cobre ----
  const ESPERADO=[
   ['chaz','Rilley, namoral mano... As coisas tão ficando caras.'],
   ['chaz','Imagina? Um café custa agora 40 reais.'],
@@ -61,7 +61,7 @@ setTimeout(()=>{
  ok(J.cena.ativa && J.cena.id==='elevador' && sandbox.document.body.classList.contains('emCena'),'cena do elevador abre quando o jogo abre');
  ok(est().modo.startsWith('cena') && est().cena.id==='elevador','estado pra IA mostra a cena atual');
  const falasCena={}, partes=[]; let celTocou=false, elevSubiu=false, elevParou=false, vistas=new Set(), tCena=0, risoOk=false, tel=false;
- for(let k=0;k<120*400 && !(J.cena.ativa&&J.cena.fim);k++){
+ for(let k=0;k<120*400 && !(J.cena.ativa&&(J.cena.fim||J.cena.id==='rua'));k++){
   const cc=J.cena; if(!cc.ativa) break;
   if(!partes.includes(cc.id)) partes.push(cc.id);
   falasCena[cc.id]=cc.falasVistas;
@@ -82,9 +82,9 @@ setTimeout(()=>{
  ok(celTocou && tel,'celular toca e o LM fala pelo telefone');
  ok(elevSubiu && elevParou,'elevador sobe e para');
  ok(vistas.has('janela') && vistas.has('reflexo'),'onibus: vista da janela e reflexo');
- ok(J.cena.ativa && J.cena.fim && els.fimCena.classList.contains('on'),'termina na tela de continua ('+tCena.toFixed(0)+' s)');
+ ok(J.cena.ativa && J.cena.id==='rua' && !J.cena.fim,'a Cena 1 termina cortando pra Cena 2 (rua) em vez de parar na tela de continua ('+tCena.toFixed(0)+' s)');
  ok(!J.DADOS.cenas.apartamento.passos.some(p=>p.fala && !ESPERADO.some(e=>e[1]===p.texto)),'nenhuma fala inventada');
- ok(J.estadoCena().rubricasVistas.length>0 && est().cena.terminou===true,'estado guarda rubricas e que terminou');
+ ok(J.estadoCena().rubricasVistas.length>0,'estado guarda as rubricas vistas');
  const sonsCena=new Set(sonsTocados);
  ok(['celular_toque','celular_atende','celular_desliga','elevador_chega','chave','catraca'].every(t=>sonsCena.has(t)),'sons da cena chamados');
  J.sairDaCena(false); ok(!J.cena.ativa && !sandbox.document.body.classList.contains('emCena'),'botao da tela final volta pra fase de teste');
@@ -315,6 +315,7 @@ setTimeout(()=>{
   J.sairDaCena(true);
   ok(c.emocao==='neutro','emocao da cena nao vaza pra fase de teste');
   ok(!J.DADOS.cenas.elevador.atores.frankie && !J.DADOS.cenas.onibus.atores.frankie && !J.DADOS.cenas.apartamento.atores.frankie,'Frankie continua fora da Cena 1');
+  ok(['rua','mercado','bloco','apartamento2'].every(id=>J.DADOS.cenas[id] && !(J.DADOS.cenas[id].atores||{}).frankie),'Frankie tambem fora da Cena 2');
  }
 
  // ---- 120 s aleatorio ----

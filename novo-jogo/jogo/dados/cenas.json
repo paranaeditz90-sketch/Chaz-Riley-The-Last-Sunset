@@ -14,7 +14,7 @@
     "luz: cores da iluminacao de cada lugar (ambiente = cor do escuro; o resto sao as cores de cada fonte de luz). luzes: luzes que acendem no roteiro (tipo tubo pisca antes de firmar). portas: portas com nome alem da principal (1 fechada, 0 aberta)."
   ],
   "abrirAoIniciar": "elevador",
-  "botao": "Ver cena",
+  "botao": "Cena 1",
   "elevador": {
     "titulo": "Parte 1: o elevador",
     "cenario": "elevador",
@@ -210,7 +210,7 @@
       {"acao": "ocultar", "quem": "chaz"},
       {"acao": "porta", "estado": "fechar", "seg": 0.45},
       {"acao": "esperar", "seg": 0.5},
-      {"acao": "fim", "texto": "continua..."}
+      {"acao": "corte", "para": "rua", "_encenacao": "a Cena 1 agora segue pra Cena 2 (dados/cena2.json). Antes terminava aqui na tela de continua..."}
     ],
     "luzes": {"teto": {"tipo": "lampada", "acesa": false}},
     "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}
