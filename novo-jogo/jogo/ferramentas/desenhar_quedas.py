@@ -5,16 +5,17 @@ Uso:  python3 desenhar_quedas.py [--src PASTA_DOS_SPRITES] [--out PASTA] [--cont
 
 Como funciona (deterministico, sem nada aleatorio):
   * A CABECA, o RABO e a marca do peito ("3" / mancha azul) saem dos pixels ORIGINAIS do quadro 0 de
-    <nome>_parado.png. A cabeca so e movida, inclinada (RotSprite: escala 8x com Scale2x, gira, volta) ou tem os
+    <nome>_parado.png. A cabeca so e movida, inclinada (cada coluna desce ou sobe pixels inteiros, sem reamostrar) ou tem os
     olhos redesenhados (fechado, apertado, tonto) com a propria cor da pele e a cor do contorno.
   * TRONCO, BRACOS, PERNAS e PES sao desenhados de verdade em cada pose: cada peca e uma forma chapada com 1 px de
     contorno escuro em volta, a peca de perto na cor base e a de longe na cor escura do proprio sprite. Cada pose e
     um "esqueleto" (centro e angulo do tronco, alvo de cada mao e tornozelo, lado em que o cotovelo / joelho dobra).
-  * Saida: <nome>_queda.png com 11 quadros de 80x64 (o x=26 do quadro original vira x=40; o ponto mais baixo de
+  * Saida: <nome>_queda.png com 12 quadros de 80x64 (o x=26 do quadro original vira x=40; o ponto mais baixo de
     tudo fica na linha 61) e queda_3.json com a caixa do "3" em cada quadro (o jogo espelha os quadros pra esquerda).
 
 Quadros: 0 baque, 1 quique, 2 brucos_a, 3 brucos_b, 4 apoio_a, 5 apoio_b, 6 sentado_a, 7 sentado_b,
-         8 joelho_a, 9 joelho_b, 10 quase_em_pe.
+         8 joelho_a, 9 joelho_b, 10 quase_em_pe, 11 brucos_sem_braco (o 2 sem o braco de perto: toco com osso e poca;
+         so esse quadro usa as cores de sangue #b0141c #f0242c #2e0306 e osso #efe6d0).
 """
 import argparse
 import json
@@ -30,7 +31,18 @@ NL, NA = 80, 64          # quadro novo
 DX = 14                  # x original -> x novo (26 -> 40)
 CHAO = 61                # linha mais baixa com pixel
 NOMES_QUADROS = ['baque', 'quique', 'brucos_a', 'brucos_b', 'apoio_a', 'apoio_b',
-                 'sentado_a', 'sentado_b', 'joelho_a', 'joelho_b', 'quase_em_pe']
+                 'sentado_a', 'sentado_b', 'joelho_a', 'joelho_b', 'quase_em_pe', 'brucos_sem_braco']
+
+# toco do braco arrancado (so no quadro 11): K contorno, R carne, H brilho, B osso, P poca no chao
+SANGUE = {'K': (46, 3, 6, 255), 'R': (176, 20, 28, 255), 'H': (240, 36, 44, 255), 'B': (239, 230, 208, 255)}
+TOCO = ['..KKK..',
+        '.KRRRKK',
+        'KRHRBRK',
+        'KRRBBRK',
+        '.KRRRHK',
+        '..KRRK.',
+        '...KRK.',
+        '....K..']
 
 
 # ---------------------------------------------------------------- cores e utilidades de pixel
@@ -105,6 +117,22 @@ def gira(p, piv, ang, contorno):
     o[ok] = big[by[ok], bx[ok]]
     o = limpa(o, contorno)
     return o, pivo
+
+
+def inclina(p, piv, ang):
+    """inclina a cabeca sem reamostrar: cada coluna desce (ou sobe) um numero inteiro de pixels, proporcional a
+    distancia ate o pescoco. Para angulos pequenos parece uma rotacao e nenhum pixel some ou aparece, entao
+    sobrancelha, olheira e marcas continuam inteiras (so ganham degrau)."""
+    if abs(ang) < 1e-6:
+        return p.copy(), piv
+    t = math.tan(math.radians(ang))
+    h, w = p.shape
+    desl = [int(round((x - piv[0]) * t)) for x in range(w)]
+    m = max(abs(d) for d in desl) + 1
+    o = np.zeros((h + 2 * m, w), dtype=p.dtype)
+    for x in range(w):
+        o[m + desl[x]:m + desl[x] + h, x] = p[:, x]
+    return o, (piv[0], piv[1] + m)
 
 
 def limpa(o, contorno):
@@ -355,34 +383,34 @@ ORDEM_PE = ['rabo', 'perna_longe', 'braco_longe', 'tronco', 'marca', 'perna_pert
 
 POSES = [
     # 0 baque: agachado fundo (bunda quase no calcanhar), joelhos abertos, maos batendo no chao, cabeca baixa
-    dict(tronco=(40, 51, 26), cabeca=dict(d=(1, 1), ang=10, olhos='apertado'),
-         braco_perto=dict(j=(42, 53), e=(45, 58)), braco_longe=dict(j=(47, 53), e=(51, 58)),
-         perna_perto=dict(j=(48, 51), e=(50, 55.5), pe=0), perna_longe=dict(j=(39, 50), e=(34, 55.5), pe=0),
-         rabo=-30, ordem=['rabo', 'perna_longe', 'braco_longe', 'tronco', 'marca', 'perna_perto', 'cabeca', 'braco_perto']),
+    dict(tronco=(40, 50, 18), cabeca=dict(d=(0, -1), ang=6, olhos='apertado'), pescoco=(-2, -2),
+         braco_perto=dict(j=(40.5, 52), e=(41.5, 58)), braco_longe=dict(j=(45, 52), e=(49, 58)),
+         perna_perto=dict(j=(47, 51), e=(47.5, 55.5), pe=0), perna_longe=dict(j=(38, 51), e=(34, 55.5), pe=0),
+         rabo=-30, ordem=['rabo', 'braco_longe', 'perna_longe', 'tronco', 'perna_perto', 'cabeca', 'braco_perto']),
     # 1 quique: o corpo volta um pouco pra cima e tomba pra frente, bracos cedendo, pernas saindo do chao pra tras
-    dict(tronco=(40, 47, 50), cabeca=dict(d=(3, 3), ang=20, olhos='apertado'),
-         braco_perto=dict(j=(44, 51), e=(49, 58)), braco_longe=dict(j=(49, 51), e=(53, 58)),
-         perna_perto=dict(j=(33, 55), e=(27, 53), pe=200), perna_longe=dict(j=(31, 51), e=(25, 48), pe=210),
-         rabo=-5, ordem=['rabo', 'perna_longe', 'braco_longe', 'tronco', 'perna_perto', 'cabeca', 'braco_perto']),
+    dict(tronco=(40, 51, 45), cabeca=dict(d=(0, -1), ang=12, olhos='apertado'), pescoco=(-2, -2),
+         braco_perto=dict(j=(43.5, 52.5), e=(45, 58)), braco_longe=dict(j=(46, 52), e=(49, 58)),
+         perna_perto=dict(j=(32, 56), e=(26, 54), pe=200), perna_longe=dict(j=(30, 52), e=(24, 50), pe=210),
+         rabo=-5, ordem=['rabo', 'braco_longe', 'perna_longe', 'tronco', 'perna_perto', 'cabeca', 'braco_perto']),
     # 2 brucos_a: de barriga no chao, cara no chao, perna de perto dobrada pra cima, braco de perto pra frente
-    dict(tronco=(24, 54, 90), cabeca=dict(d=(12, 1), ang=16, olhos='fechado'),
+    dict(tronco=(24, 54, 90), cabeca=dict(d=(8, 1), ang=14, olhos='fechado'), pescoco=(-4, -3),
          braco_perto=dict(j=(32, 57), e=(38, 58)), braco_longe=dict(j=(24, 58), e=(19, 58)),
          perna_perto=dict(j=(12, 57), e=(10, 48), pe=180), perna_longe=dict(j=(14, 53), e=(8, 54), pe=180),
          rabo=90, ordem=['perna_longe', 'braco_longe', 'rabo', 'tronco', 'perna_perto', 'cabeca', 'braco_perto']),
     # 3 brucos_b: tremidinha: a perna de cima desce um pouco, rabo mexe, olhos apertados
-    dict(tronco=(24, 54, 90), cabeca=dict(d=(12, 1), ang=14, olhos='apertado'),
+    dict(tronco=(24, 54, 90), cabeca=dict(d=(8, 1), ang=12, olhos='apertado'), pescoco=(-4, -3),
          braco_perto=dict(j=(32, 57), e=(39, 58)), braco_longe=dict(j=(24, 58), e=(19, 58)),
          perna_perto=dict(j=(12, 57), e=(7, 51), pe=195), perna_longe=dict(j=(14, 53), e=(8, 53), pe=180),
          rabo=70, ordem=['perna_longe', 'braco_longe', 'rabo', 'tronco', 'perna_perto', 'cabeca', 'braco_perto']),
     # 4 apoio_a: comecando a empurrar: cotovelos dobrados, joelhos no chao
-    dict(tronco=(25, 50, 66), cabeca=dict(d=(8, 0), ang=10, olhos='fechado'),
-         braco_perto=dict(j=(28, 54), e=(35, 58)), braco_longe=dict(j=(31, 55), e=(38, 58)),
-         perna_perto=dict(j=(19, 57.5), e=(12, 57.5), pe=180), perna_longe=dict(j=(17, 57), e=(10, 57), pe=180),
+    dict(tronco=(28, 50, 66), cabeca=dict(d=(0, 2), ang=10, olhos='fechado'), pescoco=(-2, -3),
+         braco_perto=dict(j=(31, 54), e=(38, 58)), braco_longe=dict(j=(34, 55), e=(41, 58)),
+         perna_perto=dict(j=(21, 57.5), e=(13, 57.5), pe=180), perna_longe=dict(j=(19, 57), e=(11, 57), pe=180),
          rabo=60, ordem=['rabo', 'perna_longe', 'braco_longe', 'tronco', 'perna_perto', 'cabeca', 'braco_perto']),
     # 5 apoio_b: bracos esticados, peito fora do chao, cabeca subindo
-    dict(tronco=(26, 49, 56), cabeca=dict(d=(7, -2), ang=0, olhos='tonto'),
-         braco_perto=dict(j=(30, 52), e=(32, 58)), braco_longe=dict(j=(33, 53), e=(35, 58)),
-         perna_perto=dict(j=(20, 57.5), e=(13, 57.5), pe=180), perna_longe=dict(j=(18, 57), e=(11, 57), pe=180),
+    dict(tronco=(29, 48.5, 56), cabeca=dict(d=(0, 1), ang=0, olhos='tonto'), pescoco=(-2, -3),
+         braco_perto=dict(j=(32.5, 52), e=(33.5, 58)), braco_longe=dict(j=(35.5, 53), e=(37, 58)),
+         perna_perto=dict(j=(22, 57.5), e=(14, 57.5), pe=180), perna_longe=dict(j=(20, 57), e=(12, 57), pe=180),
          rabo=45, ordem=['rabo', 'perna_longe', 'braco_longe', 'tronco', 'perna_perto', 'cabeca', 'braco_perto']),
     # 6 sentado_a: sentado no chao, pernas pra frente, olhar tonto
     dict(tronco=(36, 49, -8), cabeca=dict(d=(0, 0), ang=-6, olhos='tonto'),
@@ -405,10 +433,15 @@ POSES = [
          perna_perto=dict(j=(48, 49), e=(48.5, 55.5), pe=0), perna_longe=dict(j=(35, 57), e=(28, 57), pe=180),
          rabo=-12, ordem=['rabo', 'perna_longe', 'braco_longe', 'tronco', 'marca', 'perna_perto', 'mao_longe', 'braco_perto', 'cabeca']),
     # 10 quase_em_pe: meio em pe, joelhos dobrados, tronco pra frente, maos nos joelhos
-    dict(tronco=(38, 45, 28), cabeca=dict(d=(2, 1), ang=8, olhos='aberto'),
+    dict(tronco=(38, 45, 28), cabeca=dict(d=(0, 2), ang=8, olhos='aberto'),
          braco_perto=dict(j=(41.5, 45), e=(44, 48)), braco_longe=dict(j=(45, 45.5), e=(47, 48.5)),
          perna_perto=dict(j=(44, 51), e=(42, 55.5), pe=0), perna_longe=dict(j=(40, 50), e=(35, 55.5), pe=0),
          rabo=-20, ordem=['rabo', 'perna_longe', 'braco_longe', 'tronco', 'perna_perto', 'braco_perto', 'marca', 'cabeca']),
+    # 11 brucos_sem_braco: o brucos_a com o braco de perto arrancado no ombro (corpo depois dos zumbis)
+    dict(tronco=(24, 54, 90), cabeca=dict(d=(12, 1), ang=14, olhos='fechado'), pescoco=(-8, -3),
+         braco_perto=dict(j=(32, 57), e=(38, 58)), braco_longe=dict(j=(24, 58), e=(19, 58)),
+         perna_perto=dict(j=(12, 57), e=(10, 48), pe=180), perna_longe=dict(j=(14, 53), e=(8, 54), pe=180),
+         rabo=90, ordem=['perna_longe', 'braco_longe', 'rabo', 'tronco', 'perna_perto', 'cabeca', 'toco']),
 ]
 
 
@@ -478,11 +511,31 @@ def desenha_quadro(pc, pose, sem_marca=False):
     def cabeca():
         H = pose['cabeca']
         spr = pc.cabeca_com(H['olhos'])
-        spr, piv = gira(spr, P['pescoco'], H['ang'], k)
+        spr, piv = inclina(spr, P['pescoco'], H['ang'])
         alvo = soma(pt['pescoco'], H['d'])
+        if pose.get('pescoco'):
+            # pescoco: liga o alto do tronco ao queixo, pra nao sobrar fundo entre a cabeca e o peito
+            base_p = soma(C, rot((0.0, -TRONCO_A + 2.5), ang))
+            topo_p = (alvo[0] + pose['pescoco'][0], alvo[1] + pose['pescoco'][1])
+            pinta(tela, m_capsula(base_p, topo_p, 4.2), base, k)
         cola(tela, spr, int(round(alvo[0] - piv[0])), int(round(alvo[1] - piv[1])))
 
-    fn = {'braco_perto': lambda: braco('perto'), 'braco_longe': lambda: braco('longe'),
+    def toco():
+        # ombro de perto sem o braco: carne rasgada com a ponta do osso, e uma poca fina no chao embaixo
+        ox, oy = pt['ombro_perto']
+        x0, y0 = int(round(ox)) - 2, int(round(oy)) - 3
+        for yy, linha in enumerate(TOCO):
+            for xx, ch in enumerate(linha):
+                if ch != '.' and 0 <= y0 + yy < NA and 0 <= x0 + xx < NL:
+                    tela[y0 + yy, x0 + xx] = emp(SANGUE[ch])
+        px = x0 + 3
+        for x in range(px - 3, px + 9):
+            tela[CHAO, x] = emp(SANGUE['K'])
+        for x in range(px - 2, px + 8):
+            tela[CHAO - 1, x] = emp(SANGUE['R'])
+        tela[CHAO - 1, px + 1] = emp(SANGUE['H'])
+
+    fn = {'toco': toco, 'braco_perto': lambda: braco('perto'), 'braco_longe': lambda: braco('longe'),
           'mao_perto': lambda: braco('perto', True), 'mao_longe': lambda: braco('longe', True),
           'perna_perto': lambda: perna('perto'), 'perna_longe': lambda: perna('longe'),
           'tronco': tronco, 'marca': marca, 'rabo': rabo, 'cabeca': cabeca}
