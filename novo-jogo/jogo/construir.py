@@ -33,6 +33,7 @@ ARQUIVOS = [
     'sistemas/movimento.js',  # movimento natural em cima dos sprites (mola da cabeca, esticar, rabo, respirar)
     'sistemas/sentado.js',    # ator sentado montado por codigo a partir do quadro de pe (sofa, banco do onibus)
     'sistemas/cenarios.js',
+    'sistemas/apartamento.js',  # cozinha, corredor, banheiro e quarto do AP, e o zoom da camera la dentro
     'sistemas/cena2.js',      # Cena 2: trecho jogavel, ambulancia, mercado, rua (usa cena.js e cenarios.js)
     'sistemas/cena3.js',      # Cena 3: TV do apartamento, caneca de cafe (usa cena2.js)
     'sistemas/cena4.js',      # Cena 4: corredor, aviso de amizade, jornal e zoom na TV (usa cena2.js e cena3.js)

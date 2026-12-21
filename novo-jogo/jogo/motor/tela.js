@@ -8,7 +8,7 @@ function redimensionar() {
   larguraDisp = Math.round(cw * dpr); alturaDisp = Math.round(ch * dpr);
   tela.width = larguraDisp; tela.height = alturaDisp;
   tela.style.width = cw + 'px'; tela.style.height = ch + 'px';
-  escala = Math.max(1, Math.floor(Math.min(larguraDisp / 240, alturaDisp / 200)));
+  escala = escalaDaCena(Math.max(1, Math.floor(Math.min(larguraDisp / 240, alturaDisp / 200))));   // dentro do AP a camera chega mais perto (sistemas/apartamento.js)
   vistaL = Math.ceil(larguraDisp / escala); vistaA = Math.ceil(alturaDisp / escala);
   const retrato = ch > cw;
   const hc = retrato ? (controles.getBoundingClientRect().height || 0) : 0;

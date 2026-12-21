@@ -27,6 +27,7 @@ function topoDoLugar(alturaTotal) {
   if (!cena.reserva) cena.reserva = Math.ceil(130 * dpr / escala);
   cena.reserva = Math.max(cena.reserva, padFala, padBaixo);
   const topoLivre = Math.ceil(46 * dpr / escala);
+  if (alturaTotal > vistaA - cena.reserva - topoLivre) return Math.max(-6, vistaA - cena.reserva - alturaTotal);   // nao cabe folgado: o teto passa por tras dos botoes, mas o pe nunca some atras da fala
   const livre = Math.max(alturaTotal, vistaA - cena.reserva - topoLivre);
   return Math.round(topoLivre + (livre - alturaTotal) / 2);
 }
@@ -40,9 +41,14 @@ function atualizarCamX(esq, dir) {
   let lo = esq, hi = dir;
   if (xs.length) { lo = Math.min(lo, Math.min(...xs) - 30); hi = Math.max(hi, Math.max(...xs) + 30); }
   let centro = (lo + hi) / 2;
-  if (typeof focoDaLuta === 'function') xs.push(...focoDaLuta());   // na luta a camera tambem olha pra porta e pros zumbis
+  const foco = typeof focoDaLuta === 'function' ? focoDaLuta() : [];   // na luta a camera olha pra porta, pros zumbis e pro atirador
   if (hi - lo > vistaL) {
-    if (xs.length) centro = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const alvos = foco.length ? foco : xs;   // tela em pe nao cabe tudo: na luta os amigos la atras ficam de fora
+    if (alvos.length) centro = (Math.min(...alvos) + Math.max(...alvos)) / 2;
+    const quem = foco.length > 1 ? foco[foco.length - 1] : null;   // o atirador nunca sai da tela
+    const fala = cena.falando && cena.atores[cena.falando.quem];   // a turma nao cabe inteira: quem esta falando fica dentro
+    const preso = quem !== null ? quem : (!foco.length && fala && !fala.oculto && Math.max(...xs) - Math.min(...xs) > vistaL - 56 ? fala.x : null);
+    if (preso !== null) centro = Math.max(preso - vistaL / 2 + 34, Math.min(preso + vistaL / 2 - 34, centro));
     const meia = vistaL / 2 - 4;
     centro = Math.max(lo + meia, Math.min(hi - meia, centro));
   }
@@ -983,7 +989,7 @@ function desenharOnibus() {
 // ---------- APARTAMENTO ----------
 function desenharApartamento() {
   const cfg = cena.def.apartamento || {}, LC = cena.def.luz || {};
-  const L = cfg.largura || 250, Hc = cfg.altura || 88, pxPorta = cfg.porta || 30;
+  const L = cfg.largura || 500, Hc = cfg.altura || 106, pxPorta = cfg.porta || 30;
   const parede = 6, teto = 6, piso = 8;
   const camX = atualizarCamX(-parede - 4, L + parede + 4);
   const oy = topoDoLugar(Hc + teto + piso);
@@ -1004,9 +1010,9 @@ function desenharApartamento() {
     const ya = oy + a * andarH;
     if (ya + andarH < -4 || ya > vistaA) continue;
     px(ctx, 0, ya + andarH - piso, vistaL, piso, '#5e4a52'); px(ctx, 0, ya + andarH - piso, vistaL, 1, '#7a6470');   // laje
-    for (let c = -3; c <= 6; c++) {
-      if (a === 0 && c >= 0 && c <= 3) continue;   // ali e o apartamento deles
-      const wx = ox + c * 70 + 16, wy = ya + teto + 18;
+    for (let c = -4; c <= 10; c++) {
+      const wx = ox + c * 70 + 16, wy = ya + teto + 26;
+      if (a === 0 && wx + 46 > ox - parede && wx - 3 < ox + L + parede) continue;   // ali e o apartamento deles
       if (wx > vistaL || wx + 34 < 0) continue;
       const n = hash(c, a, 82), acesa = n < 0.4;
       px(ctx, wx - 2, wy - 2, 34, 28, '#2e2228'); px(ctx, wx, wy, 30, 24, acesa ? '#ffcf7a' : '#33304a');
@@ -1023,40 +1029,42 @@ function desenharApartamento() {
   for (let x = 0; x < L; x += 8) px(ctx, ox + x, oy + teto, 3, Hc - 24, '#cfbd9a');
   for (let x = 0; x < L; x += 4) if (hash(x, 11, 3) < 0.3) px(ctx, ox + x, oy + teto + 4 + Math.floor(hash(x, 12, 3) * 40), 1, 2, '#c4b090');
   px(ctx, ox, chaoY - 24, L, 24, '#a88a64'); px(ctx, ox, chaoY - 25, L, 2, '#7a6040'); px(ctx, ox, chaoY - 4, L, 4, '#6a5034');
+  apParedeFundo(ox, chaoY, Hc);   // cozinha, corredor e quarto (sistemas/apartamento.js)
   // janela com o ceu do fim de tarde (o sol acabou de baixar)
-  const jx = ox + 168, jy = oy + teto + 12, jw = 44, jh = 32;
+  const jx = ox + 150, jy = chaoY - 90, jw = 48, jh = 40;
   px(ctx, jx - 3, jy - 3, jw + 6, jh + 6, '#6a4a2e');
   ctx.save(); ctx.beginPath(); ctx.rect(jx, jy, jw, jh); ctx.clip();
   const noite = cfg.ceu === 'noite';
   const ceu = noite ? ['#0c1026', '#10142e', '#151a38', '#1b2144', '#232a50', '#2e3460'] : ['#2a2c52', '#3a2d5e', '#6a3a6e', '#a84c6c', '#e0684f', '#ff9a5a'];
   for (let i = 0; i < ceu.length; i++) px(ctx, jx, jy + Math.round(jh * i / ceu.length), jw, Math.ceil(jh / ceu.length), ceu[i]);
   if (hash(1, 1, 1) >= 0) { px(ctx, jx + 30, jy + 5, 1, 1, '#fff3c8'); px(ctx, jx + 9, jy + 3, 1, 1, '#c8c8f0'); }
-  for (let k = 0; k < 7; k++) { const bw = 5 + Math.floor(hash(k, 3, 9) * 6), bh = 6 + Math.floor(hash(k, 4, 9) * 14); px(ctx, jx + k * 7 - 2, jy + jh - bh, bw, bh, '#221a2a'); for (let w = 0; w < 3; w++) if (hash(k, 5 + w, 9) < 0.5) px(ctx, jx + k * 7 + w * 2, jy + jh - bh + 3 + w * 3, 1, 1, '#ffd88a'); }
+  for (let k = 0; k < 7; k++) { const bw = 6 + Math.floor(hash(k, 3, 9) * 6), bh = 8 + Math.floor(hash(k, 4, 9) * 14); px(ctx, jx + k * 7 - 2, jy + jh - bh, bw, bh, '#221a2a'); for (let w = 0; w < 3; w++) if (hash(k, 5 + w, 9) < 0.5) px(ctx, jx + k * 7 + w * 2, jy + jh - bh + 3 + w * 3, 1, 1, '#ffd88a'); }
   ctx.restore();
   px(ctx, jx + jw / 2 - 1, jy, 2, jh, '#6a4a2e'); px(ctx, jx - 6, jy - 5, jw + 12, 3, '#4a3a2a');
   px(ctx, jx - 6, jy - 2, 6, jh + 8, '#8a3a3a'); px(ctx, jx + jw, jy - 2, 6, jh + 8, '#8a3a3a');
   for (let y = 0; y < jh + 8; y += 4) { px(ctx, jx - 4, jy - 2 + y, 1, 3, '#6a2a2a'); px(ctx, jx + jw + 3, jy - 2 + y, 1, 3, '#6a2a2a'); }
   px(ctx, jx - 2, jy + jh + 3, jw + 4, 2, '#cfc6b4');
   // vaso de planta perto da janela
-  const pv = ox + 220;
+  const pv = ox + 7;
   px(ctx, pv - 4, chaoY - 10, 9, 10, '#8a4a2a'); px(ctx, pv - 5, chaoY - 11, 11, 2, '#a85a32');
   for (let f = 0; f < 5; f++) px(ctx, pv - 5 + f * 2 + (f % 2), chaoY - 11 - (6 + f * 2 % 7), 2, 6 + f * 2 % 7, f % 2 ? '#3a6a3a' : '#4a8a44');
   // quadro e prateleira
-  px(ctx, ox + 70, oy + teto + 16, 24, 18, '#4a3a2a'); px(ctx, ox + 72, oy + teto + 18, 20, 14, '#6a8a9a'); px(ctx, ox + 72, oy + teto + 26, 20, 6, '#5a7a4a'); px(ctx, ox + 80, oy + teto + 21, 4, 3, '#ffe08a');
-  px(ctx, ox + 104, oy + teto + 30, 34, 3, '#6a4a2e');
-  for (let k = 0; k < 6; k++) px(ctx, ox + 106 + k * 4, oy + teto + 30 - (6 + (k % 3) * 2), 3, 6 + (k % 3) * 2, ['#8a3a3a', '#3a5a8a', '#c8a050', '#4a7a4a', '#7a4a8a', '#c86a3a'][k]);
+  px(ctx, ox + 70, chaoY - 88 + 16, 24, 18, '#4a3a2a'); px(ctx, ox + 72, chaoY - 88 + 18, 20, 14, '#6a8a9a'); px(ctx, ox + 72, chaoY - 88 + 26, 20, 6, '#5a7a4a'); px(ctx, ox + 80, chaoY - 88 + 21, 4, 3, '#ffe08a');
+  px(ctx, ox + 104, chaoY - 88 + 30, 34, 3, '#6a4a2e');
+  for (let k = 0; k < 6; k++) px(ctx, ox + 106 + k * 4, chaoY - 88 + 30 - (6 + (k % 3) * 2), 3, 6 + (k % 3) * 2, ['#8a3a3a', '#3a5a8a', '#c8a050', '#4a7a4a', '#7a4a8a', '#c86a3a'][k]);
   // interruptor do lado da porta
   const ix = ox + (cfg.interruptor || 46);
   px(ctx, ix - 2, chaoY - 46, 5, 7, '#e8e2d0'); px(ctx, ix - 1, chaoY - 45, 3, 5, '#c8c0aa'); px(ctx, ix, chaoY - (lt > 0.5 ? 45 : 42), 1, 2, '#6a6458');
+  apCozinha(ox, chaoY, Hc, lt); apCorredor(ox, chaoY, Hc, lt); apQuarto(ox, chaoY, Hc, noite); apParedes(ox, chaoY, Hc);
   // porta de entrada (parede do fundo): corredor aceso la fora
-  const pw = 26, ph = 60, pdx = ox + pxPorta - pw / 2, pdy = chaoY - ph;
+  const pw = AP.larguraPorta, ph = AP.porta, pdx = ox + pxPorta - pw / 2, pdy = chaoY - ph;
   px(ctx, pdx - 3, pdy - 3, pw + 6, ph + 3, '#5a3c24');
   px(ctx, pdx, pdy, pw, ph, '#c8a070'); px(ctx, pdx, pdy + ph - 6, pw, 6, '#8a6a4a');
   px(ctx, pdx, pdy, pw, 8, '#e8d0a0');
   const pwv = Math.max(3, Math.round(pw * (1 - aberta * 0.85)));
   const tp = typeof tremPorta === 'function' ? tremPorta() : 0;   // porta levando pancada (sistemas/cena5.js)
   px(ctx, pdx + tp, pdy, pwv, ph, '#7a5232'); px(ctx, pdx + tp + pwv - 1, pdy, 1, ph, '#5a3c24');
-  if (pwv > 10) { px(ctx, pdx + 3, pdy + 6, pwv - 6, 20, '#6e4a2c'); px(ctx, pdx + 3, pdy + 32, pwv - 6, 22, '#6e4a2c'); px(ctx, pdx + pwv - 5, pdy + 32, 2, 2, '#e0c27a'); }
+  if (pwv > 10) { px(ctx, pdx + tp + 4, pdy + 7, pwv - 8, 26, '#6e4a2c'); px(ctx, pdx + tp + 4, pdy + 41, pwv - 8, 27, '#6e4a2c'); px(ctx, pdx + tp + 4, pdy + 33, pwv - 8, 1, '#8c6240'); px(ctx, pdx + tp + pwv - 5, pdy + 38, 2, 3, '#e0c27a'); px(ctx, pdx + tp + pw / 2 - 1, pdy + 16, 2, 2, '#1a1310'); }   // almofadas, macaneta e olho magico
   if (aberta > 0) {
     luzPintar(pdx + pwv, pdy, pw - pwv, ph, LC.corredor || '#ffe2a8');
     luzPonto(pdx + pw / 2 + 6, chaoY - 4, 40 * aberta, LC.corredor || '#ffe2a8', 3, 0.3);
@@ -1068,14 +1076,10 @@ function desenharApartamento() {
   desenharSofa(sx, chaoY, ox);
   const mo = cena.objetos.mochila;
   if (mo && mo.onde === 'sofa') desenharMochilaLargada(ox + mo.x, chaoY - SOFA_ASSENTO);
-  // cozinha: balcao e geladeira
-  px(ctx, ox + 212, chaoY - 26, 22, 26, '#8a6a4a'); px(ctx, ox + 210, chaoY - 28, 26, 3, '#cfc6b4');
-  px(ctx, ox + 214, chaoY - 20, 8, 14, '#7a5a3a'); px(ctx, ox + 224, chaoY - 20, 8, 14, '#7a5a3a');
-  px(ctx, ox + 236, chaoY - 62, 14, 62, '#e8e8e2'); px(ctx, ox + 236, chaoY - 40, 14, 1, '#a8a8a0'); px(ctx, ox + 238, chaoY - 54, 1, 8, '#8a8a84');
   // TV no movel baixo (desligada nas cenas que nao usam; sistemas/cena3.js)
   if (cfg.tv !== false && typeof desenharTV === 'function') desenharTV(ox, chaoY, cfg.tv);
   // luminaria do teto
-  const lx = ox + Math.round(L / 2);
+  const lx = ox + 112;
   px(ctx, lx, oy + teto, 1, 8, '#3a3530');
   px(ctx, lx - 6, oy + teto + 8, 13, 5, lt > 0.5 ? '#fff0c0' : '#8a7a58'); px(ctx, lx - 4, oy + teto + 13, 9, 1, lt > 0.5 ? '#ffffff' : '#6a5e48');
   // a luz do lugar: janela (sol que sobrou) e, depois que a Rilley acende, a lampada
@@ -1085,7 +1089,7 @@ function desenharApartamento() {
   poeiraLuz(jx - 46, jy, jw + 30, chaoY - jy, 10, noite ? '#8a94c8' : '#ffd0a0', cena.t, 11);
   LUZ.fontes.push({ x: jx + jw / 2, y: jy + jh / 2, raio: 110, cor: LC.sol || '#ff9e5c' });
   if (lt > 0) {
-    luzPintar(ox, oy + teto, L, Hc, misturar(amb, LC.acesa || '#c9b8b0', lt));
+    luzPintar(ox, oy + teto, AP.parede1, Hc, misturar(amb, LC.acesa || '#c9b8b0', lt)); luzPintar(ox + AP.parede1, oy + teto, AP.quarto - AP.parede1, Hc, misturar(amb, LC.acesa || '#c9b8b0', lt * 0.6));   // o quarto fica no escuro, so com o abajur e a tela
     luzPonto(lx, oy + teto + 14, 130, misturar(amb, LC.lampada || '#fff0cf', lt), 5, 0.75);
     brilhoCone(lx, oy + teto + 13, chaoY, 6, 46, '#fff2d6', 0.05 * lt, 3);
     brilhoPonto(lx, oy + teto + 11, 10, '#fff0c0', 0.35 * lt, 3);
@@ -1104,6 +1108,7 @@ function desenharApartamento() {
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#8a5a36'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#a8744a');
   for (let x = 0; x < L; x += 18) px(ctx, ox + x, chaoY + 1, 1, piso - 1, '#6a4428');
   if (typeof lutaNoChao === 'function') lutaNoChao(ox, chaoY);
+  apPiso(ox, chaoY, piso);
   px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   luzAplicar(0.6);
   cena.luzDoLugar = lt >= 1 ? 'luz do teto acesa (a Rilley acendeu)' : lt > 0 ? 'luz do teto acendendo' : 'apartamento escuro: so o resto do por do sol pela janela' + (aberta > 0 ? ' e a luz do corredor pela porta' : '');

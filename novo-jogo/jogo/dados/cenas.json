@@ -177,10 +177,10 @@
     "portaInicial": 1,
     "apartamento": {
       "_notas": "largura/altura: por dentro, em px. porta: x do meio da porta de entrada na parede do fundo. interruptor: x do interruptor do lado da porta. sofa: x do meio do sofa.",
-      "largura": 250,
-      "altura": 88,
+      "largura": 500,
+      "altura": 106,
       "porta": 30,
-      "interruptor": 46,
+      "interruptor": 52,
       "sofa": 156
     },
     "atores": {

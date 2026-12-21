@@ -73,6 +73,7 @@ function comecarCena(id, continuar) {
   const reg = cenasVistas[id] || (cenasVistas[id] = { vezes: 0, terminou: false, pulou: false, falasVistas: [] });
   reg.vezes++; reg.falasVistas = cena.falasVistas;
   document.body.classList.add('emCena');
+  redimensionar();   // cada lugar tem a sua distancia de camera
   document.getElementById('fimCena').classList.remove('on');
   ent.pedido = false; soltarTudo();
   evento('cena_inicio', { cena: id });
@@ -293,6 +294,7 @@ function sairDaCena(pulou) {
   somAmbiente(null);                                        // volta o som de fundo da fase de teste
   cena = { ativa: false, ultima: cena.id };
   document.body.classList.remove('emCena');
+  redimensionar();
   document.getElementById('fimCena').classList.remove('on');
   soltarTudo();
   if (pronto) { alvoCamera(pers[atual], 0, true); atualizarHud(); }

@@ -87,7 +87,7 @@
       "mochilaInicial": {"onde": "chao", "x": 240, "de": "lm"},
       "apartamento": {
         "_notas": "o mesmo apartamento da Cena 1, 2 e 3. Os atores ficam fora da tela da TV (x 84 a 108) pro zoom do jornal pegar a TV limpa.",
-        "largura": 250, "altura": 88, "porta": 30, "interruptor": 46, "sofa": 156,
+        "largura": 500, "altura": 106, "porta": 30, "interruptor": 52, "sofa": 156,
         "tv": {"x": 96}
       },
       "atores": {

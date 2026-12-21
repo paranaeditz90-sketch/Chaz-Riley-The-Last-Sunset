@@ -24,7 +24,7 @@
       "mochilaInicial": {"onde": "chao", "x": 236, "de": "lm"},
       "apartamento": {
         "_notas": "o AP de sempre, de noite: a hora do celular (21:47) veio da imagem que o LM mandou, e a Chaz ate estranha 'Unhas? Essa hora?'",
-        "largura": 250, "altura": 88, "porta": 30, "interruptor": 46, "sofa": 156, "tv": {"x": 96}, "ceu": "noite"
+        "largura": 500, "altura": 106, "porta": 30, "interruptor": 52, "sofa": 156, "tv": {"x": 96}, "ceu": "noite"
       },
       "atores": {
         "rilley": {"x": 62, "olha": 1}, "chaz": {"x": 102, "olha": 1},
@@ -126,9 +126,9 @@
         {"acao": "pancada", "forca": 1},
         {"acao": "susto", "quem": "todos", "_encenacao": "do 'zumbis arrombam a porta' ate a luta, a coreografia e minha"},
         {"acao": "esperar", "seg": 0.7},
-        {"acao": "andar", "quem": "rilley", "ate": 188, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "rilley", "para": -1}},
-        {"acao": "andar", "quem": "chaz", "ate": 204, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "chaz", "para": -1}},
-        {"acao": "andar", "quem": "frankie", "ate": 224, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "frankie", "para": -1}},
+        {"acao": "andar", "quem": "rilley", "ate": 200, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "rilley", "para": -1}},
+        {"acao": "andar", "quem": "chaz", "ate": 232, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "chaz", "para": -1}},
+        {"acao": "andar", "quem": "frankie", "ate": 264, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "frankie", "para": -1}},
         {"acao": "emocao", "quem": "lm", "emocao": "bravo"},
         {"acao": "arrombar", "seg": 2.8, "rubrica": "zumbis arrombam a porta. 5 zumbis"},
         {"acao": "luta", "quem": "lm", "zumbis": 5, "de": 66, "ate": 176},

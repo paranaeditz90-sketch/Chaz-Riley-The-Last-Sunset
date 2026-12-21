@@ -234,7 +234,7 @@ function nascerNaLuta() {
 }
 function passoLuta(dt) {
   const L = cena.luta; if (!L) return;
-  const larg = (cena.def.apartamento || {}).largura || 250;
+  const larg = (cena.def.apartamento || {}).largura || 500;
   // o sangue e os corpos continuam caindo mesmo depois que acaba
   for (let i = L.gotas.length - 1; i >= 0; i--) {
     const g = L.gotas[i]; g.t += dt; g.vy += 420 * dt; g.x += g.vx * dt; g.y += g.vy * dt;
@@ -340,10 +340,10 @@ function aoSairDaCena5() { limparCena5(); }
 // atras dos atores: porta quebrada, sangue na parede, corpos
 function lutaNoFundo(ox, chaoY) {
   const porta = ox + ((cena.def.apartamento || {}).porta || 30);
-  if (cena.frestaT > 0) { px(ctx, porta - 13, chaoY - 1, 26, 1, '#fff0b0'); px(ctx, porta - 14, chaoY - 58, 1, 57, '#ffdf90'); brilhoPonto(porta, chaoY - 3, 26, '#ffe0a0', 0.6, 3); }
+  if (cena.frestaT > 0) { px(ctx, porta - 15, chaoY - 1, 30, 1, '#fff0b0'); px(ctx, porta - 16, chaoY - 73, 1, 72, '#ffdf90'); brilhoPonto(porta, chaoY - 3, 26, '#ffe0a0', 0.6, 3); }
   const q = cena.portaQuebrada;
   if (q) {   // a folha caiu pra dentro, rachada no meio; no batente sobram as dobradicas e a madeira lascada
-    px(ctx, porta - 13, chaoY - 60, 4, 60, '#c8a070'); for (const [y, w] of [[-58, 4], [-50, 2], [-41, 3], [-30, 2], [-22, 4], [-9, 3]]) px(ctx, porta - 13, chaoY + y, w, 5, '#6e4a2c');
+    px(ctx, porta - 15, chaoY - AP.porta, 5, AP.porta, '#c8a070'); for (const [y, w] of [[-72, 4], [-65, 3], [-58, 4], [-50, 2], [-41, 3], [-30, 2], [-22, 4], [-9, 3]]) px(ctx, porta - 15, chaoY + y, w, 5, '#6e4a2c');
     const c = Math.round(44 * q), h = Math.round(4 + 40 * (1 - q));
     px(ctx, porta - 6, chaoY - h, c, h > 6 ? h : 4, '#5a3c24'); px(ctx, porta - 5, chaoY - h, c - 2, Math.max(2, h - 2), '#7a5232');
     if (q > 0.9) { px(ctx, porta + 4, chaoY - 4, 12, 1, '#94683f'); px(ctx, porta + 18, chaoY - 4, 2, 4, '#3a2416'); px(ctx, porta + 20, chaoY - 5, 2, 2, '#a07048'); px(ctx, porta + 24, chaoY - 4, 10, 1, '#94683f'); px(ctx, porta + 33, chaoY - 3, 2, 2, '#e0c27a'); }
@@ -372,7 +372,7 @@ function lutaNaFrente(ox, chaoY) {
     for (const [fx, fy] of z.furos) px(ctx, dx + QL / 2 + fx * z.olha, chaoY + fy, 1, 1, '#5c0a0f');
   }
   for (const g of L.gotas) px(ctx, ox + Math.round(g.x), chaoY + Math.round(g.y), g.s, g.s, g.cor);
-  if (L.clarao > 0) { const at = cena.atores[L.quem], x = ox + Math.round(at.x) + at.olha * 27; luzRecorte(ox, chaoY - 88, (cena.def.apartamento || {}).largura || 250, 92); luzPonto(x, chaoY - 26, 84, '#ffe6b0', 4, 0.8); luzSemRecorte(); brilhoPonto(x, chaoY - 26, 16, '#fff0c0', 0.8, 3); }
+  if (L.clarao > 0) { const at = cena.atores[L.quem], x = ox + Math.round(at.x) + at.olha * 27; const cfg = cena.def.apartamento || {}; luzRecorte(ox, chaoY - (cfg.altura || 106), cfg.largura || 500, (cfg.altura || 106) + 4); luzPonto(x, chaoY - 26, 84, '#ffe6b0', 4, 0.8); luzSemRecorte(); brilhoPonto(x, chaoY - 26, 16, '#fff0c0', 0.8, 3); }
 }
 function lutaNoChao(ox, chaoY) {   // por cima do piso
   const L = cena.luta; if (!L) return;

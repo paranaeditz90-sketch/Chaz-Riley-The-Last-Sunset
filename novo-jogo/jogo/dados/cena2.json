@@ -169,7 +169,7 @@
       "cafe": true,
       "apartamento": {
         "_notas": "o mesmo apartamento da Cena 1.",
-        "largura": 250, "altura": 88, "porta": 30, "interruptor": 46, "sofa": 156
+        "largura": 500, "altura": 106, "porta": 30, "interruptor": 52, "sofa": 156
       },
       "atores": {
         "rilley": {"x": 204, "olha": 1},
