@@ -65,7 +65,7 @@ function passoNpcs(dt) {
 
 function desenharNpcs(cx, cy) {
   for (const n of npcs) {
-    const x = Math.round(n.x - cx), y = Math.round(n.y - cy);
+    const x = fino(n.x - cx), y = fino(n.y - cy);
     if (n.id === 'radio') {   // placeholder do radio
       px(ctx, x - 3, y + 5, 16, 4, '#6b4a31'); px(ctx, x - 3, y + 5, 16, 1, '#8d6545');   // caixote
       px(ctx, x, y - 1, 10, 7, '#3d4148'); px(ctx, x + 1, y, 5, 4, '#9aa0a8'); px(ctx, x + 7, y + 1, 2, 2, '#c8453a');
@@ -87,7 +87,7 @@ function desenharNpcs(cx, cy) {
 }
 function balaoConversa(cx, cy) {
   if (!pertoDe || dialogo.ativo) return;
-  const x = Math.round(pertoDe.x + pertoDe.w / 2 - cx) - 6, y = Math.round(pertoDe.y - cy) - (pertoDe.id === 'radio' ? 16 : 14) - (Math.floor(tempo * 3) % 2);
+  const x = fino(pertoDe.x + pertoDe.w / 2 - cx) - 6, y = fino(pertoDe.y - cy) - (pertoDe.id === 'radio' ? 16 : 14) - (Math.floor(tempo * 3) % 2);
   px(ctx, x, y, 13, 8, '#2a1d16'); px(ctx, x + 1, y + 1, 11, 6, '#f3ead8'); px(ctx, x + 5, y + 8, 3, 2, '#2a1d16');
   px(ctx, x + 3, y + 4, 1, 1, '#2a1d16'); px(ctx, x + 6, y + 4, 1, 1, '#2a1d16'); px(ctx, x + 9, y + 4, 1, 1, '#2a1d16');
 }

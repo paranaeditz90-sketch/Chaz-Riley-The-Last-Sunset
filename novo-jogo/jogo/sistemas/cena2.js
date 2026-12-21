@@ -265,7 +265,7 @@ function sireneAtualizar(C) {
 
 // ---------- camera da cena 2: segue quem o jogador controla (ou o "foco" da cena) ----------
 function camera2(esq, dir, padrao) {
-  if (cena.camT === cena.t && cena.camX !== null) return Math.round(cena.camX);
+  if (cena.camT === cena.t && cena.camX !== null) return fino(cena.camX);
   const dtCam = cena.camT === undefined || cena.camT === null ? 0 : Math.max(0, Math.min(1, cena.t - cena.camT));
   cena.camT = cena.t;
   const cfg = cena.def[cena.def.cenario] || {}, J = c2().jog;
@@ -276,7 +276,7 @@ function camera2(esq, dir, padrao) {
   const alvo = largura <= vistaL ? esq - (vistaL - largura) / 2 : limitar(foco - vistaL / 2, esq, dir - vistaL);
   if (cena.camX === null || Math.abs(alvo - cena.camX) > 400) cena.camX = alvo;
   else cena.camX += (alvo - cena.camX) * (1 - Math.exp(-3.7 * dtCam));
-  return Math.round(cena.camX);
+  return fino(cena.camX);
 }
 function aplicarZoom(X, pes) {
   const Z = c2().zoom;
@@ -449,7 +449,7 @@ function desenharRua() {
   const cfg = cena.def.rua || {}, LC = cena.def.luz || {}, C = c2(), t = cena.t, B = C.bus;
   const ini = cfg.inicio !== undefined ? cfg.inicio : -30, fim = cfg.fim || 1330, esq = cfg.esquina || 1150, pontoX = cfg.ponto || 168;
   const camX = camera2(ini, fim, (cfg.onibusX || 0) + 58);
-  const X = wx => Math.round(wx - camX);
+  const X = wx => fino(wx - camX);
   const oy = topoDoLugar(130);
   const hz = oy + 54, calcFundo = oy + 60, estrada = oy + 66, meioFio = oy + 93, pes = oy + 112, baseVia = oy + 90;
   luzComecar(LC.ambiente || '#7d7296');
@@ -459,7 +459,7 @@ function desenharRua() {
   luzPintar(0, 0, vistaL, hz + 6, LC.ceu || '#a49ac8');
   ceuFaixasPaleta(CEU_FRIO, vistaL, hz, 120);
   for (let b = Math.floor(camX * 0.55 / 34) - 1, fimB = b + Math.ceil(vistaL / 34) + 3; b <= fimB; b++) {
-    const sx = Math.round(b * 34 - camX * 0.55), w = 24 + Math.floor(hash(b, 1, 73) * 12), h = 22 + Math.floor(hash(b, 2, 73) * 50);
+    const sx = fino(b * 34 - camX * 0.55), w = 24 + Math.floor(hash(b, 1, 73) * 12), h = 22 + Math.floor(hash(b, 2, 73) * 50);
     px(ctx, sx, hz - h, w, h + 8, b % 2 ? '#2a2646' : '#322c50'); px(ctx, sx, hz - h, w, 1, '#4a4272');
     for (let jy = hz - h + 4; jy < hz - 4; jy += 5) for (let jx = 3; jx < w - 3; jx += 5) if (hash(b * 13 + jx, jy - hz, 78) < 0.16) px(ctx, sx + jx, jy, 2, 2, '#e8b86a');
   }
@@ -541,7 +541,7 @@ function desenharRua() {
   // calcada de perto (onde o pessoal anda): meio-fio, chao com juntas
   px(ctx, 0, meioFio, vistaL, 3, '#8e8696'); px(ctx, 0, meioFio + 3, vistaL, 4, '#6a6270');
   px(ctx, 0, meioFio + 7, vistaL, vistaA, '#7c7482');
-  for (let k = -(Math.round(camX) % 14 + 14) % 14; k < vistaL; k += 14) px(ctx, k, meioFio + 7, 1, vistaA, '#6e6674');
+  for (let k = -(camX % 14 + 14) % 14; k < vistaL; k += 14) px(ctx, k, meioFio + 7, 1, vistaA, '#6e6674');
   px(ctx, 0, meioFio + 21, vistaL, 1, '#6e6674');
   for (const a of atoresEmOrdem()) desenharAtor(a, X(a.x), pes);
   luzAplicar(0.55);
@@ -554,7 +554,7 @@ function desenharMercado() {
   const cfg = cena.def.mercado || {}, LC = cena.def.luz || {}, C = c2(), t = cena.t;
   const ini = cfg.inicio !== undefined ? cfg.inicio : -24, fim = cfg.fim || 900, arrozX = cfg.arroz || 74, gelX = cfg.geladeira || 822;
   const camX = camera2(ini, fim, 52);
-  const X = wx => Math.round(wx - camX);
+  const X = wx => fino(wx - camX);
   const oy = topoDoLugar(130), pes = oy + 112, chaoFundo = oy + 100;
   luzComecar(LC.ambiente || '#c4bcc8');
   px(ctx, 0, 0, vistaL, vistaA, '#1a1618');
@@ -564,7 +564,7 @@ function desenharMercado() {
   px(ctx, 0, chaoFundo - 18, vistaL, 18, '#aaa498');
   px(ctx, 0, chaoFundo, vistaL, vistaA, '#9c978f');
   for (let y = chaoFundo, k = 0; y < vistaA; y += 6 + k * 2, k++) px(ctx, 0, y, vistaL, 1, '#8a857e');
-  for (let x = -((Math.round(camX) % 20) + 20) % 20; x < vistaL; x += 20) px(ctx, x, chaoFundo, 1, vistaA, '#948f88');
+  for (let x = -((camX % 20) + 20) % 20; x < vistaL; x += 20) px(ctx, x, chaoFundo, 1, vistaA, '#948f88');
   // teto com os tubos de luz (um deles pisca)
   px(ctx, 0, 0, vistaL, oy + 8, '#3c3846'); px(ctx, 0, 0, vistaL, Math.max(0, oy - 14), '#322e3c'); px(ctx, 0, oy - 4, vistaL, 1, '#4a4656'); px(ctx, 0, oy + 8, vistaL, 1, '#2a2632');
   const tubos = [];

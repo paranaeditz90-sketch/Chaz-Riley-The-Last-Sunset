@@ -21,7 +21,7 @@ window.addEventListener('orientationchange', () => setTimeout(redimensionar, 200
 const nomeEl = document.getElementById('nome'), btTrocar = document.getElementById('btTrocar');
 function atualizarHud() {
   const em = pers[atual].emocao || 'neutro';
-  nomeEl.textContent = pers[atual].nome + (em !== 'neutro' ? ' · ' + em : '');
+  nomeEl.textContent = pers[atual].nome + (em !== 'neutro' ? ' · ' + em : '') + (fpsAtual ? ' · ' + fpsAtual + ' fps' : '');   // fase de teste: quadros por segundo de verdade
   btTrocar.textContent = 'Trocar pra ' + pers[(atual + 1) % pers.length].nome;
 }
 btTrocar.addEventListener('click', () => trocar());

@@ -262,11 +262,11 @@ function desenharArma(e, cx, cy) {
       const g = arma.golpe, k = Math.min(1, g.t / (ARMA.golpeTempo + 0.1));
       ang = k < 0.3 ? -1.15 - 0.35 * (k / 0.3) : -1.5 + 2.2 * ((k - 0.3) / 0.7);
     } else if (arma.golpeFim > 0) ang = 0.7;
-    const hx = Math.round(e.x + e.w / 2 + f * 14 - cx), hy = Math.round(e.y + e.h - 30 - cy);
+    const hx = fino(e.x + e.w / 2 + f * 14 - cx), hy = fino(e.y + e.h - 30 - cy);
     desenharCorpoACorpo(ctx, ARMA.visual, hx, hy, f, ang);
     return;
   }
-  const b = bocaArma(e), bx = Math.round(b.x - cx), by = Math.round(b.y - cy);
+  const b = bocaArma(e), bx = fino(b.x - cx), by = fino(b.y - cy);
   const recuo = arma.espera > ARMA.cadencia - 0.1 ? 2 : 0;
   desenharArmaPeca(ctx, ARMA.visual, bx - f * recuo, by, f, { bombeou: arma.bombeou, clarao: arma.clarao > 0 });
 }
@@ -278,8 +278,8 @@ function desenharArmaIcone(c, id, mx, my) {
 }
 function desenharChumbos(cx, cy) {
   for (const c of chumbos) {
-    px(ctx, Math.round(c.px - cx), Math.round(c.py - cy), 1, 1, 'rgba(255,240,190,.5)');
-    px(ctx, Math.round(c.x - cx), Math.round(c.y - cy), 2, 1, '#fff3c4');
+    px(ctx, fino(c.px - cx), fino(c.py - cy), 1, 1, 'rgba(255,240,190,.5)');
+    px(ctx, fino(c.x - cx), fino(c.y - cy), 2, 1, '#fff3c4');
   }
 }
 // texto curto pro botao e pro estado: "12/12", "recarregando 3" ou o nome do golpe

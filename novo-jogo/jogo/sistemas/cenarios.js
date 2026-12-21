@@ -33,7 +33,7 @@ function topoDoLugar(alturaTotal) {
 }
 // camera de lado: mostra o lugar inteiro se couber; se nao, segue quem esta em cena
 function atualizarCamX(esq, dir) {
-  if (cena.camT === cena.t && cena.camX !== null) return Math.round(cena.camX);   // ja andou neste quadro
+  if (cena.camT === cena.t && cena.camX !== null) return fino(cena.camX);   // ja andou neste quadro
   const dtCam = cena.camT === undefined || cena.camT === null ? 0 : Math.max(0, Math.min(1, cena.t - cena.camT));
   cena.camT = cena.t;
   const xs = [];
@@ -55,7 +55,7 @@ function atualizarCamX(esq, dir) {
   const alvo = centro - vistaL / 2;
   if (cena.camX === null || Math.abs(alvo - cena.camX) > 400) cena.camX = alvo;
   else cena.camX += (alvo - cena.camX) * (1 - Math.exp(-3.7 * dtCam));   // mesma velocidade em qualquer fps
-  return Math.round(cena.camX);
+  return fino(cena.camX);
 }
 
 // mochila provisoria (marcador, nao e arte final): retangulo nas costas + alca no peito
@@ -99,7 +99,7 @@ function desenharSilhueta(a, sx, pes) {
   const yb = Math.round(pes + a.dy) - (a.sentado ? 9 : 0);
   const lado = a.olha > 0 ? 1 : -1;
   const passo = a.anim === 'andar' ? (a.quadro % 4 < 2 ? 2 : -2) : 0;
-  sx = Math.round(sx);
+  sx = fino(sx);
   const linhas = (y0, larguras, x0) => larguras.forEach((w, i) => { px(ctx, x0 - Math.floor(w / 2) - 1, y0 + i, w + 2, 1, esc); });
   const cheio = (y0, larguras, x0, c) => larguras.forEach((w, i) => { px(ctx, x0 - Math.floor(w / 2), y0 + i, w, 1, c); });
   // pernas (sentado: coxas pra frente)
@@ -129,7 +129,7 @@ function desenharSilhueta(a, sx, pes) {
 function desenharAtor(a, sx, pes) {
   if (a.oculto) return null;
   const yPe = Math.round(pes + a.dy);
-  if (a.silhueta) { if (!a.sentado) sombraPe(Math.round(sx), yPe, 18, 0.28); desenharSilhueta(a, sx, pes); return null; }
+  if (a.silhueta) { if (!a.sentado) sombraPe(fino(sx), yPe, 18, 0.28); desenharSilhueta(a, sx, pes); return null; }
   const d = DEF_ATOR[a.sprite || a.id]; if (!d) return null;
   let nome, q, dyAnim, tipo;
   if (a.anim === 'pegando' && d.pegar) { nome = d.pegar; q = Math.min(4, Math.floor((a.tPegar || 0) / 0.1)); dyAnim = 1; tipo = 'pegar'; }
@@ -138,10 +138,10 @@ function desenharAtor(a, sx, pes) {
   else { nome = d.parado; q = (Math.floor(a.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado; dyAnim = 1; tipo = 'parado'; }
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
   const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / (a.puloSeg || 0.22)) * Math.PI) * (a.puloAlt || 3)) : 0;   // pulinho do grito (3 px) ou pulo de brincadeira (puloAlt)
-  const dx = Math.round(sx) - QL / 2 + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);
+  const dx = fino(sx) - QL / 2 + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);
   const dy = yPe - 63 + dyAnim - pulo + ajusteSentado(a, d, dyAnim);   // sentado: o quadril cai em cima do assento (sistemas/sentado.js)
   const img = a.olha < 0 ? espelho[nome] : imgs[nome];
-  if (!a.sentado) sombraPe(Math.round(sx), yPe, 22, 0.3);
+  if (!a.sentado) sombraPe(fino(sx), yPe, 22, 0.3);
   if (img && d.desliza && a.anim === 'andar') {   // sem andar ainda: desliza deixando rastro (copias em pixel, sem borrao)
     const dir = a.olha < 0 ? -1 : 1;
     [0.34, 0.18, 0.08].forEach((al, k) => { ctx.globalAlpha = al; ctx.drawImage(img, q * QL, 0, QL, QA, dx - dir * (k + 1) * 3, dy, QL, QA); });
@@ -151,8 +151,8 @@ function desenharAtor(a, sx, pes) {
   if (img && !desenharSentado(ctx, a, d, nome, q, dx, dy, yPe, dyAnim, sx)) desenharVivo(ctx, img, q, dx, dy, V, a.olha);   // sentado: pernas dobradas, rabo caido (sistemas/sentado.js)
   if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando
   if (a.mochila) desenharMochila(dx, dy, a.olha);
-  if (img && poseSentada(a)) desenharBordaSentado(a, img, nome, q, dx, dy, Math.round(sx), yPe - 30, dyAnim, d);
-  else if (img) desenharBorda(img, nome, a.olha, q, dx, dy, Math.round(sx), yPe - 30, V);
+  if (img && poseSentada(a)) desenharBordaSentado(a, img, nome, q, dx, dy, fino(sx), yPe - 30, dyAnim, d);
+  else if (img) desenharBorda(img, nome, a.olha, q, dx, dy, fino(sx), yPe - 30, V);
   if (cena.cel.quem === a.id) {
     if (cena.cel.estado === 'tocando') desenharCelularTocando(dx + QL / 2, dy + 2, cena.cel.t, cena.cel.quemLiga);
     else if (cena.cel.estado === 'atendido') {
@@ -201,7 +201,7 @@ function desenharSofa(sx, chaoY, ox) {
   // o assento afunda onde tem gente sentada
   for (const id in cena.atores) {
     const a = cena.atores[id]; if (!a.sentado || a.oculto) continue;
-    const x = Math.round(ox + a.x - sx); if (Math.abs(x) > 30) continue;
+    const x = fino(ox + a.x - sx); if (Math.abs(x) > 30) continue;
     r(x - 10, 16, 20, 1, '#526782'); r(x - 8, 15, 16, 1, '#64799a'); r(x - 9, 12, 18, 1, '#475a75');
   }
   // bracos e pes
@@ -337,7 +337,7 @@ function desenharElevador() {
   const dentroX = ox + parede;
   const parado = !E.subindo;
   const andarAqui = Math.round(E.y / AND);
-  const X = wx => Math.round(-camX + wx);
+  const X = wx => fino(-camX + wx);
   const corrX = X(W + parede + vao), esqFim = X(-parede - vao), xr = X(hall.portaRua || 400), xb = X(hall.botao || 182);
   const fimCorr = cfg.corredorFim || 700, xcF = X(fimCorr);   // andares de cima vao mais longe que o terreo (marquise sobre a calcada)
   const amb = LC.ambiente || '#3f3850';
@@ -825,7 +825,7 @@ function desenharOnibusFora() {
   for (const rx of [22, L - 60]) { rodaOnibus(bx + rx, fundo - 3, giro); px(ctx, bx + rx - 15, fundo - 17, 31, 3, '#8a6a1e'); }
   // calcada (mais perto da gente que o onibus)
   px(ctx, 0, meioFio, vistaL, 3, '#b0a698'); px(ctx, 0, meioFio + 3, vistaL, vistaA, '#8e8478');
-  for (let k = -((Math.round(G.camX) % 14) + 14) % 14; k < vistaL; k += 14) px(ctx, k, meioFio + 3, 1, vistaA, '#7e7468');
+  for (let k = -((G.camX % 14) + 14) % 14; k < vistaL; k += 14) px(ctx, k, meioFio + 3, 1, vistaA, '#7e7468');
   px(ctx, 0, meioFio + 12, vistaL, 1, '#7e7468');
   // placa do ponto (fica onde o ponto esta, nao anda com o onibus)
   const pp = ox + (cfg.ponto || 16) - 14;
@@ -1003,7 +1003,7 @@ function desenharApartamento() {
   px(ctx, 0, 0, vistaL, vistaA, '#4a3640');
   for (let y = -12; y < vistaA; y += 6) {
     const lin = Math.floor((y - oy + 600) / 6);
-    for (let x = (lin % 2) * 6 - ((camX % 12) + 12) % 12 - 12; x < vistaL; x += 12) px(ctx, x, y, 11, 5, hash(x + camX, lin, 81) < 0.15 ? '#523a44' : '#553e48');
+    for (let x = (lin % 2) * 6 - ((camX % 12) + 12) % 12 - 12; x < vistaL; x += 12) px(ctx, x, y, 11, 5, hash(Math.round(x + camX), lin, 81) < 0.15 ? '#523a44' : '#553e48');
   }
   luzPintar(0, 0, vistaL, vistaA, LC.fachada || '#8c86b0');
   for (let a = -2; a <= 2; a++) {

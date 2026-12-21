@@ -215,7 +215,7 @@ function desenharSentado(c, a, d, nome, q, dx, dy, yPe, dyAnim, sx) {
   const img = a.olha < 0 ? espelho[nome] : imgs[nome]; if (!img) return false;
   const P = sentParams(a.sprite || a.id), A = sentAnalisar(nome, imgs[nome], P);
   const E = sentEstado(a, d, dyAnim, P, A);
-  if (E.pe > 1) sombraPe(Math.round(sx) + (a.olha < 0 ? -1 : 1) * Math.round(A.cx + P.coxaX + 15 - QL / 2), yPe, 16, 0.26);   // o pe balanca: sombra no chao embaixo dele
+  if (E.pe > 1) sombraPe(fino(sx) + (a.olha < 0 ? -1 : 1) * Math.round(A.cx + P.coxaX + 15 - QL / 2), yPe, 16, 0.26);   // o pe balanca: sombra no chao embaixo dele
   // sombra da coxa na almofada / no banco (so um pouco: o corpo fica "assentado" e nao colado na frente do movel)
   const cx0 = dx + (a.olha < 0 ? QL - 1 - A.cx : A.cx), yS = dy + P.quadril + 2;
   c.globalAlpha = 0.22; px(c, cx0 - (a.olha < 0 ? 16 : 8), yS, 24, 2, '#10101c'); c.globalAlpha = 1;

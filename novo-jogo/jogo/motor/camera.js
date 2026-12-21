@@ -4,6 +4,9 @@
 // ---------- camera e tela ----------
 let escala = 3, vistaL = 320, vistaA = 200, padBaixo = 0, padFala = 0, larguraDisp = 0, alturaDisp = 0;
 const cam = { x: 0, y: 0, alvoX: 0, alvoY: 0, frente: 0 };
+// arredonda no pixel da TELA (1/escala do pixel do mundo), nao no pixel do mundo. Camera e quem se mexe usam isso: senao
+// com zoom 4 tudo anda aos saltos de 4 px e o personagem treme enquanto a camera segue (parecia FPS baixo).
+const fino = v => Math.round(v * escala) / escala;
 function alvoCamera(e, dt, imediato) {
   const conv = dialogo.ativo;
   const util = vistaA - Math.max(padBaixo, conv ? padFala : 0);

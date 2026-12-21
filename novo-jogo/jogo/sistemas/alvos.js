@@ -45,15 +45,15 @@ function desenharAlvos(cx, cy) {
   px(ctx, lx + 6, ly - 14, 2, 14, '#5a3b25'); px(ctx, lx, ly - 20, 14, 8, '#8d6545'); px(ctx, lx, ly - 20, 14, 1, '#a57a55'); px(ctx, lx + 2, ly - 17, 10, 2, '#f3ead8');
   for (const a of alvos) {
     if (a.tipo === 'lata') {
-      const x = Math.round(a.x - cx), y = Math.round(a.y - cy);
+      const x = fino(a.x - cx), y = fino(a.y - cy);
       if (a.girando && Math.floor(tempo * 20) % 2) { px(ctx, x - 1, y + 1, 6, 4, '#9aa0a8'); px(ctx, x - 1, y + 1, 1, 4, '#c8453a'); }
       else { px(ctx, x, y, 4, 6, '#9aa0a8'); px(ctx, x, y + 2, 4, 2, '#c8453a'); px(ctx, x, y, 4, 1, '#d7dbe0'); }
       continue;
     }
     const sx = a.treme > 0 ? (Math.floor(tempo * 60) % 2 ? 1 : -1) : 0;
-    const x = Math.round(a.x - cx) + sx, y = Math.round(a.y - cy);
-    const chao = Math.round(a.y0 + 26 - cy);
-    px(ctx, Math.round(a.x0 - cx) + 5, y + 16, 2, chao - y - 16, '#5a3b25');   // poste
+    const x = fino(a.x - cx) + sx, y = fino(a.y - cy);
+    const chao = fino(a.y0 + 26 - cy);
+    px(ctx, fino(a.x0 - cx) + 5, y + 16, 2, chao - y - 16, '#5a3b25');   // poste
     if (a.caido) { px(ctx, x - 4, chao - 4, 20, 4, '#d8c8a8'); px(ctx, x - 4, chao - 4, 20, 1, '#f0e4c8'); px(ctx, x + 4, chao - 3, 4, 2, '#c8453a'); continue; }
     px(ctx, x, y, a.w, a.h, '#2a1d16');
     px(ctx, x + 1, y + 1, a.w - 2, a.h - 2, '#f0e4c8');

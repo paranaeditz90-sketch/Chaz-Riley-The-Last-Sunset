@@ -135,25 +135,25 @@ function desenhar() {
   if (cenaAtiva()) { desenharCena(); return; }   // cena com roteiro desenha o lugar dela
   const tr = tremor > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
   const dd = deslocDor();   // dor na camera: tranco, tremida, manco (sistemas/dor.js)
-  const cx = Math.round(cam.x) + tr + dd.x, cy = Math.round(cam.y) + (tremor > 0 ? Math.round((Math.random() - 0.5) * 2) : 0) + dd.y;
+  const cx = fino(cam.x) + tr + dd.x, cy = fino(cam.y) + (tremor > 0 ? Math.round((Math.random() - 0.5) * 2) : 0) + dd.y;
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   ctx.imageSmoothingEnabled = false;
   // ceu em faixas
   const faixas = [[-9999, '#8dbcdc'], [-40, '#9ec7e2'], [60, '#b0d2e8'], [140, '#c3dcec'], [200, '#d4e6ef']];
   for (let i = 0; i < faixas.length; i++) {
-    const y0 = Math.round(faixas[i][0] - cy * 0.3 + 40), y1 = i + 1 < faixas.length ? Math.round(faixas[i + 1][0] - cy * 0.3 + 40) : vistaA;
+    const y0 = fino(faixas[i][0] - cy * 0.3 + 40), y1 = i + 1 < faixas.length ? fino(faixas[i + 1][0] - cy * 0.3 + 40) : vistaA;
     px(ctx, 0, Math.max(0, y0), vistaL, Math.min(vistaA, y1) - Math.max(0, y0), faixas[i][1]);
   }
   // nuvens
   for (let i = 0; i < 6; i++) {
     const nx = ((i * 233 + tempo * (3 + i % 3)) - cx * 0.08) % (vistaL + 120);
-    const x = Math.round(nx < -60 ? nx + vistaL + 120 : nx) - 60, y = Math.round(20 + (i * 37) % 70 - cy * 0.15);
+    const x = Math.round(nx < -60 ? nx + vistaL + 120 : nx) - 60, y = fino(20 + (i * 37) % 70 - cy * 0.15);
     px(ctx, x, y, 34, 6, '#eef5f8'); px(ctx, x + 6, y - 4, 18, 4, '#eef5f8'); px(ctx, x + 4, y + 6, 26, 2, '#d9e7ee');
   }
   // morros
   const base = (f, yMundo, img) => {
-    const y = Math.round(yMundo - cy * f - 120 + (1 - f) * 0);
-    const ox = -Math.round(cx * f) % 640;
+    const y = fino(yMundo - cy * f - 120 + (1 - f) * 0);
+    const ox = -fino(cx * f) % 640;
     for (let x = ox - 640; x < vistaL; x += 640) ctx.drawImage(img, x, y);
     if (y + 120 < vistaA) px(ctx, 0, y + 120, vistaL, vistaA - y - 120, img === morrosLonge ? '#9cb9b4' : '#7ea38a');
   };
@@ -180,8 +180,8 @@ function desenhar() {
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
     const [nome, q, dy, tipo] = spritePers(e);
     const img = e.olha < 0 ? espelho[nome] : imgs[nome];
-    const dx = Math.round(e.x + e.w / 2 - cx) - QL / 2;
-    const ddy = Math.round(e.y + e.h - cy) - 63 + dy;
+    const dx = fino(e.x + e.w / 2 - cx) - QL / 2;
+    const ddy = fino(e.y + e.h - cy) - 63 + dy;
     const caido = tombarMorto(e, dx, ddy) || deitarAcao(e, dx, ddy);
     const V = poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
     const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
@@ -194,7 +194,7 @@ function desenhar() {
     if (caido) ctx.restore();
     desenharEfeitosAcao(e, dx, ddy);
     if (i === atual && !(e.acao && e.acao.trava)) desenharArma(e, cx, cy);
-    if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(Math.round(e.x - cx) + 0.5, Math.round(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
+    if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(fino(e.x - cx) + 0.5, fino(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
   }
   desenharMaosZumbis(cx, cy);   // mao do zumbi por cima de quem ele agarrou
   desenharChumbos(cx, cy);
@@ -202,7 +202,7 @@ function desenhar() {
   // poeira, fumaca, faisca
   for (const q of parts) {
     const s = q.s ? (q.s > 1 && q.vida < 0.15 ? 1 : q.s) : (q.vida > 0.25 ? 2 : 1);
-    px(ctx, Math.round(q.x - cx), Math.round(q.y - cy), s, s, q.cor || (q.vida > 0.2 ? '#e6dac6' : '#cbbca4'));
+    px(ctx, fino(q.x - cx), fino(q.y - cy), s, s, q.cor || (q.vida > 0.2 ? '#e6dac6' : '#cbbca4'));
   }
   balaoConversa(cx, cy);
   desenharDor();

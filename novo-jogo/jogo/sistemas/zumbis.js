@@ -418,7 +418,7 @@ function passoPedacos(dt) {
 function desenharManchas(cx, cy) {
   ctx.drawImage(manchas, -cx, -cy);
   for (const p of pocas) {   // poca em camadas: borda escura, miolo vivo e brilho
-    const w = Math.round(p.r * 2), x0 = Math.round(p.x - p.r - cx), y0 = Math.round(p.y - cy);
+    const w = Math.round(p.r * 2), x0 = fino(p.x - p.r - cx), y0 = fino(p.y - cy);
     px(ctx, x0, y0 - 1, w, 2, '#5a070c');
     if (w > 4) px(ctx, x0 + 1, y0 - 2, w - 2, 2, '#8a1015');
     if (w > 8) px(ctx, x0 + 3, y0 - 3, w - 6, 1, '#a8161c');
@@ -427,7 +427,7 @@ function desenharManchas(cx, cy) {
 }
 function desenharGirado(cv, x, y, ang, olha, ax, ay) {   // gira de 90 em 90 graus pra nao borrar o pixel
   const q = Math.round(ang / (Math.PI / 2)) * (Math.PI / 2);
-  ctx.save(); ctx.translate(Math.round(x + ax), Math.round(y + ay)); ctx.rotate(q); if (olha < 0) ctx.scale(-1, 1);
+  ctx.save(); ctx.translate(fino(x + ax), fino(y + ay)); ctx.rotate(q); if (olha < 0) ctx.scale(-1, 1);
   ctx.drawImage(cv, -ax, -ay); ctx.restore();
 }
 // POSE do zumbi: deslocamentos em cima das camadas. x positivo = pra frente dele.
@@ -472,7 +472,7 @@ function camadasZumbi(z, cx, cy) {
   const sx = z.atordoado > 0 ? (Math.floor(tempo * 18) % 2 ? 1 : -1) : 0;
   const ag = z.estado === 'agarrando' || z.estado === 'comendo';
   const q = ag ? 0 : z.quadro, b = BOB[q] || 0, P = poseZumbi(z), R = v => Math.round(v);
-  const dx = R(centro(z) - cx) - QL / 2 + sx, dy = R(z.y + z.h - cy) - 63;
+  const dx = fino(centro(z) - cx) - QL / 2 + sx, dy = fino(z.y + z.h - cy) - 63;
   const desce = R(P.desce), inc = R(P.inc) * z.olha;
   return {
     I, q, b, dx, dy, desce, inc, ag,
@@ -517,7 +517,7 @@ function desenharZumbis(cx, cy) {
     c.corpo();
     if (!cima) c.cabeca();
     if (!c.ag) c.braco(true);   // agarrando: a mao da frente vai por cima de quem foi agarrado (desenharMaosZumbis)
-    for (const [fx, fy] of z.furos) px(ctx, Math.round(centro(z) + fx * z.olha - cx) + c.inc, Math.round(z.y + z.h + fy - cy) + c.desce, 1, 1, '#5c0a0f');
+    for (const [fx, fy] of z.furos) px(ctx, fino(centro(z) + fx * z.olha - cx) + c.inc, fino(z.y + z.h + fy - cy) + c.desce, 1, 1, '#5c0a0f');
   }
 }
 // por cima do personagem: a mao no ombro dele e, na mordida, a cabeca do zumbi
@@ -550,7 +550,7 @@ function bocaAgarrao(id) {
 }
 function desenharPedacos(cx, cy) {
   for (const p of pedacos) desenharGirado(p.cv, p.x - cx, p.y - cy, p.giro, p.olha, p.cx, p.cy);
-  for (const g of gotas) px(ctx, Math.round(g.x - cx), Math.round(g.y - cy), g.s, g.s, g.cor);
+  for (const g of gotas) px(ctx, fino(g.x - cx), fino(g.y - cy), g.s, g.s, g.cor);
 }
 
 function estadoZumbis() {

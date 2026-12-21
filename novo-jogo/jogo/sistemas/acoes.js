@@ -202,7 +202,7 @@ function passoMoveis(dt) {
 }
 function desenharMoveis(cx, cy) {
   for (const m of moveis) {
-    const x = Math.round(m.x - cx) - 13, y = Math.round(m.chao - cy) - 40;
+    const x = fino(m.x - cx) - 13, y = fino(m.chao - cy) - 40;
     px(ctx, x, y, 26, 40, '#3a2316'); px(ctx, x + 1, y + 1, 24, 36, '#8a5a36'); px(ctx, x, y - 2, 26, 3, '#a4713f');
     px(ctx, x + 2, y + 38, 3, 2, '#22140c'); px(ctx, x + 21, y + 38, 3, 2, '#22140c');
     if (m.aberto) {

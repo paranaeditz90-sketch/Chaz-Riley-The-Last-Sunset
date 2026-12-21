@@ -67,11 +67,11 @@ function desenharLata(c, x, y) {
 }
 function desenharItens(cx, cy) {
   for (const it of itens) if (it.noChao) {
-    if (it.arma) desenharArmaIcone(ctx, it.arma, Math.round(it.x - cx), Math.round(it.chao - cy) - 1);
-    else desenharLata(ctx, Math.round(it.x - cx), Math.round(it.chao - cy) - 1);
+    if (it.arma) desenharArmaIcone(ctx, it.arma, fino(it.x - cx), fino(it.chao - cy) - 1);
+    else desenharLata(ctx, fino(it.x - cx), fino(it.chao - cy) - 1);
   }
   // dica em cima do item quando da pra pegar
-  if (itemPerto && Math.floor(tempo * 2.5) % 2 === 0) px(ctx, Math.round(itemPerto.x - cx), Math.round(itemPerto.chao - cy) - 9, 1, 2, '#fff0a0');
+  if (itemPerto && Math.floor(tempo * 2.5) % 2 === 0) px(ctx, fino(itemPerto.x - cx), fino(itemPerto.chao - cy) - 9, 1, 2, '#fff0a0');
 }
 // item na mao durante a animacao de pegar (dx, ddy = onde o quadro do corpo foi desenhado na tela)
 function desenharItemNaMao(e, dx, ddy) {

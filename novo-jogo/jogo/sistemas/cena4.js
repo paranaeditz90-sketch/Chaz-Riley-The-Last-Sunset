@@ -328,7 +328,7 @@ function desenharCorredor() {
   px(ctx, 0, 0, vistaL, vistaA, '#4a3640');
   for (let y = -12; y < vistaA; y += 6) {
     const lin = Math.floor((y - oy + 600) / 6);
-    for (let x = (lin % 2) * 6 - ((camX % 12) + 12) % 12 - 12; x < vistaL; x += 12) px(ctx, x, y, 11, 5, hash(x + camX, lin, 81) < 0.15 ? '#523a44' : '#553e48');
+    for (let x = (lin % 2) * 6 - ((camX % 12) + 12) % 12 - 12; x < vistaL; x += 12) px(ctx, x, y, 11, 5, hash(Math.round(x + camX), lin, 81) < 0.15 ? '#523a44' : '#553e48');
   }
   luzPintar(0, 0, vistaL, vistaA, LC.fachada || '#8c86b0');
   luzPintar(ox, oy + teto, L, Hc, amb);
