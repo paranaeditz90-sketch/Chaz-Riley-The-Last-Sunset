@@ -10,6 +10,10 @@
     {"tipo": "chao",  "de": 0,   "ate": 59,  "linha": 16},
     {"tipo": "feno",  "de": 0,   "ate": 1,   "linhaDe": 9, "linhaAte": 15},
     {"tipo": "pedra", "de": 9,   "ate": 11,  "linha": 12},
+    {"tipo": "pedra", "de": 39, "ate": 41, "linha": 12},
+    {"tipo": "pedra", "de": 43, "ate": 45, "linha": 8},
+    {"tipo": "pedra", "de": 39, "ate": 41, "linha": 5},
+    {"tipo": "pedra", "de": 43, "ate": 46, "linha": 2},
     {"tipo": "chao",  "de": 60,  "ate": 81,  "linha": 16},
     {"tipo": "chao",  "de": 82,  "ate": 109, "linha": 15},
     {"tipo": "pedra", "de": 88,  "ate": 91,  "linha": 10},
@@ -60,6 +64,8 @@
   ],
 
   "_notas_itens": "Itens no chao que da pra pegar (sistemas/itens.js). col/chao em blocos. volta: segundos pra aparecer de novo depois de pego (so na fase de teste, pra testar de novo).",
+  "_notas_moveis": "moveis que abrem (sistemas/acoes.js). guarda = o item que aparece quando abre. A torre de pedra nas colunas 39-46 e pra testar queda de lugar alto.",
+  "moveis": [{"id": "armario1", "nome": "Armario", "col": 42, "chao": 16, "guarda": {"id": "refri_armario", "nome": "Refri"}}],
   "itens": [
     {"id": "refri", "nome": "Refri", "col": 47, "chao": 16, "volta": 4},
     {"id": "arma_faca", "nome": "Faca", "arma": "faca", "col": 25, "chao": 16, "volta": 4},

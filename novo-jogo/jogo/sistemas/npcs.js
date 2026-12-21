@@ -28,7 +28,8 @@ function interagir() {
   if (dialogo.ativo) { avancarFala(); return; }
   if (pers[atual].pegando) return;
   if (empurrarZumbi()) return;   // zumbi colado: o botao vira Empurrar (sistemas/zumbis.js)
-  if (itemPerto) { pegarItem(itemPerto); return; }   // item no chao do lado: pega (sistemas/itens.js)
+  if (itemPerto) { pegarItem(itemPerto); return; }
+  if (movelPerto && !pertoDe) { abrirMovel(movelPerto); return; }   // armario do lado: abre (sistemas/acoes.js)   // item no chao do lado: pega (sistemas/itens.js)
   if (!pertoDe) return;
   const j = pers[atual];
   const ncx = pertoDe.x + pertoDe.w / 2;

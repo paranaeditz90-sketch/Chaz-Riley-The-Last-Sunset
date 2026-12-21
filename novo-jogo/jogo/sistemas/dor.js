@@ -79,6 +79,11 @@ function desenharDor() {
     ctx.globalAlpha = Math.min(1, DOR.lavaCor * f);
     px(ctx, 0, 0, W, H, '#808080');
     ctx.globalCompositeOperation = antes || 'source-over';
+    // o sangue continua vermelho por cima da tela lavada
+    ctx.globalAlpha = 1;
+    const tr = ctx.getTransform(); ctx.setTransform(escala, 0, 0, escala, 0, 0);
+    for (const e of pers) if (e.ferPos && !e.acao) { desenharFeridas(e, e.ferPos[0], e.ferPos[1]); e.ferPos = null; }
+    ctx.setTransform(tr);
     // vinheta vermelha em pixels grandes (oval), pulsa com o coracao
     ctx.globalAlpha = Math.min(1, 0.6 + 0.4 * f + 0.35 * dor.batida * f);
     ctx.drawImage(vinhetaDor(W, H, f), 0, 0, W, H);

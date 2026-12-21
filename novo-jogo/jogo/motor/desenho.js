@@ -114,7 +114,7 @@ function espelhar(img, nome) {
 const TEMPO_AGACHAR = 0.07, TEMPO_POUSO = 0.1;   // pulo: agacha um instante antes de subir e depois de pousar (so visual, nao atrasa o controle)
 function spritePers(e) {
   const d = DEF_PERS[e.id];
-  const ag = poseAgarrao(e); if (ag) return ag;   // agarrado por zumbi: empurra com o proprio braco (sistemas/zumbis.js)
+  const ag = poseAgarrao(e) || quadroAcao(e); if (ag) return ag;   // agarrado por zumbi: empurra com o proprio braco (sistemas/zumbis.js)
   if (e.pegando && d.pegar) return [d.pegar, quadroPegar(e), 1, 'pegar'];
   if (d.pulo) {   // folha de pulo: 0 agachar, 1 subir, 2 topo, 3 cair, 4 pousar
     if (e.anim === 'pulo') return e.tPulo < TEMPO_AGACHAR ? [d.pulo, 0, 1, 'pulo'] : [d.pulo, e.vy < -90 ? 1 : 2, 0, 'pulo'];
@@ -170,6 +170,7 @@ function desenhar() {
   px(ctx, bx + 2, by - 44, 12, 4, '#c8453a'); px(ctx, bx + 2, by - 40, onda ? 9 : 11, 3, '#c8453a'); px(ctx, bx + 2, by - 37, onda ? 5 : 6, 2, '#a3342c');
   desenharAlvos(cx, cy);
   desenharNpcs(cx, cy);
+  desenharMoveis(cx, cy);
   desenharItens(cx, cy);
   desenharZumbis(cx, cy);
   // personagens (npc primeiro)
@@ -181,7 +182,7 @@ function desenhar() {
     const img = e.olha < 0 ? espelho[nome] : imgs[nome];
     const dx = Math.round(e.x + e.w / 2 - cx) - QL / 2;
     const ddy = Math.round(e.y + e.h - cy) - 63 + dy;
-    const caido = tombarMorto(e, dx, ddy);
+    const caido = tombarMorto(e, dx, ddy) || deitarAcao(e, dx, ddy);
     const V = poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
     const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
     if (afunda) { ctx.save(); ctx.beginPath(); ctx.rect(dx - 20, ddy - 20, QL + 40, 20 + 63); ctx.clip(); ctx.translate(0, afunda); }
@@ -191,7 +192,8 @@ function desenhar() {
     desenharItemNaMao(e, dx, ddy);
     if (afunda) ctx.restore();
     if (caido) ctx.restore();
-    if (i === atual) desenharArma(e, cx, cy);
+    desenharEfeitosAcao(e, dx, ddy);
+    if (i === atual && !(e.acao && e.acao.trava)) desenharArma(e, cx, cy);
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(Math.round(e.x - cx) + 0.5, Math.round(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
   }
   desenharMaosZumbis(cx, cy);   // mao do zumbi por cima de quem ele agarrou

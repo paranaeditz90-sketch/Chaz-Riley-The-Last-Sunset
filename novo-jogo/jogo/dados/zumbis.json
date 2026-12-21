@@ -32,6 +32,8 @@
     "vida": 100,
     "arranhao": {"dano": 8, "partes": ["braco", "braco", "tronco"], "sangra": [0.6, 5], "cura": 40},
     "mordida": {"dano": 16, "partes": ["pescoco", "ombro"], "sangra": [1.6, 10], "cura": 90, "infecta": true},
+    "pancada": {"dano": 12, "partes": ["perna"], "sangra": [0, 0], "cura": 35, "_obs": "queda"},
+    "chumbo_amigo": {"dano": 8, "partes": ["braco", "tronco", "perna"], "sangra": [0, 0], "cura": 45, "_obs": "tiro do parceiro, nunca mata"},
     "mordidaSemBraco": {"dano": 12, "partes": ["braco", "perna"], "sangra": [1.2, 8], "cura": 80, "infecta": true},
     "multParte": {"braco": 1, "perna": 1, "tronco": 1.3, "ombro": 1.2, "pescoco": 1.6},
     "regenera": {"depoisDe": 10, "porSegundo": 1.5, "_obs": "provisorio da fase de teste, ate ter comida e descanso"},
@@ -69,6 +71,7 @@
 
   "_notas_sons": "Sons provisorios sintetizados (ate ter arquivos de verdade). Entram em sons.json pelo construir.py so se o evento nao existir la.",
   "sons": {
+    "queda_forte": {"onda": "square", "notas": [[110, 0.04], [62, 0.09], [44, 0.16]], "volume": 0.22},
     "zumbi_gemido": {"onda": "sawtooth", "notas": [[92, 0.18], [84, 0.22], [74, 0.34]], "volume": 0.05},
     "zumbi_agarra": {"onda": "sawtooth", "notas": [[140, 0.06], [70, 0.2]], "volume": 0.08},
     "arranhao": {"onda": "square", "notas": [[900, 0.03], [600, 0.03], [300, 0.05]], "volume": 0.05},

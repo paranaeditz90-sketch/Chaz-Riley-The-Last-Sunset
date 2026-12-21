@@ -236,11 +236,19 @@ Sintetizados por nós (sem arquivo): alerta_celular, alerta_ok, relacao_desce, z
 
 Sintetizados por nós com `ferramentas/sintetizar_vida.py` (ruído e senoides, sem gravação de ninguém): pingo, geladeira, agua, descarga, panela, bip, carro, helicoptero, alarme, asa. Sem licença de terceiro, sem crédito. A sirene ao longe é o `sirene_loop` que já existia, abafado. Não foram conferidos de ouvido.
 
-## Gritos de dor dos personagens (dor/)
+## Dor dos personagens, por bicho (dor/)
 
 | Arquivo | Fonte | Licença | Crédito obrigatório |
 |---|---|---|---|
-| dor_grave_1..3.mp3, morte_grave_1..2.mp3 | OpenGameArt 'Grunts (Male Death and Pain)' (death pain grunts.wav), thebardofblasphemy | CC0 | não |
-| dor_aguda_1..3.mp3 | OpenGameArt 'Female RPG Voice Starter Pack' (Type 1, damaged1..3), cicifyre | CC0 | não (crédito apreciado) |
+| cao_dor_1, caog_dor_1, cadela_morte_1 | Freesound 735365 'Small Dog Cry' | CC0 | não |
+| cao_dor_2, cao_morte_1 e as versões caog_ | Freesound 118970, esperri (já usado na voz do Chaz) | CC0 | não |
+| cao_dor_3, caog_dor_3 | Freesound 724927 'Dog death cry' | CC0 | não |
+| cao_morte_2, caog_morte_2, cadela_morte_2 | Freesound 752093, qubodup (já usado na voz do Chaz) | CC0 | não |
+| cadela_dor_1, cadela_dor_2 | Freesound 452202 'dog small whimper +run' | CC0 | não |
+| cadela_dor_3 | Freesound 110816 'Jake the Puppy' | CC0 | não |
+| gato_dor_1 | Freesound 766726 'Cat scream' | CC0 | não |
+| gato_dor_2 | Freesound 191938 'Cat Screams' | CC0 | não |
+| gato_dor_3, gato_morte_2 (também o grito lá fora da Parte 5) | Freesound 131262 'cat screech.wav' | CC0 | não |
+| gato_morte_1 | Freesound 682082 'Cat Yowl 5' | CC0 | não |
 
-Páginas: opengameart.org/content/grunts-male-death-and-pain e opengameart.org/content/female-rpg-voice-starter-pack, conferidas em 21/12/2026 (nenhuma cláusula sobre IA). Cortados e nivelados por nós. Escolhidos por medida (duração, volume, tom), NÃO por ouvido.
+Baixados em 21/12/2026 (prévia mp3 HQ do Freesound, filtro CC0). caog_ = mesmo som mais grave (LM); cadela_ mais agudo (Frankie). Escolhidos por medida (duração, volume, tom) e pelo título, NÃO por ouvido.

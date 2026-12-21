@@ -10,16 +10,94 @@ const ACOES = {
   golpe: { dur: 0.35, pose: k => ({ cabX: 3 * sobeDesce(k), cabY: 1 * sobeDesce(k), tron: 1 * sobeDesce(k), est: -2 * sobeDesce(k) }) },
   // mordida: a cabeca e jogada de lado e o corpo treme
   mordida: { dur: 0.7, pose: (k, t) => ({ cabX: 4 * sobeDesce(k * 0.8 + 0.1) + (Math.floor(t * 30) % 2 ? 1 : 0) * (1 - k), cabY: 2 * sobeDesce(k), tron: 2 * sobeDesce(k), est: -3 * sobeDesce(k) }) },
+  // tiro do parceiro: jogado pra tras
+  tiro: { dur: 0.55, boca: true, pose: k => ({ cabX: 5 * sobeDesce(k * 0.85 + 0.15), cabY: 1, tron: 3 * sobeDesce(k), est: -3 * sobeDesce(k) }) },
+  // pousos (altura decidida em pousou); trava = nao anda enquanto dura
+  pouso_forte: { dur: 0.5, trava: true, pose: k => { const f = k < 0.4 ? 1 : (1 - k) / 0.6; return { est: -7 * f, cabY: f }; } },
+  queda_feia: { dur: 1.8, trava: true, boca: true, pose: (k, t) => { const f = k < 0.5 ? 1 : (1 - k) / 0.5; return { est: -8 * f, cabY: 3 * f, cabX: 2 * f + (k > 0.5 && Math.floor(t * 9) % 2 ? 1 : 0), afunda: 8 * f }; } },
+  estatelado: { dur: 2.6, trava: true, boca: true, pose: (k, t) => { if (k < 0.45) return {}; const f = k < 0.7 ? 1 : (1 - k) / 0.3; return { est: -8 * f, cabY: 3 * f, cabX: Math.floor(t * 5) % 2 ? 1 : -1, afunda: 8 * f }; } },
+  // abrir armario: alcanca, abre, remexe
+  abrir: { dur: 1.5, trava: true, pose: (k, t) => (k < 0.4 ? { cabX: 2 * sobeDesce(k / 0.4) } : { cabX: 3, cabY: 2 + (Math.floor(t * 7) % 2), tron: 1 }) },
+  // parado ha um tempo: cada um se distrai
+  olhar: { dur: 2.2, ocio: true, pose: k => ({ cabX: k < 0.45 ? -3 : k < 0.9 ? 3 : 0, cabY: k < 0.9 ? 1 : 0 }) },
+  bocejo: { dur: 1.8, ocio: true, boca: true, pose: k => ({ cabY: -2 * sobeDesce(k), cabX: -2 * sobeDesce(k), est: 2 * sobeDesce(k) }) },
+  espreguicar: { dur: 1.6, ocio: true, pose: k => ({ est: k < 0.7 ? 4 * sobeDesce(k / 0.7) : -2 * sobeDesce((k - 0.7) / 0.3) }) },
+  cocar: { dur: 1.3, ocio: true, pose: (k, t) => ({ cabX: 2, cabY: 1 + (Math.floor(t * 14) % 2) }) },
 };
+const OCIOSAS = ['olhar', 'bocejo', 'espreguicar', 'cocar'];
+const QUEDA = { forte: 104, feia: 165, estatelado: 215, grito: 150, beira: 96 };   // alturas em px (1 bloco = 16)
 
 function iniciarAcao(e, tipo, opts) {
   if (!ACOES[tipo]) return;
-  e.acao = Object.assign({ tipo, t: 0, dir: -e.olha }, opts);   // dir = pra onde o corpo e jogado
+  e.acao = Object.assign({ tipo, t: 0, dir: -e.olha, trava: !!ACOES[tipo].trava }, opts);   // dir = pra onde o corpo e jogado
 }
-function passoAcao(e, dt) {
-  const a = e.acao; if (!a) return;
-  a.t += dt;
-  if (a.t >= (ACOES[a.tipo] || { dur: 0 }).dur) e.acao = null;
+function ocupado(e) { const s = saude[e.id]; return !!(e.pegando || dialogo.ativo || (s && (s.agarrado || s.morto > 0))); }
+function passoAcao(e, dt, controlado) {
+  const a = e.acao;
+  if (a) {
+    a.t += dt;
+    if (ACOES[a.tipo].ocio && (e.anim !== 'parado' || ocupado(e))) e.acao = null;   // mexeu: para o cacoete
+    else if (a.t >= ACOES[a.tipo].dur) { e.acao = null; if (a.tipo === 'abrir') terminouDeAbrir(a.movel); }
+    else if (a.tipo === 'abrir') passoAbrir(a);
+  }
+  // caindo de alto: grita uma vez
+  if (!e.noChao && e.vy > 0 && !e.gritouQueda && e.y - e.yTopo > QUEDA.grito) { e.gritouQueda = true; gritar(e); }
+  // na beirada de um lugar alto: olha pra baixo
+  e.tBeira = e.noChao && e.anim === 'parado' && !e.acao && !ocupado(e) && alturaAbaixo(e) >= QUEDA.beira ? (e.tBeira || 0) + dt : 0;
+  // parado ha muito tempo
+  if (e.anim === 'parado' && !e.acao && !e.tBeira && !ocupado(e) && !cenaAtiva()) {
+    if (e.ocioAlvo === undefined) e.ocioAlvo = 7 + Math.random() * 6;
+    e.tOcio = (e.tOcio || 0) + dt;
+    if (e.tOcio > e.ocioAlvo) { iniciarAcao(e, sorteia(OCIOSAS), { dir: e.olha, ocio: true }); e.tOcio = 0; e.ocioAlvo = undefined; }
+  } else if (!e.acao) e.tOcio = 0;
+  if (controlado && arma.golpe && arma.golpe.hit && !arma.golpe.viuAmigo) { arma.golpe.viuAmigo = true; golpeNoAmigo(e, arma.golpe.dir); }
+  if (!controlado) chumboNoAmigo(e);
+}
+
+// quantos px de vazio tem logo a frente dos pes
+function alturaAbaixo(e) {
+  const tx = Math.floor((e.x + e.w / 2 + e.olha * (e.w / 2 + 6)) / T);
+  let ty = Math.floor((e.y + e.h + 1) / T), n = 0;
+  while (ty < LINS && !solido(tx, ty)) { ty++; n++; }
+  return n * T;
+}
+// chamado pela fisica quando encosta no chao. h = quanto caiu do ponto mais alto
+function pousou(e, h) {
+  if (h < QUEDA.forte) return;
+  e.vx = 0; e.vy = 0; tremor = Math.max(tremor, h >= QUEDA.feia ? 0.3 : 0.14);
+  poeira(e.x + e.w / 2, e.y + e.h, h >= QUEDA.feia ? 14 : 8, 45);
+  som('queda_forte', { altura: Math.round(h) });
+  const tipo = h >= QUEDA.estatelado ? 'estatelado' : h >= QUEDA.feia ? 'queda_feia' : 'pouso_forte';
+  if (tipo !== 'pouso_forte') machucar(e, 'pancada', e.olha, { parte: 'perna', mult: tipo === 'estatelado' ? 2.5 : 1, naoMata: h < 320 });
+  evento('caiu_de_alto', { quem: e.id, altura: Math.round(h), como: tipo });
+  if (!(saude[e.id] && saude[e.id].morto > 0)) iniciarAcao(e, tipo, { dir: e.olha });
+}
+// tiro e pancada no parceiro (nunca mata): ele se encolhe e fica bravo ou assustado
+function atingirAmigo(p, tipo, dir) {
+  machucar(p, tipo, dir, { naoMata: true });
+  p.vx += dir * 90;
+  evento('acertou_parceiro', { quem: p.id, como: tipo });
+}
+function chumboNoAmigo(p) {
+  const s = saude[p.id]; if (s && s.morto > 0) return;
+  for (let i = chumbos.length - 1; i >= 0; i--) {
+    const c = chumbos[i];
+    if (c.tiro.personagem === p.nome) continue;
+    if (Math.max(c.x, c.px) < p.x || Math.min(c.x, c.px) > p.x + p.w || c.y < p.y - 6 || c.y > p.y + p.h) continue;
+    chumbos.splice(i, 1);
+    const feitos = c.tiro.amigos || (c.tiro.amigos = {});
+    if (feitos[p.id]) continue;   // varios chumbos do mesmo tiro: um susto so
+    feitos[p.id] = true;
+    atingirAmigo(p, 'chumbo_amigo', Math.sign(c.vx) || 1);
+  }
+}
+function golpeNoAmigo(e, dir) {
+  const borda = e.x + e.w / 2 + dir * (e.w / 2 - 4), ponta = e.x + e.w / 2 + dir * (e.w / 2 + ARMA.alcance);
+  for (const p of pers) {
+    if (p === e || (saude[p.id] && saude[p.id].morto > 0)) continue;
+    if (p.x + p.w < Math.min(borda, ponta) || p.x > Math.max(borda, ponta) || Math.abs(p.y - e.y) > 30) continue;
+    atingirAmigo(p, 'chumbo_amigo', dir);
+  }
 }
 // monta a pose no formato que o desenho fatiado entende (null = nada pra fazer)
 // afunda: o corpo inteiro desce esse tanto e o que passa do chao e cortado (ajoelhando, sendo derrubado)
@@ -27,7 +105,8 @@ function montarPose(e, p) {
   const cab = Math.round(p.cabX || 0), cabY = Math.round(p.cabY || 0), tron = Math.round(p.tron || 0), est = Math.round(p.est || 0);
   const afunda = Math.round(p.afunda || 0);
   if (!cab && !cabY && !tron && !est && !afunda) return null;
-  return { afunda, cabX: cab, cabY: cabY - est, tron, est, rabo: [0, 0], corpo: corpoDe(e.id), v: e.acaoCv || (e.acaoCv = {}) };
+  return { afunda, cabX: cab, cabY: Math.max(0, cabY) - est, tron, est,   // cabeca so sobe junto com o tronco (est), senao descola do pescoco
+     rabo: [0, 0], corpo: corpoDe(e.id), v: e.acaoCv || (e.acaoCv = {}) };
 }
 function poseAcao(e) {
   // no chao com zumbi em cima (sistemas/zumbis.js): vai afundando, tenta levantar uma vez e cai
@@ -39,7 +118,100 @@ function poseAcao(e) {
     const base = e.acao ? ACOES[e.acao.tipo].pose(e.acao.t / ACOES[e.acao.tipo].dur, e.acao.t) : {};
     return montarPose(e, { cabX: (base.cabX || 0) * (e.acao ? e.acao.dir : 1) + (treme ? 1 : -1), cabY: (tentaLevantar ? -1 : 1), tron: treme, est: -fundo, afunda: tentaLevantar ? 2 : Math.min(9, t / dura * 12) });
   }
+  const a = e.acao;
+  if (a) {
+    const d = ACOES[a.tipo], p = d.pose(a.t / d.dur, a.t);
+    const lado = a.tipo === 'golpe' || a.tipo === 'mordida' || a.tipo === 'tiro' ? a.dir : e.olha;   // golpe: pro lado de onde nao veio
+    return montarPose(e, { cabX: (p.cabX || 0) * lado, cabY: p.cabY, tron: (p.tron || 0) * lado, est: p.est, afunda: p.afunda });
+  }
+  if (caindoFeio(e)) { const t = Math.floor(tempo * 16) % 2; return montarPose(e, { cabX: t ? 1 : -1, cabY: -1, est: 2 + t }); }
+  if (e.tBeira > 0.4) return montarPose(e, { cabX: e.olha * 3, cabY: 3, tron: e.olha * (Math.sin(tempo * 3) > 0.3 ? 2 : 1) });
+  // recarregando parado: abaixa a cabeca pra arma e da um tranco a cada cartucho
+  if (pers[atual] === e && arma.recarregando && e.noChao && Math.abs(e.vx) < 5 && !ocupado(e) && !cenaAtiva()) {
+    const tranco = Math.floor(tempo * 5) % 2;
+    return montarPose(e, { cabX: e.olha * 2, cabY: 2 + tranco, est: tranco ? -1 : 0 });
+  }
+  return null;
+}
+function caindoFeio(e) { return !e.noChao && e.vy > 0 && e.y - e.yTopo > QUEDA.forte; }
+// quadro do sprite que a acao pede (null = o normal)
+function quadroAcao(e) {
+  const d = DEF_PERS[e.id];
+  if (caindoFeio(e) && d.pulo) return [d.pulo, Math.floor(tempo * 14) % 2 ? 3 : 1, 0, 'pulo'];   // debatendo no ar
   const a = e.acao; if (!a) return null;
-  const d = ACOES[a.tipo], p = d.pose(a.t / d.dur, a.t);
-  return montarPose(e, { cabX: (p.cabX || 0) * a.dir, cabY: p.cabY, tron: (p.tron || 0) * a.dir, est: p.est });
+  if (a.tipo === 'abrir' && d.pegar) return [d.pegar, a.t < 0.2 ? 0 : a.t < 0.45 ? 1 : 2, 1, 'pegar'];
+  return null;
+}
+// estatelado: deitado de cara no chao (o desenho.js da o restore depois do sprite)
+function deitarAcao(e, dx, ddy) {
+  const a = e.acao; if (!a || a.tipo !== 'estatelado' || a.t / ACOES.estatelado.dur >= 0.45) return false;
+  const ax = dx + QL / 2, ay = ddy + 62;
+  ctx.save(); ctx.translate(ax, ay - 22); ctx.rotate(e.olha * Math.PI / 2); ctx.translate(-ax, -ay + 9);
+  return true;
+}
+// vento na queda, estrelinhas de tonto, gota de suor na beirada
+function desenharEfeitosAcao(e, dx, ddy) {
+  if (caindoFeio(e)) for (let i = 0; i < 5; i++) {
+    const x = dx + 12 + i * 7 + (i % 2) * 2, y = ddy + 14 + ((i * 23 - Math.floor(tempo * 90)) % 40 + 40) % 40;
+    px(ctx, x, y - 8, 1, 9, 'rgba(255,255,255,0.7)');
+  }
+  const a = e.acao;
+  if (a && ((a.tipo === 'estatelado' && a.t > 1.2) || (a.tipo === 'queda_feia' && a.t > 0.5))) for (let i = 0; i < 3; i++) {
+    const g = tempo * 6 + i * 2.1, x = dx + QL / 2 + Math.round(Math.cos(g) * 12), y = ddy + 14 + Math.round(Math.sin(g) * 3);
+    px(ctx, x - 1, y, 3, 1, '#ffe66a'); px(ctx, x, y - 1, 1, 3, '#ffe66a');
+  }
+  if (e.tBeira > 0.8) { const x = dx + (e.olha > 0 ? 10 : 41), y = ddy + 16 + Math.floor(tempo * 6 % 5); px(ctx, x, y, 2, 3, '#bfe8ff'); px(ctx, x, y - 1, 1, 1, '#bfe8ff'); }
+}
+function bocaAcao(id) {
+  const e = pers.find(p => p.id === id); if (!e) return null;
+  if (caindoFeio(e) || (e.acao && ACOES[e.acao.tipo].boca)) return 'aberta';
+  return null;
+}
+
+// ---------- moveis que abrem (dados/fase_teste.json, moveis) ----------
+const moveis = (DADOS.fase.moveis || []).map(m => ({ id: m.id, nome: m.nome, x: m.col * T + T / 2, chao: m.chao * T, guarda: m.guarda, aberto: false, ocupadoT: 0 }));
+let movelPerto = null;
+function abrirMovel(m) {
+  const j = pers[atual];
+  if (!m || m.aberto || j.acao && j.acao.trava || !j.noChao || ocupado(j)) return false;
+  j.olha = m.x >= j.x + j.w / 2 ? 1 : -1; j.vx = 0;
+  iniciarAcao(j, 'abrir', { dir: j.olha, movel: m });
+  evento('abrindo', { movel: m.id });
+  return true;
+}
+function passoAbrir(a) {
+  if (a.t > 0.25 && !a.movel.aberto) { a.movel.aberto = true; a.movel.t = 0; som('porta_abre'); }
+  if (a.t > 0.7 && !a.remexeu) { a.remexeu = true; som('mochila'); }
+}
+function terminouDeAbrir(m) {
+  const g = m.guarda; if (!g || itens.some(i => i.id === g.id)) return;
+  itens.push({ id: g.id, nome: g.nome, arma: null, x0: m.x, x: m.x, chao: m.chao, volta: 0, noChao: true, tVolta: 0, pegos: 0 });
+  evento('achou', { movel: m.id, item: g.id });
+}
+// acha o movel do lado e fecha de novo um tempo depois de esvaziado (fase de teste: da pra abrir outra vez)
+function passoMoveis(dt) {
+  const j = pers[atual];
+  movelPerto = null;
+  for (const m of moveis) {
+    if (m.aberto) {
+      const i = m.guarda ? itens.findIndex(q => q.id === m.guarda.id) : -1;
+      if (i < 0 || !itens[i].noChao) m.t = (m.t || 0) + dt;
+      if (m.t > 8 && !pers.some(p => p.pegando)) { m.aberto = false; if (i >= 0) itens.splice(i, 1); som('porta_fecha'); }
+    } else if (j.noChao && !(j.acao && j.acao.trava) && !ocupado(j) && Math.abs(m.x - (j.x + j.w / 2)) <= 22 && Math.abs(m.chao - (j.y + j.h)) < 4) movelPerto = m;
+  }
+}
+function desenharMoveis(cx, cy) {
+  for (const m of moveis) {
+    const x = Math.round(m.x - cx) - 13, y = Math.round(m.chao - cy) - 40;
+    px(ctx, x, y, 26, 40, '#3a2316'); px(ctx, x + 1, y + 1, 24, 36, '#8a5a36'); px(ctx, x, y - 2, 26, 3, '#a4713f');
+    px(ctx, x + 2, y + 38, 3, 2, '#22140c'); px(ctx, x + 21, y + 38, 3, 2, '#22140c');
+    if (m.aberto) {
+      px(ctx, x + 3, y + 3, 20, 33, '#1d100a'); px(ctx, x + 3, y + 14, 20, 2, '#6a4328'); px(ctx, x + 3, y + 26, 20, 2, '#6a4328');
+      px(ctx, x + 6, y + 8, 5, 6, '#5a6a8a'); px(ctx, x + 13, y + 10, 7, 4, '#8a3a3a'); px(ctx, x + 8, y + 21, 4, 5, '#c9b890');
+      px(ctx, x - 6, y + 1, 7, 36, '#6e4527'); px(ctx, x - 6, y + 1, 1, 36, '#3a2316'); px(ctx, x + 25, y + 1, 7, 36, '#6e4527'); px(ctx, x + 31, y + 1, 1, 36, '#3a2316');
+    } else {
+      px(ctx, x + 12, y + 2, 2, 35, '#4a2e1b'); px(ctx, x + 3, y + 4, 8, 30, '#7a4e2e'); px(ctx, x + 15, y + 4, 8, 30, '#7a4e2e');
+      px(ctx, x + 10, y + 18, 2, 3, '#e3c46a'); px(ctx, x + 14, y + 18, 2, 3, '#e3c46a');
+    }
+  }
 }

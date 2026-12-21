@@ -46,7 +46,7 @@ function bocaDe(id, retrato) {
 // desenha a cara por cima do quadro do corpo. x, y = onde o quadro do corpo foi desenhado na tela
 function desenharRosto(c, id, tipo, q, x, y, olha) {
   const R = ROSTOS.personagens[id]; if (!R) return;
-  const em = emocaoDe(id), boca = bocaDe(id) || bocaAgarrao(id);   // boca na luta do agarrao (sistemas/zumbis.js)
+  const em = emocaoDe(id), boca = bocaDe(id) || bocaAgarrao(id) || bocaAcao(id);   // boca na luta do agarrao (sistemas/zumbis.js)
   if (em === 'neutro' && !boca) return;
   const off = (R.quadros[tipo] || [])[q]; if (!off) return;
   const img = olha < 0 ? espelho[R.folha] : imgs[R.folha]; if (!img) return;

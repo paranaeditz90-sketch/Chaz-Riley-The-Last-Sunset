@@ -12,7 +12,7 @@ function alvoCamera(e, dt, imediato) {
   cam.frente += (e.olha * frenteMax - cam.frente) * (imediato ? 1 : 1 - Math.exp(-dt * 2.5));
   cam.alvoX = cx + cam.frente - vistaL / 2;
   if (conv) cam.alvoY = pes - util * 0.82;
-  else if (e.noChao || imediato) cam.alvoY = pes - util * 0.70;
+  else if (e.noChao || imediato) cam.alvoY = pes - util * (e.tBeira > 0.7 ? 0.42 : 0.70);   // na beirada de um lugar alto a camera olha pra baixo
   else {
     const naTela = pes - cam.alvoY;
     if (naTela > util * 0.88) cam.alvoY = pes - util * 0.88;
@@ -26,6 +26,7 @@ function alvoCamera(e, dt, imediato) {
   else {
     cam.x += (cam.alvoX - cam.x) * (1 - Math.exp(-dt * 7));
     cam.y += (cam.alvoY - cam.y) * (1 - Math.exp(-dt * 5));
+    if (pes - cam.y > util * 0.9) cam.y = Math.min(maxY, pes - util * 0.9);   // queda livre: a camera nao deixa o personagem sair por baixo
   }
 }
 

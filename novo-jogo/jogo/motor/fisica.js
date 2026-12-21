@@ -35,7 +35,7 @@ function moverY(e, dy) {
 }
 
 function passoPers(e, dt, controlado) {
-  const livre = controlado && !dialogo.ativo && !e.pegando && !presoPorZumbi(e);   // pegando item ou agarrado por zumbi: fica parado
+  const livre = controlado && !dialogo.ativo && !e.pegando && !presoPorZumbi(e) && !(e.acao && e.acao.trava);   // pegando item ou agarrado por zumbi: fica parado
   const dir = livre ? ent.dir : 0;
   const segura = livre ? ent.pulo : false;
   const estavaNoChao = e.noChao;
@@ -75,11 +75,15 @@ function passoPers(e, dt, controlado) {
   if (segura && !estavaNoChao && Math.abs(e.vy) < FIS.faixaTopo) g *= FIS.multTopo;
   e.vy = Math.min(FIS.quedaMax, e.vy + g * dt);
 
+  // altura da queda: guarda o ponto mais alto desde que saiu do chao (teleporte nao conta)
+  if (e.yTopo === undefined || Math.abs(e.y - e.yAnt) > 24) e.yTopo = e.y;
   const vyAntes = e.vy;
   moverX(e, e.vx * dt);
   moverY(e, e.vy * dt);
 
   e.tPulo += dt; e.tPouso = Math.max(0, e.tPouso - dt);
+  e.yTopo = Math.min(e.yTopo, e.y);
+  if (e.noChao) { if (!estavaNoChao) pousou(e, e.y - e.yTopo); e.yTopo = e.y; e.gritouQueda = false; }   // sistemas/acoes.js
   if (e.noChao && !estavaNoChao) {
     if (vyAntes > 60) e.tPouso = TEMPO_POUSO;   // quadro de pousar (agachadinho)
     if (vyAntes > 180) poeira(e.x + e.w / 2, e.y + e.h, vyAntes > 320 ? 6 : 4, 30);
@@ -94,8 +98,9 @@ function passoPers(e, dt, controlado) {
   // caiu no buraco: volta pro ultimo lugar seguro
   if (e.y > ALT + 80) {
     if (controlado) evento('caiu_no_buraco', { blocoX: Math.floor((e.x + e.w / 2) / T) });
-    e.x = e.seguro.x; e.y = e.seguro.y; e.vx = 0; e.vy = 0; e.pisca = 1.0; e.noChao = false;
+    e.x = e.seguro.x; e.y = e.seguro.y; e.vx = 0; e.vy = 0; e.pisca = 1.0; e.noChao = false; e.yTopo = e.y;
   }
+  e.yAnt = e.y;
   e.pisca = Math.max(0, e.pisca - dt);
 
   // animacao

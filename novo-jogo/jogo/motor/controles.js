@@ -85,10 +85,11 @@ btTrocarArma.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!c
 let ultimoBotoes = '';
 function uiBotoes() {
   const zc = !dialogo.ativo && !cenaAtiva() && zumbiColado();   // zumbi colado: o botao vira Empurrar
-  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + '|' + arma.id + '|' + arma.cartuchos + '|' + arma.reserva + '|' + arma.recarregando + '|' + maos.tem.length + '|' + !!zc;
+  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + (movelPerto ? movelPerto.id : '') + '|' + arma.id + '|' + arma.cartuchos + '|' + arma.reserva + '|' + arma.recarregando + '|' + maos.tem.length + '|' + !!zc;
   if (chave === ultimoBotoes) return; ultimoBotoes = chave;
   if (zc) { btFalar.textContent = 'Empurrar'; btFalar.classList.add('on'); }
   else if (itemPerto) { btFalar.textContent = 'Pegar ' + itemPerto.nome; btFalar.classList.add('on'); }
+  else if (movelPerto && !pertoDe) { btFalar.textContent = 'Abrir ' + movelPerto.nome; btFalar.classList.add('on'); }
   else if (pertoDe && !dialogo.ativo) { btFalar.textContent = pertoDe.id === 'radio' ? 'Usar radio' : 'Falar com ' + pertoDe.nome; btFalar.classList.add('on'); }
   else btFalar.classList.remove('on');
   rotuloAtirarEl.textContent = ARMA.tipo === 'corpo' ? 'Golpear' : 'Atirar';
