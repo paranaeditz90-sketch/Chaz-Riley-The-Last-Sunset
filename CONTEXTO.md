@@ -54,7 +54,7 @@ Encenação minha (pedir OK): corredor comprido com elevador à esquerda (o LM m
 PROVISÓRIO / pra conferir com o LM: a repórter NÃO tem sprite (silhueta sem rosto no jornal; precisa de um prompt do Gemini se ele quiser uma de verdade); a voz da Frankie é o latido do Chaz em tom mais agudo (CC0), provisória; sons de batida, aviso de amizade e corte da TV são sintetizados; o Chaves continua só placeholder (sem áudio nem imagem originais).
 
 ## Sentados (21/12/2026)
-O LM reclamou que sentado no sofá só aparecia a cabeça. `sistemas/sentado.js` monta a pose sentada por código (cabeça e tronco do quadro de pé, coxa dobrada pra frente, canela e pé pendurados, rabo caído) pra todo mundo, no sofá e no banco do ônibus. É provisório: sprite sentado de verdade precisa do Gemini (prompts em `novo-jogo/planos/pedido_sprite_sentado.md`).
+O LM reclamou que sentado no sofá só aparecia a cabeça. `sistemas/sentado.js` monta a pose sentada por código (cabeça e tronco do quadro de pé, duas pernas dobradas desenhadas (anca, joelho, pé), refeitas em 21/12 porque a versão anterior parecia um bloco, canela e pé pendurados, rabo caído) pra todo mundo, no sofá e no banco do ônibus. É provisório: sprite sentado de verdade precisa do Gemini (prompts em `novo-jogo/planos/pedido_sprite_sentado.md`).
 
 ## Armas (21/12/2026)
 7 armas em `novo-jogo/jogo/dados/armas.json` (escopeta, pistola, fuzil, taco, pé de cabra, frigideira, faca): troca com Q ou 1-9, munição por arma, golpe corpo a corpo com arco e empurrão, arma quebra, ruído atrai zumbi. Todo o grupo divide o mesmo armamento. Falta o LM testar e dizer se quer outras armas/balanceamento; sons das armas de corpo são sintetizados (provisórios).

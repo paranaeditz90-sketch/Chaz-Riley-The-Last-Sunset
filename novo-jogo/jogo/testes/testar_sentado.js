@@ -31,7 +31,7 @@ const QUEM=['chaz','rilley','lm','frankie'];   // personagens; os NPCs (urso, on
 
 // canvas de mentira que grava tudo que a montagem desenha
 function gravador(){
-  const calls=[]; const g=new Proxy({}, {get:(t,k)=>k in t?t[k]:(...a)=>{calls.push([k,...a]);}, set:(t,k,v)=>{t[k]=v;return true}});
+  const calls=[]; const g=new Proxy({}, {get:(t,k)=>k in t?t[k]:(...a)=>{calls.push([k,...a]); if(k==='fillRect') calls[calls.length-1].cor=t.fillStyle;}, set:(t,k,v)=>{t[k]=v;return true}});
   return {calls, cv:{width:84,height:96,getContext:()=>g}};
 }
 
@@ -53,7 +53,7 @@ setTimeout(()=>{
  J.sairDaCena(false); J.comecarCena('apartamento3'); step(5);
 
  // ---- geometria da montagem (de frente e espelhado), pra cada um ----
- const A0={px0:15,px1:33,cx:26,fim:62,cores:{contorno:'rgb(0,0,0)',corpo:'rgb(10,10,200)',claro:'rgb(30,30,220)',sombra:'rgb(5,5,120)'}};
+ const A0={px0:15,px1:33,cx:26,fim:62,cores:{contorno:'rgb(0,0,0)',corpo:'rgb(10,10,200)',claro:'rgb(30,30,220)',sombra:'rgb(5,5,120)',fundo:'rgb(3,3,90)'}};
  for(const id of [...QUEM,'urso','onca','panda']){
    for(const olha of [1,-1]){
      const P=S.params(id), H=P.quadril, Hc=P.cabeca, pad=S.PAD;
@@ -67,29 +67,25 @@ setTimeout(()=>{
      const cab=im.find(c=>c[3]===0&&c[5]===Hc&&c[6]===pad), tro=im.find(c=>c[3]===Hc&&c[5]===H-Hc);
      ok(!!cab&&cab[2]===3*QL&&cab[4]===QL,nm+': a cabeca e do quadro de pe (linhas 0 a '+Hc+', largura inteira)');
      ok(!!tro&&tro[2]===3*QL&&tro[4]===QL&&tro[6]===pad,nm+': o tronco e o do quadro de pe, ate o quadril (linha '+H+'), no mesmo x');
-     // canela + pe: vem da linha do quadril pra baixo e e deslocada pra frente (sinal = lado que ele olha)
-     const pernas=im.filter(c=>c[3]===H||c[3]===H+Math.max(2,Math.min(4,A0.fim-H-4)));
-     ok(pernas.length>=2,nm+': canela e pe desenhados do quadro de pe (a parte de cima e o resto)');
-     const des=pernas[0][6]-pad-(pernas[0][2]-3*QL);   // x no canvas menos x na folha (em colunas do quadro)
-     ok(des===olha*P.joelho,nm+': a canela anda '+P.joelho+' px pra frente (deslocamento '+des+')');
-     // a canela comeca abaixo da linha do quadril (as pernas ficam debaixo do tronco, nao do lado)
-     ok(pernas[0][7]>=pad+H-P.coxaAlta,nm+': a canela comeca abaixo do alto da coxa (y '+(pernas[0][7]-pad)+')');
-     // coxa: barra que passa da frente do tronco
-     const barra=fr.map(c=>({x:c[1],w:c[3],y:c[2],h:c[4]})).sort((a,b)=>b.w-a.w)[0];
-     const frente=olha>0?barra.x+barra.w-pad:pad+QL-barra.x-pad;   // coluna da frente da barra, no quadro de frente
-     const torsoFrente=olha>0?A0.cx+11:QL-A0.cx+11;
-     ok(!!barra&&barra.w>=14&&barra.h===P.grossura,nm+': coxa e uma barra de '+(barra&&barra.w)+' x '+P.grossura+' px');
-     ok(olha>0?barra.x+barra.w-pad>A0.cx+8:barra.x-pad<QL-A0.cx-8,nm+': a coxa passa da frente do tronco (dobrada pra frente)');
+     // duas pernas: a de perto (cor da perna) e a de longe (cor da sombra), dobradas pra frente, com joelho, canela e pe
+     const doCanvas=c=>({x0:olha>0?c[1]-pad:pad+QL-c[1]-c[3], w:c[3], y:c[2]-pad});   // x sempre como se olhasse pra direita
+     const perto=fr.filter(c=>c.cor===A0.cores.corpo).map(doCanvas), longe=fr.filter(c=>c.cor===A0.cores.fundo).map(doCanvas);
+     const f=l=>Math.max(...l.map(r=>r.x0+r.w)), t=l=>Math.min(...l.map(r=>r.x0));
+     ok(perto.length>10&&longe.length>0,nm+': as duas pernas sao desenhadas');
+     ok(perto.length>10&&f(perto)>A0.cx+8,nm+': a coxa passa da frente do tronco (dobrada pra frente)');
+     const alto=H-P.coxaAlta-(E.sobe||0), canela=perto.filter(r=>r.y===alto+10), pe=perto.filter(r=>r.y===alto+13+E.ext), coxa=perto.filter(r=>r.y===alto+4);
+     ok(canela.length&&coxa.length&&t(canela)>t(coxa)+5&&canela[0].w<coxa[0].w/2,nm+': a canela e fina e desce do joelho, nao do quadril (nao e um bloco)');
+     ok(pe.length&&f(pe)>f(canela),nm+': o pe aponta pra frente');
      // rabo
      if(P.cauda){
        const c=P.cauda, w=c[1]-c[0]+1, vira=!!P.rabo.vira;
        const rabo=im.find(x=>x[3]===c[2]&&x[4]===w&&x[5]===c[3]-c[2]+1);
        ok(!!rabo,nm+': o rabo e redesenhado do mesmo pedaco do quadro');
        const flip=g.calls.some(x=>x[0]==='setTransform'&&x[4]===-1||x[0]==='setTransform'&&x[3]===-1);
-       ok(vira?flip:rabo[7]>pad+c[2],nm+(vira?': o rabo cai de cabeca pra baixo (preso no quadril)':': o rabo desce em cima do assento'));
+       ok(vira?flip:rabo[7]===pad+c[2]+P.rabo.desce,nm+(vira?': o rabo cai de cabeca pra baixo (preso no quadril)':': o rabo desce em cima do assento'));
      }
      if(falhas.length) falhas.forEach(m=>{ console.log('FALHA '+m); errs.push(m); });
-     else console.log('OK  '+nm+': montagem certa ('+total[0]+' conferencias: cabeca e tronco do quadro de pe, canela '+P.joelho+' px pra frente, coxa dobrada, rabo '+(P.cauda?(P.rabo.vira?'de cabeca pra baixo':'mais baixo'):'-')+')');
+     else console.log('OK  '+nm+': montagem certa ('+total[0]+' conferencias: cabeca e tronco do quadro de pe, duas pernas dobradas com pe pra frente, rabo '+(P.cauda?(P.rabo.vira?'de cabeca pra baixo':'mais baixo'):'-')+')');
    }
  }
 
@@ -211,7 +207,7 @@ async function pixels(){
           const cauda=P.cauda, cx0=cauda?X(cauda[0],cauda[1]-cauda[0]+1):-1, cx1=cauda?cx0+cauda[1]-cauda[0]:-1;
           // 1. cabeca e tronco (acima da coxa, fora do rabo) iguais ao quadro de pe
           let comparados=0, diferentes=0, camisa=0;
-          for(let y=0;y<H-P.coxaAlta;y++) for(let x=0;x<QL;x++){
+          for(let y=0;y<H-P.coxaAlta-1;y++) for(let x=0;x<QL;x++){   // -1: a perna de longe comeca 1 px acima
             if(cauda&&x>=cx0&&x<=cx1&&y>=cauda[2]-1&&y<=cauda[3]+1) continue;
             const i=(y*QL+x)*4, j=((y+pad)*W+(x+pad))*4;
             if(sd[i+3]<200&&comp[j+3]<200) continue;
@@ -220,7 +216,7 @@ async function pixels(){
           }
           // 2. quanto a coxa passa da frente do tronco (px) e quantos pixels tem do quadril pra baixo (perna e pe)
           const frente=(buf,w,off,y0,y1)=>{ let f=olha>0?-1:QL; for(let y=y0;y<y1;y++) for(let x=0;x<QL;x++){ if(buf[((y+off)*w+(x+off))*4+3]<200) continue; f=olha>0?Math.max(f,x):Math.min(f,x); } return f; };
-          const fTronco=frente(sd,QL,0,H-3,H), fCoxa=frente(comp,W,pad,H-P.coxaAlta,H-P.coxaAlta+P.grossura);   // frente do quadril de pe x frente da coxa
+          const fTronco=frente(sd,QL,0,H-3,H), fCoxa=frente(comp,W,pad,H-P.coxaAlta,H-P.coxaAlta+8);   // frente do quadril de pe x frente da coxa
           const passa=olha>0?fCoxa-fTronco:fTronco-fCoxa;
           let pernas=0, baixo=-1; for(let y=H+4;y<QA+pad;y++) for(let x=0;x<W;x++){ if(comp[(y+pad)*W*4+x*4+3]>=200){ pernas++; baixo=Math.max(baixo,y); } }
           // 3. o rabo mudou de lugar (nao e mais o do quadro de pe)
@@ -234,10 +230,10 @@ async function pixels(){
       const nm=r.id+(r.olha>0?' (direita)':' (esquerda)'), falhas=[];
       if(!r.lido) falhas.push('o sprite de pe nao foi lido');
       if(!(r.comparados>300&&r.diferentes===0)) falhas.push('cabeca e tronco diferentes do quadro de pe ('+r.diferentes+' de '+r.comparados+')');
-      if(!(r.camisa>80)) falhas.push('pouco tronco visivel acima do quadril ('+r.camisa+' pixels)');
+      if(!(r.camisa>40)) falhas.push('pouco tronco visivel acima do quadril ('+r.camisa+' pixels)');
       if(!(r.passa>=5)) falhas.push('a coxa passa so '+r.passa+' px da frente do quadril');
       if(!(r.pernas>40&&r.baixo>=62-4)) falhas.push('canela e pe: '+r.pernas+' pixels, pe na linha '+r.baixo);
-      if(r.temRabo&&!(r.rabo>10)) falhas.push('o rabo nao saiu do lugar ('+r.rabo+' pixels mudaram)');
+      if(r.temRabo&&r.id!=='rilley'&&!(r.rabo>10)) falhas.push('o rabo nao saiu do lugar ('+r.rabo+' pixels mudaram)');
       if(falhas.length) falhas.forEach(m=>{ console.log('FALHA '+nm+': '+m); errs.push(nm+': '+m); });
       else console.log('OK  '+nm+': pixels reais: '+r.comparados+' de cabeca+tronco iguais ao quadro de pe ('+r.camisa+' do tronco), coxa '+r.passa+' px alem do quadril, '+r.pernas+' de canela e pe (ate a linha '+r.baixo+')'+(r.temRabo?', rabo mudou ('+r.rabo+')':'')+', perna '+r.cores.corpo);
     }

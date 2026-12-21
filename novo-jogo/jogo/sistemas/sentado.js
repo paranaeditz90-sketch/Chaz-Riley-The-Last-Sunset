@@ -3,9 +3,8 @@
 // Em cima do quadro PARADO que ja e desenhado (cabeca, tronco, bracos, camisa, rabo, tudo igual) faz:
 //   - cabeca + tronco (linha 0 ate o quadril): ficam inteiros, so sobem pra o quadril cair em cima da almofada;
 //   - rabo: o mesmo pedaco do quadro, mais baixo (caido em cima do assento, nao solto no ar);
-//   - pernas: coxa dobrada pra frente (barra com as cores amostradas do proprio sprite: contorno, cor da perna, sombra) e a canela + pe
-//     do quadro de pe (da linha do quadril pra baixo) deslocada pra frente, pendurada na frente do assento. Se o assento e alto
-//     a canela estica uns px (repete as linhas de cima dela) pra o pe chegar perto do chao; o que sobrar e o pe balancando no ar (com sombra no chao).
+//   - pernas: desenhadas de verdade (SENT_PERNA): anca redonda, coxa, joelho, canela e pe, a de longe mais escura atras. As cores (contorno, perna,
+//     sombra) sao lidas do proprio sprite. Se o assento e alto a canela cresce uns px; o que sobrar e o pe balancando no ar (com sombra no chao).
 //   - o encosto do movel fica ATRAS (e desenhado antes dos atores) e a frente da almofada nao cobre mais ninguem.
 // A respiracao e o rabo vem do loop parado do proprio sprite; sprite de um quadro so (NPC) ganha 1 px de respiracao.
 // Funciona pra qualquer ator com sprite (Chaz, Rilley, LM, Frankie e os NPCs): os numeros de cada um ficam em dados/personagens.json, "sentado".
@@ -13,7 +12,29 @@
 // Tudo e so visual (nada aqui mexe em fisica, roteiro ou posicao do ator).
 
 const SENT_PAD = 16;   // folga em volta do quadro no canvas de montagem
-const SENT_PADRAO = { joelho: 6, ponta: 3, grossura: 8, coxaAlta: 4, estica: 4, afunda: 1, rabo: { desce: 2, recua: 0 } };
+const SENT_PADRAO = { coxaAlta: 6, coxaX: -5, longe: 5, estica: 5, afunda: 1, dedos: false, rabo: { desce: 2, recua: 0 } };
+// Uma perna sentada, de lado, olhando pra direita: anca redonda, coxa que afina ate o joelho, canela e pe apontando pra frente.
+// O = contorno, B = cor da perna, C = brilho, S = sombra, D = risco dos dedos (so quem tem dedos), . = vazio. A linha marcada em SENT_CANELA repete pra canela crescer.
+const SENT_PERNA = [
+  '...OOOOOOO...........',
+  '.OOBCCCCCCOOOO.......',
+  'OBBCBBBBBBCCCCOO.....',
+  'OBBBBBBBBBBBBBCBO....',
+  'OBBBBBBBBBBBBBBBBO...',
+  'OSBBBBBBBBBBBBBBBO...',
+  '.OSSSBBBBBBBBBBBBO...',
+  '..OOOSSSSSBBBBBBBO...',
+  '.....OOOOOSBBBBBO....',
+  '.........OSBBBBBO....',
+  '.........OSBBBBBO....',
+  '.........OSBBBBBOO...',
+  '.........OBBBBBBCBO..',
+  '........OBBBBBBBBBBO.',
+  '........OBBBBBDBBDBO.',
+  '........OSSBBSDSSDSO.',
+  '.........OOOOOOOOOO..'
+];
+const SENT_CANELA = 10;
 const SENT_ASSENTO_PADRAO = 16;   // altura do assento (px acima do chao) quando o cenario nao diz
 const sentAnalise = {};           // nome da folha -> medidas e cores tiradas do proprio sprite (uma vez)
 
@@ -85,7 +106,9 @@ function sentAnalisar(nome, img, P) {
       }
     }
   }
+  // fundo = sombra da perna de longe
   if (P.cores) Object.assign(A.cores, P.cores);   // cor da perna que o sprite nao deixa a analise achar sozinha (ex.: onca, de pernas laranja com dedos claros)
+  { const m = /(\d+),(\d+),(\d+)/.exec(A.cores.sombra); const v = m ? [+m[1], +m[2], +m[3]] : corRGB(A.cores.sombra); A.cores.fundo = sentHex(...v.map(n => Math.round(n * 0.8))); }
   return (sentAnalise[nome] = A);
 }
 
@@ -148,23 +171,27 @@ function sentMontar(cv, fonte, q, olha, P, A, E) {
       g.restore();
     } else g.drawImage(fonte, sx + X(c[0], w), c[2], w, h, p + X(c[0], w) + rx, p + c[2] + R.desce, w, h);
   }
-  // 3. canela + pe: o pedaco do quadro de pe da linha do quadril pra baixo, deslocado pra frente (e esticado em cima, se o assento e alto)
-  const bw = A.px1 - A.px0 + 1, bh = A.fim - H, top = Math.max(2, Math.min(4, bh - 4));
-  const bt = H - P.coxaAlta + P.grossura - 2 - (E.sobe || 0);   // linha (do quadro) onde a canela comeca
-  const bx = A.px0 + P.joelho;
-  g.drawImage(fonte, sx + X(A.px0, bw), H, bw, top, p + X(bx, bw), p + bt, bw, top + E.ext);              // parte de cima, esticada
-  g.drawImage(fonte, sx + X(A.px0, bw), H + top, bw, bh - top, p + X(bx, bw), p + bt + top + E.ext, bw, bh - top);   // o resto (e o pe) inteiro
-  // 4. coxa: barra do quadril ate o joelho, por cima do topo da canela (so no sprite; a borda de luz nao tem coxa).
-  // contorno em volta (o lado do quadril fica aberto), joelho arredondado, brilho em cima e sombra embaixo
-  if (!E.soFatias) {
-    const k = A.cores, x0 = Math.max(0, A.cx - 4), x1 = bx + bw - P.ponta, w = x1 - x0, y0 = H - P.coxaAlta, gr = P.grossura;
-    bloco(x0, w, y0, gr, k.contorno);
-    bloco(x0, w - 1, y0 + 1, gr - 2, k.corpo);
-    bloco(x0, w - 2, y0 + 1, 1, k.claro);                  // brilho da coxa
-    bloco(x0, w - 1, y0 + gr - 3, 2, k.sombra);            // sombra embaixo
-    g.clearRect(p + X(x1 - 1, 1), p + y0, 1, 1); g.clearRect(p + X(x1 - 1, 1), p + y0 + gr - 1, 1, 1);   // joelho redondo: tira os dois cantos da frente
+  // 3. pernas dobradas: a de longe (mais escura, um pouco a frente) atras de tudo e a de perto por cima do quadril
+  const y0 = H - P.coxaAlta - (E.sobe || 0), xPerna = A.cx + P.coxaX;
+  if (!E.soFatias) {   // a borda de luz fica so na cabeca e no tronco
+    const k = A.cores;
+    g.globalCompositeOperation = 'destination-over';
+    sentPerna(bloco, xPerna + P.longe, y0 - 1, E.ext, { O: k.contorno, B: k.sombra, C: k.sombra, S: k.fundo, D: P.dedos ? k.contorno : k.sombra });
+    g.globalCompositeOperation = 'source-over';
+    sentPerna(bloco, xPerna, y0, E.ext, { O: k.contorno, B: k.corpo, C: k.claro, S: k.sombra, D: P.dedos ? k.contorno : k.corpo });
   }
-  return bt + bh + E.ext;   // linha (do quadro) onde a canela termina
+  return y0 + SENT_PERNA.length + E.ext;   // linha (do quadro) onde o pe termina
+}
+function sentPerna(bloco, x, y, ext, cores) {
+  let yy = y;
+  SENT_PERNA.forEach((lin, i) => {
+    for (let n = i === SENT_CANELA ? 1 + ext : 1; n > 0; n--, yy++)
+      for (let k = 0; k < lin.length;) {   // trechos da mesma cor viram um retangulo so
+        const ch = lin[k]; let w = 1; while (lin[k + w] === ch) w++;
+        if (ch !== '.') bloco(x + k, w, yy, 1, cores[ch]);
+        k += w;
+      }
+  });
 }
 function sentCanvas(a, chave) {
   const k = 'sent' + chave;
@@ -174,9 +201,8 @@ function sentCanvas(a, chave) {
 // medidas da pose: quanto a canela estica, 1 px de respiracao e a que altura o pe fica do chao (em px). Nao depende do pulo:
 // com o quadril no assento, o chao fica sempre a (63 - dyAnim + subida) linhas abaixo do topo do quadro (subida inteira; na troca de pe/sentado, a parte ja subida)
 function sentEstado(a, d, dyAnim, P, A) {
-  const bh = A.fim - P.quadril, bt0 = P.quadril - P.coxaAlta + P.grossura - 2;
-  const pisoY = 63 - dyAnim + sentSubida(a, d, dyAnim) * sentFator(a);   // linha do chao dentro do quadro
-  const fimSemExt = bt0 + bh;                     // onde o pe terminaria sem esticar
+    const pisoY = 63 - dyAnim + sentSubida(a, d, dyAnim) * sentFator(a);   // linha do chao dentro do quadro
+  const fimSemExt = P.quadril - P.coxaAlta + SENT_PERNA.length;                     // onde o pe terminaria sem esticar
   const sobe = Math.max(0, fimSemExt - pisoY);    // assento baixo: a canela sobe uns px (o pe nao fura o chao)
   const folga = pisoY - (fimSemExt - sobe);
   const ext = Math.max(0, Math.min(P.estica, folga));   // assento alto: a canela estica ate perto do chao
@@ -189,9 +215,9 @@ function desenharSentado(c, a, d, nome, q, dx, dy, yPe, dyAnim, sx) {
   const img = a.olha < 0 ? espelho[nome] : imgs[nome]; if (!img) return false;
   const P = sentParams(a.sprite || a.id), A = sentAnalisar(nome, imgs[nome], P);
   const E = sentEstado(a, d, dyAnim, P, A);
-  if (E.pe > 1) sombraPe(Math.round(sx) + (a.olha < 0 ? -1 : 1) * Math.round((A.px0 + P.joelho + (A.px1 - A.px0) / 2) - QL / 2), yPe, 16, 0.26);   // o pe balanca: sombra no chao embaixo dele
+  if (E.pe > 1) sombraPe(Math.round(sx) + (a.olha < 0 ? -1 : 1) * Math.round(A.cx + P.coxaX + 15 - QL / 2), yPe, 16, 0.26);   // o pe balanca: sombra no chao embaixo dele
   // sombra da coxa na almofada / no banco (so um pouco: o corpo fica "assentado" e nao colado na frente do movel)
-  const cx0 = dx + (a.olha < 0 ? QL - 1 - A.cx : A.cx), yS = dy + P.quadril - P.coxaAlta + P.grossura;
+  const cx0 = dx + (a.olha < 0 ? QL - 1 - A.cx : A.cx), yS = dy + P.quadril + 2;
   c.globalAlpha = 0.22; px(c, cx0 - (a.olha < 0 ? 16 : 8), yS, 24, 2, '#10101c'); c.globalAlpha = 1;
   const cv = sentCanvas(a, '');
   sentMontar(cv, img, q, a.olha, P, A, E);
