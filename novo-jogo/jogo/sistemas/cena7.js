@@ -537,7 +537,7 @@ function arteCaminhao7() {   // caminhao bau parado, de frente pra esquerda. zer
 }
 function desenharPosto8() {
   const C = c7(), cfg = cena.def.posto8, G = C.posto || { pegos: {}, pocas: [] }, lm = cena.atores.lm, chao8 = !!cfg.foto;
-  const foco = chao8 ? cfg.foto : lm.x + lm.olha * 30;
+  const foco = chao8 ? cfg.foto : (typeof focoPosto8b === 'function' && focoPosto8b()) || lm.x + lm.olha * 30;
   const camX = camera7(cfg.inicio, cfg.fim, foco), X = wx => fino(wx - camX), oy = topoDoLugar(130), base = oy + 88, via = oy + 104, pes = oy + 112, hz = base - 14, r = (wx, y, w, h, cor) => px(ctx, X(wx), y, w, h, cor);
   luzComecar('#848cba'); LUZ.borda = { lado: 1, cor: '#8a98d0', forca: 0.45 };
   ceuNoite7(hz);
@@ -592,6 +592,7 @@ function desenharPosto8() {
     luzPonto(x, y - 4, 36, '#e8ecff', 4, 0.8);
     const s = Q.t - 2.2; if (s > 0 && s < 2.5) for (let k = 0; k < 6; k++) { ctx.globalAlpha = 0.25 * (1 - s / 2.5); discoPx(ctx, X(cfg.foto + 10 + k * 13 + s * 30), pes - 4 - Math.round(s * 5) - k % 3 * 3, 6, 4, '#8a8894'); ctx.globalAlpha = 1; }
   }
+  if (typeof extraPosto8b === 'function') extraPosto8b(X, oy);
   luzAplicar(0.5);
   aplicarZoom(X, pes);
   cena.luzDoLugar = 'posto de estrada apagado, so a lua e o farol fraco do carro';

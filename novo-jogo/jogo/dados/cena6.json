@@ -1339,7 +1339,7 @@
      "vol": 0.35
     }
    ],
-   "cenario": "sitio6",
+   "cenario": "sitio6", "mortosSomem": true,
    "atores": {
     "lm": {
      "x": -26,
@@ -1374,22 +1374,22 @@
      "seg": 2.2,
      "rubrica": "Amanhecendo num sítio. Cerca remendada, balde, galinha magra."
     },
-    {
+    {"se_vivo": "chaz", 
      "fala": "chaz",
      "texto": "Essa porra não bota ovo faz uma semana.",
      "para": "frankie"
     },
-    {
+    {"se_vivo": "chaz", 
      "fala": "frankie",
      "texto": "*cortando mandioca, unha roída até o talo* Ela sabe o que vem depois.",
      "para": "chaz"
     },
-    {
+    {"se_vivo": "chaz", 
      "fala": "chaz",
      "texto": "Cadê ele?",
      "para": "frankie"
     },
-    {
+    {"se_vivo": "chaz", 
      "fala": "frankie",
      "texto": "Onde tu acha?",
      "para": "chaz"

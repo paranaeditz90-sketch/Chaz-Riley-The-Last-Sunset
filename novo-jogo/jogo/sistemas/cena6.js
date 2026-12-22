@@ -4,9 +4,9 @@
 
 const btCena6 = document.getElementById('btCena6');
 if (btCena6) btCena6.addEventListener('click', ev => { ev.preventDefault(); comecarCena('apartamento6'); });
-const historia = { balas: null, foto: null, galoes: null };   // foto (guardar, mostrar, jogar) e galoes que sobraram: Cena 8, usados no Ato 2. balas: o que uma cena deixa pra outra: quantas balas sobraram na escopeta no fim da luta da Cena 5
+const historia = { balas: null, foto: null, galoes: null, quem: null, frentista: null, mortos: [] };   // mortos: quem a historia ja perdeu (cena 8B em diante)   // foto (guardar, mostrar, jogar) e galoes que sobraram: Cena 8, usados no Ato 2. balas: o que uma cena deixa pra outra: quantas balas sobraram na escopeta no fim da luta da Cena 5
 const NUM_BALAS = ['nenhuma', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'];
-function textoDaHistoria(t) { return t.indexOf('{balas}') < 0 ? t : t.replace('{balas}', NUM_BALAS[Math.max(0, Math.min(6, historia.balas === null ? 1 : historia.balas))]); }
+function textoDaHistoria(t) { if (t.indexOf('{pron}') >= 0) t = t.replace('{pron}', pronCai8b()); return t.indexOf('{balas}') < 0 ? t : t.replace('{balas}', NUM_BALAS[Math.max(0, Math.min(6, historia.balas === null ? 1 : historia.balas))]); }
 
 const c6 = () => cena.c6 || (cena.c6 = {});
 const entre = (a, b, k) => a + (b - a) * k;

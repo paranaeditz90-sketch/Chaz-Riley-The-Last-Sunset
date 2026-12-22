@@ -94,7 +94,7 @@ function acaoExtra(p) {
   if (a === 'cafe') { proximoPasso(); return true; }   // o cafe ja fica pingando no apartamento da cena (cafe: true)
   if (typeof acaoCena3 === 'function' && acaoCena3(p)) return true;   // tv, caneca (sistemas/cena3.js)
   if (typeof acaoCena4 === 'function' && acaoCena4(p)) return true;   // bater, relacao, zoomTV (sistemas/cena4.js)
-  return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p)) || (typeof acaoCena7 === 'function' && acaoCena7(p));   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
+  return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p)) || (typeof acaoCena7 === 'function' && acaoCena7(p)) || (typeof acaoCena8b === 'function' && acaoCena8b(p));   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
 }
 
 // ---------- o que acontece a cada passo de tempo ----------
@@ -119,6 +119,7 @@ function passoExtra(dt) {
   if (typeof passoCena4 === 'function') passoCena4(dt);   // batidas, aviso de amizade e zoom da TV (sistemas/cena4.js)
   if (typeof passoCena5 === 'function') passoCena5(dt);   // alerta, tiros, porta e luta (sistemas/cena5.js)
   if (typeof passoCena7 === 'function') passoCena7(dt);   // avenida, posto e foto (sistemas/cena7.js)
+  if (typeof passoCena8b === 'function') passoCena8b(dt);   // o frentista no telhado (sistemas/cena8b.js)
   if (typeof passoCena6 === 'function') passoCena6(dt);   // barricada, duto, tombo e fogueira (sistemas/cena6.js)
 }
 function passoZoom(dt, C) {
@@ -126,7 +127,7 @@ function passoZoom(dt, C) {
   if (Z.seg > 0 && Z.z !== Z.para) { Z.t += dt; Z.z = Z.t >= Z.seg ? Z.para : Z.de + (Z.para - Z.de) * suave(Z.t / Z.seg); }
 }
 function passoJogavel(dt, C) {
-  const J = C.jog; if (!J) return;
+  const J = C.jog; if (!J || J.manual) return;   // manual: a cena move o personagem (o telhado da 8B)
   const a = cena.atores[J.quem]; if (!a) { C.jog = null; return; }
   J.t += dt;
   const d = DEF_ATOR[a.sprite] || {};
@@ -682,5 +683,6 @@ function estadoCenaExtra(est) {
   if (typeof estadoCena4 === 'function') estadoCena4(est);
   if (typeof estadoCena5 === 'function') estadoCena5(est);
   if (typeof estadoCena7 === 'function') estadoCena7(est);
+  if (typeof estadoCena8b === 'function') estadoCena8b(est);
   if (C.zoom.z > 1.001) est.zoom = { fator: +C.zoom.z.toFixed(2), em: { x: C.zoom.x, y: C.zoom.y } };
 }

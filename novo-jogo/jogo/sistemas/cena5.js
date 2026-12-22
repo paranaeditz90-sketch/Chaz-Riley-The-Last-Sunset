@@ -351,6 +351,7 @@ function passoCena5(dt) {
 }
 function limparCena5() {
   if (typeof limparCena7 === 'function') limparCena7();
+  if (typeof limparCena8b === 'function') limparCena8b();
   fecharAlerta(); document.body.classList.remove('cenaLuta'); if (dicaLutaEl) dicaLutaEl.classList.remove('on');
   ultimaMunicao = ultimoBotoes = '';
 }

@@ -1,0 +1,93 @@
+{
+  "_como_funciona": "Cena 8B (o frentista), pedida pelo LM em 22/12/2026, inspirada na cena do telhado de Detroit. Falas do Doc do Claude do chat, sem mudar. Entra depois da foto (Cena 8) e antes do sitio. Quem cai e o par do jogador (LM com Chaz, Rilley com Frankie); hoje so o LM e escolhivel no comeco. Desenho e logica: sistemas/cena8b.js.",
+  "_falas_de_quem_cai": "pendurado = enquanto segura na beirada; puxado = se foi puxado; sozinho = se subiu sem ajuda. pron = como o frentista chama na hora do AJUDA; cade = como a Frankie pergunta. Rilley sem marca de genero.",
+  "sprites": {
+    "guaxinimParado": "assets/sprites/npcs/guaxinim_parado.png",
+    "guaxinimSem": "assets/sprites/npcs/guaxinim_sem.png",
+    "guaxinimCorre": "assets/sprites/npcs/guaxinim_correr.png",
+    "lmCostas": "assets/sprites/lm_costas.png"
+  },
+  "soEmCena": {
+    "guaxinim": {"nome": "Frentista", "andar": "guaxinimCorre", "quadrosAndar": 4, "parado": "guaxinimParado", "quadrosParado": 1, "tempoQuadroParado": 1, "atrasoParado": 0, "_sobre": "derivado do urso (ferramentas/desenhar_guaxinim.py)"}
+  },
+  "falantes": {
+    "frentista": {"nome": "Frentista", "cor": "#7e322c", "retrato": {"sprite": "guaxinimParado"}}
+  },
+  "sons": {
+    "telha_solta": {"onda": "triangle", "notas": [[320, 0.03], [190, 0.05], [130, 0.09]], "volume": 0.16},
+    "lata_telhado": {"onda": "square", "notas": [[1500, 0.02], [900, 0.03], [1900, 0.02], [700, 0.05]], "volume": 0.07},
+    "relogio_tic": {"onda": "sine", "notas": [[880, 0.03]], "volume": 0.14},
+    "relogio_fim": {"onda": "sawtooth", "notas": [[110, 0.14], [70, 0.3]], "volume": 0.2},
+    "queda_patio": {"onda": "sawtooth", "notas": [[240, 0.08], [150, 0.1], [90, 0.14], [50, 0.3]], "volume": 0.18}
+  },
+  "cenas": {
+    "telhado8b": {
+      "titulo": "Cena 8B: o frentista",
+      "somAmbiente": [{"som": "amb_vento", "vol": 0.6}],
+      "cenario": "telhado8b",
+      "quem_cai": {
+        "chaz": {"pron": "ELE", "cade": "Cadê ele?", "pendurado": "Não vou aguentar, mano, não vou aguentar!", "puxado": "Tu veio.", "sozinho": "Achei que tu vinha."},
+        "lm": {"pron": "ELE", "cade": "Cadê ele?", "pendurado": "ME LARGA! PEGA A GASOLINA!", "puxado": "E a gasolina?", "sozinho": "De boa. Nem tava alto."},
+        "rilley": {"pron": "RILLEY", "cade": "Cadê Rilley?", "pendurado": "Não olha pra baixo. Não olha pra baixo.", "puxado": "Já pode soltar. *Mas não solta.*", "sozinho": "Pegou, pelo menos?"},
+        "frankie": {"pron": "ELA", "cade": "Cadê ela?", "pendurado": "Tá escorregando!", "puxado": "Se tu fosse atrás dele, eu te matava.", "sozinho": "Eu contei. Seis segundos."}
+      },
+      "relogio": {"segundos": 6, "chance": 89, "cai_por_segundo": 9, "_chance": "Chance de aguentar: comeca em chance e cai enquanto o jogador pensa; se for atras do cara, e essa que vale"},
+      "posto8": {"inicio": -70, "fim": 760, "carro": 30, "caminhao": 660, "precisa": 2, "pontos": []},
+      "atores": {"frankie": {"x": -22, "olha": 1}, "chaz": {"x": 104, "olha": 1}, "lm": {"x": 142, "olha": 1}, "rilley": {"x": 180, "olha": -1}, "frentista": {"x": 300, "olha": -1, "sprite": "guaxinim", "oculto": true}},
+      "passos": [
+        {"acao": "montar8b"},
+        {"acao": "esperar", "seg": 1.2, "rubrica": "*Os galões cheios, em fila, do lado do carro. Falta um.*"},
+        {"fala": "frankie", "texto": "Tinha mais um aqui.", "para": false},
+        {"acao": "lata8b", "seg": 2.2, "rubrica": "*Barulho de lata lá em cima. O guaxinim corre pela cobertura do posto, abraçado no galão.*"},
+        {"fala": "lm", "texto": "EI! LADRÃO!", "efeito": "grito", "emocao": "bravo", "para": false},
+        {"fala": "frentista", "texto": "LADRÃO É TU! EU TRABALHO AQUI!", "efeito": "grito", "para": false},
+        {"acao": "perseguir8b", "pronto": "letreiro", "rubrica": "*Subir a escada e correr atrás dele pelo telhado.*", "_encenacao": "quem sobe junto e o amigo que vai cair"},
+        {"acao": "rotulo", "id": "letreiro"},
+        {"acao": "plano8b", "plano": "letreiro", "seg": 4.2, "rubrica": "*A câmera passa por trás das letras de POSTO enquanto os três correm do outro lado.*"},
+        {"acao": "plano8b", "plano": "empurrao", "seg": 2.6, "rubrica": "*O amigo agarra a camisa do frentista. Ele puxa o braço de volta, com força demais.*"},
+        {"fala": "frentista", "texto": "Desculpa! Desculpa, mano!", "para": false},
+        {"acao": "plano8b", "plano": "queda", "seg": 2.2, "rubrica": "*A mão na beirada, e o pátio lá embaixo, cheio.*"},
+        {"acao": "plano8b", "plano": "maos", "seg": 2.8, "rubrica": "*As mãos na beirada, vistas de quem está pendurado. Quem escolhe vem correndo.*", "_encenacao": "enquadramento do video que o LM mandou"},
+        {"acao": "falaDe8b", "linha": "pendurado", "efeito": "grito"},
+        {"acao": "plano8b", "plano": "rosto", "seg": 2.2, "rubrica": "*Olha pra um lado, depois pro outro.*"},
+        {"acao": "escolha8b", "puxar": "puxar", "atras": "atras", "tempo": "tempo"},
+
+        {"acao": "rotulo", "id": "puxar"},
+        {"acao": "plano8b", "plano": "puxa", "seg": 2.6, "rubrica": "*Uma mão pega a outra.*"},
+        {"acao": "plano8b", "plano": "vaiembora", "seg": 3.0, "rubrica": "*O frentista para na escada, olha pra trás, vê que deu certo e some com o galão.*"},
+        {"acao": "plano8b", "plano": "salvo", "seg": 0.6},
+        {"acao": "falaDe8b", "linha": "puxado"},
+        {"acao": "amizade8b", "delta": 1},
+        {"acao": "ir8b", "para": "fim8b"},
+
+        {"acao": "rotulo", "id": "atras"},
+        {"acao": "plano8b", "plano": "encurrala", "seg": 2.6, "rubrica": "*A câmera vai junto e não mostra o amigo. O frentista fica sem telhado pra correr.*"},
+        {"fala": "frentista", "texto": "É pro gerador. Meu pai respira por aparelho.", "para": false},
+        {"acao": "escolha", "id": "galao8b", "quem": "lm", "pergunta": "E o galão?", "_nova": "pergunta e botões são da interface; essa não tem relógio", "opcoes": [{"texto": "Tomar o galão", "marca": "tomou", "ir": "tomou"}, {"texto": "Deixar com ele", "marca": "deixou", "ir": "deixou"}]},
+        {"acao": "rotulo", "id": "tomou"},
+        {"acao": "galao8b", "tomou": true},
+        {"acao": "ir8b", "para": "volta8b"},
+        {"acao": "rotulo", "id": "deixou"},
+        {"acao": "galao8b", "tomou": false},
+        {"acao": "rotulo", "id": "volta8b"},
+        {"acao": "voltar8b", "caiu": "sumiu", "_encenacao": "o jogador só descobre quando volta"},
+        {"acao": "plano8b", "plano": "sentado", "seg": 2.8, "rubrica": "*Sentado na beirada, sozinho, olhando a mão esfolada.*"},
+        {"acao": "falaDe8b", "linha": "sozinho"},
+        {"acao": "amizade8b", "delta": -1},
+        {"acao": "ir8b", "para": "fim8b"},
+
+        {"acao": "rotulo", "id": "tempo"},
+        {"fala": "frentista", "texto": "AJUDA {pron}, PORRA!", "efeito": "grito", "para": false},
+        {"acao": "plano8b", "plano": "solta", "seg": 2.6, "rubrica": "*A mão solta. O amigo cai e o frentista foge.*"},
+        {"acao": "rotulo", "id": "sumiu"},
+        {"acao": "plano8b", "plano": "marcas", "seg": 3.4, "rubrica": "*Na beirada, só a marca dos dedos na poeira.*"},
+        {"acao": "falaCade8b"},
+        {"acao": "esperar", "seg": 2.0, "rubrica": "*Ninguém responde.*"},
+        {"acao": "morreu8b", "seg": 4.0},
+
+        {"acao": "rotulo", "id": "fim8b"},
+        {"acao": "seguir8b"}
+      ]
+    }
+  }
+}

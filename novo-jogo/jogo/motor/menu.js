@@ -298,8 +298,8 @@ function paginaDificuldade() {
   paginaInicio('pgDificuldade');
 }
 // jogando a historia, "Pular cena" segue pra proxima; no fim volta pro menu
-const ORDEM_HISTORIA = ['elevador', 'rua', 'apartamento3', 'corredor4', 'apartamento5', 'apartamento6', 'carro7', 'carro8', 'sitio6'];
-const PARTE_DA_HISTORIA = { escada6: 'apartamento6', garagem6: 'apartamento6', avenida7: 'carro7', posto8: 'carro8', foto8: 'carro8', fotoTurma8: 'carro8', fotoChao8: 'carro8' };   // pedaco de cena -> a cena dele
+const ORDEM_HISTORIA = ['elevador', 'rua', 'apartamento3', 'corredor4', 'apartamento5', 'apartamento6', 'carro7', 'carro8', 'telhado8b', 'sitio6'];
+const PARTE_DA_HISTORIA = { escada6: 'apartamento6', garagem6: 'apartamento6', avenida7: 'carro7', posto8: 'carro8', foto8: 'carro8', fotoTurma8: 'carro8', fotoChao8: 'telhado8b' };   // pedaco de cena -> a cena dele
 let naHistoria = false;
 function pularCena() {
   const i = ORDEM_HISTORIA.indexOf(PARTE_DA_HISTORIA[cena.id] || cena.id);
@@ -308,7 +308,7 @@ function pularCena() {
   if (i >= 0 && i + 1 < ORDEM_HISTORIA.length) comecarCena(ORDEM_HISTORIA[i + 1]); else abrirInicio();
 }
 function comecarHistoria(d) {
-  sairMissao(); naHistoria = true; mudarDificuldade(d); fecharInicio();
+  sairMissao(); naHistoria = true; historia.mortos.length = 0; historia.quem = 'lm'; mudarDificuldade(d); fecharInicio();
   if (cena.ativa) sairDaCena(false);
   comecarCena(CENA_INICIO);
 }

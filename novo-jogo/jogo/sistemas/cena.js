@@ -42,6 +42,7 @@ function comecarCena(id, continuar) {
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
   const atores = {};
   for (const k in def.atores || {}) atores[k] = novoAtor(k, def.atores[k]);
+  if (def.mortosSomem) for (const k of historia.mortos) if (atores[k]) atores[k].oculto = true;
   const portaIni = def.portaInicial !== undefined ? def.portaInicial : 0;
   // portas: "principal" (a do elevador ou do apartamento) e outras com nome (ex.: rua), 1 fechada, 0 aberta
   const portas = { principal: { v: portaIni, alvo: portaIni, vel: 1 } };
@@ -91,6 +92,7 @@ function proximoPasso() {
   cena.i++; cena.tPasso = 0; cena.esperando = null;
   const p = passos[cena.i];
   if (!p) { mostrarFim(''); return; }
+  if (p.se_vivo && historia.mortos.indexOf(p.se_vivo) >= 0) { proximoPasso(); return; }   // quem morreu nao fala, e ninguem responde a ele
   if (p.fala) { abrirFalaCena(p); return; }
   // passo de acao: fecha a caixa se estava aberta
   fecharCaixaCena();

@@ -1099,6 +1099,7 @@ function desenharCena() {
   else if (c === 'carro7') desenharCarro7();   // sistemas/cena7.js
   else if (c === 'avenida7') desenharAvenida7();
   else if (c === 'posto8') desenharPosto8();
+  else if (c === 'telhado8b') desenharTelhado8b();   // sistemas/cena8b.js
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)

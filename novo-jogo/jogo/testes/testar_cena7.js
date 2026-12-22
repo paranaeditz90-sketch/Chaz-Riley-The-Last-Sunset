@@ -58,6 +58,7 @@ setTimeout(()=>{
     if(t&&(t==='Procurar'||t==='Encher galão'&&alvo===cfg.caminhao||t==='Empurrar'&&op.reage||/^Ir/.test(t)&&G.entregues>=op.quer)) J.fazerAcaoCena();
     dir=Math.abs(alvo-lm.x)<8?0:Math.sign(alvo-lm.x);
    }
+   if(c.id==='telhado8b'){ const T=c.c8b||{}; if(T.relogio&&T.relogio.t>0.6) J.decidir8b('puxar'); const q=T.jog; if(q&&joga){ dir=1; if([330,480,620,880].some(o=>o-q.x>8&&o-q.x<28)) J.fazerAcaoCena(); } }
    E.dirT=dir>0; E.esqT=dir<0;
    if(k%60===0){ J.desenhar(); for(const x of J.montarEstado().eventos){ const n=x.tipo; if(n) (R.ev[n]=R.ev[n]||new Set()).add(x.t); } }
    J.atualizar(dt);
@@ -68,9 +69,9 @@ setTimeout(()=>{
  const FIM={guardar:'foto8',mostrar:'fotoTurma8',jogar:'fotoChao8'};
  const casos=[{nome:'sirene ligada, guardar',foto:0,marca:'guardar',desliga:false,reage:true,quer:2,leva:1},{nome:'sirene desligada, mostrar',foto:1,marca:'mostrar',desliga:true,reage:true,quer:5,leva:3},{nome:'sem reagir, jogar fora',foto:2,marca:'jogar',desliga:false,reage:false,quer:3,leva:2}];
  const rs=casos.map(o=>{ const R=jogar(o);
-  const vai=['carro7','avenida7','carro8','posto8','foto8'].concat(o.marca==='guardar'?[]:[FIM[o.marca]],['sitio6']);
+  const vai=['carro7','avenida7','carro8','posto8','foto8'].concat(o.marca==='mostrar'?['fotoTurma8']:[],['telhado8b'],o.marca==='jogar'?['fotoChao8']:[],['sitio6']);
   ok(JSON.stringify(R.cenas)===JSON.stringify(vai)&&R.fim,o.nome+': vai ate o sitio ('+R.cenas.join(' > ')+')');
-  ok(R.h.foto===o.marca&&R.h.galoes===R.noCarro-2&&R.noCarro>=o.quer,o.nome+': historia guarda a foto e a sobra ('+R.h.foto+', '+R.h.galoes+')');
+  ok(R.h.foto===o.marca&&R.h.galoes===Math.max(0,R.noCarro-3)&&R.noCarro>=o.quer,o.nome+': historia guarda a foto e a sobra ('+R.h.foto+', '+R.h.galoes+')');
   ok(R.falas.filter(t=>t==='Ele tá preso no cinto, mano.').length===1,o.nome+': a conversa do motorista acontece uma vez so');
   return R; });
  ok(rs[0].falas.includes('Não tem pano.')&&!rs[0].falas.includes('Guarda isso.')&&rs[1].falas.includes('Guarda isso.')&&!rs[2].falas.includes('Guarda isso.'),'cada escolha tem a sua fala');
