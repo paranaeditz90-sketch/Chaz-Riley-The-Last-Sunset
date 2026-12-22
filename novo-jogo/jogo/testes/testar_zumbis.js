@@ -45,7 +45,7 @@ setTimeout(()=>{
  const c=P[0];
  const por=(e,col)=>{e.x=col*16+8-e.w/2; e.y=16*16-e.h; e.vx=e.vy=0; e.noChao=false;};
  const novo=(col,olha,id)=>{const z=J.novoZumbi({id:id||'t',col,chao:16,cabeca:0,olha,area:[col-3,col+3]}); z.bracos.frente=z.bracos.tras=3; J.zumbis.push(z); return z;};
- const limpar=()=>{J.zumbis.length=0; delete J.saude[c.id]; J.dor.pausa=0; solt(); por(c,50); c.olha=1; step(5);};
+ const limpar=()=>{P.forEach(q=>{q.ajudaEm=1e9;});   /* sem amigo socorrendo: aqui se testa o Chaz sozinho */ J.zumbis.length=0; delete J.saude[c.id]; J.dor.pausa=0; solt(); por(c,50); c.olha=1; step(5);};
  limpar();
  // ---- ve e persegue ----
  let z=novo(54,-1); step(70); ok(z.estado==='perseguindo' && z.vx<0,'zumbi ve o Chaz na frente e vai atras');
@@ -197,6 +197,13 @@ setTimeout(()=>{
   if(i%120===0){ const e=est(); mortes+=e.eventos.filter(x=>x.tipo==='morreu').length; J.desenhar(); }
  }
  ok(!ruim,'90 s aleatorio com zumbis sem NaN '+(ruim||''));
+ // ---- o amigo socorre ----
+ { J.ligarZumbis(true); limpar(); for(let k=0;k<3 && J.atual!==0;k++) J.trocar(); const r=P[1]; delete J.saude.rilley; delete J.saude.frankie; por(r,55); r.ajudaEm=0; P[2].ajudaEm=1e9; step(5);
+   const za=novo(52,-1,'a'), zb=novo(48,1,'b'); za.x=c.x+22; zb.x=c.x-22; step(10);
+   const rx=r.x; let ajudou=false; J.DADOS; for(let k=0;k<120*4 && !ajudou;k++){ step(1); ajudou=r.ajudando>0; }
+   ok(ajudou && Math.abs(r.x-rx)>8,'Rilley corre e tira um zumbi de cima do Chaz');
+   step(120*6); ok(J.saude.chaz && !J.saude.chaz.agarrado && J.saude.chaz.morto<=0,'com a ajuda o Chaz escapa de dois');
+   ok(r.ajudaEm>0 && r.ajudaEm<1e8,'e Rilley so ajuda de tempos em tempos'); }
  console.log('   aleatorio: corpos no chao '+J.corpos.length+', gotas '+J.gotas.length+', zumbis em pe '+J.zumbis.length);
  console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exitCode=errs.length?1:0;
 },50);

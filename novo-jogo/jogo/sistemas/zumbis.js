@@ -256,6 +256,34 @@ function morderAgarrado(e, z, naoMata, porque) {
     soltarAgarrao(e, true);
   }
 }
+// um amigo perto vem ajudar: corre ate o zumbi (de preferencia o das costas) e empurra pra longe. E so isso que se
+// faz no agarrao (pedido do LM): cada amigo so ajuda de tempos em tempos, e ninguem levanta quem ja caiu.
+const AJUDA = { reage: 0.6, alcance: 150, vel: 105, toca: 20, desiste: 3, descanso: 25 };
+function podeAjudar(f) {
+  const s = saude[f.id];
+  return f !== pers[atual] && !f.virou && !f.pego && !f.semAr && !f.curando && f.noChao && !presoPorZumbi(f) && (!s || s.vida > 35);
+}
+function passoAjuda(e, g, dt) {
+  if (g.devorando) return;
+  let a = g.ajuda;
+  if (!a) {
+    if (g.t < AJUDA.reage) return;
+    const f = pers.find(p => p !== e && podeAjudar(p) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < AJUDA.alcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
+    if (!f) return;
+    a = g.ajuda = { quem: f, t: 0 }; f.ajudaEm = tempo + AJUDA.descanso;
+    som('esforco_' + ((DADOS.personagens.vozDor || {})[f.id] || 'cachorro'), { quem: f.id });
+  }
+  const f = a.quem, z = g.zumbis.find(q => q.porTras) || g.zumbis[g.zumbis.length - 1];
+  a.t += dt;
+  if (a.t > AJUDA.desiste || !podeAjudar(f)) { g.ajuda = null; f.vx = 0; return; }
+  const dx = centro(z) - centro(f);
+  f.olha = Math.sign(dx) || f.olha;
+  if (Math.abs(dx) > (f.w + z.w) / 2 + AJUDA.toca) { f.vx = f.olha * AJUDA.vel; return; }
+  const lado = Math.sign(centro(z) - centro(e)) || f.olha;
+  f.vx = 0; f.ajudando = tempo + 0.45; g.ajuda = null;
+  z.estado = 'atordoado'; z.atordoado = ZB.atordoaEmpurrao; z.vx = lado * AG.empurraLonge; z.tGolpe = ZB.esperaGolpe; z.porTras = false; z.bote = 0; z.morde = 0;
+  som('empurrao'); evento('amigo_ajudou', { quem: f.id, salvou: e.id }); dorGolpe(lado, false, 0.3);
+}
 function passoAgarrao(dt) {
   for (const e of pers) {
     const s = saude[e.id]; if (!s) continue;
@@ -266,6 +294,7 @@ function passoAgarrao(dt) {
     if (!g.zumbis.length) { soltarAgarrao(e, false); continue; }
     g.zumbis[0].porTras = false;   // quem era o primeiro morreu: o proximo vira o da frente
     g.t += dt; e.vx = 0;
+    passoAjuda(e, g, dt);
     if (g.devorando) {   // no chao com os zumbis em cima: nao tem como sair
       const d = g.devorando; d.t += dt; g.empurrando = false;
       while (d.mordidas < AG.mordidasNoChao.length && d.t >= AG.mordidasNoChao[d.mordidas] && s.morto <= 0) {
@@ -610,6 +639,7 @@ function desenharMaosZumbis(cx, cy) {
 // Quem nao tem folha de pegar (LM por enquanto) fica no parado, so com o cabo de guerra.
 function poseAgarrao(e) {
   const s = saude[e.id], d = DEF_PERS[e.id];
+  if (d && d.pegar && e.ajudando > tempo) return [d.pegar, 4, 1, 'pegar'];   // empurrando o zumbi de cima do amigo
   if (!s || s.morto > 0 || !d) return null;
   if (!d.pegar) return null;
   if (s.agarrado) return [d.pegar, s.agarrado.empurrando ? 4 : 3, 1, 'pegar'];

@@ -32,7 +32,7 @@ setTimeout(()=>{
  const c=P[0], M=J.mochila;
  const por=(e,col)=>{e.x=col*16+8-e.w/2; e.y=16*16-e.h; e.vx=e.vy=0; e.noChao=false; e.yTopo=undefined; e.acao=null;};
  const novo=(col,olha,tipo)=>{const z=J.novoZumbi({id:'t',col,chao:16,cabeca:0,olha,area:[col-3,col+3],tipo:tipo||'normal'}); z.bracos.frente=z.bracos.tras=3; J.zumbis.push(z); return z;};
- const limpar=()=>{solt(); J.zumbis.length=0; J.chumbos.length=0; J.perigos.pocas.length=0; for(const p of P){delete J.saude[p.id]; p.folego=100; p.semAr=false; p.curando=null; p.aviso=null; p.acao=null; p.pego=null; p.emocao='neutro';}
+ const limpar=()=>{solt(); J.zumbis.length=0; J.chumbos.length=0; J.perigos.pocas.length=0; for(const p of P){delete J.saude[p.id]; p.ajudaEm=1e9; p.folego=100; p.semAr=false; p.curando=null; p.aviso=null; p.acao=null; p.pego=null; p.emocao='neutro';}
    J.dor.pausa=0; J.arma.mira=0; por(c,50); c.olha=1; M.itens.curativo=2; M.itens.alcool=1; while(J.atual!==0) J.trocar(); seg(0.2); };
  const chance0=INF.chance.medio; INF.chance.medio=0;   // sorteio desligado: cada teste liga quando precisa
  const vida=()=>J.saude.chaz.vida, feridas=()=>J.saude.chaz.feridas;
