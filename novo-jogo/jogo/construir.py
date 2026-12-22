@@ -31,7 +31,8 @@ ARQUIVOS = [
     'motor/tela.js',
     'motor/controles.js',
     'motor/interface.js',   # cartao do personagem, atalhos, menu, mochila aberta e o corpo
-    'motor/menu.js',          # menu inicial: os quatro na fogueira olhando as estrelas
+    'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
+    'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
     'sistemas/luz.js',
@@ -219,6 +220,8 @@ def main():
     pagina = pagina.split('\n', 1)[1]   # tira o comentario da primeira linha
     estilo = ler('pagina', 'estilo.css').split('\n', 1)[1].rstrip('\n')
     assert pagina.count('/*ESTILO*/') == 1 and pagina.count('/*CODIGO*/') == 1
+    fonte = base64.b64encode(open(caminho('assets', 'fonte', 'jersey10.woff'), 'rb').read()).decode()   # letra do menu
+    estilo = estilo.replace('/*FONTE_MENU*/', 'data:font/woff;base64,' + fonte)
     pagina = pagina.replace('/*ESTILO*/', estilo).replace('/*CODIGO*/', codigo)
 
     os.makedirs(caminho('saida'), exist_ok=True)

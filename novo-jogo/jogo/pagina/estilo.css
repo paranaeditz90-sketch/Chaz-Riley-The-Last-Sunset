@@ -180,31 +180,43 @@ body.emCena #relacao{display:flex}
 @media (max-height:500px), (orientation:portrait) and (max-width:500px){#alertaCel{padding-top:48px;padding-bottom:128px}#alertaCel .cel{width:min(560px,100%);padding:3px 9px 7px;border-radius:20px;border-width:4px}.cel-barra{padding:0 8px 3px;font-size:11px}.cel-caixa{padding:8px 13px 2px;border-radius:14px}.cel-caixa b{font-size:15px}.cel-caixa p{font-size:12.5px;line-height:1.3;margin:4px 0 3px}#btAlertaOk{padding:5px 0 4px;min-height:34px;font-size:15px}}
 #dicaLuta{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:3;display:none;pointer-events:none;color:#f3ead8;background:rgba(20,8,8,.72);border:1px solid rgba(255,120,110,.5);font:700 14px system-ui,sans-serif;padding:7px 14px;border-radius:9px;white-space:nowrap}
 #dicaLuta.on{display:block}
-/* ---------- menu inicial: o PC na mesa (os botoes ficam dentro da tela dele) ---------- */
-#inicio{position:fixed;inset:0;z-index:10;display:none;background:#171026;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;color:#f3e6c8}
+/* ---------- menu inicial: PC na mesa. As teclas do teclado dele sao os botoes. As medidas (--p = 1 pixel de arte, tela, teclado) vem do motor/menu.js ---------- */
+/* letra: Jersey 10 (Soft Type Project), licenca SIL OFL 1.1, em assets/fonte/ */
+@font-face{font-family:Jersey10;src:url(/*FONTE_MENU*/) format("woff")}
+#inicio{--p:2px;position:fixed;inset:0;z-index:10;display:none;background:#17132f;overflow:hidden;font-family:Jersey10,ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:none;color:#fff0d8}
 #inicio.aberto{display:block}
 #inicioTela{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
-#inicioCaixa{position:absolute;overflow:hidden;--u:3px}
-#inicioTitulo{position:absolute;left:0;right:0;top:calc(var(--u)*3.5);text-align:center;pointer-events:none;text-shadow:0 3px 0 #1b120d,0 0 22px rgba(255,150,60,.45)}
-#inicioTitulo small{display:block;font-size:calc(var(--u)*3.8);letter-spacing:5px;text-transform:uppercase;opacity:.85}
-#inicioTitulo b{display:block;font-size:calc(var(--u)*10.5);letter-spacing:1px;line-height:1.15;color:#ffd9a0;white-space:nowrap}
-#inicioSom{position:absolute;left:10px;bottom:2px;font-size:10px;opacity:.75;pointer-events:none}
-.inicioPagina{display:none;position:absolute;left:0;right:0}
-#pgMenu.ativa{display:grid;top:calc(var(--u)*25);grid-template-columns:repeat(2,calc(var(--u)*56));justify-content:center;gap:calc(var(--u)*3.4) calc(var(--u)*4)}
-#pgMenu .bt{height:max(48px,calc(var(--u)*15.5));font-size:max(13px,calc(var(--u)*5.2));padding:0 4px}
-.bt.grande{background:#8a3324}
-.inicioPagina.caixa.ativa{display:flex}
-.inicioPagina.caixa{top:0;bottom:0;flex-direction:column;align-items:center;justify-content:safe center;gap:calc(var(--u)*3);padding:8px;overflow:auto;touch-action:pan-y;background:rgba(14,10,30,.93)}
-.inicioPagina.caixa>b{font-size:max(13px,calc(var(--u)*5));text-transform:uppercase;letter-spacing:2px}
-.inicioPagina.caixa>.bt{flex:none;min-width:calc(var(--u)*50);min-height:44px;font-size:max(13px,calc(var(--u)*4.6))}
-.inicioPagina p{margin:0;font-size:max(11px,calc(var(--u)*3.8));line-height:1.75;text-align:center}
-#cartas{display:flex;justify-content:center;gap:calc(var(--u)*3)}
-.carta{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc(var(--u)*30);padding:4px 2px;font-size:max(12px,calc(var(--u)*4))}
-.carta canvas{width:calc(var(--u)*22);height:calc(var(--u)*27);image-rendering:pixelated}
-.carta small,.dif small{display:block;font-size:max(9px,calc(var(--u)*3));font-weight:600;opacity:.75;text-transform:none}
-.carta:disabled canvas{filter:grayscale(1) brightness(.6)}
-.dupla{display:grid;grid-template-columns:repeat(2,calc(var(--u)*58));gap:calc(var(--u)*3.4)}
-.dif{min-height:max(48px,calc(var(--u)*15));font-size:max(13px,calc(var(--u)*5))}
+.soLeitor{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#inicioSom{position:absolute;left:calc(var(--sx) + var(--p)*6);top:calc(var(--sy) + var(--sh) - var(--f2)*1.02);font-style:normal;font-size:var(--f2);line-height:1;color:#ffe2a0;text-shadow:0 calc(var(--p)*.5) 0 #140f28,0 0 calc(var(--p)*2) #140f28;pointer-events:none;width:calc(var(--sw) - var(--p)*12);text-align:center;animation:piscaSom 2.4s steps(1) infinite}
+@keyframes piscaSom{0%,70%{opacity:1}71%,100%{opacity:.35}}
+.inicioPagina{display:none}
+.inicioPagina.ativa{display:block}
+.visor{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto 1fr;justify-items:center;animation:ligaVisor .2s steps(1)}
+@keyframes ligaVisor{0%{opacity:0}100%{opacity:1}}
+.visor>b,.visor>span,.visor>p{grid-column:1/-1;z-index:1;pointer-events:none;text-shadow:0 var(--p) 0 #140f28,0 0 calc(var(--p)*3) #140f28}
+.visor>b{grid-row:1;margin-top:calc(var(--p)*6);font-weight:400;font-size:var(--f1);line-height:1;text-transform:uppercase;letter-spacing:var(--p);color:#ffe2a0}
+.visor>span{grid-row:2;font-size:var(--f2);line-height:1;color:#ecd5dc}
+.visor>p{grid-row:3;align-self:center;margin:0;padding-bottom:calc(var(--p)*4);font-size:var(--f2);line-height:calc(var(--p)*11.5);text-align:center;white-space:nowrap}
+.coluna{grid-row:1/-1;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#colLm{grid-column:1}#col_facil{grid-column:1}#col_medio{grid-column:2}#col_dificil{grid-column:3}#col_hardcore{grid-column:4}
+.coluna:active{background:rgba(255,226,160,.12)}
+.teclas{position:absolute;left:var(--kx);top:var(--ky);width:var(--kw);height:var(--kh);display:grid;gap:calc(var(--p)*2);grid-template-rows:100%;grid-template-columns:1.4fr 1.4fr 1fr 1.05fr}
+.teclas.quatro{grid-template-columns:var(--volta) repeat(4,calc((var(--sw) - var(--p)*6)/4)) 1fr}
+.teclas.duas{grid-template-columns:var(--volta) 1fr 1fr}
+.teclas.uma{grid-template-columns:var(--volta) 1fr 5fr 1fr}
+.tecla{--c:#e6d9d6;--b:#fff8ee;--s:#a693ac;--e:#75648a;--t:#33244e;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;margin:0;padding:0 0 calc(var(--p)*5);border:0;border-radius:0;font:400 var(--f1)/.8 Jersey10,ui-monospace,Menlo,Consolas,monospace;color:var(--t);white-space:nowrap;cursor:pointer;touch-action:manipulation;
+background:linear-gradient(var(--b),var(--b)) calc(var(--p)*2) 0/calc(100% - var(--p)*4) var(--p) no-repeat,linear-gradient(var(--e),var(--e)) 0 100%/100% var(--p) no-repeat,linear-gradient(var(--s),var(--s)) 0 100%/100% calc(var(--p)*5) no-repeat,linear-gradient(var(--b),var(--b)) 0 0/var(--p) 100% no-repeat,linear-gradient(var(--s),var(--s)) 100% 0/var(--p) 100% no-repeat,var(--c);
+clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p),calc(var(--p)*2) var(--p),calc(var(--p)*2) 0,calc(100% - var(--p)*2) 0,calc(100% - var(--p)*2) var(--p),calc(100% - var(--p)) var(--p),calc(100% - var(--p)) calc(var(--p)*2),100% calc(var(--p)*2),100% calc(100% - var(--p)),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)) 100%,var(--p) 100%,var(--p) calc(100% - var(--p)),0 calc(100% - var(--p)))}
+.tecla small{font-size:var(--f2);line-height:.85;margin-top:var(--p)}
+.tecla:active{padding-bottom:calc(var(--p)*2);top:calc(var(--p)*3);height:calc(100% - var(--p)*3);background-size:calc(100% - var(--p)*4) var(--p),100% var(--p),100% calc(var(--p)*2),var(--p) 100%,var(--p) 100%,auto}
+.tecla:focus-visible{--b:#ffd98a;outline:0;text-decoration:underline}
+.tecla.sol{--c:#f79a62;--b:#ffd9a0;--s:#b8524c;--e:#7a2f48;--t:#3c1430}
+.tecla.volta{--c:#9484b0;--b:#bcaed0;--s:#5b4c7c;--e:#3c3058;--t:#1f1538}
+.tecla.d1{--c:#a9cfa0;--b:#dcf2c4;--s:#5f8a78;--e:#3a5a5a}
+.tecla.d2{--c:#f3cf85;--b:#fff0c0;--s:#b88452;--e:#7a5040}
+.tecla.d3{--c:#f0935f;--b:#ffc99a;--s:#ad4f48;--e:#702f44}
+.tecla.d4{--c:#c24a58;--b:#ee8a80;--s:#762a4a;--e:#481a38;--t:#ffeadb}
+.tecla:disabled,.tecla.lisa{--c:#5a4c78;--b:#6d5e8c;--s:#40345c;--e:#2f2548;--t:#c3b2d0;cursor:default;pointer-events:none}
 body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,body.noMenu #avisoSom,body.noMenu #fala,body.noMenu #fimCena{display:none!important}
 /* tela baixa (deitado, ou em pe com o jogo girado): os paineis sobem pra caber */
 @media (max-height:500px), (orientation:portrait) and (max-width:500px){.painel{top:8px;max-height:calc(100% - 16px);gap:8px;z-index:6}}
@@ -220,3 +232,5 @@ body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,
 #mochilaGrade{grid-template-columns:repeat(5,44px);gap:8px}
 #mochilaGrade .espaco{width:44px;height:44px}
 .espaco.sel:not(.namao){box-shadow:0 0 0 2px #7ad0ff,0 4px 0 2px rgba(0,0,0,.45)}
+/* teclas so de enfeite confundiam com botao desligado */
+.tecla.lisa{visibility:hidden}

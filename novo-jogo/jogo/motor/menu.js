@@ -1,283 +1,217 @@
-/* ---------- menu inicial: o PC na mesa ----------
-   Dentro da tela do PC, os quatro em volta da fogueira olhando as estrelas. Do lado esquerdo, planta e cafe quente;
-   do direito, a janela com chuva no fim da tarde. Tudo desenhado em baixa resolucao e ampliado pelo CSS (pixel de
-   verdade e barato). Os botoes sao HTML por cima da tela do PC. O jogo fica parado enquanto o menu esta aberto. */
-const inicioEl = el('inicio'), inicioTela = el('inicioTela'), inicioCaixa = el('inicioCaixa');
-let noMenu = false, menuT = 0, cena_menu = null, medidaMenu = '', faiscas = [], loopsMenu = {};
+/* ---------- menu inicial ----------
+   Um PC de tubo na mesa, com a fogueira dos quatro na tela. O jogador mexe pelo TECLADO do PC: cada opcao e uma
+   tecla grande embaixo, onde o dedao ja esta, e a tela fica livre pra cena. Mudou a pagina, mudam as teclas; nas
+   paginas de personagem e dificuldade cada tecla fica embaixo da coluna dela na tela (e a coluna tambem aceita toque).
+   A arte esta em motor/menu_arte.js. O jogo fica parado enquanto o menu esta aberto (motor/laco.js olha noMenu). */
+const inicioEl = el('inicio'), inicioTela = el('inicioTela');
+let noMenu = false, menuT = 0, mm = null, medidaMenu = '', loopsMenu = {}, pagInicio = 'pgMenu', chiado = 0;
+let faiscas = [], vaporExtra = 0, relampago = 0, proxRelampago = 14, pulinho = {};
 const PAGINAS = ['pgMenu', 'pgPersonagem', 'pgDificuldade', 'pgCreditos', 'pgOpcoes'];
-const RODA = [   // quem, distancia do fogo, altura em relacao ao chao, virado pra esquerda, atraso do ciclo. Os de tras primeiro
-  ['rilley', -43, -11, false, 1.7], ['lm', 43, -11, true, 0.6], ['chaz', -87, 4, false, 0], ['frankie', 90, 4, true, 2.9]];
-const CICLO = [[0, 1.1], [1, 0.45], [2, 0.8], [3, 0.8], [4, 0.14], [3, 0.5], [5, 0.45]];   // quadros de *_estrelas: 4 e o piscar
-const sombraMenu = novoCanvas(80, 64), sm = sombraMenu.getContext('2d');
-const contornoMenu = novoCanvas(80, 64), cm = contornoMenu.getContext('2d');
-// a silhueta de um quadro numa cor so, pra fazer o filete de luz em volta
-function silhueta(img, q, cor) {
-  cm.globalCompositeOperation = 'source-over'; cm.clearRect(0, 0, 80, 64); cm.drawImage(img, q * 80, 0, 80, 64, 0, 0, 80, 64);
-  cm.globalCompositeOperation = 'source-in'; cm.fillStyle = cor; cm.fillRect(0, 0, 80, 64);
-  return contornoMenu;
-}
-
+const QUATRO = ['lm', 'chaz', 'rilley', 'frankie'], DIFICULDADES = ['facil', 'medio', 'dificil', 'hardcore'];
+// quem, distancia do fogo, altura em relacao ao chao, virado pra esquerda, atraso do ciclo. Os de tras primeiro
+const RODA = [['rilley', -39, -7, false, 1.7], ['lm', 39, -7, true, 0.6], ['chaz', -83, 1, false, 0], ['frankie', 84, 1, true, 2.9]];
+const CICLO = [[0, 1.3], [1, 0.45], [2, 0.9], [3, 0.8], [4, 0.14], [3, 0.6], [5, 0.45]];   // quadros de *_estrelas: 4 e o piscar
+const fogoGrande = novoFogo(23, 40), fogosDif = [[21, 38, 1.1], [17, 28, 1], [13, 18, 0.9], [9, 8, 0.8]].map(([l, a, f]) => Object.assign(novoFogo(l, a), { forca: f }));
 function quadroCiclo(t) {
   let x = t % CICLO.reduce((s, c) => s + c[1], 0);
   for (const [q, d] of CICLO) { if (x < d) return q; x -= d; }
   return 0;
 }
+
+// ---------- medidas: um pixel de arte = "esc" pixels do aparelho, sempre inteiro ----------
+let artePronta = null;   // o que nao depende do tamanho da tela
+function prepararArte() {
+  if (artePronta) return artePronta;
+  const luz = {}, de = {};
+  for (const [q, dx, , esq] of RODA) if (imgs[q + 'Estrelas']) luz[q] = iluminar((esq ? espelho : imgs)[q + 'Estrelas'], 80, 6, dx < 0 ? 1 : -1, 0, 0.75);
+  for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, q === 'lm' ? 0 : 0.3, q === 'lm' ? 0.55 : 0.1);
+  return artePronta = { luz, de, logo: pintarLogo(), fita: pintarFita() };
+}
 function medirMenu() {
   const dpr = window.devicePixelRatio || 1, cw = larguraCss(), ch = alturaCss();
-  const esc = Math.max(1, Math.floor(Math.min(cw * dpr / 470, ch * dpr / 235)));
-  const w = Math.ceil(cw * dpr / esc), h = Math.ceil(ch * dpr / esc), chave = w + 'x' + h + 'x' + esc;
+  const esc = Math.max(1, Math.floor(Math.min(cw * dpr / 318, ch * dpr / 186)));
+  const w = Math.ceil(cw * dpr / esc), h = Math.ceil(ch * dpr / esc), chave = w + 'x' + h + 'x' + esc + 'x' + dpr;
   if (chave === medidaMenu) return;
   medidaMenu = chave;
   inicioTela.width = w; inicioTela.height = h;
   inicioTela.style.width = (w * esc / dpr) + 'px'; inicioTela.style.height = (h * esc / dpr) + 'px';
-  // a tela do PC no meio; o que sobra dos lados e da planta, do cafe e da janela
-  const lado = Math.max(64, Math.round(w * 0.17));
-  let sw = w - 2 * lado - 16; const sh = Math.min(h - 50, Math.round(sw / 1.45)); sw = Math.min(sw, Math.round(sh * 1.75));
-  const x0 = Math.round((w - sw) / 2), y0 = Math.max(12, Math.round((h - sh - 40) / 2) + 8), mesa = y0 + sh + 20, gy = sh - 10;
-  const pisca = [];
-  for (let i = 0; i < Math.round(sw * gy / 900); i++)
-    pisca.push({ x: Math.floor(hash(i, 3, 11) * sw), y: Math.floor(hash(i, 5, 17) * (gy - 50)), v: 0.6 + hash(i, 7, 2) * 2.2, f: hash(i, 9, 4) * 6, grande: hash(i, 1, 8) > 0.86 });
-  const janela = { x: x0 + sw + 20, y: 14, w: w - (x0 + sw + 20) - 9, h: mesa - 36 };
-  cena_menu = { w, h, x0, y0, sw, sh, gy, mesa, janela, pisca, ceu: pintarFundoMenu(sw, sh, gy), sala: pintarSala(w, h, x0, y0, sw, sh, mesa, janela), vidro: pintarVidro(sw, sh),
-    xicara: { x: x0 - 32, y: mesa - 23 }, led: { x: x0 + sw - 8, y: y0 + sh + 5 } };
-  const px = v => (v * esc / dpr) + 'px';
-  Object.assign(inicioCaixa.style, { left: px(x0), top: px(y0), width: px(sw), height: px(sh) });
-  if (inicioCaixa.style.setProperty) inicioCaixa.style.setProperty('--u', (sh * esc / dpr / 100) + 'px');
-}
-// o que nao se mexe em volta da tela: parede, janela (o lado de fora), mesa, monitor, planta, teclado e a xicara
-function pintarSala(w, h, x0, y0, sw, sh, mesa, j) {
-  const c = novoCanvas(w, h), g = c.getContext('2d');
-  const R = (x, y, l, a, cor) => { g.fillStyle = cor; g.fillRect(x, y, l, a); };
-  R(0, 0, w, h, '#171026');
-  for (let x = 6; x < w; x += 34) R(x, 0, 1, mesa, '#1e1530');
-  R(0, mesa - 46, w, 1, '#241a38');
-  g.globalCompositeOperation = 'lighter';   // o brilho da tela na parede
-  const luz = g.createRadialGradient(x0 + sw / 2, y0 + sh / 2, sh * 0.35, x0 + sw / 2, y0 + sh / 2, sw * 0.8);
-  luz.addColorStop(0, 'rgba(96,86,190,.30)'); luz.addColorStop(1, 'rgba(96,86,190,0)');
-  R(0, 0, w, h, luz); g.globalCompositeOperation = 'source-over';
-  // janela: fim de tarde quase escuro, predios, persiana
-  if (j.w > 18) {
-    R(j.x - 5, j.y - 5, j.w + 10, j.h + 10, '#0e0a17'); R(j.x - 4, j.y - 4, j.w + 8, j.h + 8, '#5a4356');
-    const CEU = ['#141a3e', '#1d2250', '#2b2a5e', '#3f3168', '#5b3a6e', '#7e476e', '#a55a69', '#cc7862', '#e09a68'];
-    for (let i = 0; i < CEU.length; i++) { const a = Math.floor(j.h * 0.82 * i / CEU.length), b = Math.floor(j.h * 0.82 * (i + 1) / CEU.length); R(j.x, j.y + a, j.w, b - a, CEU[i]); }
-    R(j.x, j.y + Math.floor(j.h * 0.82), j.w, j.h - Math.floor(j.h * 0.82), '#2a1c36');
-    for (let x = j.x, i = 0; x < j.x + j.w; i++) {
-      const l = 9 + Math.floor(hash(i, 51, 1) * 9), alt = Math.round(j.h * (0.2 + hash(i, 53, 2) * 0.22)), larg = Math.min(l, j.x + j.w - x), topo = j.y + j.h - alt;
-      R(x, topo, larg, alt, i % 2 ? '#171229' : '#1f1833');
-      for (let yy = topo + 3; yy < j.y + j.h - 3; yy += 5) for (let xx = x + 2; xx < x + larg - 2; xx += 4) if (hash(xx, yy, 57) > 0.8) R(xx, yy, 2, 2, hash(xx, yy, 58) > 0.5 ? '#ffd98a' : '#e8a860');
-      x += l;
-    }
-  }
-  // mesa
-  R(0, mesa, w, 2, '#7a4f52'); R(0, mesa + 2, w, h - mesa - 2, '#402833'); for (let x = 0; x < w; x += 47) R(x, mesa + 6 + (x % 3) * 3, 26, 1, '#4f3440');
-  // monitor: corpo bege de PC antigo, pe e teclado
-  const mx = x0 - 8, my = y0 - 8, mw = sw + 16, mh = sh + 20;
-  R(mx + mw / 2 - 20, my + mh, 40, mesa - (my + mh) + 1, '#3a3346'); R(mx + mw / 2 - 42, mesa - 1, 84, 4, '#4a4258'); R(mx + mw / 2 - 42, mesa + 3, 84, 1, '#2a2434');
-  R(mx + 2, my - 1, mw - 4, mh + 2, '#0d0a14'); R(mx - 1, my + 2, mw + 2, mh - 4, '#0d0a14');
-  R(mx + 1, my + 1, mw - 2, mh - 2, '#6e6276'); R(mx + 1, my + 1, mw - 2, 2, '#9b8fa0'); R(mx + 1, my + mh - 4, mw - 2, 3, '#4d4358'); R(mx + mw - 4, my + 3, 3, mh - 7, '#554a60');
-  R(x0 - 2, y0 - 2, sw + 4, sh + 4, '#0b0812');
-  for (let i = 0; i < 4; i++) R(mx + 10 + i * 5, my + mh - 9, 3, 2, '#3c3348');   // saida de som
-  R(mx + mw / 2 - 16, my + mh - 10, 32, 5, '#4d4358'); for (let i = 0; i < 6; i++) R(mx + mw / 2 - 13 + i * 5, my + mh - 8, 3, 1, '#c9bfae');
-  for (const [dx, cor] of [[-13, '#e8c85a'], [3, '#e58aa0']]) { R(mx + mw + dx, my + mh - 15, 11, 11, cor); R(mx + mw + dx + 2, my + mh - 12, 7, 1, '#6a4a30'); R(mx + mw + dx + 2, my + mh - 9, 5, 1, '#6a4a30'); }
-  const tl = Math.min(170, sw - 60), tx = Math.round(x0 + sw / 2 - tl / 2), ty = mesa + 5;
-  R(tx - 2, ty - 1, tl + 4, 12, '#1a1422'); R(tx - 1, ty, tl + 2, 9, '#5c5268');
-  for (let y = 0; y < 3; y++) for (let x = tx + 2 + y * 2; x < tx + tl - 5; x += 7) R(x, ty + 1 + y * 3, 5, 2, '#b9adb8');
-  planta(g, Math.max(26, Math.round(x0 * 0.34)), mesa, Math.max(70, mesa - 14));
-  // xicara
-  const xx = x0 - 36, xy = mesa - 23;
-  R(xx - 5, mesa - 2, 36, 4, '#1a1018'); R(xx - 4, mesa - 1, 34, 2, '#d8ccc0');
-  R(xx + 23, xy + 4, 7, 3, '#b4473a'); R(xx + 28, xy + 5, 3, 9, '#b4473a'); R(xx + 23, xy + 12, 7, 3, '#b4473a');
-  R(xx, xy, 24, 22, '#1a1018'); R(xx + 1, xy + 1, 22, 20, '#c9533f'); R(xx + 1, xy + 1, 4, 20, '#e07a5e'); R(xx + 19, xy + 1, 4, 20, '#9c382c');
-  R(xx + 1, xy, 22, 4, '#f0e2d0'); R(xx + 4, xy + 1, 16, 3, '#4a2414'); R(xx + 8, xy + 1, 6, 1, '#8a5030'); R(xx + 8, xy + 10, 8, 6, '#f0e2d0'); R(xx + 10, xy + 12, 4, 2, '#c9533f');
-  return c;
-}
-// palmeira de vaso, folhas compridas caindo (como a da referencia)
-function planta(g, px, mesa, alto) {
-  const R = (x, y, l, a, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), l, a); };
-  const base = mesa - 21, topo = base - Math.round(alto * 0.36), folha = Math.min(1, alto / 190);
-  for (let y = topo; y < base; y++) { R(px - 2, y, 5, 1, (y % 6 < 2) ? '#4a3626' : '#6b5034'); R(px - 2, y, 1, 1, '#2e2118'); R(px + 2, y, 1, 1, '#2e2118'); }
-  for (const [dx, sobe, ponta, cor, clara] of [[-34, 0.34, -0.06, '#1c4a39', '#2c6a4e'], [36, 0.36, -0.1, '#1c4a39', '#2c6a4e'], [-42, 0.5, 0.2, '#256046', '#3d8a63'],
-      [46, 0.52, 0.22, '#256046', '#3d8a63'], [-26, 0.66, 0.46, '#2c6e4c', '#4ea674'], [30, 0.68, 0.44, '#2c6e4c', '#4ea674'], [-6, 0.74, 0.62, '#347c56', '#62bf87'], [12, 0.7, 0.54, '#347c56', '#62bf87']]) {
-    const tx = px + dx * folha, ty = topo - alto * ponta * 0.8, kx = px + dx * folha * 0.35, ky = topo - alto * sobe * 0.8;
-    for (let i = 0; i <= 38; i++) {
-      const u = i / 38, x = (1 - u) * (1 - u) * px + 2 * (1 - u) * u * kx + u * u * tx, y = (1 - u) * (1 - u) * topo + 2 * (1 - u) * u * ky + u * u * ty;
-      R(x, y, 2, 2, clara);
-      const tam = Math.round(Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.08)) * 10 * folha) + 1;
-      for (let k = 1; k <= tam && i % 2 === 0; k++) { R(x - k, y + k * 0.75, 1, 2, k < tam * 0.65 ? cor : clara); R(x + k, y + k * 0.75, 1, 2, k < tam * 0.5 ? cor : clara); }
-    }
-  }
-  R(px - 17, base - 2, 34, 7, '#1a1018'); R(px - 16, base - 1, 32, 5, '#d0734a');
-  R(px - 13, base + 5, 26, 17, '#1a1018'); R(px - 12, base + 5, 24, 16, '#a9543a'); R(px - 12, base + 5, 5, 16, '#c56a46'); R(px + 7, base + 5, 5, 16, '#85392c');
-}
-// vidro do monitor: linhas, sombra nos cantos, um reflexo e os cantos arredondados
-function pintarVidro(sw, sh) {
-  const c = novoCanvas(sw, sh), g = c.getContext('2d');
-  g.fillStyle = 'rgba(0,0,0,.11)'; for (let y = 0; y < sh; y += 2) g.fillRect(0, y, sw, 1);
-  for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(0,0,0,' + (0.2 * (1 - i / 10)).toFixed(3) + ')'; g.fillRect(i, i, sw - 2 * i, 1); g.fillRect(i, sh - 1 - i, sw - 2 * i, 1); g.fillRect(i, i + 1, 1, sh - 2 * i - 2); g.fillRect(sw - 1 - i, i + 1, 1, sh - 2 * i - 2); }
-  g.fillStyle = 'rgba(255,255,255,.045)'; for (let y = 0; y < sh * 0.5; y++) g.fillRect(Math.round(sw * 0.62 - y * 0.5), y, 26, 1);
-  g.fillStyle = '#0b0812';
-  for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) if ((5.5 - x) * (5.5 - x) + (5.5 - y) * (5.5 - y) > 34) { g.fillRect(x, y, 1, 1); g.fillRect(sw - 1 - x, y, 1, 1); g.fillRect(x, sh - 1 - y, 1, 1); g.fillRect(sw - 1 - x, sh - 1 - y, 1, 1); }
-  return c;
-}
-function chuvaNaJanela(g, t) {
-  const j = cena_menu.janela; if (j.w <= 18) return;
-  g.fillStyle = 'rgba(178,196,255,.42)';
-  for (let i = 0; i < Math.round(j.w * j.h / 330); i++) {
-    const alto = 3 + (i % 3), y = (hash(i, 61, 1) * j.h + t * (130 + hash(i, 63, 2) * 90)) % (j.h - alto - 1), x = (hash(i, 67, 3) * j.w - y * 0.14 + j.w * 4) % j.w;
-    g.fillRect(Math.floor(j.x + x), Math.floor(j.y + y), 1, alto);
-  }
-  for (let i = 0; i < 16; i++) {   // gotas no vidro: ficam paradas e de repente escorrem
-    const ciclo = 5 + hash(i, 71, 1) * 7, u = (t + hash(i, 73, 2) * ciclo) % ciclo, desce = u > ciclo - 1.4 ? (u - (ciclo - 1.4)) / 1.4 : 0;
-    const x = j.x + 2 + Math.floor(hash(i, 79, 3) * (j.w - 4)), y0 = j.y + 3 + Math.floor(hash(i, 83, 4) * j.h * 0.7), y = Math.min(j.y + j.h - 4, y0 + Math.round(desce * desce * 46));
-    if (desce) { g.fillStyle = 'rgba(200,215,255,.25)'; g.fillRect(x, y0, 1, y - y0); }
-    g.fillStyle = 'rgba(225,235,255,.85)'; g.fillRect(x, y, 1, 2);
-  }
-  g.fillStyle = '#5a4356'; g.fillRect(j.x + Math.floor(j.w / 2) - 1, j.y, 2, j.h); g.fillRect(j.x, j.y + Math.floor(j.h * 0.48), j.w, 2);
-  for (let y = j.y; y < j.y + 30; y += 6) { g.fillStyle = '#8a6a72'; g.fillRect(j.x, y, j.w, 3); g.fillStyle = '#4a3442'; g.fillRect(j.x, y + 3, j.w, 1); }
-  g.fillStyle = '#7a5c6a'; g.fillRect(j.x - 7, j.y + j.h + 4, j.w + 14, 4);
-}
-function vaporDoCafe(g, t) {
-  const { x, y } = cena_menu.xicara;
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 16; i++) {
-    const u = (i / 16 + t * 0.22 + k * 0.33) % 1;
-    g.fillStyle = 'rgba(235,228,245,' + (0.5 * Math.sin(Math.PI * u)).toFixed(3) + ')';
-    g.fillRect(Math.round(x + 5 + k * 4 + Math.sin(u * 7 + t * 1.6 + k * 2) * (1 + u * 3)), Math.round(y - 2 - u * 26), 1, 2);
+  const baixo = h < 200, alturaTecla = Math.min(Math.round(h * 0.2), Math.max(baixo ? 28 : 31, Math.round((baixo ? 54 : 58) * dpr / esc)));   // uns 58 px de dedo; tela bem baixa aperta um pouco
+  const ty = h - alturaTecla - 14, mesa = ty - 4, y0 = baixo ? 10 : 13;
+  const lado = Math.max(50, Math.min(92, Math.round(w * 0.19)));
+  const sh = Math.min(mesa - 17 - y0, Math.round((w - 2 * lado) / 1.2)), sw = Math.min(w - 2 * lado - 20, Math.round(sh * 1.95)) & ~3;
+  const x0 = (w - sw) >> 1, dir = x0 + sw + 10, sobra = w - dir;
+  const topoY = Math.max(y0, mesa - 17 - sh);   // tela alta: o monitor desce ate a mesa
+  const tx = Math.max(5, x0 - 56), tl = w - 2 * tx;
+  const jan = { x: dir - 12, y: 12, l: w - dir + 12 - 8, a: mesa - 12 - 18 - 12, meio: dir + Math.round((sobra - 22) * 0.5) };
+  mm = { w, h, x0, y0: topoY, sw, sh, mesa, jan, tec: { x: tx, y: ty, l: tl, a: alturaTecla }, chao: sh - (baixo ? 17 : 21),
+    cafe: { x: Math.max(28, Math.round((x0 - 10) * 0.66)), y: mesa + 1 }, livros: { x: Math.round((x0 - 10) * 0.66) - 66, y: mesa - 5 },
+    fita: sobra > 66 ? { x: dir + 5, y: mesa - 29 } : null };
+  const A = prepararArte();
+  Object.assign(mm, { A, fundo: pintarFundo(mm), frente: pintarFrente(mm), campo: pintarCampo(sw, sh, mm.chao), nuvens: pintarNuvens(sw), vidro: pintarVidroPc(sw, sh),
+    galhos: pintarGalhos(x0 - 10, mesa - 52),
+    luzFogo: [1, 0.9, 0.8].map(k => luzPx(sw, sh, sw / 2, mm.chao, 118 * k, 62 * k, '#ff7a3a', 0.36, 6)), luzChao: luzPx(sw, sh, sw / 2, mm.chao + 10, 112, 13, '#ff8a40', 0.42, 5) });
+  mm.estrelas = [];
+  for (let i = 0; i < sw * sh / 620; i++) mm.estrelas.push({ x: Math.floor(hash(i, 3, 11) * sw), y: Math.floor(hash(i, 5, 17) * mm.chao * 0.62), v: 0.5 + hash(i, 7, 2) * 1.8, f: hash(i, 9, 4) * 6, g: hash(i, 1, 8) > 0.8 });
+  if (inicioEl.style.setProperty) {
+    const px = v => (v * esc / dpr) + 'px', P = (n, v) => inicioEl.style.setProperty(n, v), meia = Math.max(1, Math.round(esc / 2)) / dpr;
+    P('--p', px(1)); P('--sx', px(x0)); P('--sy', px(topoY)); P('--sw', px(sw)); P('--sh', px(sh)); P('--kx', px(tx + 6)); P('--ky', px(ty + 11)); P('--kw', px(tl - 12)); P('--kh', px(alturaTecla));
+    P('--volta', px(x0 - tx - 8)); P('--f1', (Math.max(1, Math.round(esc * 0.8)) / dpr * 18.6667) + 'px'); P('--f2', (meia * 18.6667) + 'px');
   }
 }
 
-// tudo que nao se mexe: ceu em faixas, via lactea, lua, morros, pinheiros e o chao
-function pintarFundoMenu(w, h, gy) {
-  const c = novoCanvas(w, h), g = c.getContext('2d');
-  const CEU = ['#0a0e26', '#0e1332', '#13183f', '#1a1e4a', '#222253', '#2d285a', '#3a2d5f', '#493362'];
-  for (let i = 0; i < CEU.length; i++) {
-    const y0 = Math.floor(gy * i / CEU.length), y1 = Math.floor(gy * (i + 1) / CEU.length);
-    g.fillStyle = CEU[i]; g.fillRect(0, y0, w, y1 - y0);
-    if (i + 1 < CEU.length) { g.fillStyle = CEU[i + 1]; for (let x = 0; x < w; x += 2) { g.fillRect(x, y1 - 1, 1, 1); g.fillRect(x + 1, y1 - 3, 1, 1); } }
-  }
-  for (let i = 0; i < w * 3; i++) {   // via lactea: poeira numa faixa inclinada
-    const u = hash(i, 2, 21), d = (hash(i, 4, 23) + hash(i, 6, 29) - 1) * gy * 0.16;
-    g.fillStyle = hash(i, 8, 31) > 0.85 ? 'rgba(214,208,255,.45)' : 'rgba(150,140,220,.2)';
-    g.fillRect(Math.floor(u * w), Math.floor(gy * (0.62 - u * 0.48) + d), 1, 1);
-  }
-  for (let i = 0; i < Math.round(w * gy / 260); i++) {
-    g.fillStyle = hash(i, 11, 5) > 0.8 ? 'rgba(255,240,214,.75)' : 'rgba(196,204,255,.55)';
-    g.fillRect(Math.floor(hash(i, 13, 7) * w), Math.floor(hash(i, 17, 9) * (gy - 30)), 1, 1);
-  }
-  const lx = Math.round(w * 0.9), ly = Math.round(gy * 0.15);   // lua minguante
-  for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++)
-    if (x * x + y * y <= 81 && (x + 5) * (x + 5) + (y + 3) * (y + 3) > 70) { g.fillStyle = x * x + y * y > 56 ? '#cfc9a8' : '#efe9c6'; g.fillRect(lx + x, ly + y, 1, 1); }
-  for (let x = 0; x < w; x++) {
-    let y = gy - 36 - Math.round(10 * Math.sin(x * 0.021 + 1) + 6 * Math.sin(x * 0.057));
-    g.fillStyle = '#1c1a3c'; g.fillRect(x, y, 1, gy - y);
-    y = gy - 17 - Math.round(7 * Math.sin(x * 0.033 + 4) + 4 * Math.sin(x * 0.09));
-    g.fillStyle = '#12132b'; g.fillRect(x, y, 1, gy - y);
-  }
-  const pinheiro = (x, base, alt, cor) => {
+// ---------- o que se mexe na sala ----------
+function chuvaNaJanela(g, t) {
+  const { x, y, l, a } = mm.jan;
+  if (relampago > 0) { g.fillStyle = 'rgba(214,210,255,' + (Math.floor(relampago * 5) / 5 * 0.5).toFixed(2) + ')'; g.fillRect(x, y, l, a); }
+  g.save(); g.beginPath(); g.rect(x, y, l, a); g.clip();
+  for (const [n, vel, alto, cor, s] of [[l * a / 210, 120, 4, 'rgba(150,160,220,.34)', 1], [l * a / 420, 190, 8, 'rgba(206,214,255,.5)', 2]]) {
     g.fillStyle = cor;
-    for (let r = 0; r < alt; r++) { const meia = Math.round((r / alt) * alt * 0.2 + (r % 9) * 0.8); g.fillRect(x - meia, base - alt + r, meia * 2 + 1, 1); }
-    g.fillRect(x - 2, base, 4, 4);
-  };
-  const cx = w / 2;
-  for (let i = 0; i < w / 14; i++) { const x = Math.floor(hash(i, 19, 41) * w); if (Math.abs(x - cx) > 62) pinheiro(x, gy - 2, 22 + Math.floor(hash(i, 23, 43) * 22), '#0c0f23'); }
-  for (const [x, alt] of [[6, 84], [24, 58], [w - 7, 92], [w - 27, 60]]) pinheiro(x, gy + 1, alt, '#070a17');
-  g.fillStyle = '#141d1b'; g.fillRect(0, gy, w, h - gy);
-  g.fillStyle = '#101716'; g.fillRect(0, gy + 16, w, h - gy - 16);
-  for (let i = 0; i < w; i++) {
-    g.fillStyle = '#26361f'; if (hash(i, 29, 3) > 0.55) g.fillRect(i, gy - (hash(i, 31, 5) > 0.8 ? 2 : 1), 1, 3);
-    g.fillStyle = '#1b2620'; g.fillRect(Math.floor(hash(i, 37, 7) * w), gy + 4 + Math.floor(hash(i, 41, 11) * (h - gy - 4)), 2, 1);
-  }
-  return c;
-}
-// um dos quatro: azulado pela noite e com a luz laranja do lado do fogo
-function sentadoNoFogo(img, q, ladoFogo) {
-  sm.globalCompositeOperation = 'source-over'; sm.clearRect(0, 0, 80, 64);
-  sm.drawImage(img, q * 80, 0, 80, 64, 0, 0, 80, 64);
-  sm.globalCompositeOperation = 'source-atop';
-  sm.fillStyle = 'rgba(22,24,78,.17)'; sm.fillRect(0, 0, 80, 64);
-  const luz = sm.createLinearGradient(ladoFogo > 0 ? 74 : 6, 0, ladoFogo > 0 ? 18 : 62, 0);
-  luz.addColorStop(0, 'rgba(255,146,54,.40)'); luz.addColorStop(1, 'rgba(255,146,54,0)');
-  sm.fillStyle = luz; sm.fillRect(0, 0, 80, 64);
-  sm.globalCompositeOperation = 'destination-over';   // filete: laranja do lado do fogo, azul da lua por cima
-  sm.drawImage(silhueta(img, q, '#d9772f'), ladoFogo, 0);
-  sm.drawImage(silhueta(img, q, '#7180c8'), -ladoFogo, -1);
-  sm.globalCompositeOperation = 'source-over';
-  return sombraMenu;
-}
-function pintarFogueira(g, cx, base, t) {
-  for (let i = -3; i <= 3; i++) { g.fillStyle = i % 2 ? '#47434f' : '#5d5764'; g.fillRect(cx + i * 5 - 2, base - 2 + (Math.abs(i) > 2 ? -1 : 1), 4, 3); }
-  for (let k = 0; k < 14; k++) { g.fillStyle = k % 5 ? '#43271a' : '#6b3f24'; g.fillRect(cx - 12 + k, base - 3 - Math.floor(k / 3), 3, 3); g.fillRect(cx + 10 - k, base - 3 - Math.floor(k / 3), 3, 3); }
-  for (const [cor, meia, alt] of [['#b8361a', 13, 34], ['#f0831f', 9, 25], ['#ffd45e', 5, 16], ['#fff3c2', 2, 8]]) {
-    g.fillStyle = cor;
-    for (let x = -meia; x <= meia; x++) {
-      const onda = Math.sin(t * 9 + x * 0.9 + meia) * 0.18 + Math.sin(t * 13.7 - x * 1.7) * 0.14 + Math.sin(t * 4.3 + x * 0.3) * 0.1;
-      const alto = Math.max(1, Math.round(alt * (1 - x * x / (meia * meia + 5)) * (1 + onda)));
-      g.fillRect(cx + x, base - 5 - alto, 1, alto);
+    for (let i = 0; i < n; i++) {
+      const yy = (hash(i, 61, s) * (a + 20) + t * (vel + hash(i, 63, s) * 50)) % (a + 20) - 10, xx = (hash(i, 67, s) * l - yy * 0.2 + l * 4) % l;
+      g.fillRect(Math.floor(x + xx), Math.floor(y + yy), 1, alto >> 1); g.fillRect(Math.floor(x + xx) - 1, Math.floor(y + yy) + (alto >> 1), 1, alto >> 1);
     }
   }
+  for (let i = 0; i < l / 3; i++) {   // gotas no vidro: param, engordam e escorrem
+    const ciclo = 6 + hash(i, 71, 1) * 9, u = (t + hash(i, 73, 2) * ciclo) % ciclo, corre = Math.max(0, u - ciclo + 1.6) / 1.6;
+    const xx = x + 2 + Math.floor(hash(i, 79, 3) * (l - 5)), yi = y + 4 + Math.floor(hash(i, 83, 4) * a * 0.75), yy = yi + Math.round(corre * corre * 52);
+    if (corre) { g.fillStyle = 'rgba(214,220,255,.2)'; g.fillRect(xx, yi, 1, yy - yi); }
+    g.fillStyle = 'rgba(236,238,255,.8)'; g.fillRect(xx, yy, 1, 1); g.fillStyle = 'rgba(190,196,240,.55)'; g.fillRect(xx, yy + 1, u > ciclo * 0.4 ? 2 : 1, u > ciclo * 0.6 ? 2 : 1);
+  }
+  g.restore();
 }
-// o que esta passando na tela do PC: a fogueira (coordenadas da tela, 0,0 no canto dela)
-function telaDoPC(g, t, dt) {
-  const { sw: w, gy, ceu, pisca } = cena_menu, cx = Math.round(w / 2);
-  g.drawImage(ceu, 0, 0);
-  for (const s of pisca) {
-    const a = 0.5 + 0.5 * Math.sin(t * s.v + s.f); if (a < 0.45) continue;
-    g.fillStyle = 'rgba(240,238,255,' + a.toFixed(2) + ')'; g.fillRect(s.x, s.y, 1, 1);
-    if (s.grande && a > 0.75) { g.fillRect(s.x - 1, s.y, 3, 1); g.fillRect(s.x, s.y - 1, 1, 3); }
+function vaporDoCafe(g, t) {
+  const { x, y } = mm.cafe, forca = 0.3 + vaporExtra * 0.4;
+  for (let k = 0; k < 3; k++) for (let i = 0; i < 30; i++) {
+    const u = (i / 30 + t * 0.13 + k * 0.37) % 1, onda = Math.sin(u * 8 + t * 0.9 + k * 2.1) * (1 + u * 5), a = Math.sin(Math.PI * Math.min(1, u * 1.15)) * forca;
+    if (a <= 0.03 || Math.sin(u * 5 + k * 3 + t * 0.4) < -0.55) continue;
+    g.fillStyle = 'rgba(255,236,232,' + (Math.ceil(a * 8) / 8 * 0.75).toFixed(2) + ')';
+    g.fillRect(Math.round(x - 7 + k * 6 + onda), Math.round(y - 37 - u * 44), u > 0.5 ? 3 : 2, 2);
   }
-  const volta = t % 9, n = Math.floor(t / 9);   // estrela cadente de vez em quando
-  if (volta < 0.7) {
-    const x0 = w * (0.2 + hash(n, 3, 3) * 0.6), y0 = gy * (0.1 + hash(n, 5, 5) * 0.3);
-    for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(255,250,225,' + ((1 - i / 14) * (1 - volta)).toFixed(2) + ')'; g.fillRect(Math.round(x0 + volta * 120 - i * 2), Math.round(y0 + volta * 56 - i), 2, 1); }
+}
+function musicaTocando() { return audioPronto() && modoSom !== 2; }
+
+// ---------- o que passa na tela do PC ----------
+function ceuVivo(g, t) {
+  const { sw, chao, campo, nuvens, estrelas } = mm;
+  g.drawImage(campo, 0, 0);
+  for (const s of estrelas) {
+    const a = Math.sin(t * s.v + s.f); if (a < -0.2) continue;
+    ret(g, s.x, s.y, 1, 1, a > 0.5 ? '#fff6e6' : '#b9b0e6');
+    if (s.g && a > 0.72) { ret(g, s.x - 1, s.y, 3, 1, '#d9d0f5'); ret(g, s.x, s.y - 1, 1, 3, '#d9d0f5'); ret(g, s.x, s.y, 1, 1, '#ffffff'); }
   }
-  const tremor = 1 + Math.sin(t * 11) * 0.07 + Math.sin(t * 5.3) * 0.05, fogoY = gy + 6;
-  g.globalCompositeOperation = 'lighter';
-  const brilho = g.createRadialGradient(cx, fogoY - 10, 4, cx, fogoY - 10, 120 * tremor);
-  brilho.addColorStop(0, 'rgba(255,136,44,.34)'); brilho.addColorStop(0.45, 'rgba(200,90,40,.12)'); brilho.addColorStop(1, 'rgba(160,70,40,0)');
-  g.fillStyle = brilho; g.fillRect(cx - 130, fogoY - 140, 260, 200);
-  g.globalCompositeOperation = 'source-over';
-  let fogoPronto = false;
-  for (const [quem, dx, dy, esquerda, atraso] of RODA) {
-    if (dy > 0 && !fogoPronto) { pintarFogueira(g, cx, fogoY, t); fogoPronto = true; }
-    const folha = (esquerda ? espelho : imgs)[quem + 'Estrelas']; if (!folha) continue;
-    const x = cx + dx - 40, y = gy + dy - 62;
-    g.fillStyle = 'rgba(0,0,0,.34)'; g.fillRect(cx + dx - 26, gy + dy - 1, 52, 2); g.fillRect(cx + dx - 20, gy + dy + 1, 40, 1);
-    g.drawImage(sentadoNoFogo(folha, quadroCiclo(t + atraso), dx < 0 ? 1 : -1), Math.round(x), Math.round(y));
+  const volta = t % 11, n = Math.floor(t / 11);   // estrela cadente
+  if (volta < 0.8) { const x = sw * (0.06 + hash(n, 3, 3) * 0.7), y = chao * (0.05 + hash(n, 5, 5) * 0.25); for (let i = 0; i < 16; i++) { g.fillStyle = 'rgba(255,246,222,' + ((1 - i / 16) * (1 - volta)).toFixed(2) + ')'; g.fillRect(Math.round(x + volta * 95 - i * 2), Math.round(y + volta * 44 - i), 2, 1); } }
+}
+function cenaFogueira(g, t, dt) {
+  const { sw, chao, A, luzFogo, luzChao } = mm, cx = sw >> 1, perto = Math.min(1, (sw - 14) / 238);
+  g.drawImage(mm.campo, 0, 0); ceuVivo(g, t);
+  for (const n of mm.nuvens) { const x = (n.x + t * n.v) % (sw + n.l) - n.l; g.drawImage(n.c, Math.round(x), Math.round(n.y * mm.sh / 134)); }
+  g.drawImage(mm.campo, 0, chao - 18, sw, mm.sh - chao + 18, 0, chao - 18, sw, mm.sh - chao + 18);
+  g.drawImage(A.logo, cx - (A.logo.width >> 1), mm.sh < 124 ? -4 : Math.max(0, Math.round((chao - 118) * 0.45)));
+  const treme = Math.floor(1.5 + Math.sin(t * 9) * 0.8 + Math.sin(t * 5.3) * 0.7);
+  somarLuz(g, luzFogo[Math.max(0, Math.min(2, treme))]); somarLuz(g, luzChao);
+  const base = chao + 9; let feito = false;
+  for (const [quem, dx, dy, , atraso] of RODA) {
+    if (dy > 0 && !feito) { pintarLenha(g, cx, base, 12); pintarFogo(g, fogoGrande, cx, base); feito = true; }
+    const f = A.luz[quem]; if (!f) continue;
+    const X = Math.round(cx + dx * perto), Y = chao + 9 + dy, p = pulinho[quem] || 0, sobe = p > 0 ? Math.round(Math.sin(p / 0.32 * Math.PI) * 6) : 0;
+    elipsePx(g, X, Y, 27, 2, 'rgba(8,8,28,.5)');
+    g.drawImage(f, quadroCiclo(t + atraso) * 80, 0, 80, 64, X - 40, Y - 62 - sobe, 80, 64);
   }
-  if (faiscas.length < 16 && Math.random() < dt * 9) faiscas.push({ x: cx + (Math.random() - 0.5) * 12, y: fogoY - 20, vx: (Math.random() - 0.5) * 9, vy: -14 - Math.random() * 20, vida: 1 });
-  for (const f of faiscas) { f.x += f.vx * dt + Math.sin(t * 3 + f.y * 0.1) * dt * 6; f.y += f.vy * dt; f.vida -= dt * 0.55; if (f.vida > 0) { g.fillStyle = f.vida > 0.55 ? '#ffd45e' : '#e0601f'; g.fillRect(Math.round(f.x), Math.round(f.y), 1, 1); } }
+  passoFogo(fogoGrande, dt, 1.25);
+  if (faiscas.length < 14 && Math.random() < dt * 7) faiscas.push({ x: cx + (Math.random() - 0.5) * 12, y: base - 20, vx: (Math.random() - 0.5) * 8, vy: -12 - Math.random() * 18, vida: 1 });
+  for (const f of faiscas) { f.x += (f.vx + Math.sin(t * 3 + f.y * 0.1) * 6) * dt; f.y += f.vy * dt; f.vida -= dt * 0.5; if (f.vida > 0) ret(g, Math.round(f.x), Math.round(f.y), 1, 1, f.vida > 0.6 ? '#ffdc7a' : f.vida > 0.3 ? '#f98d32' : '#8e2a35'); }
   faiscas = faiscas.filter(f => f.vida > 0);
-  for (let i = 0; i < 4; i++) {   // fumaca
-    const u = (t * 0.17 + i / 4) % 1;
-    g.fillStyle = 'rgba(170,160,190,' + (0.14 * (1 - u)).toFixed(3) + ')';
-    const lado = 3 + Math.round(u * 6); g.fillRect(Math.round(cx + Math.sin(t * 0.8 + i * 2) * u * 12 - lado / 2), Math.round(fogoY - 30 - u * 70), lado, lado);
+  for (let i = 0; i < 6; i++) { const a = Math.sin(t * (0.6 + i * 0.11) + i * 4); if (a > 0.3) ret(g, Math.round((hash(i, 43, 2) * sw + Math.sin(t * 0.3 + i) * 16 + sw) % sw), Math.round(chao - 4 - hash(i, 47, 3) * 26 + Math.cos(t * 0.5 + i) * 5), 1, 1, a > 0.7 ? '#e6ff9e' : '#8fae6a'); }   // vagalumes
+}
+function cenaPersonagens(g, t) {
+  const { sw, sh, A } = mm, col = sw / 4, pe = mm.chao + 12;
+  ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.42)'; g.fillRect(0, 0, sw, sh);
+  if (!mm.luzPalco) mm.luzPalco = luzPx(Math.round(col), sh, col / 2, pe, col * 0.5, 80, '#ffb070', 0.72, 6);
+  somarLuz(g, mm.luzPalco, 0, 0);
+  QUATRO.forEach((q, i) => {
+    const cx = Math.round(col * (i + 0.5)), f = A.de[q]; elipsePx(g, cx, pe, 17, 2, 'rgba(8,8,28,.6)');
+    if (f) g.drawImage(f, (Math.floor(t * 7 + i * 5) % 16) * 52, 0, 52, 64, cx - 26, pe - 63, 52, 64);
+  });
+  const sx = Math.round(col / 2), sy = pe - 73 + (Math.sin(t * 4) > 0 ? 1 : 0);   // a setinha em cima de quem da pra escolher
+  for (let i = -1; i < 6; i++) ret(g, sx - 6 + Math.max(0, i), sy + i, 13 - 2 * Math.max(0, i), 2, '#1b0f33');
+  for (let i = 0; i < 5; i++) ret(g, sx - 4 + i, sy + i, 9 - 2 * i, 1, i ? '#ffc274' : '#fff0b8');
+}
+const OLHOS = [[0.08, 0.3], [0.86, 0.16], [0.3, 0.72], [0.92, 0.62], [0.0, 0.0], [0.62, 0.94], [0.7, 0.42], [0.04, 0.95], [0.34, 0.4]];   // onde cada par de olhos aparece
+// quatro noites: a fogueira vai morrendo e os olhos no mato vao chegando
+function cenaDificuldade(g, t, dt) {
+  const { sw, sh, chao } = mm, col = sw / 4, pe = chao + 10;
+  DIFICULDADES.forEach((d, i) => {
+    const x = Math.round(col * i), l = Math.round(col * (i + 1)) - x, cx = x + (l >> 1), f = fogosDif[i];
+    g.save(); g.beginPath(); g.rect(x, 0, l, sh); g.clip();
+    if (!mm.noites) mm.noites = DIFICULDADES.map((_, k) => { const c = novoCanvas(l + 1, sh), q = c.getContext('2d'); degradePx(q, 0, 0, l + 1, chao, [['#1a1848', '#3a2a68', '#7a4a7a', '#d57b72'], ['#141440', '#2a2158', '#543468', '#8a4a6e'], ['#0f0f30', '#1c1640', '#33204c', '#4c2a4e'], ['#0c0818', '#1a0c22', '#34102a', '#5a1a2c']][k]);
+      for (let n = 0; n < 9; n++) { const px_ = Math.floor(hash(n, k, 91) * l), al = 26 + Math.floor(hash(n, k, 93) * 34); for (let r = 0; r < al; r++) { const m = Math.round(r * 0.17 + (r % 7) * 0.7); ret(q, px_ - m, chao + 2 - al + r, 2 * m + 1, 1, n < 5 ? ['#2b2350', '#1f1a42', '#171434', '#160a1c'][k] : ['#1a1638', '#141130', '#0f0d24', '#0c0614'][k]); } }
+      degradePx(q, 0, chao, l + 1, sh - chao, [['#2a3a48', '#1a2438'], ['#212e40', '#151d32'], ['#181f34', '#101528'], ['#1a1020', '#0e0816']][k]);
+      somarLuz(q, luzPx(l + 1, sh, l / 2, pe - 4, [40, 34, 27, 16][k], [56, 44, 32, 17][k], '#ff7a3a', [0.6, 0.5, 0.42, 0.36][k], 6)); return c; });
+    g.drawImage(mm.noites[i], x, 0);
+    for (let n = 0; n < [0, 2, 5, 9][i]; n++) {   // pares de olhos
+      const abre = Math.sin(t * 0.8 + n * 2.3 + i) > -0.55 && (t * 0.7 + n * 0.37 + i * 0.21) % 3 > 0.14; if (!abre) continue;
+      const [ux, uy] = OLHOS[n], ox = x + 5 + Math.floor(ux * (l - 17)), oy = chao - 5 - Math.floor(uy * sh * 0.3), cor = i === 3 ? '#ff5a4a' : i === 2 ? '#ffb04a' : '#d9e07a';
+      ret(g, ox, oy, 2, 2, cor); ret(g, ox + 5, oy, 2, 2, cor);
+    }
+    pintarLenha(g, cx, pe, [11, 10, 8, 7][i]); passoFogo(f, dt, f.forca); pintarFogo(g, f, cx, pe);
+    g.restore(); if (i) ret(g, x - 1, 0, 2, sh, '#0c0818');
+  });
+}
+function cenaOpcoes(g, t) {
+  const { sw, sh, A } = mm, cx = sw >> 1, y = Math.round(sh * 0.56) - 28, tocando = musicaTocando();
+  ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.5)'; g.fillRect(0, 0, sw, sh);
+  for (let i = 0; i < Math.floor(sw / 7); i++) {   // as barras da musica
+    const v = tocando ? 0.3 + 0.7 * Math.abs(Math.sin(t * (1.3 + hash(i, 1, 5) * 1.7) + i * 0.8) * Math.sin(t * 0.7 + i * 0.35)) : 0.08, a = Math.round(v * sh * 0.4);
+    for (let k = 0; k < a; k += 4) ret(g, 3 + i * 7, sh - 8 - k, 5, 3, k > sh * 0.24 ? '#a95772' : k > sh * 0.12 ? '#6a3f72' : '#3f2f68');
   }
-  for (let i = 0; i < 7; i++) {   // vagalumes
-    const a = Math.sin(t * (0.7 + i * 0.13) + i * 4); if (a < 0.2) continue;
-    g.fillStyle = 'rgba(206,255,140,' + (a * 0.85).toFixed(2) + ')';
-    g.fillRect(Math.round((hash(i, 43, 2) * w + Math.sin(t * 0.3 + i) * 18) % w), Math.round(gy - 14 - hash(i, 47, 3) * 40 + Math.cos(t * 0.5 + i) * 6), 1, 1);
+  g.drawImage(A.fita, cx - 47, y); const ang = tocando ? t * 1.6 : 0.3;
+  elipsePx(g, cx - 13, y + 29, 11, 7, '#4a2430'); pintarCarretel(g, cx - 15, y + 29, 5, ang, '#1c1530'); pintarCarretel(g, cx + 15, y + 29, 5, ang, '#1c1530');
+}
+function telaDoPC(g, t, dt) {
+  if (pagInicio === 'pgPersonagem') cenaPersonagens(g, t);
+  else if (pagInicio === 'pgDificuldade') cenaDificuldade(g, t, dt);
+  else if (pagInicio === 'pgOpcoes') cenaOpcoes(g, t);
+  else if (pagInicio === 'pgCreditos') { ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.62)'; g.fillRect(0, 0, mm.sw, mm.sh); }
+  else cenaFogueira(g, t, dt);
+  if (chiado > 0) {   // troca de canal
+    chiado -= dt;
+    for (let y = 0; y < mm.sh; y += 2) { const v = Math.random(); if (v < 0.55) ret(g, 0, y, mm.sw, 2, v < 0.2 ? '#2a1d4a' : v < 0.42 ? '#140e2c' : '#6a4a86'); }
+    for (let i = 0; i < 160; i++) ret(g, Math.floor(Math.random() * mm.sw), Math.floor(Math.random() * mm.sh), 3, 1, '#e6d0e0');
   }
+  const faixa = (t * 22) % (mm.sh * 2.4); g.fillStyle = 'rgba(255,225,240,.03)'; g.fillRect(0, Math.floor(faixa), mm.sw, 14);
 }
 const LOOPS_MENU = [['musica_menu', 1, 1.4], ['amb_chuva_janela', 1, 1], ['amb_fogueira', 0.45, 0.7]];
 function desenharInicio(dt) {
   medirMenu(); menuT += dt;
   if (audioPronto()) for (const [som_, vol, entra] of LOOPS_MENU) if (!loopsMenu[som_]) loopsMenu[som_] = abrirLoop(som_, { canal: 'amb', vol, entra });
-  el('inicioSom').style.display = audioPronto() ? 'none' : 'block';
+  el('inicioSom').style.display = audioPronto() || pagInicio !== 'pgMenu' ? 'none' : 'block';
   if (ambDesejado.length) somAmbiente([]);   // o fundo do jogo fica quieto no menu
-  const t = menuT, { x0, y0, sw, sh, sala, vidro, led } = cena_menu, g = inicioTela.getContext('2d');
+  vaporExtra = Math.max(0, vaporExtra - dt * 0.4); relampago = Math.max(0, relampago - dt * 2.2);
+  if (menuT > proxRelampago) { relampago = 0.55; proxRelampago = menuT + 18 + Math.random() * 25; }
+  for (const q in pulinho) pulinho[q] = Math.max(0, pulinho[q] - dt);
+  const t = menuT, { x0, y0, sw, sh } = mm, g = inicioTela.getContext('2d');
   g.imageSmoothingEnabled = false;
-  g.drawImage(sala, 0, 0);
-  chuvaNaJanela(g, t); vaporDoCafe(g, t);
-  g.save(); g.beginPath(); g.rect(x0, y0, sw, sh); g.clip(); g.translate(x0, y0);
-  telaDoPC(g, t, dt);
-  g.restore();
-  g.drawImage(vidro, x0, y0);
-  g.fillStyle = Math.sin(t * 2) > -0.6 ? '#7dff8a' : '#2f6a40'; g.fillRect(led.x, led.y, 2, 2);
+  g.drawImage(mm.fundo, 0, 0); chuvaNaJanela(g, t);
+  g.drawImage(mm.frente, 0, 0);
+  g.save(); g.beginPath(); g.rect(x0, y0, sw, sh); g.clip(); g.translate(x0, y0); telaDoPC(g, t, dt); g.restore();
+  g.drawImage(mm.vidro, x0, y0);
+  ret(g, x0 + sw - 9, y0 + sh + 7, 3, 3, Math.sin(t * 2) > -0.7 ? '#8dffb0' : '#3a7a5a');   // luz de ligado
+  balancarGalhos(g, mm.galhos, t); vaporDoCafe(g, t);
+  if (mm.fita) for (const dx of [16, 30]) pintarCarretel(g, mm.fita.x + dx, mm.fita.y + 12, 3, musicaTocando() ? t * 1.6 : 0.3, '#1c1530');
 }
 
-function paginaInicio(nome) { for (const id of PAGINAS) el(id).classList.toggle('ativa', id === nome); el('inicioTitulo').style.visibility = nome === 'pgMenu' ? '' : 'hidden'; }
+// ---------- paginas e botoes ----------
+function paginaInicio(nome) {
+  if (nome !== pagInicio) chiado = 0.16;
+  pagInicio = nome;
+  for (const id of PAGINAS) el(id).classList.toggle('ativa', id === nome);
+}
 function abrirInicio() {
-  noMenu = true; faiscas = [];
+  noMenu = true; faiscas = []; relampago = 0;
   inicioEl.classList.add('aberto'); document.body.classList.add('noMenu');
+  el('btSomInicio').textContent = el('btSom').textContent;
+  if (!document.documentElement.requestFullscreen) el('btCheiaInicio').disabled = true;
   fecharPaineis(); paginaInicio('pgMenu'); soltarTudo();
 }
 function fecharInicio() {
@@ -286,16 +220,9 @@ function fecharInicio() {
   for (const l of Object.values(loopsMenu)) if (l) { try { const a = audioCtx.currentTime; l.ganho.gain.setTargetAtTime(0, a, 0.35); l.fonte.stop(a + 1.6); } catch (e) {} }
   loopsMenu = {};
 }
-function paginaPersonagem() {
-  for (const q of ['lm', 'chaz', 'rilley', 'frankie']) {
-    const c = el('carta_' + q), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 52, 64);
-    if (imgs[q + 'Parado']) g.drawImage(imgs[q + 'Parado'], 0, 0, 52, 64, 0, 0, 52, 64);
-  }
-  paginaInicio('pgPersonagem');
-}
 function paginaDificuldade() {
   const chance = SV.infeccao.chance;
-  for (const d of ['facil', 'medio', 'dificil', 'hardcore']) el('chance_' + d).textContent = 'infecção por mordida: ' + Math.round(chance[d] * 100) + '%';
+  for (const d of DIFICULDADES) el('chance_' + d).textContent = 'infecção ' + Math.round(chance[d] * 100) + '%';
   paginaInicio('pgDificuldade');
 }
 // jogando a historia, "Pular cena" segue pra proxima; no fim volta pro menu
@@ -314,17 +241,26 @@ function comecarHistoria(d) {
 }
 function comecarTeste() { naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
 
-function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); fn(); }); }
-clique('btJogar', paginaPersonagem);
+function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); if (noMenu) som('botao'); fn(); }); }
+clique('btJogar', () => paginaInicio('pgPersonagem'));
 clique('btTeste', comecarTeste);
 clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
-clique('voltarOpc', () => paginaInicio('pgMenu'));
 clique('btCheiaInicio', () => el('btCheia').click());
 clique('btSomInicio', () => { el('btSom').click(); el('btSomInicio').textContent = el('btSom').textContent; });
-clique('persLm', paginaDificuldade);
-for (const d of ['facil', 'medio', 'dificil', 'hardcore']) clique('df_' + d, () => comecarHistoria(d));
-clique('voltarPers', () => paginaInicio('pgMenu'));
-clique('voltarDif', paginaPersonagem);
-clique('voltarCred', () => paginaInicio('pgMenu'));
+for (const id of ['persLm', 'colLm']) clique(id, paginaDificuldade);
+for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => comecarHistoria(d));
+for (const id of ['voltarPers', 'voltarCred', 'voltarOpc']) clique(id, () => paginaInicio('pgMenu'));
+clique('voltarDif', () => paginaInicio('pgPersonagem'));
 clique('btInicio', () => { if (cena.ativa) sairDaCena(false); abrirInicio(); });
+// toques de brincadeira na cena: um personagem da um pulinho, o cafe solta mais vapor, a janela relampeja
+inicioTela.addEventListener('pointerdown', ev => {
+  if (!mm || !noMenu) return;
+  const p = pontoNoJogo(ev), k = mm.w / parseFloat(inicioTela.style.width), x = p.x * k, y = p.y * k;
+  if (Math.abs(x - mm.cafe.x) < 28 && y > mm.cafe.y - 45 && y < mm.cafe.y + 5) vaporExtra = 1;
+  else if (x > mm.x0 + mm.sw + 14 && y < mm.jan.y + mm.jan.a) { if (relampago <= 0) relampago = 0.55; }
+  else if (pagInicio === 'pgMenu' && y > mm.y0 + mm.chao - 54 && y < mm.y0 + mm.sh) {
+    let quem = null, menor = 30; for (const [q, dx] of RODA) { const d = Math.abs(x - mm.x0 - mm.sw / 2 - dx); if (d < menor) { menor = d; quem = q; } }
+    if (quem && !(pulinho[quem] > 0)) pulinho[quem] = 0.32;
+  }
+});

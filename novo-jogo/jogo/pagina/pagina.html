@@ -15,45 +15,63 @@
 <div id="giro">
 <div id="inicio">
   <canvas id="inicioTela"></canvas>
-  <div id="inicioCaixa">
-    <div id="inicioTitulo"><small>Chaz &amp; Rilley</small><b>THE LAST SUNSET</b></div>
-    <i id="inicioSom">toque na tela pra ligar o som</i>
-    <div id="pgMenu" class="inicioPagina ativa">
-      <button id="btJogar" class="bt grande">Jogar</button>
-      <button id="btTeste" class="bt">Fase de teste</button>
-      <button id="btOpcoes" class="bt">Opções</button>
-      <button id="btCreditos" class="bt">Créditos</button>
+  <h1 class="soLeitor">Chaz &amp; Rilley: The Last Sunset</h1>
+  <i id="inicioSom">toque na tela pra ligar o som</i>
+  <div id="pgMenu" class="inicioPagina ativa">
+    <div class="teclas">
+      <button id="btJogar" class="tecla sol">Jogar</button>
+      <button id="btTeste" class="tecla">Fase de teste</button>
+      <button id="btOpcoes" class="tecla">Opções</button>
+      <button id="btCreditos" class="tecla">Créditos</button>
     </div>
-    <div id="pgPersonagem" class="inicioPagina caixa">
+  </div>
+  <div id="pgPersonagem" class="inicioPagina">
+    <div class="visor">
       <b>Quem chega da roça?</b>
-      <div id="cartas">
-        <button id="persLm" class="bt carta"><canvas id="carta_lm" width="52" height="64"></canvas>LM</button>
-        <button class="bt carta" disabled><canvas id="carta_chaz" width="52" height="64"></canvas>Chaz<small>em breve</small></button>
-        <button class="bt carta" disabled><canvas id="carta_rilley" width="52" height="64"></canvas>Rilley<small>em breve</small></button>
-        <button class="bt carta" disabled><canvas id="carta_frankie" width="52" height="64"></canvas>Frankie<small>em breve</small></button>
-      </div>
-      <button id="voltarPers" class="bt">Voltar</button>
+      <button id="colLm" class="coluna" aria-label="LM" tabindex="-1"></button>
     </div>
-    <div id="pgDificuldade" class="inicioPagina caixa">
-      <b>Dificuldade</b>
-      <div class="dupla">
-        <button id="df_facil" class="bt dif">Fácil<small id="chance_facil"></small></button>
-        <button id="df_medio" class="bt dif">Médio<small id="chance_medio"></small></button>
-        <button id="df_dificil" class="bt dif">Difícil<small id="chance_dificil"></small></button>
-        <button id="df_hardcore" class="bt dif">Hardcore<small id="chance_hardcore"></small></button>
-      </div>
-      <button id="voltarDif" class="bt">Voltar</button>
+    <div class="teclas quatro">
+      <button id="voltarPers" class="tecla volta">Voltar</button>
+      <button id="persLm" class="tecla sol">LM</button>
+      <button class="tecla" disabled>Chaz<small>em breve</small></button>
+      <button class="tecla" disabled>Rilley<small>em breve</small></button>
+      <button class="tecla" disabled>Frankie<small>em breve</small></button>
+      <i class="tecla lisa" aria-hidden="true"></i>
     </div>
-    <div id="pgOpcoes" class="inicioPagina caixa">
-      <b>Opções</b>
-      <button id="btSomInicio" class="bt">Som: tudo</button>
-      <button id="btCheiaInicio" class="bt">Tela cheia</button>
-      <button id="voltarOpc" class="bt">Voltar</button>
+  </div>
+  <div id="pgDificuldade" class="inicioPagina">
+    <div class="visor">
+      <b>Dificuldade</b><span>chance de uma mordida infectar</span>
+      <button id="col_facil" class="coluna" aria-label="Fácil" tabindex="-1"></button>
+      <button id="col_medio" class="coluna" aria-label="Médio" tabindex="-1"></button>
+      <button id="col_dificil" class="coluna" aria-label="Difícil" tabindex="-1"></button>
+      <button id="col_hardcore" class="coluna" aria-label="Hardcore" tabindex="-1"></button>
     </div>
-    <div id="pgCreditos" class="inicioPagina caixa">
+    <div class="teclas quatro">
+      <button id="voltarDif" class="tecla volta">Voltar</button>
+      <button id="df_facil" class="tecla d1">Fácil<small id="chance_facil"></small></button>
+      <button id="df_medio" class="tecla d2">Médio<small id="chance_medio"></small></button>
+      <button id="df_dificil" class="tecla d3">Difícil<small id="chance_dificil"></small></button>
+      <button id="df_hardcore" class="tecla d4">Hardcore<small id="chance_hardcore"></small></button>
+      <i class="tecla lisa" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div id="pgOpcoes" class="inicioPagina">
+    <div class="visor"><b>Opções</b></div>
+    <div class="teclas duas">
+      <button id="voltarOpc" class="tecla volta">Voltar</button>
+      <button id="btSomInicio" class="tecla">Som: tudo</button>
+      <button id="btCheiaInicio" class="tecla">Tela cheia</button>
+    </div>
+  </div>
+  <div id="pgCreditos" class="inicioPagina">
+    <div class="visor">
       <b>Créditos</b>
-      <p>História e direção: LM<br>Chaz, Riley e Andy: personagens de Bruce Bronze<br>Música: "Chill (Loopable)", Pro Sensory (CC0)<br>Chuva e fogueira: OpenGameArt (CC0)<br>Sons de besta: HolgiB, CC-BY 3.0, modificados<br>Demais sons: gravações CC0</p>
-      <button id="voltarCred" class="bt">Voltar</button>
+      <p>História e direção: LM<br>Chaz, Riley e Andy: personagens de Bruce Bronze<br>Música: "Chill (Loopable)", Pro Sensory (CC0)<br>Chuva e fogueira: OpenGameArt (CC0)<br>Sons de besta: HolgiB, CC-BY 3.0, modificados<br>Demais sons: gravações CC0<br>Fonte: Jersey 10, Soft Type Project (SIL OFL)</p>
+    </div>
+    <div class="teclas uma">
+      <button id="voltarCred" class="tecla volta">Voltar</button>
+      <i class="tecla lisa" aria-hidden="true"></i><i class="tecla lisa" aria-hidden="true"></i><i class="tecla lisa" aria-hidden="true"></i>
     </div>
   </div>
 </div>

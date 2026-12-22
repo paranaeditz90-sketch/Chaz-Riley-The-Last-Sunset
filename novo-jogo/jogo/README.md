@@ -34,6 +34,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | O que a IA enxerga (botão Estado) | `sistemas/estado_ia.js` |
 | Física e colisão | `motor/fisica.js` |
 | Botões e teclado | `motor/controles.js` |
+| Menu inicial (PC na mesa, teclas e páginas; a arte fica em `menu_arte.js`, a letra em `assets/fonte/`) | `motor/menu.js` |
 | Como a cena roda (passos, pular, tela "continua") | `sistemas/cena.js` |
 | Cenários desenhados por código (elevador, ônibus, apartamento) | `sistemas/cenarios.js` |
 | Desenho dos veículos (ônibus por fora, por dentro e na rua, ambulância, carros): carroceria pronta em canvas, rodas, portas, faróis | `sistemas/veiculos.js` |
