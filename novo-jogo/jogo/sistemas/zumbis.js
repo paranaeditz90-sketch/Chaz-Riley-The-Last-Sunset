@@ -555,6 +555,11 @@ function desenharRastejante(z, cx, cy) {
   ctx.drawImage(I('zumbiCorpo'), z.quadro * QL, CORTE_CORPO, QL, QA - CORTE_CORPO, x - f * (12 + Math.round(2 * puxa)), y + QA - 1 - h, QL, h);
   if (!z.semCabeca) ctx.drawImage(I('zumbiCabecas'), (z.cabeca * 2 + (z.boca > 0 || puxa > 0.6 ? 1 : 0)) * QL, 0, QL, QA, x + f * (10 + Math.round(3 * Math.max(0, puxa))), y + 23 - Math.round(2 * Math.max(0, -puxa)), QL, QA);
 }
+// no ciclo da luta, quando a pata do personagem sobe na cara do zumbi (quadros 2 a 6), o braco do zumbi passa por BAIXO
+function bracoPorBaixo(z) {
+  const s = saude[z.alvo], g = s && s.agarrado;
+  return !!(z.estado === 'agarrando' && !z.porTras && g && !g.devorando && g.empurrando && !g.zumbis.some(q => q.porTras || q.morde > 0));
+}
 // quem esta debrucado em cima de alguem (ou mordendo) passa a cabeca e o braco por cima do personagem
 function porCima(z) {
   if (z.estado === 'comendo') return true;   // corpo no chao: debrucado em cima
@@ -581,7 +586,7 @@ function desenharZumbis(cx, cy) {
     c.braco(false);
     c.corpo();
     if (!cima) c.cabeca();
-    if (!c.ag) c.braco(true);   // agarrando: a mao da frente vai por cima de quem foi agarrado (desenharMaosZumbis)
+    if (!c.ag || bracoPorBaixo(z)) c.braco(true);   // agarrando: a mao da frente vai por cima de quem foi agarrado (desenharMaosZumbis)
     for (const [fx, fy] of z.furos) px(ctx, fino(centro(z) + fx * z.olha - cx) + c.inc, fino(z.y + z.h + fy - cy) + c.desce, 1, 1, '#5c0a0f');
   }
 }
@@ -592,7 +597,7 @@ function desenharMaosZumbis(cx, cy) {
     if (z.estado !== 'agarrando' && z.estado !== 'comendo') continue;
     const c = camadasZumbi(z, cx, cy);
     if (porCima(z)) c.cabeca();
-    c.braco(true);
+    if (!bracoPorBaixo(z)) c.braco(true);
   }
 }
 // pose de quem esta agarrado, com o proprio sprite (pedido do LM: nada de braco a mais):

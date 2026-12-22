@@ -29,9 +29,10 @@ A história está em uns 40%. Mais 50% é o resto da história e 10% é o que ve
 - Só fica verde (como um zumbi) depois de 2 dias no jogo (uns 20 minutos).
 - Na história ninguém esconde mordida ("talvez, ainda vou ver").
 
-## Perguntas em aberto
-- Quando fica verde, o que acontece: vira zumbi e morre, ou segue jogável?
-- Trocando o protagonista, as falas mudam junto? Hoje 20 das 154 falas citam nomes, e há detalhes presos ao LM (roça, mãe, escopeta). Precisa decidir antes de escrever o resto: falas por **papel** (protagonista, irmão...) com variações só onde o jeito de falar do personagem pedir.
+## Decidido em 22/12/2026
+- Infectado que fica verde **vira zumbi e ataca o grupo**. Deixa de ser jogável (só voltando um save anterior).
+- Falas por papel: **deixar pra depois**; o LM ainda está escrevendo a história.
+- Ciclo de luta novo (agarrado de frente): aprovado.
 
 ## Ideias propostas e ainda não respondidas
 - Amigo que salva do agarrão conforme a amizade.
