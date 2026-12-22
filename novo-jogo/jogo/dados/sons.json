@@ -430,7 +430,6 @@
   "ofegar_cachorro": {"arquivos": ["voz_cachorro/chaz_bufada_qubodup.mp3"], "volume": 0.45, "canal": "sfx", "variacao": 0.1, "taxa": 1},
   "ofegar_cachorro_grande": {"arquivos": ["voz_cachorro/lm_bufada_qubodup.mp3"], "volume": 0.45, "canal": "sfx", "variacao": 0.1, "taxa": 0.9},
   "ofegar_cachorra": {"arquivos": ["voz_cachorro/chaz_bufada_qubodup.mp3"], "volume": 0.4, "canal": "sfx", "variacao": 0.1, "taxa": 1.25},
-  "ofegar_gato": {"arquivos": ["voz_cachorro/chaz_bufada_qubodup.mp3"], "volume": 0.3, "canal": "sfx", "variacao": 0.1, "taxa": 1.5},
   "esforco_cachorro": {"arquivos": ["cachorro/rosnado_qubodup.mp3", "cachorro/rosnado_bravo_qubodup.mp3", "cachorro/resmungo_qubodup.mp3"], "volume": 0.6, "canal": "sfx", "variacao": 0.08},
   "esforco_cachorro_grande": {"arquivos": ["cachorro/rosnado_qubodup.mp3", "cachorro/rosnado_bravo_qubodup.mp3", "cachorro/resmungo_qubodup.mp3"], "volume": 0.6, "canal": "sfx", "variacao": 0.08, "taxa": 0.8},
   "esforco_cachorra": {"arquivos": ["cachorro/rosnado_qubodup.mp3", "cachorro/rosnado_bravo_qubodup.mp3", "cachorro/resmungo_qubodup.mp3"], "volume": 0.6, "canal": "sfx", "variacao": 0.08, "taxa": 1.3},

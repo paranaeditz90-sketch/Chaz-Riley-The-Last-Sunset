@@ -134,8 +134,9 @@ function pintarCorpo() {
 function fazerCurativo() {
   const e = pers[atual];
   if (!(mochila.itens.curativo > 0)) { avisar('Sem curativo'); return; }
-  if (typeof comecarCurativo !== 'function' || !comecarCurativo(e)) { avisar('Nenhuma ferida pra tratar'); return; }
+  if (!podeCurar(e)) { avisar('Nenhuma ferida pra tratar'); return; }
   fecharPaineis();
+  curarAtual();   // se nao der agora (andando, no ar), diz o motivo em cima da cabeca
 }
 
 function fecharPaineis() {

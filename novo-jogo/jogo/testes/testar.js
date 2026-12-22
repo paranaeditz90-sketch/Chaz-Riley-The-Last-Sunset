@@ -162,7 +162,7 @@ setTimeout(()=>{
  J.interagir(); let falantes=[]; for(let k=0;k<10&&J.dialogo.ativo;k++){ step(400); falantes.push(J.dialogo.falante); J.avancarFala(); }
  ok(falantes.includes('lm') && els.falaTexto.style.color!==undefined,'radio: LM fala (falantes: '+falantes.join(',')+')');
  // companheiro: jogando com Chaz fala o Rilley
- const r=P[1]; J.itens.find(i=>i.id==='mochila').noChao=false; reset(53,16); step(30);   // a mochila no chao ali do lado ganharia do botao de falar
+ const r=P[1]; reset(53,16); step(30);
  ok(J.pertoDe && J.pertoDe.id==='rilley','perto do Rilley');
  J.interagir(); ok(J.dialogo.conversa==='companheiro' && J.dialogo.falante==='rilley','Rilley fala (bordo) quando voce joga de Chaz');
  step(400); J.escolher(1); step(400); J.avancarFala(); ok(!J.dialogo.ativo,'conversa com o Rilley fechou');

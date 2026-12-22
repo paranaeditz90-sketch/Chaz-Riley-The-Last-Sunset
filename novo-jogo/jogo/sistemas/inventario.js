@@ -70,8 +70,8 @@ function usarDaMochila(id, ehArma) {
   if (cenaAtiva() || dialogo.ativo) return false;
   if (ehArma) { const r = equipar(id); if (r) arma.mostrar = Math.max(arma.mostrar, 2); return r; }   // a arma sai das costas pra pata (sistemas/arma.js)
   if (id === 'curativo') {
-    if (typeof comecarCurativo !== 'function') return false;
-    const ok = comecarCurativo(e); if (!ok) avisar('Nenhuma ferida pra tratar'); return ok;
+    if (!podeCurar(e)) { avisar('Nenhuma ferida pra tratar'); return false; }
+    fecharPaineis(); return curarAtual();
   }
   if (id === 'alcool') { avisar('O álcool é usado junto com o curativo'); return false; }
   if (id === 'comida' || id === 'refri') {

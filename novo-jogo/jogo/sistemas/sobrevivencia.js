@@ -194,7 +194,7 @@ function passoSinais(e, dt) {
   if (!e.semAr || presoPorZumbi(e)) return;
   e.tOfega = (e.tOfega || 0) - dt;
   if (e.tOfega <= 0) {   // puxa o ar: som do bicho e bafo saindo da boca
-    e.tOfega = 0.9; som('ofegar_' + vozBicho(e), { quem: e.id });
+    e.tOfega = 0.9; if (vozBicho(e) !== 'gato') som('ofegar_' + vozBicho(e), { quem: e.id });
     for (let i = 0; i < 3; i++) parts.push({ x: centro(e) + e.olha * (17 + i * 2), y: e.y + e.h - 28 + i % 2, vx: e.olha * (10 + Math.random() * 12), vy: -6 - Math.random() * 5, vida: 0.35 + Math.random() * 0.2, cor: '#eef5f8', s: 2 });
   }
 }

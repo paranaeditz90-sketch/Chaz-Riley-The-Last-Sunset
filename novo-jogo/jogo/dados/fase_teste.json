@@ -68,7 +68,7 @@
   "moveis": [{"id": "armario1", "nome": "Armario", "col": 42, "chao": 16, "guarda": {"id": "refri_armario", "nome": "Refri"}}],
   "itens": [
     {"id": "refri", "nome": "Refri", "col": 47, "chao": 16, "volta": 4},
-    {"id": "mochila", "nome": "Mochila", "tipo": "mochila", "col": 52, "chao": 16},
+    {"id": "mochila", "nome": "Mochila", "tipo": "mochila", "col": 49, "chao": 16},
     {"id": "curativo_chao", "nome": "Curativo", "tipo": "curativo", "col": 65, "chao": 16, "volta": 25},
     {"id": "alcool_chao", "nome": "Álcool", "tipo": "alcool", "col": 68, "chao": 16, "volta": 40},
     {"id": "comida_chao", "nome": "Lata de comida", "tipo": "comida", "col": 62, "chao": 16, "volta": 30},
