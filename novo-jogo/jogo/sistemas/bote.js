@@ -3,6 +3,7 @@
 // (trocar de personagem e atirar nele). Se ninguem tirar, ele morde o pescoco, mata e come. Numeros em dados/zumbis.json "bote".
 // Quadros (80x64, ferramentas/): a pessoa em <id>_bote.png (0-1 caindo, 2-5 presa, 6 morta, 7-8 empurrando e sentando);
 // o corredor em zumbi_corredor_bote.png (0-1 salto, 2 impacto, 3-6 por cima, 7 mordida final, 8-11 comendo).
+// <id>_bote_frente.png: o braco de perto da pessoa, por cima do corredor (quadros 1-5).
 
 const BT = ZD.bote;
 const emBote = e => !!(e && e.pego);
@@ -102,9 +103,9 @@ function quadrosBote(B) {
   if (B.fase === 'salto') return [null, t < 0.09 ? 0 : 1];
   if (B.fase === 'impacto') return [t < BT.impacto * 0.45 ? 0 : 1, 2];
   if (B.fase === 'preso') { const i = ciclo % 4; return [2 + i, 3 + i]; }
-  if (B.fase === 'estouro') return [6, 7];
+  if (B.fase === 'estouro') return [4, 7];   // a mordida que estoura
   if (B.fase === 'comendo') return [6, 8 + Math.floor(t * 4.5) % 4];
-  return [t < BT.solta * 0.5 ? 7 : 8, null];   // solto
+  return t < BT.solta * 0.5 ? [7, 4] : [8, 0];   // solto: empurra com os pes, depois senta zonzo
 }
 function desenharBotes(cx, cy) {
   for (const z of zumbis) {
@@ -117,15 +118,16 @@ function desenharBotes(cx, cy) {
     if (B.fase === 'salto') {   // no ar: arco de onde arrancou ate a pessoa
       const k = Math.min(1, B.t / BT.salto);
       sombraPe(fino(centro(z) - cx), fino(z.y + z.h - cy), 18, 0.25);
-      poe(folhas(zFolha), qc, centro(z), z.y + z.h - Math.sin(k * Math.PI) * 16);
+      poe(folhas(zFolha), qc, centro(z), z.y + z.h - Math.sin(k * Math.PI) * 6);
       continue;
     }
     sombraPe(fino(centro(e) - cx), fino(e.y + e.h - cy), 44, 0.3);
+    const longe = B.fase === 'solto' ? B.lado * (18 + B.t * 34) : 0;   // empurrado pra tras, de onde veio
     poe(folhas(e.id + 'Bote'), qv, centro(e), e.y + e.h);
-    if (qc !== null) poe(folhas(zFolha), qc, centro(e), e.y + e.h);
-    else poe((B.lado < 0 ? espelho : imgs)[zFolha], 0, centro(e) + B.lado * (16 + B.t * 30), e.y + e.h);   // jogado pra tras
+    poe(folhas(zFolha), qc, centro(e) + longe, e.y + e.h);
+    if (B.fase !== 'solto') poe(folhas(e.id + 'BoteFrente'), qv, centro(e), e.y + e.h);   // o braco empurrando o focinho dele
     if (B.fase === 'preso' && e === pers[atual]) {   // forca pra soltar
-      const x = fino(centro(e) - cx) - 17, y = fino(e.y + e.h - cy) - 52;
+      const x = fino(centro(e) - cx) - 17, y = fino(e.y + e.h - cy) - 62;
       px(ctx, x, y, 34, 5, '#1b1310'); px(ctx, x + 1, y + 1, Math.round(32 * Math.min(1, B.toques / BT.toques)), 3, '#f0c040');
       px(ctx, x, y + 6, 34, 2, '#1b1310'); px(ctx, x, y + 6, Math.round(34 * Math.max(0, 1 - B.t / BT.preso)), 2, '#e5484d');
     }
