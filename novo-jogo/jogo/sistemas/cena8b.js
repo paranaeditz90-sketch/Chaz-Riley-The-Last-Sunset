@@ -1,6 +1,6 @@
 // CENA 8B (o frentista, falas em dados/cena8b.json): a chegada no posto, a perseguicao no telhado (anda, corre e pula) e a
 // cutscene com a escolha, que e a versao que o LM aprovou (sistemas/cutscene8b.js). Aqui fica o que e do jogo: quem cai,
-// o que muda na historia depois da escolha e quem morreu (historia.mortos; as cenas seguintes tiram: mortosSomem, se_vivo).
+// o que muda na historia depois da escolha. Ninguem morre na 8B; quando uma cena matar, e historia.mortos (mortosSomem, se_vivo).
 
 const PAR8B = { lm: 'chaz', chaz: 'lm', rilley: 'frankie', frankie: 'rilley' };
 const TELHADO = {   // o telhado em coordenadas de mundo: alt = altura do piso (px pra cima); entre um trecho e outro, vao
@@ -29,7 +29,7 @@ function acaoCena8b(p) {
   const segue = () => { proximoPasso(); return true; };
   const dura = seg => { cena.esperando = { tipo: 'tempo', seg }; return true; };
   if (a === 'montar8b') {
-    historia.mortos.length = 0; historia.frentista = null;
+    historia.frentista = null;
     C.quem = historia.quem || 'lm'; C.cai = quemCai8b(C.quem); C.plano = null; C.t = 0;
     const cfg = cena.def.posto8, P = c7();
     P.posto = { pegos: { bomba: true, lixeira: true, borracharia: true }, pocas: [], entregues: Math.max(1, historia.galoes === null ? 2 : historia.galoes), mangueira: true };
@@ -63,18 +63,18 @@ function acaoCena8b(p) {
   }
   return false;
 }
-// r: {escolha: 'atras' | 'puxar' | 'tempo', chance, aguentou (se foi atras), toma (ficou com o galao)}
+// r: {escolha: 'atras' | 'puxar' | 'tempo', toma (se foi atras: ficou com o galao)}. Ninguem morre aqui (LM, 22/12): sem ajuda o
+// amigo sempre sobe sozinho, e a confianca dele cai muito
+const PERDE_CONFIANCA8B = 3;   // o LM disse "muita"; 3 dos 10 pontos foi a sugestao do Claude do chat
 function terminarCutscene8b(r) {
   const C = cena.c8b; if (!C || !C.naCutscene || !r) return;
   C.naCutscene = false;
   const perde = () => { if (historia.galoes !== null) historia.galoes = Math.max(0, historia.galoes - 1); };
-  const amizade = delta => { if (C.quem !== C.cai) mostrarRelacao({ entre: [C.quem, C.cai], delta }); };
-  let morreu = false;
-  if (r.escolha === 'puxar') { historia.frentista = 'puxou'; perde(); amizade(1); }
-  else if (r.escolha === 'atras') { historia.frentista = r.toma ? 'tomou' : 'deixou'; if (!r.toma) perde(); if (r.aguentou) amizade(-1); else morreu = true; }
-  else { historia.frentista = 'travou'; perde(); morreu = true; }
-  if (morreu) { historia.mortos.push(C.cai); evento('personagem_morreu', { quem: C.cai, onde: 'cena 8B', como: 'caiu do telhado' }); }
-  evento('cena_escolheu', { cena: cena.id, id: 'telhado', escolha: r.escolha, chance: r.chance });
+  if (r.escolha === 'puxar') { historia.frentista = 'puxou'; perde(); }
+  else if (r.escolha === 'atras') { historia.frentista = r.toma ? 'tomou' : 'deixou'; if (!r.toma) perde(); }
+  else { historia.frentista = 'travou'; perde(); }
+  if (C.quem !== C.cai) mostrarRelacao({ entre: [C.quem, C.cai], delta: r.escolha === 'puxar' ? 1 : -PERDE_CONFIANCA8B });
+  evento('cena_escolheu', { cena: cena.id, id: 'telhado', escolha: r.escolha });
   somAmbiente(cena.def.somAmbiente || []);
   proximoPasso();
 }

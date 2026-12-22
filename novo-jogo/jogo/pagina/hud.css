@@ -181,8 +181,8 @@ body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,b
 #cut8b .op svg{width:94px;height:94px;shape-rendering:crispEdges;overflow:visible}
 #cut8b .op:active span,#cut8b .op:hover span{background:#ffd23e;color:#14101f;border-color:#ffd23e}
 #cut8b #c8a{left:22px}#cut8b #c8b{right:22px}#c8a span{transform:rotate(-2deg)}#c8b span{transform:rotate(2deg)}
-#c8ch{position:absolute;right:22px;width:300px;top:206px;pointer-events:none;text-align:center;font-size:32px;color:#ff8a70;text-shadow:3px 3px 0 #000}
-#c8ch i{font-style:normal;font-size:46px;color:#fff}
+#c8ch{position:absolute;left:330px;width:300px;top:50px;pointer-events:none;text-align:center;font-size:32px;color:#ffd23e;text-shadow:3px 3px 0 #000}
+#c8ch i{font-style:normal;font-size:60px;color:#fff;margin-left:6px;vertical-align:-6px}
 #c8q{position:absolute;left:0;right:0;bottom:78px;display:flex;justify-content:center;gap:24px}
 #cut8b #c8q button,#cut8b #c8m button{background:#0b0b12;border:3px solid #f2efe6;padding:12px 22px 15px;font-size:34px;min-height:64px}
 #cut8b #c8q button:hover,#cut8b #c8m button:hover{background:#ffd23e;color:#14101f;border-color:#ffd23e}

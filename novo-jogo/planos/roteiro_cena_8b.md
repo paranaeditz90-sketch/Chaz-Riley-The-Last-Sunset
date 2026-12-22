@@ -21,11 +21,12 @@ Chaz: Tu veio.
 Frentista: É pro gerador. Meu pai respira por aparelho.
 Frentista: Teu amigo. Vai. VAI!
 Chaz: Achei que tu vinha.
-Frankie: Cadê ele?
 Frentista: AJUDA ELE, PORRA!
+Chaz: Tava todo mundo olhando.
 
 ## Regras
-- Cai o par do jogador (hoje sempre o Chaz, porque só o LM é escolhível).
-- 6 segundos; "Chance de aguentar" começa em 89% e cai até 41%.
-- Puxar salva. Ir atrás vale a chance. Tempo zerado perde o amigo e o galão.
-- Morto fica morto: `historia.mortos`, e as cenas seguintes usam `mortosSomem` e `se_vivo`.
+- Fica pendurado o par do jogador (hoje sempre o Chaz, porque só o LM é escolhível).
+- Escolha com 6 segundos; aparece só o tempo (LM, 22/12: "Troca por apenas tempo de decisão").
+- Ninguém morre aqui (LM, 22/12: "Deixa como fixo ele subir sozinho, só que perde muita confiança").
+- Puxar: confiança +1. Ir atrás ou deixar o tempo acabar: ele sobe sozinho, confiança -3 (o 3 é sugestão do Claude do chat;
+  o tempo zerado valer igual é leitura dele, e o LM viu a mensagem que dizia isso).
