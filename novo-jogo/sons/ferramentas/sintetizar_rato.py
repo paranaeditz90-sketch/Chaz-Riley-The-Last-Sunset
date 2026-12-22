@@ -47,4 +47,10 @@ salva('morde_final', junta((0, pancada(0.3, 300, 16)), *osso, (0.16, env(faixa(r
 rang = lambda d, f: env(sum(np.sin(2 * np.pi * np.cumsum(curva(d, [(0, f * k), (1, f * k * 1.18)])) / SR) / k for k in (1, 2.3, 3.7)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 26 * t(d)))), 0.01, 0.05)
 salva('valvula', junta((0, rang(0.16, 640)), (0.2, rang(0.15, 720)), (0.36, estalo(0.05, 900, 6000) * 1.5), (0.36, pancada(0.12, 520, 40))), 0.8)
 salva('vapor', env(faixa(ruido(1.7), 900, 8000) * curva(1.7, [(0, 1.3), (0.15, 1), (0.7, 0.8), (1, 0.2)]) + 0.5 * faixa(ruido(1.7), 300, 900), 0.03, 0.5), 0.8)
+# hardcore: dentes batendo (aviso do bote de quatro), comendo, mergulho e bolhas
+salva('dentes', junta((0, env(guincho(0.5, [(0, 420), (0.6, 620), (1, 980)], 1.2, 0.09, 0.5), 0.02, 0.06) * 0.5), *[(i * 0.045, estalo(0.03, 1400, 6500) * (0.9 + 0.08 * i)) for i in range(11)]), 0.9)
+for n in (1, 2): salva('come_%d' % n, junta(*[(i * 0.11 + rng.uniform(0, 0.03), estalo(0.06, 500, 4500) * rng.uniform(0.6, 1.2)) for i in range(4)], (0.03, env(faixa(ruido(0.4), 350, 1700) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * t(0.4) + n)), 0.03, 0.15) * 1.2)), 0.85)
+def bolha(d, f): tt = t(d); return np.sin(2 * np.pi * np.cumsum(f * (1 + 0.9 * tt / d)) / SR) * np.exp(-tt * 5 / d)
+salva('agua', junta((0, env(faixa(ruido(0.9), 350, 6000) * np.exp(-t(0.9) * 5), 0.01, 0.3) * 3), (0, pancada(0.25, 260, 16)), *[(0.2 + rng.uniform(0, 0.6), bolha(0.07, rng.uniform(500, 1200)) * 0.5) for _ in range(9)]), 0.95)
+salva('bolhas', junta(*[(i * 0.035 + rng.uniform(0, 0.02), bolha(rng.uniform(0.05, 0.1), rng.uniform(380, 900) * (1 + i * 0.03)) * rng.uniform(0.6, 1)) for i in range(22)], (0, env(faixa(ruido(0.85), 400, 2200), 0.1, 0.2) * 0.35)), 0.9)
 print('ok', len(os.listdir(SAIDA)), sum(os.path.getsize(os.path.join(SAIDA, f)) for f in os.listdir(SAIDA)) // 1024, 'KB')

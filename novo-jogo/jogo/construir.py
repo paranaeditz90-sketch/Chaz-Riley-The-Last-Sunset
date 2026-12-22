@@ -73,6 +73,7 @@ ARQUIVOS = [
     'sistemas/dor.js',
     'sistemas/chefe_corpo.js',   # o corpo do rato do esgoto (pecas da arte do LM)
     'sistemas/chefe_esgoto.js',  # a galeria onde ele mora, as valvulas
+    'sistemas/chefe_esperto.js', # o que so o rato do hardcore sabe fazer
     'sistemas/chefe_rato.js',    # a luta: aviso, agarrao, finalizadores, dificuldade
     'sistemas/missao.js',     # a missao do carro: relogio, ceu, ondas, objetivo e as telas de fim
     'motor/laco.js',

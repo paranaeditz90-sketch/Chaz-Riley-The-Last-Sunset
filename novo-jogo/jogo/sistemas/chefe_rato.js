@@ -2,17 +2,20 @@
 // Anda de quatro. Antes de agarrar ele SEMPRE avisa: para, fareja e fica de pe; e a hora de sair de perto ou de acertar a barriga.
 // Agarrou: a pessoa se debate (o mesmo jeito do bote) ou um amigo atira na pata. So quem falhou nisso com pouca vida leva o
 // finalizador. Sem bala: as valvulas soltam vapor em cima da faixa amarela. O Andy nao entra aqui.
+// So onde "esperto" tem numeros (hardcore): finge que vai agarrar, da o bote de quatro (pule por cima), mergulha no canal, desvia do
+// vapor depois da primeira queimadura e come quem matou pra se curar. Todo aviso e no corpo dele ou na agua, nunca escrito.
 const chefe = { ativa: false, fim: null, dif: 'medio', rato: null, valvulas: [], vapor: [], corpos: [], morte: null, t: 0, guardado: null, ultimoFinal: '' };
 function chefeAtivo() { return chefe.ativa; }
 function chefeParado() { return chefe.ativa && !!chefe.fim; }
 const doChefe = v => v !== null && typeof v === 'object' && !Array.isArray(v) ? v[chefe.dif] : v;
+const esperto = () => (chefe.ativa && doChefe(CR.esperto)) || null;
 const mortoNoChefe = e => chefe.ativa && (!!e.virou || !!(saude[e.id] && saude[e.id].morto > 0));
 const vivosNoChefe = () => pers.filter(p => !mortoNoChefe(p));
 
 // ---------- entrar e sair ----------
 function novoRato() {
   const vida = doChefe(CR.vida);
-  return { chefe: true, id: 'rato', x: AR.rato * T, olha: -1, vida, vidaMax: vida, estado: 'entra', t: 0, fase: 0, anda: 0, mordeEm: 2, agarraEm: 5, vit: null, barriga: 0, brilho: 0, passo: 0, tRabo: 0, alvoOlha: -1, mao: { x: 80, y: -60 } };
+  return { chefe: true, id: 'rato', x: AR.rato * T, olha: -1, vida, vidaMax: vida, estado: 'entra', t: 0, fase: 0, anda: 0, mordeEm: 2, agarraEm: 5, vit: null, barriga: 0, brilho: 0, passo: 0, tRabo: 0, alvoOlha: -1, mao: { x: 80, y: -60 }, saltaEm: 3.5, mergulhaEm: 0, queimado: 0, raiva: 0, fintas: 0, finta: false, fintou: false, avisoAte: doChefe(CR.agarrao.aviso), preparo: 0.56, dy: 0 };
 }
 function comecarChefe(d) {
   if (dialogo.ativo) fecharConversa(); naHistoria = false; if (d) mudarDificuldade(d);
@@ -28,13 +31,13 @@ function comecarChefe(d) {
   mochila.tem = true; mochila.itens = { curativo: CR.suprimentos[dificuldade] };
   for (const k in guardadas) delete guardadas[k];
   municaoContada = true; porArmamento(['escopeta', 'taco'], 'escopeta');
-  chefe.rato = novoRato();
+  chefe.rato = novoRato(); chefe.rato.raiva = plano.mortos.length; chefe.gotas = []; chefe.ondas = [];
   for (const id of plano.mortos) { const e = pers.find(p => p.id === id); if (!e) continue; const s = saudeDe(e); s.vida = 0; s.morto = 0.3; s.causa = 'antes'; e.pego = chefe.rato; }   // no hardcore quem morreu continua morto
   atual = Math.max(0, pers.findIndex(p => !mortoNoChefe(p)));
   fimMissaoEl.classList.remove('on', 'perdeu'); document.body.classList.remove('fimDeMissao'); document.body.classList.add('emChefe');
   soltarTudo(); fecharPaineis(); calcularVista(); alvoCamera(pers[atual], 0, true); atualizarHud(); uiChefe(true);
   somAmbiente([{ som: 'amb_vento', vol: 0.35 }, { pontual: 'vida_pingo', cada: [1.5, 4], vol: 1 }]);
-  avisar(plano.aviso || 'Atraia o rato pra faixa amarela e abra a válvula');
+  if (plano.aviso || !esperto()) avisar(plano.aviso || 'Atraia o rato pra faixa amarela e abra a válvula');   // no hardcore ninguem ensina
   evento('chefe_comecou', { chefe: 'rato', dificuldade, tentativa: plano.tentativa });
 }
 function sairChefe() {
@@ -69,15 +72,18 @@ function passoRato(r, dt) {
   if (r.estado === 'morrendo') { if (r.t > 0.75 && !r.fez) { r.fez = 1; som('rato_batida'); tremor = 0.3; poeira(r.x, ARENA.chao, 9, 60); } if (r.t > 3.2 && !chefe.fim) venceuChefe(); return; }
   const fraquinho = vivo && saudeDe(j).vida <= CR.final.vidaAte;   // com pouca vida ele quer agarrar, nao morder
   r.mordeEm -= dt * (fraquinho ? 0.4 : 1); r.agarraEm -= dt * (fraquinho ? 2 : 1);
+  const X = esperto(), pressa = (furia ? 0.75 : 1) * (X ? Math.pow(X.raivaPressa, r.raiva) : 1);
+  if (X) { r.saltaEm -= dt; r.mergulhaEm -= dt; if (passoEsperto(r, X, j, vivo, rel, pressa, dt)) return; }
   const passar = (dur, prox) => { if (r.t >= dur) ratoVai(r, prox); };
   if (r.estado === 'entra') { if (!r.fez && r.t > 0.5) { r.fez = 1; som('rato_guincho'); tremor = 0.25; } passar(1.7, 'anda'); return; }
   if (r.estado === 'anda') {
     if (!vivo) { andarRato(r, 0, dt); return; }
     if (rel < -18 && r.t > 0.25) { r.alvoOlha = -r.olha; ratoVai(r, 'vira'); return; }
+    if (X && comecaEsperto(r, X, j, rel)) return;
     if (r.agarraEm <= 0 && rel > 20 && rel < A.perto && !j.pego && j.pisca <= 0) { ratoVai(r, 'fareja'); som('rato_fareja'); evento('rato_farejou'); return; }
     if (r.mordeEm <= 0 && rel > 10 && rel < M.perto && j.pisca <= 0) { ratoVai(r, 'prepara'); som('rato_chiado'); return; }
-    const vel = doChefe(CR.vel) * (furia ? CR.furiaVel : 1), quer = r.agarraEm <= 1.5 ? 100 : 88;
-    andarRato(r, rel > quer ? r.olha * vel : 0, dt); return;
+    const vel = doChefe(CR.vel) * (furia ? CR.furiaVel : 1) * (X ? 1 + X.raivaVel * r.raiva : 1), quer = r.agarraEm <= 1.5 ? 100 : 88;
+    andarRato(r, rel > quer && !(X && vaporNaFrente(r)) ? r.olha * vel : 0, dt); return;
   }
   if (r.estado === 'vira') { if (!r.fez && r.t > 0.15) { r.fez = 1; r.olha = r.alvoOlha; som('rato_passo'); poeira(r.x, ARENA.chao, 4, 30); } passar(0.32, 'anda'); return; }
   if (r.estado === 'prepara') { passar(doChefe(M.prepara), 'morde'); return; }
@@ -88,12 +94,12 @@ function passoRato(r, dt) {
         machucar(j, 'arranhao', r.olha, { mult: M.mult, naoMata: true }); j.vx = r.olha * M.empurra; j.vy = -90; j.pisca = 0.9; evento('rato_mordeu', { quem: j.id });
       }
     }
-    if (r.t > M.bote + 0.35) { r.mordeEm = sortearEntre(M.espera[0], M.espera[1]) * (furia ? 0.7 : 1); ratoVai(r, 'anda'); } return;
+    if (r.t > M.bote + 0.35) { r.mordeEm = sortearEntre(M.espera[0], M.espera[1]) * (furia ? 0.7 : 1) * (X ? pressa : 1); ratoVai(r, 'anda'); } return;
   }
   // o aviso: para, fareja, levanta
-  if (r.estado === 'fareja') { if (r.fez < 1 && r.t > A.fareja * 0.5) { r.fez = 1; som('rato_fareja'); } passar(A.fareja, 'levanta'); if (r.estado === 'levanta') { som('rato_guincho'); r.barriga = 0; evento('rato_levantou'); } return; }
-  if (r.estado === 'levanta') { if (!r.fez && r.t > A.levanta * 0.8) { r.fez = 1; tremor = Math.max(tremor, 0.12); poeira(r.x - r.olha * 30, ARENA.chao, 5, 40); } passar(A.levanta, 'ameaca'); return; }
-  if (r.estado === 'ameaca') { passar(doChefe(A.aviso) * (furia ? 0.88 : 1), 'agarra'); if (r.estado === 'agarra') som('rato_bote'); return; }
+  if (r.estado === 'fareja') { if (r.fez < 1 && r.t > A.fareja * 0.5) { r.fez = 1; som('rato_fareja'); } passar(A.fareja, 'levanta'); if (r.estado === 'levanta') { som('rato_guincho'); r.barriga = 0; sortearFinta(r, X); evento('rato_levantou'); } return; }
+  if (r.estado === 'levanta') { if (!r.fez && r.t > A.levanta * 0.8) { r.fez = 1; tremor = Math.max(tremor, 0.12); poeira(r.x - r.olha * 30, ARENA.chao, 5, 40); } passar(A.levanta, r.finta ? 'finta' : 'ameaca'); return; }
+  if (r.estado === 'ameaca') { passar(r.avisoAte * (furia ? 0.88 : 1), 'agarra'); if (r.estado === 'agarra') som('rato_bote'); return; }
   if (r.estado === 'agarra') {
     if (!r.fez && r.t > A.bote * 0.65) {
       r.fez = 1;
@@ -102,7 +108,7 @@ function passoRato(r, dt) {
     }
     passar(A.bote + A.erra, 'volta'); return;
   }
-  if (r.estado === 'volta') { if (!r.fez && r.t > 0.22) { r.fez = 1; som('rato_batida', { fraco: true }); tremor = Math.max(tremor, 0.16); poeira(r.x + r.olha * 40, ARENA.chao, 7, 50); r.agarraEm = sortearEntre(...doChefe(A.cada)) * (furia ? 0.75 : 1); r.mordeEm = Math.max(r.mordeEm, 0.9); } passar(0.4, 'anda'); return; }
+  if (r.estado === 'volta') { if (!r.fez && r.t > 0.22) { r.fez = 1; som('rato_batida', { fraco: true }); tremor = Math.max(tremor, 0.16); poeira(r.x + r.olha * 40, ARENA.chao, 7, 50); r.agarraEm = r.fintou ? sortearEntre(...X.finta.depois) : sortearEntre(...doChefe(A.cada)) * pressa; if (r.fintou) r.saltaEm = Math.min(r.saltaEm, 0.2); r.fintou = false; r.mordeEm = Math.max(r.mordeEm, 0.9); } passar(0.4, 'anda'); return; }
   if (r.estado === 'tonto') { passar(r.tontoAte, 'anda'); return; }
   if (r.estado === 'segura') passoSegura(r, dt);
   else if (r.estado === 'arremessa') {
@@ -140,7 +146,7 @@ function passoSegura(r, dt) {
   if (r.t < doChefe(S.tempo)) return;
   if (dicaLutaEl) dicaLutaEl.classList.remove('on');
   for (const p of pers) p.salvando = null;
-  if (saudeDe(e).vida > CR.final.vidaAte) { ratoVai(r, 'arremessa'); return; }
+  if (saudeDe(e).vida > (esperto() ? esperto().finalAte : CR.final.vidaAte)) { ratoVai(r, 'arremessa'); return; }
   const qual = r.forcar || (chefe.ultimoFinal === 'perna' ? 'cabeca' : chefe.ultimoFinal === 'cabeca' ? 'perna' : Math.random() < 0.5 ? 'perna' : 'cabeca');
   chefe.ultimoFinal = qual; V.batida = 0; ratoVai(r, qual); som('rato_guincho'); registrarMorte('rato', e.id, dificuldade); evento('rato_finalizou', { quem: e.id, como: qual });   // a morte ja fica gravada
 }
@@ -193,7 +199,7 @@ function passoCabeca(r, dt) {
 }
 function matarNoChefe(r, causa) {
   const e = r.vit.e; r.vit = null; e.y = ARENA.chao - e.h; e.vx = e.vy = 0; morrerPers(e, causa); e.pego = r;   // continua "pego": o corpo e desenhado aqui
-  ratoVai(r, 'come');
+  ratoVai(r, esperto() ? 'devora' : 'come'); r.barriga = 0; r.curou = 0; if (esperto()) r.raiva++;
 }
 // estourou: a cabeca, o tronco e as pernas do proprio sprite voam
 function partirCorpo(e, x) {
@@ -211,11 +217,14 @@ function feriRato(r, dano, parte) {
   if (r.estado === 'morrendo' || r.estado === 'perna' || r.estado === 'cabeca') return;   // o finalizador nao para no meio
   r.vida = Math.max(0, r.vida - dano); r.brilho = 1;
   if (r.vida <= 0) { if (r.vit) { const e = r.vit.e; largar(r); e.pisca = 1; } r.caiuDePe = dePe(r); ratoVai(r, 'morrendo'); som('rato_morte'); chefe.jato = null; for (const p of pers) p.salvando = null; evento('chefe_morreu', { chefe: 'rato' }); guardarVitoria('rato', dificuldade); return; }
-  if (parte === 'barriga' && r.estado === 'ameaca') { r.barriga += dano; if (r.barriga >= CR.agarrao.tonteia) { r.tontoAte = CR.agarrao.tonto; ratoVai(r, 'tonto'); r.agarraEm = sortearEntre(...doChefe(CR.agarrao.cada)); som('rato_dor'); avisar('Isso, na barriga!'); evento('rato_tonto', { por: 'barriga' }); } }
+  if (parte === 'barriga' && r.estado === 'ameaca') { r.barriga += dano; if (r.barriga >= CR.agarrao.tonteia) { r.tontoAte = CR.agarrao.tonto; ratoVai(r, 'tonto'); r.agarraEm = sortearEntre(...doChefe(CR.agarrao.cada)); som('rato_dor'); if (!esperto()) avisar('Isso, na barriga!'); evento('rato_tonto', { por: 'barriga' }); } }
+  if (r.estado === 'devora' && r.t > 0.4) { r.barriga += dano; if (r.barriga >= esperto().come.larga) { som('rato_dor'); evento('rato_largou_a_comida', { curou: Math.round(r.curou) }); fimDoBanquete(r); } }
 }
-const DE_PE = { levanta: 1, ameaca: 1, agarra: 1, segura: 1, arremessa: 1, perna: 1, cabeca: 1, come: 1 };
+const DE_PE = { levanta: 1, ameaca: 1, agarra: 1, segura: 1, arremessa: 1, perna: 1, cabeca: 1, come: 1, finta: 1 };
+const naAgua = r => r.estado === 'submerso' || (r.estado === 'mergulha' && r.t > 0.32);
 const dePe = r => !!DE_PE[r.estado] && !(r.estado === 'levanta' && r.t < 0.2);
 function ondePegou(r, x, y, dir) {   // que parte do rato esta em (x, y); null = passou
+  if (naAgua(r)) return null;
   const rel = (x - r.x) * r.olha, alt = ARENA.chao - y, frente = dir === -r.olha;
   if (dePe(r)) {
     if (rel < -46 || rel > 62 || alt < 0 || alt > 158) return null;
@@ -261,10 +270,10 @@ function passoValvulas(dt) {
   if (J) {
     J.t -= dt;
     for (let k = 0; k < 2; k++) if (Math.random() < dt * 75) chefe.vapor.push({ x: J.x + (Math.random() - 0.5) * 8, y: CANO_Y + 22, vx: (Math.random() - 0.5) * 34, vy: 190 + Math.random() * 90, r: 4 + Math.random() * 3, vida: 0.95, v0: 0.95 });
-    if (!J.pegou && r.estado !== 'morrendo' && Math.abs(r.x - J.x) < C.largo) {
+    if (!J.pegou && r.estado !== 'morrendo' && !naAgua(r) && Math.abs(r.x - J.x) < C.largo) {
       J.pegou = true; for (let i = 0; i < 44; i++) chefe.vapor.push({ x: J.x + (r.x - J.x) * Math.random() + (Math.random() - 0.5) * 120, y: ARENA.chao - 14 - Math.random() * 80, vx: (Math.random() - 0.5) * 70, vy: -20 - Math.random() * 40, r: 7 + Math.random() * 7, vida: 1, v0: 1 });
       if (r.vit) { if (r.estado === 'segura') { const e = r.vit.e; soltouSe(r, 'vapor'); e.pisca = 1.6; } }
-      som('rato_guincho'); tremor = Math.max(tremor, 0.2); feriRato(r, doChefe(C.dano), 'vapor'); evento('vapor_pegou', { vida: Math.round(r.vida) });
+      r.queimado++; som('rato_guincho'); tremor = Math.max(tremor, 0.2); feriRato(r, doChefe(C.dano), 'vapor'); evento('vapor_pegou', { vida: Math.round(r.vida) });
       if (r.estado !== 'morrendo' && !r.vit) { r.tontoAte = C.tonto; ratoVai(r, 'tonto'); }
     }
     const j = pers[atual];
@@ -292,13 +301,13 @@ function passoAmigosNoChefe(dt) {   // ficam do lado de quem joga, longe do rato
 function passoChefe(dt) {
   if (!chefe.ativa || chefe.fim) return;
   const r = chefe.rato, C = chefe; C.t += dt; diretor.fila.length = 0; diretor.atencao = 0;
-  passoRato(r, dt); passoValvulas(dt); passoAmigosNoChefe(dt);
+  passoRato(r, dt); passoValvulas(dt); passoAgua(dt); passoAmigosNoChefe(dt);
   if (r.vit) { const e = r.vit.e, m = maoNoMundo(r); e.x = m.x - e.w / 2; e.y = m.y - e.h / 2; e.vx = e.vy = 0; e.yTopo = e.y; e.noChao = true; if (!e.acao) iniciarAcao(e, 'preso', { dir: -r.olha }); }
   for (const e of pers) if (e.voando && e.noChao) { e.voando = false; som('rato_batida', { fraco: true }); poeira(centro(e), ARENA.chao, 6, 40); }
   for (const c of C.corpos) { c.t += dt; c.vy += 700 * dt; c.y = Math.min(ARENA.chao - 9, c.y + c.vy * dt); c.ang = Math.min(90, c.ang + dt * 240); }
   // alguem morreu
   const novo = pers.find(p => mortoNoChefe(p) && !C.plano.mortos.includes(p.id));
-  if (novo && !C.morte) { C.morte = { e: novo, t: 0 }; registrarMorte('rato', novo.id, dificuldade); }
+  if (novo && !C.morte) { C.morte = { e: novo, t: 0 }; registrarMorte('rato', novo.id, dificuldade); if (esperto() && r.estado !== 'devora' && r.estado !== 'morrendo') { r.raiva++; r.comida = centro(novo); } }
   if (C.morte) { C.morte.t += dt; if (C.morte.t > 2.9) { const m = C.morte; C.morte = null; C.plano.mortos.push(m.e.id); morreuNoChefe(m.e); } }
   uiChefe();
 }
@@ -324,7 +333,7 @@ function uiChefe(forcar) {
 }
 function avisoDoChefe() {
   const r = chefe.rato, j = pers[atual]; if (!r || chefe.fim || mortoNoChefe(j) || j.pego) return '';
-  if (r.vit) return r.estado === 'segura' ? 'Atire no rato pra ele soltar!' : '';
+  if (r.vit) return r.estado === 'segura' && !esperto() ? 'Atire no rato pra ele soltar!' : '';
   return '';
 }
 function cameraDoChefe(e, util) {   // o rato e quem joga cabem na tela
@@ -343,8 +352,8 @@ function poseDoRato(r) {
   else if (E === 'morde') { const k = t < 0.1 ? suaveR(t / 0.1) : 1 - suaveR((t - 0.2) / 0.3); c.dx = Math.round(10 * k); c.dy = Math.round(9 * k); c.ang = 13 * k; c.boca = t < 0.1; p.bob = Math.round(2 * k); }
   else if (E === 'fareja') { const f = Math.sin(t * 34); c.dy = Math.round(4 + f); c.dx = Math.round(2 + Math.cos(t * 17)); c.ang = 7 - 12 * suaveR(t / A.fareja) + f; }
   else if (E === 'levanta') {
-    const k = t / A.levanta; if (k < 0.48) { p.giro = 34 * suaveR(k / 0.48); p.solta = Math.min(1, k * 3); c.ang = -8 * k; } else { pe(); const u = (k - 0.48) / 0.52; p.lean = 0.3 * (1 - suaveR(u)) - 0.05; p.braco = 25 - 65 * suaveR(u); c.boca = u > 0.3; c.ang = -8; }
-  } else if (E === 'ameaca') { pe(); const D = doChefe(A.aviso), k = Math.min(1, t / D); p.lean = -0.05 - 0.07 * suaveR((k - 0.55) / 0.45) + resp * 0.01; p.braco = -40 - 14 * suaveR((k - 0.55) / 0.45) + chacoalha * 1.5; p.perto = -6; c.boca = k < 0.5; c.ang = c.boca ? -9 + chacoalha * 0.7 : -2; }
+    const k = t / A.levanta; if (k < 0.48) { p.giro = 34 * suaveR(k / 0.48); p.solta = Math.min(1, k * 3); c.ang = -8 * k; } else { pe(); const u = (k - 0.48) / 0.52; p.lean = 0.3 * (1 - suaveR(u)) - 0.05; p.braco = 25 - (r.finta ? 5 : 65) * suaveR(u); c.boca = u > 0.3 && !r.finta; c.ang = r.finta ? 4 : -8; }
+  } else if (E === 'ameaca') { pe(); const D = doChefe(A.aviso), k = Math.max(0, Math.min(1, 1 - (r.avisoAte - t) / D)); p.lean = -0.05 - 0.07 * suaveR((k - 0.55) / 0.45) + resp * 0.01; p.braco = -40 - 14 * suaveR((k - 0.55) / 0.45) + chacoalha * 1.5; p.perto = -6; c.boca = k < 0.5; c.ang = c.boca ? -9 + chacoalha * 0.7 : -2; }
   else if (E === 'agarra') { pe(); const k = t < A.bote ? suaveR(t / A.bote) : Math.max(0, 1 - (t - A.bote) / A.erra * 0.6); p.lean = -0.12 + 0.44 * k; p.braco = -54 + 66 * k; c.boca = t < A.bote + 0.1; c.ang = 6 * k; }
   else if (E === 'volta') { const k = t / 0.4; if (k < 0.3) { pe(); p.lean = 0.3; p.braco = 20; } else { p.giro = 30 * (1 - suaveR((k - 0.3) / 0.35)); p.solta = p.giro / 34; p.bob = k > 0.65 ? 2 : 0; } }
   else if (E === 'tonto') { const k = Math.min(1, t / 0.18); p.bob = Math.round(5 * k); c.dy = Math.round(7 * k + Math.sin(t * 7) * 1.5); c.ang = 9 * k + Math.sin(t * 5) * 4; p.anda = 0; c.boca = t < 0.45;
@@ -363,18 +372,22 @@ function poseDoRato(r) {
     const k = suaveR((t - 0.25) / 0.5); if (r.caiuDePe && t < 0.35) { pe(); p.lean = -0.1 + 0.4 * suaveR(t / 0.35); p.braco = -30 + 60 * t / 0.35; c.boca = true; c.ang = -10; }
     else { p.anda = 0; p.caido = k; c.boca = t < 1.1; c.ang = 12 * k; c.dy = Math.round(-4 * k); p.rabo = Math.max(0.05, 1 - t / 1.6); if (t < 0.25) p.bob = Math.round(chacoalha); }
   }
+  else poseEsperta(r, p, chacoalha);
+  p.olhoVermelho = r.raiva > 0 && E !== 'morrendo';
   if (r.brilho > 0.35) p.tinta = ['#fff2e0', 0.4 * r.brilho]; else if (r.estado === 'tonto' && r.t < 0.8) p.tinta = ['#ff9a80', 0.22];
   return p;
 }
 function porRato(cv, r, cx, cy) {
-  const x = fino(r.x - cx), y = fino(ARENA.chao - cy);
-  ctx.save(); ctx.translate(x, y); if (r.olha < 0) ctx.scale(-1, 1); ctx.drawImage(cv, -RC.x, -RC.chao); ctx.restore();
+  const x = fino(r.x - cx) + (r.estado === 'agacha' ? Math.round(Math.sin(r.t * 30) * 2) : 0), y = fino(ARENA.chao - cy) + Math.round(r.dy || 0);
+  ctx.save(); if (r.estado === 'mergulha' || r.estado === 'emerge') { ctx.beginPath(); ctx.rect(0, 0, vistaL, fino(ARENA.chao - cy) + AGUA_Y); ctx.clip(); }   // da linha da agua pra baixo ele some
+  ctx.translate(x, y); if (r.olha < 0) ctx.scale(-1, 1); ctx.drawImage(cv, -RC.x, -RC.chao); ctx.restore();
 }
 function desenharChefeAtras(cx, cy) {
   if (!chefe.ativa) return; const r = chefe.rato;
   desenharValvulas(cx, cy, chefe.valvulas, doChefe(CR.vapor.espera));
   for (const c of chefe.corpos) desenharVitima(c.e, fino(c.x - cx), fino(c.y - cy), c.ang * -c.olha, 'tronco', true);
-  sombraPe(fino(r.x - cx), fino(ARENA.chao - cy), dePe(r) ? 86 : 150, 0.32);
+  if (r.estado === 'submerso') return;
+  if (!naAgua(r) && !(r.estado === 'emerge' && r.t < 0.25)) sombraPe(fino(r.x - cx), fino(ARENA.chao - cy), dePe(r) ? 86 : 150, 0.32);
   r.mao = montarRato(poseDoRato(r)); porRato(rcCorpo, r, cx, cy);
 }
 // a pessoa na mao dele: o proprio sprite girado em volta do tronco ou da perna
@@ -388,6 +401,7 @@ function desenharVitima(e, x, y, ang, modo, semCabeca) {
 }
 function desenharChefeFrente(cx, cy) {
   if (!chefe.ativa) return; const r = chefe.rato, V = r.vit;
+  desenharAgitoNaAgua(cx, cy, r);
   if (V) {
     const m = maoNoMundo(r); desenharVitima(V.e, fino(m.x - cx), fino(m.y - cy), V.ang * r.olha, V.modo, V.semCabeca); porRato(rcFrente, r, cx, cy);
     if (r.estado === 'segura' && V.e === pers[atual]) { const x = fino(r.x + r.olha * 40 - cx) - 24, y = fino(ARENA.chao - cy) - 178, n = toquesPraSoltar(V.e); px(ctx, x, y, 48, 6, '#1b1310'); px(ctx, x + 1, y + 1, Math.round(46 * Math.min(1, V.toques / n)), 4, '#f0c040'); px(ctx, x, y + 7, 48, 2, '#1b1310'); px(ctx, x, y + 7, Math.round(48 * Math.max(0, 1 - r.t / doChefe(CR.solta.tempo))), 2, '#e5484d'); }

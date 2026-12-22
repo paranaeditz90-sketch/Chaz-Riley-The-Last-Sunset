@@ -35,22 +35,32 @@ setTimeout(async()=>{
  const solt=()=>{E.dirT=E.esqT=E.puloT=E.correrT=false;}, meio=e=>e.x+e.w/2;
  let todos=[]; sandbox.aoEvento=null; const evs=()=>J.montarEstado().eventos, teve=t=>evs().some(e=>e.tipo===t);
  // robo: so com os botoes, reage a cada 0,16 s. vapor=true: nao atira nem bate, so usa as valvulas
- function robo(vapor){ let t=0; return ()=>{ t-=dt; if(t>0) return; t=0.16; const j=P[J.atual], r=C.rato, dx=r.x-meio(j), d=Math.abs(dx), lado=Math.sign(dx)||1, naFrente=lado===-r.olha; solt();
-   if(j.pego){ J.atirar(); return; } if(C.fim||S[j.id]&&S[j.id].morto>0) return;
-   const anda=(l,c)=>{ if(l>0) E.dirT=true; else E.esqT=true; E.correrT=c!==false; };
+ // os golpes do hardcore: pular o bote de quatro, sair de cima das bolhas, ignorar a finta (braco caido). true = ja decidiu
+ const REAGE=0.2, VACILA=0.1; let vacilo=false;   // o robo so "ve" um golpe novo depois disso, e em 1 de cada 10 botes se distrai, como gente
+ function contraEsperto(j,r,dx,d,lado,anda,T){ if(!J.esperto||!J.esperto()) return false;
+   if(r.estado==='agacha'||r.estado==='salta'){ if(r.estado==='agacha'&&r.t<REAGE){ if(r.t<dt*20) vacilo=sandbox.Math.random()<VACILA; return false; } if(vacilo) return false; const falta=(d-70)/520+(r.estado==='agacha'?r.preparo-r.t:0); if(lado!==-r.olha) return false; if(falta<0.17){ E.puloT=true; T(0.45); } else T(Math.max(0.03,Math.min(0.1,falta-0.15))); return true; }
+   if(r.estado==='submerso'){ if(r.saiX!==null&&r.t>r.nada+REAGE&&Math.abs(meio(j)-r.saiX)<82){ const foge=meio(j)>=r.saiX?1:-1, parede=foge>0?J.ARENA.x1-j.x:j.x-J.ARENA.x0; anda(parede<100?-foge:foge); return true; } }
+   return false; }
+ function robo(vapor){ let t=0; return ()=>{ t-=dt; if(t>0) return; t=0.16; const j=P[J.atual], r=C.rato, dx=r.x-meio(j), d=Math.abs(dx), lado=Math.sign(dx)||1, naFrente=lado===-r.olha; solt(); const anda=(l,c)=>{ if(l>0) E.dirT=true; else E.esqT=true; E.correrT=c!==false; }, contra=(...a)=>contraEsperto(...a,anda,v=>{t=v});
+   if(j.pego){ J.atirar(); return; } if(contra(j,r,dx,d,lado)) return;
+   const folga=r.estado==='tonto'||r.estado==='submerso'&&r.saiX===null||r.estado==='devora'||d>230&&r.estado==='anda'; if(j.curando&&(folga||d>150)){ t=0.1; return; } if(folga&&J.sangrando(j)&&J.podeCurar(j)&&J.mochila.itens.curativo>0&&j.noChao&&Math.abs(j.vx)<5){ J.curarAtual(); if(j.curando) return; } if(C.fim||S[j.id]&&S[j.id].morto>0) return;
    const ameaca=['fareja','levanta','ameaca','agarra'].includes(r.estado);
    if(vapor){ const i=meio(j)<(J.ARENA.x0+J.ARENA.x1)/2?0:1, v=J.VALVULAS[i], pronta=C.valvulas[i].espera<=0;
+     if(r.queimado&&J.esperto&&J.esperto()&&J.valvulaPerto()===i&&pegaVapor(r,v.bico)){ J.interagir(); return; }   // ele ficou de pe na faixa: e agora
      const parede=lado>0?j.x-J.ARENA.x0:J.ARENA.x1-j.x; if((ameaca&&d<170||r.estado==='prepara'&&d<125)&&naFrente){ anda(d<95||parede<70?lado:-lado); return; }
-     const k=pronta?i:1-i, a=J.VALVULAS[k]; if(Math.abs(meio(j)-a.x)>14){ anda(a.x-meio(j)); return; } if(Math.abs(r.x-a.bico)<CR.vapor.largo-8) J.interagir(); return; }
+     const k=pronta?i:1-i, a=J.VALVULAS[k]; if(Math.abs(meio(j)-a.x)>14){ anda(a.x-meio(j)); return; } if(pegaVapor(r,a.bico)) J.interagir(); return; }
    if(ameaca&&naFrente){ if(r.estado==='ameaca'&&d>75&&A.cartuchos>0&&r.t<0.55){ if(j.olha!==lado) anda(lado,false); else J.atirar(); return; } if(d<165){ anda(d<80?lado:-lado); return; } }
    if(r.estado==='prepara'&&naFrente&&d<130){ anda(-lado); return; }
-   const vp=J.valvulaPerto(); if(vp>=0&&Math.abs(r.x-J.VALVULAS[vp].bico)<CR.vapor.largo-8){ J.interagir(); return; }
+   const vp=J.valvulaPerto(); if(vp>=0&&pegaVapor(r,J.VALVULAS[vp].bico)){ J.interagir(); return; }
    if(d<130&&naFrente){ const parede=lado>0?j.x-J.ARENA.x0:J.ARENA.x1-j.x; if(parede>40){ anda(-lado); return; } anda(lado); return; }
    if(j.olha!==lado){ anda(lado,false); t=0.05; return; } if(d<185||J.ARMA.tipo==='corpo'&&d<100) J.atirar(); else anda(lado,false); }; }
- function luta(d,n,vapor){ semente(n); J.comecarChefe(d); const R=robo(vapor); let i=0; for(;i<120*240&&!C.fim;i++){ R(); J.atualizar(dt); } solt(); return {ganhou:!!(C.fim&&C.fim.ganhou),titulo:C.fim&&C.fim.titulo,t:Math.round(i/120),vida:Math.round(C.rato.vida),tempo:C.fim?'':'acabou o tempo',balas:A.cartuchos+(A.reserva||0)}; }
+ const preso={levanta:1,ameaca:1,agarra:1,finta:1,segura:1,tonto:1,agacha:1,salta:1,para:1};   // queimado uma vez: so nesses ele nao foge do chiado
+ const pegaVapor=(r,b)=>Math.abs(r.x-b)<CR.vapor.largo-8&&(!(J.esperto&&J.esperto())||!r.queimado||!!preso[r.estado]);
+ const conta={};
+ function luta(d,n,vapor){ semente(n); J.comecarChefe(d); const R=robo(vapor); let i=0; for(;i<120*(d==='hardcore'?480:240)&&!C.fim;i++){ R(); J.atualizar(dt); if(process.env.CONTA) for(const e of evs()) if(!e.contado&&/rato|vapor|amigo|chefe_m/.test(e.tipo)){ e.contado=1; conta[e.tipo]=(conta[e.tipo]||0)+1; } } solt(); return {ganhou:!!(C.fim&&C.fim.ganhou),titulo:C.fim&&C.fim.titulo,t:Math.round(i/120),vida:Math.round(C.rato.vida),tempo:C.fim?'':'acabou o tempo',balas:A.cartuchos+(A.reserva||0)}; }
  seg(5); if(J.cenaAtiva()) J.sairDaCena(true); seg(0.3);
  if(process.argv[2]==='ver'){ if(process.argv[6]) luta(process.argv[3],1,true); semente(+process.argv[4]||1); J.comecarChefe(process.argv[3]); const R=robo(process.argv[5]==='vapor'); for(let i=0;i<120*60&&!C.fim;i++){ R(); J.atualizar(dt); if(i%60===0) console.log((i/120).toFixed(1),C.rato.estado,Math.round(C.rato.x-J.ARENA.x0),C.rato.olha,Math.round(C.rato.vida),'j',Math.round(meio(P[J.atual])-J.ARENA.x0),Math.round(J.saudeDe(P[J.atual]).vida),C.valvulas.map(v=>v.espera.toFixed(0)).join()); } return; }
- if(process.argv[2]==='robo'){ const N=+process.argv[3]||10; for(const d of ['facil','medio','dificil','hardcore']){ let g=0,t=0,b=0,v=0; for(let n=1;n<=N;n++){ const r=luta(d,n,process.argv[4]==='vapor'); if(r.ganhou){g++;t+=r.t;b+=r.balas;} else { v+=r.vida; if(process.argv[5]) console.log(JSON.stringify([n,r,Math.round(meio(P[J.atual])-J.ARENA.x0),Math.round(C.rato.x-J.ARENA.x0),C.rato.estado,C.valvulas.map(v=>Math.round(v.espera)),evs().slice(-6).map(e=>e.tipo)])); } } console.log(d,'ganhou',g+'/'+N,'tempo',Math.round(t/g),'balas',Math.round(b/g),'vida dele quando perde',Math.round(v/(N-g))); } return; }
+ if(process.argv[2]==='robo'){ const N=+process.argv[3]||10; for(const d of process.env.DIF?process.env.DIF.split(','):['facil','medio','dificil','hardcore']){ let g=0,t=0,b=0,v=0; for(let n=1;n<=N;n++){ const r=luta(d,n,process.argv[4]==='vapor'); if(r.ganhou){g++;t+=r.t;b+=r.balas;} else { v+=r.vida; if(process.argv[5]) console.log(JSON.stringify([n,r,Math.round(meio(P[J.atual])-J.ARENA.x0),Math.round(C.rato.x-J.ARENA.x0),C.rato.estado,C.valvulas.map(v=>Math.round(v.espera)),evs().slice(-6).map(e=>e.tipo)])); } } console.log(d,'ganhou',g+'/'+N,'tempo',Math.round(t/g),'balas',Math.round(b/g),'vida dele quando perde',Math.round(v/(N-g)),process.env.CONTA?JSON.stringify(conta):''); } return; }
 
  // ---- entrar guarda a fase de teste; o Andy nao entra ----
  const antes={mapa:JSON.stringify(J.mapa),npcs:J.npcs.length,itens:J.itens.length,tem:J.maos.tem.join()};
@@ -91,6 +101,37 @@ setTimeout(async()=>{
  J.trocar(); ok(P[J.atual].id!=='chaz','trocar pula quem morreu');
  { const s2=abrirDeNovo(guardado); await espera(80); const J2=s2.jogo; J2.comecarChefe('hardcore'); ok(J2.saude.chaz&&J2.saude.chaz.morto>0&&J2.atual!==0,'fechou e abriu: Chaz continua morto'); for(let i=0;i<60;i++) J2.atualizar(dt); J2.desenhar(); }
  matar(); ok(!C.fim,'ainda tem um vivo'); matar(); ok(C.fim&&C.fim.titulo==='Fim','todos morreram: acabou a corrida'); J.comecarChefe('hardcore'); ok(P.every(p=>!(S[p.id]&&S[p.id].morto>0)),'corrida nova comeca com todos');
+ // ---- so o hardcore: finta, bote de quatro, agua, chiado, banquete ----
+ { const teve=t=>evs().some(e=>e.tipo===t&&!e.velho), limpa=()=>evs().forEach(e=>{ e.velho=1; });   // so o que aconteceu neste caso
+  const X=CR.esperto.hardcore, hc=(dist,o)=>{ limpa(); J.sairChefe(); J.veSalvo().chefes.rato.mortos.length=0; J.comecarChefe('hardcore'); while(J.atual!==0) J.trocar(); for(const p of P) p.ajudaEm=1e9; const q=P[0]; por('anda',Object.assign({x:85*16,olha:-1,agarraEm:99,mordeEm:99,saltaEm:99,mergulhaEm:99},o)); q.x=r().x-dist-q.w/2; q.olha=1; return q; };
+  const dor=q=>100-J.saudeDe(q).vida;
+  ok(CR.mordida.prepara.hardcore>=0.35&&X.bote.prepara>=0.35&&X.bote.prepara2>=0.35&&CR.agarrao.aviso.hardcore>=0.35&&X.agua.aviso>=0.35,'todo golpe do hardcore avisa por 0,35 s ou mais');
+  for(const d of ['facil','medio','dificil']){ J.sairChefe(); J.comecarChefe(d); por('anda',{x:85*16,olha:-1,agarraEm:0,saltaEm:-9,mergulhaEm:-9,mordeEm:99}); r().vida=r().vidaMax*0.3; P[J.atual].x=r().x-150; const viu=new Set(); seg(9,()=>{ viu.add(r().estado); P[J.atual].pisca=0; }); ok(!['finta','agacha','salta','mergulha','submerso','recua','devora'].some(e=>viu.has(e))&&!J.esperto(),d+': nada disso aparece'); }
+  // finta: desce sem agarrar; o braco conta a verdade antes
+  let q=hc(110,{agarraEm:0}); let fingiu=0, deVerdade=0, bracoF=null, bracoV=null; for(let n=1;n<=14;n++){ q=hc(110,{agarraEm:0}); semente(n); let viu=''; for(let i=0;i<120*4&&!viu;i++){ J.atualizar(dt); if(r().t>0.05&&(r().estado==='finta'||r().estado==='ameaca')) viu=r().estado; } const b=J.poseDoRato(r()); if(viu==='finta'){ fingiu++; bracoF=b; for(let i=0;i<150&&r().estado!=='anda';i++) J.atualizar(dt); ok(!q.pego&&dor(q)===0,'finta '+n+': nao agarra nem machuca'); } else { deVerdade++; bracoV=b; } }
+  ok(fingiu>=3&&deVerdade>=3,'mistura: '+fingiu+' fintas, '+deVerdade+' de verdade'); ok(bracoF.braco>10&&!bracoF.cab.boca&&bracoV.braco<-30&&bracoV.cab.boca,'na finta o braco fica caido e a boca fechada; de verdade, braco no alto e boca aberta');
+  const demoras=[]; for(let n=1;n<=12;n++){ hc(110,{agarraEm:0}); semente(n+50); for(let i=0;i<300&&r().estado!=='ameaca'&&r().estado!=='finta';i++) J.atualizar(dt); if(r().estado==='ameaca') demoras.push(r().avisoAte); } ok(Math.min(...demoras)>=CR.agarrao.aviso.hardcore&&Math.max(...demoras)-Math.min(...demoras)>0.25,'o tempo de pe muda: '+demoras.map(v=>v.toFixed(2)).join(' '));
+  // bote de quatro: parado e correndo leva; pulando nao
+  q=hc(180,{saltaEm:0}); seg(1.6); ok(teve('rato_bote_pegou')&&dor(q)>0&&J.saudeDe(q).vida>0,'bote de quatro: parado, leva '+dor(q));
+  q=hc(180,{saltaEm:0}); seg(1.6,()=>{ E.esqT=true; E.correrT=true; }); solt(); ok(dor(q)>0,'so correr pra longe nao escapa');
+  for(const dist of [120,180,250]){ q=hc(dist,{saltaEm:0}); seg(1.7,()=>{ E.puloT=r().estado==='salta'&&(dist<200||(meio(q)-r().x)*r().olha<170)||r().estado==='agacha'&&dist<150&&r().t>r().preparo-0.1; }); solt(); ok(dor(q)===0&&teve('rato_bote_errou'),'pulou por cima, de '+dist+' px: nada'); }
+  q=hc(180,{saltaEm:0}); J.saudeDe(q).feridas.push({parte:'perna',tipo:'pancada',t:0,cura:99,curativo:false,dps:0,ate:0,ox:0,oy:0}); seg(1.7,()=>{ E.puloT=r().estado==='salta'; }); solt(); ok(!teve('rato_bote_pegou'),'com a perna ferida ainda da pra pular');
+  q=hc(60); r().x=J.ARENA.x0+92; q.x=J.ARENA.x0+40; por('salta',{olha:-1,andou:0}); q.pisca=0; seg(0.5); ok(!teve('rato_bote_pegou'),'encostado na parede o bote nao morde parado');
+  q=hc(5); q.pisca=0; seg(1); ok(teve('rato_abriu_espaco')&&Math.abs(meio(q)-r().x)>70,'ficar embaixo dele nao e esconderijo');
+  // agua
+  q=hc(110,{mergulhaEm:0}); seg(1.5); ok(!teve('rato_mergulhou'),'com mais da metade da vida nao mergulha');
+  q=hc(110,{mergulhaEm:0}); r().vida=r().vidaMax*0.45; const vm=r().vida; seg(1.2); ok(r().estado==='submerso'&&J.ondas().length>0,'menos da metade: mergulha e a agua mexe'); J.atirar(); seg(0.2); ok(r().vida===vm,'dentro da agua nada acerta ele'); let tb=0; seg(4.5,()=>{ if(r().estado==='submerso'&&r().saiX!==null) tb+=dt; }); ok(tb>=0.8&&teve('rato_borbulhou')&&teve('rato_pegou_de_baixo'),'bolhas por '+tb.toFixed(2)+' s; quem fica em cima leva');
+  q=hc(110,{mergulhaEm:0}); r().vida=r().vidaMax*0.45; seg(6,()=>{ solt(); if(r().estado==='submerso'&&r().saiX!==null&&r().t>r().nada+0.35){ if(r().saiX>J.ARENA.x0+300) E.esqT=true; else E.dirT=true; } }); solt(); ok(teve('rato_saiu_da_agua')&&!teve('rato_pegou_de_baixo'),'saiu de cima das bolhas, andando: nada');
+  // chiado
+  { q=hc(110,{mergulhaEm:0}); r().vida=r().vidaMax*0.45; seg(6,()=>{ E.puloT=r().estado==='submerso'&&r().saiX!==null&&r().t>r().nada+X.agua.aviso-0.12||r().estado==='emerge'; }); solt(); ok(teve('rato_saiu_da_agua')&&!teve('rato_pegou_de_baixo'),'ou pular na hora que ele sai: nada'); }
+  const vv=(queimado,estado)=>{ q=hc(110); q.x=J.VALVULAS[0].x-10; r().x=J.VALVULAS[0].bico+10; r().olha=-1; r().queimado=queimado; if(estado) por(estado,{avisoAte:0.78,preparo:0.56}); const v=r().vida; J.interagir(); seg(1); return v-r().vida; };
+  ok(vv(0)===CR.vapor.dano.hardcore,'primeira vez: o vapor pega'); ok(vv(1)===0&&teve('rato_desviou'),'ja queimado e solto: escuta e pula fora'); ok(vv(1,'ameaca')===CR.vapor.dano.hardcore,'ja queimado, mas de pe: pega'); ok(vv(1,'agacha')===CR.vapor.dano.hardcore,'ja queimado, mas agachado pro bote: pega');
+  // comer
+  q=hc(110); r().vida=200; J.saudeDe(q).vida=20; por('agarra'); r().t=0.1; seg(3); seg(11,()=>{ E.esqT=J.atual!==0; }); solt(); ok(teve('rato_comeu')&&r().vida>200+0.15*r().vidaMax&&r().raiva===1,'matou, comeu e se curou: 200 > '+Math.round(r().vida));
+  q=hc(110); r().vida=200; por('devora',{barriga:0,curou:0}); r().t=1.5; q.x=r().x-90; q.olha=1; for(let k=0;k<3&&r().estado==='devora';k++){ J.atirar(); A.espera=0; seg(0.15); } ok(teve('rato_largou_a_comida'),'atirar nele comendo faz largar');
+  q=hc(250); r().vida=200; J.saudeDe(q).vida=0.01; J.saudeDe(q).feridas.push({parte:'braco',tipo:'arranhao',t:0,cura:99,curativo:false,dps:1,ate:99,ox:0,oy:0}); seg(9); ok(S.chaz.morto>0&&teve('rato_comeu'),'quem sangra ate cair tambem vira comida');
+  const fala=d=>{ J.sairChefe(); limpa(); J.comecarChefe(d); return evs().filter(e=>e.tipo==='aviso'&&!e.velho).map(e=>e.texto).join(); }; ok(!/v[aá]lvula|amarela/.test(fala('hardcore')),'hardcore: sem conselho na tela'); ok(/válvula/.test(fala('medio')),'medio: continua ensinando');
+  J.sairChefe(); J.veSalvo().chefes.rato.mortos.length=0; J.comecarChefe('hardcore'); }
  // ---- sair devolve tudo ----
  J.sairMissao(); ok(JSON.stringify(J.mapa)===antes.mapa&&J.npcs.length===antes.npcs&&J.itens.length===antes.itens&&J.maos.tem.join()===antes.tem&&A.reserva===null,'sair devolve a fase de teste igual');
  seg(1); J.comecarMissao('medio'); seg(0.2); J.sairMissao(); ok(!C.ativa,'a missao continua funcionando depois');
