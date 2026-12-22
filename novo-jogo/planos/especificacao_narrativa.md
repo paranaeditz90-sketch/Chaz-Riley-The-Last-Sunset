@@ -41,10 +41,15 @@ Botões: "Tentar novamente" | "..." (sair do jogo)
 - Os 4, sem Andy: "... Talvez, em um futuro próximo, a civilização retorne das tripas."
 - Os 4 + Andy salvo: "Eles, um dia, retornarão para recuperar o que a humanidade perdeu."
 
-## Em aberto (perguntado ao LM, sem resposta ainda)
-1. Salvar o Andy ainda exige o sacrifício de quem salva (regra anterior: aí o jogo acaba)? E a morte dele pela história
-   do sítio (planos/ato2.md) continua?
-2. A opção de "tentar salvar" o amigo louco saiu? Como a amizade pesa na ruptura?
-3. No massacre, quem o jogador controla?
-4. Como apresentar a opção "Se matar".
-5. Andy salvo com menos de 4 vivos; qual morte aparece na linha variável; o que o "..." faz (página não fecha sozinha).
+## Respostas do LM (22/12)
+1. Salvar o Andy com os 4 vivos: final secreto.
+2. Amigo de confiança alta segura o surto só com a sanidade zerada; negativa não tem volta. Estilo Detroit: qualquer um
+   morre e a história segue com quem sobrou; o grupo pode matar o LM.
+3. O louco vira chefe (3x a vida, IA mais esperta) e o jogador controla um amigo.
+4. A opção de se matar fica. Na construção o ato não é mostrado (sem arma na própria cabeça, sem disparo em cena);
+   o LM foi avisado disso em 22/12.
+
+## Roteiro
+O rascunho das cenas 7 a 14B é escrito pelo Claude do chat, no documento "The Last Sunset: da garagem até a gasolina"
+(https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8). As falas novas dele ainda precisam do OK do LM antes de ir pro jogo.
+Notas técnicas minhas estão no fim do documento.
