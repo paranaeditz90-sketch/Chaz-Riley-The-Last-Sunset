@@ -17,12 +17,14 @@ LM topou em 22/12/2026. Primeiro chefe: o rato do esgoto. Montar na fase de test
 | Dificuldade | Regra | Quem decidiu |
 |---|---|---|
 | Fácil e médio | tenta de novo à vontade | proposta, falta o sim |
-| Difícil | tentativas máximas (número sugerido: 3) | LM; número é proposta |
+| Difícil | tentativas máximas (número sugerido: 3); acabaram, volta pro começo do capítulo | LM; número é proposta |
 | Hardcore | sem volta | LM |
 
-Falta decidir: o que acontece quando as tentativas do difícil acabam (a morte fica valendo, ou volta pro começo do capítulo).
-
 **Precisa antes:** o jogo não tem save (só guarda o modo de som). Sem save, fechar e abrir devolve as tentativas. Gravar a tentativa quando a luta começa, e testar se persiste do jeito que o LM abre no celular.
+
+## Arte
+
+A referência que o LM trouxe da outra IA (22/12) está em `chefe_rato_referencia.jpg`: de quatro, de pé e a cabeça. Os recortes no tamanho do jogo estão em `jogo/assets/chefes/` (refazer com `python3 -I jogo/ferramentas/recortar_rato.py planos/chefe_rato_referencia.jpg`, rodando numa pasta de rascunho). Não desenhar outro bicho no lugar: animar estes.
 
 ## Prompt de referência (o LM manda pra outra IA, junto com `chefe_rato_estilo.png`)
 
