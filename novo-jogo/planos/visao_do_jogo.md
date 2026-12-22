@@ -43,4 +43,4 @@ A história está em uns 40%. Mais 50% é o resto da história e 10% é o que ve
 
 - Personagem criança, um cachorrinho, sem espada e sem capa. Vai ter peso na história.
 - Spoiler do LM: morre no final. Só não morre se o jogador se sacrificar, e aí é o fim do jogo.
-- O LM o chamou de Andy. A busca mostrou que Andy, Chaz e Riley são da série "Chaz and Riley", do artista Bruce Bronze (TikTok @thebrucebronze). Sem autorização confirmada, o sprite que o Claude desenha é de um filhote original (nome a escolher).
+- O LM o chamou de Andy. A busca mostrou que Andy, Chaz e Riley são da série "Chaz and Riley", do artista Bruce Bronze (TikTok @thebrucebronze). O nome é Andy. O LM disse que o jogo vai ser privado e que um dia mostra pro artista. Sem autorização dele, o desenho que o Claude faz é um visual original.
