@@ -158,3 +158,16 @@ clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p)
 body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,body.noMenu #avisoSom,body.noMenu #fala,body.noMenu #fimCena{display:none!important}
 /* teclas so de enfeite confundiam com botao desligado */
 .tecla.lisa{visibility:hidden}
+/* cartao de morte: grande, no meio, tempo de ler */
+#morteCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:none;align-items:center;gap:14px;width:min(440px,80%);box-sizing:border-box;padding:14px 16px;background:rgba(30,14,24,.96);color:#f7ead6;border:3px solid #1b120d;border-radius:10px;box-shadow:0 0 0 3px #c8303a,0 12px 0 3px rgba(0,0,0,.45);font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+#morteCard.on{display:flex;animation:morteEntra .25s ease-out both}
+@keyframes morteEntra{from{opacity:0;transform:translate(-50%,-40%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+#morteCard canvas{width:104px;height:128px;image-rendering:pixelated;background:#3a1622;border:2px solid #1b120d;filter:grayscale(.55);flex:none}
+#morteCard div{display:flex;flex-direction:column;gap:8px;min-width:0}
+#morteCard b{font-size:20px;text-transform:uppercase;letter-spacing:1px;color:#ff6b6b}
+#morteCard span{font-size:15px;font-weight:700;line-height:1.35}
+#morteCard i{font-size:12px;font-style:normal;opacity:.75;line-height:1.4}
+#morteCard.lado{top:8px;transform:translateX(-50%);width:auto;max-width:38%;padding:6px 12px;gap:10px;animation:none}
+#morteCard.lado canvas{width:39px;height:48px}
+#morteCard.lado b{font-size:13px}#morteCard.lado span{font-size:11px}#morteCard.lado i{display:none}
+body.emCena #morteCard,body.noMenu #morteCard{display:none!important}
