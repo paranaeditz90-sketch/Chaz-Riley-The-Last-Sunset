@@ -1,127 +1,121 @@
-# Parte 6, caminho FUGIR (rascunho do Claude, aguardando o LM)
+# Parte 6, caminho FUGIR (versão 2, rascunho do Claude, esperando o LM)
 
-A abertura (até a escolha) é do LM, palavra por palavra. O resto é proposta. O caminho "barrar a porta" (5 anos depois) é do LM.
+A abertura até a escolha é a do LM. Daqui pra baixo é proposta. O caminho FICAR está em `parte6_ficar_LM.md`.
 
-## Abertura (LM)
+## O AP
 
-LM: ok... Ok?!.. calma
-Chaz: MANO...
-Frankie e rilley: ...
-Frankie: Que merda aconteceu aqui? Tu matou todo mundo LM!
-LM: ELES TAVAM COM SANGUE, EU NAO CONFIO NELES.
-rilley: Frankie, ele mesmo disse. É para uso de defesa pessoal. Eles ARROMBARAM a porta do meu AP.
+*Cinco no chão. A TV ainda no plantão, sem som.*
 
-*Jogador decide: barrar novamente a porta ou fugir do condomínio*
+**chaz:** *olhando um corpo* ...pera. Esse é o urso do 43.
+**lm:** Tu conhecia?
+**chaz:** Ele me devia dez reais.
+**frankie:** Chaz.
+**chaz:** Que foi?! Eu falo merda quando to nervoso!
+**rilley:** Então tu vive nervoso.
 
-## 1. O AP
+*Um barulho no andar de baixo. Depois outro. Depois muitos.*
 
-chaz: *olhando um dos corpos* ...mano. Esse é o urso do 43.
-lm: Tu conhecia?
-chaz: Ele me devia dez reais.
-frankie: Chaz, pelo amor de Deus.
-chaz: Que foi? Tô em choque. Eu falo merda em choque.
-rilley: Tu fala merda sempre. LM, quantas balas sobrou?
-lm: *abrindo a escopeta, a mão tremendo* ...uma.
-rilley: Uma.
-lm: Tinha seis e eles era cinco! Queria o quê, troco?
-rilley: Tá. Cinco minutos. Cada um pega o que aguentar carregar.
+**rilley:** Cinco minutos. Cada um pega o que aguentar carregar.
 
-*Jogador escolhe o que levar (sem mochila cabem 3): lanterna, carregador, comida, curativo, nécessaire da Frankie*
+**[JOGÁVEL: arrumar a mochila]** *Relógio correndo e espaço contado: lanterna, curativo, comida, munição, nécessaire. O barulho sobe enquanto o jogador escolhe.*
 
-frankie: Se deixar minha nécessaire eu fico aqui com os defunto.
-lm: *enfiando o pão na mochila* A mortandela vai.
-rilley: É MORTADELA.
-lm: Rilley. Se eu morrer hoje, é essa a última coisa que tu quer ter me falado?
-rilley: ... É.
+**lm:** *enfiando o pão* A mortandela vai.
+**rilley:** MORTADELA.
+**lm:** Se eu morrer hoje, é essa a última coisa que tu quer ter me falado?
+**rilley:** *pensa* ...É.
+**frankie:** *abraçada na nécessaire* Se isso ficar, eu fico junto.
+**chaz:** Pra que unha no fim do mundo?
+**frankie:** Pra arranhar quem fizer pergunta idiota.
+**lm:** *olhando a lata de leite condensado. Pensa. Põe na mochila.* A gente ainda não fez o brigadeiro.
 
-## 2. O corredor
+*Ninguém zoa.*
 
-(A luz do prédio pisca. O gerador tosse lá embaixo. O elevador apita sozinho e abre. Dentro: um carrinho de mercado virado e um celular tocando no chão.)
+## A escada
 
-chaz: Ó... o elevador veio buscar nois.
-frankie: Nem fudendo que eu entro nisso.
-lm: De escada é quatro andar com essa luz morrendo.
-rilley: De elevador é um caixão com música.
+*No corredor, o machado de emergência atrás do vidro. O LM olha um tempo demais.*
+*A luz morre. Sobra o celular do Chaz. Bateria: 8%.*
 
-*Jogador decide: escada ou elevador*
+**lm:** Samsung.
+**chaz:** Tu vai reclamar agora?
+**lm:** Vou reclamar até morrendo.
 
-(Elevador: trava entre o 2º e o 1º, a luz apaga, alguma coisa arranha o teto. Saem forçando a porta e um item fica pra trás. Vão direto pra garagem.)
+**[JOGÁVEL: descer quatro andares]** *Só se vê o que a lanterna pega. Correr faz barulho. Tem coisa parada no escuro, de costas.*
 
-## 3. A escada
+*2º andar. Batida dentro de uma porta, sempre no mesmo ritmo.*
 
-(A luz morre de vez. Sobra a lanterna do celular do Chaz. Bateria: 8%.)
+**voz:** ...Frankie?... é tu, minha filha?... fiz bolo...
+**frankie:** *já com a mão na maçaneta* É a tia do 22.
+**rilley:** *segurando o braço dela* Frankie. Olha embaixo da porta.
 
-lm: Samsung.
-chaz: AGORA NÃO.
+*Sangue escorrendo pelo vão.*
 
-(2º andar. Alguém bate por dentro de uma porta, sempre no mesmo ritmo.)
+**voz:** ...fiz bolo...
+**frankie:** *encosta a testa na porta. Bem baixinho* ...brigada pelo bolo, tia.
 
-voz_porta: ...abre... tá frio...
-chaz: *indo até a porta* Tem gente.
-rilley: *segurando ele* Gente não bate tanto tempo no mesmo ritmo.
+*Um andar inteiro sem ninguém zoar ninguém. É a primeira vez.*
 
-*Jogador decide: abrir (gasta a última bala ali) ou seguir*
+## A garagem
 
-frankie: *baixinho, já descendo* ...era a dona do 22. Ela me dava bolo.
-(Ninguém fala nada por um andar inteiro.)
+**chaz:** *balançando uma chave* Peguei do urso.
+**frankie:** Tu roubou um MORTO?!
+**chaz:** ELE ME DEVIA DEZ REAL!
+**lm:** Eu dirijo.
+**rilley:** Tu dirige trator.
+**frankie:** *tomando a chave* Já nasci pronta.
+**chaz:** Tu tem carteira?
+**frankie:** Tenho personalidade.
 
-## 4. A garagem
+*O portão é elétrico. Sem energia, só a alavanca da guarita, e se soltar ele cai. A rampa começa a encher.*
 
-chaz: *balançando uma chave* Peguei do urso.
-frankie: Tu roubou um MORTO?!
-chaz: Ele me devia dez real!
-rilley: Quem dirige?
-lm: Eu dirijo trator.
-rilley: É um hatch.
-frankie: Dá aqui. *tomando a chave*
-chaz: TU DIRIGE?
-frankie: Mal. Mas com confiança.
+**chaz:** *a perna tremendo* Eu... eu seguro.
+**lm:** Tu corre igual pombo manco. Entra no carro.
+**rilley:** Então ninguém segura. A gente acha outro jeito.
+**lm:** Tem outro jeito? Fala. Eu espero.
 
-(O carro não pega. O rádio liga sozinho.)
+*Rilley olha a rampa. Olha o portão. Não fala nada.*
 
-radio: ...a orientação é que permaneçam em suas casas...
-lm: AGORA tu avisa, filho da puta.
+**lm:** *joga a mochila no colo de Rilley. Na outra mão, o machado do corredor* O pão tá aí.
+**rilley:** LM. Não.
+**lm:** Eu já volto.
 
-(Barulho na rampa. Vultos. Muitos.)
+**[JOGÁVEL: segurar o portão]** *Uma mão na alavanca, a outra lutando, uma bala só (ou quantas o jogador poupou). O carro passa. O portão cai com o LM do lado de dentro.*
 
-rilley: LM. A bala.
-(Se a bala foi gasta na porta do 2º andar, não tem escolha: o Chaz abre o portão na mão, reclamando.)
-lm: *mirando* São uns vinte.
-rilley: Neles não. Na corrente do portão.
+**chaz:** *batendo no vidro* PARA! PARA O CARRO!
+**frankie:** *chorando, o pé no freio* Eu volto? Alguém me fala! EU VOLTO?
 
-*Jogador mira: na corrente (passa direto) ou num zumbi (alguém tem que abrir o portão na mão)*
+***Escolha (a única que pesa): VOLTAR ou ACELERAR.***
 
-## 5. A saída
-
-(O carro passa o portão. Na janela do 4º andar, alguém acena com uma lanterna.)
-
-chaz: ...tem alguém no nosso AP.
-rilley: Eu tranquei a porta?
-lm: QUE PORTA, rilley.
-
-*Jogador decide: voltar ou seguir*
-
-(Voltar: a lanterna do 4º andar apaga quando eles chegam na rampa, a horda fecha o caminho e o carro fica. Saem a pé.)
-
-frankie: *acelerando* Não olha. Chaz. Não olha.
+- **Voltar:** chegam a tempo de ver o LM subindo a escada de costas, machado na mão, puxando a horda pra longe do carro. Ele nem olha.
+- **Acelerar:** só ouvem um tiro. Um. Depois mais nada.
 
 ## 3 ANOS DEPOIS
 
-(Mato, noite, fogueira, céu estrelado. Quatro banquinhos, três ocupados. Um radinho chia um lo-fi.)
+*O mesmo mato e a mesma fogueira do teu final. Três sentados. Um banco vazio, com uma lata de leite condensado fechada em cima.*
 
-frankie: *unhas pretas de terra* Hoje é quinta?
-rilley: Sexta.
-chaz: *botando uma lata de refri no banco vazio* Vinte reais, hein. Sem nota fiscal.
-frankie: Para com isso.
-chaz: Todo dia trinta eu boto. Não vou parar.
-rilley: *sem olhar pro banco* Deixa ele.
+**chaz:** Rilley. A gente passou dois dias sem comer semana passada. Abre essa porra.
+**rilley:** Encosta nela pra ver.
+**chaz:** *senta de volta* ...ele ia abrir com o dente.
+**frankie:** *rindo, a primeira vez na noite* Ia mesmo.
 
-(A música corta.)
+*Silêncio comprido. O fogo estala.*
 
-radio: ...tem alguém ouvindo?... *chiado* ...tô voltando pra cidade. Levando pão e mortandela.
+**chaz:** Tu acha que ele...
+**rilley:** Não termina.
 
-(Rilley levanta tão rápido que derruba o banco.)
+*O comunicador, que só chia há meses.*
 
-rilley: ...é MORTADELA. *a voz falha* É mortadela, seu filho da puta.
+**rádio:** *chiado* ...essa bosta tá ligada?
 
-(Tela preta.)
+*Ninguém se mexe.*
+
+**rádio:** ...tô indo praí... *chiado* ...levando pão... e mortandela.
+
+*Rilley levanta tão rápido que derruba o banco. Agarra o comunicador.*
+
+**rilley:** *falando um pouco mais alto, pro LM ouvir* É MORTADELA!
+
+*Chiado. Muito chiado. Rilley esperando com o aparelho tremendo na mão.*
+
+**rádio:** ...é COMIDA, porra.
+
+*Rilley cai sentado no chão. Tela preta.*
