@@ -93,6 +93,8 @@ function soltarCapsula(e, x, y, cor, pulo) {   // pulo: quanto sobe (ejetada pul
 }
 function atirar() {
   if (dialogo.ativo || presoPorZumbi(pers[atual])) return;   // agarrado por zumbi ou morto: nao atira
+  const sa = saude[pers[atual].id];
+  if (sa && sa.semBraco && ARMA.guardada !== 'cintura' && ARMA.guardada !== 'bainha') return;   // um braco so: arma de duas maos nao sai
   if (ARMA.tipo === 'corpo') { golpear(); return; }
   const e = pers[atual];
   if (arma.espera > 0 || arma.recarregando && (ARMA.recarga === 'pente' || arma.cartuchos === 0)) return;

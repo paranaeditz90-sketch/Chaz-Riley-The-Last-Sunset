@@ -102,6 +102,18 @@ setTimeout(()=>{
  limpar(); z=novo(52,-1); z.bracos.frente=z.bracos.tras=0; let semB=false, agSemB=false;
  step(600,()=>{ if(J.saude.chaz&&J.saude.chaz.agarrado) agSemB=true; if(evs().some(e=>e.tipo==='zumbi_mordeu'&&e.semBracos)) semB=true; });
  ok(!agSemB && semB,'zumbi sem os dois bracos nao agarra, morde de perto');
+ // ---- zumbi sem bracos cai e se arrasta ----
+ limpar(); z=novo(53,-1); z.bracos.frente=z.bracos.tras=0; J.cairZumbi(z);
+ ok(z.rasteja && z.h<30 && Math.abs((z.y+z.h)-16*16)<1,'caiu: fica baixo, no chao');
+ let mpe=false; const x1=z.x; step(120*12,()=>{ if(J.saude.chaz&&J.saude.chaz.feridas.some(f=>f.parte==='perna')) mpe=true; });
+ ok(z.x<x1-4 && mpe && !(J.saude.chaz&&J.saude.chaz.agarrado),'se arrasta ate o Chaz e morde a perna, sem agarrar');
+ // ---- mordida por tras no braco arranca e sangra ate morrer ----
+ J.ligarZumbis(false); limpar(); const AGt=J.DADOS.zumbis.agarrao, antes2={c:AGt.chanceArrancar,p:AGt.partesMordida}; AGt.chanceArrancar=1; AGt.partesMordida=['braco'];
+ novo(52,-1,'f1'); step(200); novo(55,-1,'f2');
+ let arrancou=-1, morte=-1; step(120*40,i=>{ const s=J.saude.chaz; if(!s) return; if(arrancou<0&&s.semBraco&&s.morto<=0){ arrancou=i; J.zumbis.length=0; } if(morte<0&&s.morto>0&&s.causa==='sangrou') morte=i; });
+ ok(arrancou>=0,'braco arrancado na mordida por tras');
+ ok(morte>arrancou,'sem o braco, sangra ate morrer ('+((morte-arrancou)/120).toFixed(1)+' s depois)');
+ AGt.chanceArrancar=antes2.c; AGt.partesMordida=antes2.p; J.ligarZumbis(false);
  // ---- ferida na perna ----
  limpar(); J.machucar(c,'mordidaSemBraco',1,{parte:'perna'}); sa=J.saude.chaz;
  ok(sa.adrenalina>0 && J.multVel(c)>1,'adrenalina deixa mais rapido mesmo com a perna ferida');

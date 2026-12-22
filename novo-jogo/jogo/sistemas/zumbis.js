@@ -70,6 +70,14 @@ function ligarZumbis(v) {
 nascerZumbis();
 
 function temBraco(z) { return z.bracos.frente > 0 || z.bracos.tras > 0; }
+// cai no chao e passa a se arrastar: fica baixo (da pra pular por cima), lento, e morde o pe
+function cairZumbi(z) {
+  if (z.rasteja || z.estado === 'morto') return;
+  z.rasteja = true; z.y += z.h - ZB.alturaRastejando; z.h = ZB.alturaRastejando; z.preparo = 0;
+  if (z.estado === 'preparando') z.estado = 'perseguindo';
+  poeira(centro(z), z.y + z.h, 6, 30);
+  evento('zumbi_caiu', { zumbi: z.id });
+}
 function centro(e) { return e.x + e.w / 2; }
 
 function passoZumbis(dt) {
@@ -145,7 +153,7 @@ function passoZumbis(dt) {
         if (z.t > 0) { z.olha = Math.sign(z.alvoX - centro(z)) || z.olha; quer = z.olha; }
       }
     }
-    const vel = z.estado === 'contornando' ? ZB.velPerseguir * 1.4 : z.estado === 'perseguindo' || z.estado === 'investigando' ? ZB.velPerseguir : ZB.velAndar;
+    const vel = z.rasteja ? ZB.velRastejar : z.estado === 'contornando' ? ZB.velPerseguir * 1.4 : z.estado === 'perseguindo' || z.estado === 'investigando' ? ZB.velPerseguir : ZB.velAndar;
     if (z.estado !== 'agarrando' && z.estado !== 'comendo') {
       const alvoV = quer * (z.alerta > 0.15 ? 0 : vel);   // acabou de ver: para um instante, levanta a cabeca e vem
       z.vx += (alvoV - z.vx) * Math.min(1, dt * (z.atordoado > 0 ? 3 : 6));
@@ -159,6 +167,7 @@ function passoZumbis(dt) {
     const pe = Math.floor((z.y + z.h + 2) / T), frenteX = Math.floor((centro(z) + z.olha * (z.w / 2 + 2)) / T);
     if (z.noChao && !solido(frenteX, pe) && !solido(frenteX, pe + 1)) { z.x = xAntes; z.vx = 0; if (z.estado === 'vagando') z.alvoX = null; }
     // animacao do andar (8 quadros, pe nao escorrega)
+    if (z.rasteja && Math.abs(z.vx) > 2 && Math.random() < dt * 9) pintarMancha(centro(z) - z.olha * 6 + (Math.random() - 0.5) * 8, z.y + z.h - 1, '#5a070c', 3, 1);   // rastro
     if (Math.abs(z.vx) > 2) { z.dist += Math.abs(z.vx) * dt; while (z.dist >= 6) { z.dist -= 6; z.quadro = (z.quadro + 1) % 8; } }
     z.tGemido -= dt;
     if (z.tGemido <= 0) { z.tGemido = 4 + Math.random() * 6; if (caixaNaTela(z.x, z.y, z.w, z.h)) som('zumbi_gemido', { zumbi: z.id }); }
@@ -182,7 +191,11 @@ function golpe(z, j, dx, borda, mesmoNivel) {
   if (!mesmoNivel || borda > ZB.alcance + 4 || sj.morto > 0) return;
   const dir = Math.sign(centro(j) - centro(z)) || 1;   // lado em que o jogador esta, visto do zumbi
   if (!temBraco(z)) {
-    if (borda <= ZB.alcance - 3) { z.boca = 0.4; machucar(j, 'mordidaSemBraco', dir); evento('zumbi_mordeu', { zumbi: z.id, semBracos: true }); }
+    if (borda <= ZB.alcance - 3) {
+      z.boca = 0.4; machucar(j, 'mordidaSemBraco', dir, z.rasteja ? { parte: 'perna' } : undefined);
+      evento('zumbi_mordeu', { zumbi: z.id, semBracos: true, rastejando: !!z.rasteja });
+      if (!z.rasteja && Math.random() < ZB.chanceRastejar) cairZumbi(z);   // sem braco pra se equilibrar: desaba
+    }
     return;
   }
   // como no GnB: indo na direcao dele ou parado = agarrao; fugindo = arranhao
@@ -224,6 +237,13 @@ function morderAgarrado(e, z, naoMata) {
   const parte = sorteia(AG.partesMordida);
   evento('zumbi_mordeu', { zumbi: z.id, quem: e.id, parte, porTras: z.porTras, porque: 'outro zumbi agarrou junto' });
   machucar(e, 'mordida', -z.lado, { parte, naoMata });
+  // mordida por tras no braco pode levar o braco: o personagem se solta, mas nao para mais de sangrar (morre por isso)
+  const s = saude[e.id];
+  if (!naoMata && parte === 'braco' && z.porTras && s && s.morto <= 0 && !s.semBraco && Math.random() < AG.chanceArrancar) {
+    arrancarBraco_pers(e, -z.lado);
+    s.feridas.push({ parte: 'ombro', tipo: 'mordida', t: 0, cura: 1e9, dps: AG.sangriaSemBraco, ate: 1e9, ox: -4, oy: 0 });
+    soltarAgarrao(e, true);
+  }
 }
 function passoAgarrao(dt) {
   for (const e of pers) {
@@ -306,6 +326,11 @@ function chumboEmZumbi(c) {
   for (const z of zumbis) {
     if (z.estado === 'morto') continue;
     const pes = z.y + z.h, alt = pes - c.y, rel = (c.x - centro(z)) * z.olha;
+    if (z.rasteja) {
+      if (alt < 0 || alt > 30 || rel < -16 || rel > 24) continue;
+      acertouZumbi(z, c, rel > 0 ? 'cabeca' : 'tronco');
+      return true;
+    }
     if (alt < 0 || alt > 58) continue;
     let parte = null;
     if (alt > 26) { if (Math.abs(c.x - centro(z)) < 17) parte = 'cabeca'; }
@@ -387,6 +412,7 @@ function arrancarBraco(z, lado, dir) {
   const ox = centro(z) - QL / 2, oy = z.y + z.h - 63;
   pedacos.push({ cv: compor(z, ['bracoSolto']), x: ox, y: oy, cx: 40, cy: 42, vx: dir * (60 + Math.random() * 60), vy: -150, giro: 0, vg: dir * 9, olha: z.olha, parado: false });
   z.bracos[lado] = 0;
+  if (!temBraco(z) && Math.random() < ZB.chanceRastejar) cairZumbi(z);
   jorrarSangue(centro(z) + z.olha * 8, z.y + z.h - 22, 30, dir, 1.2);
   som('gore');
 }
@@ -513,6 +539,15 @@ function camadasZumbi(z, cx, cy) {
     },
   };
 }
+// se arrastando: tronco achatado atras, cabeca rente ao chao na frente, num vai-e-vem de quem se puxa com o corpo
+function desenharRastejante(z, cx, cy) {
+  const I = n => (z.olha < 0 ? espelho[n] : imgs[n]);
+  const x = fino(centro(z) - cx) - QL / 2, y = fino(z.y + z.h - cy) - 63, f = z.olha;
+  const puxa = Math.abs(z.vx) > 2 ? Math.sin(tempo * 7 + z.fase) : Math.sin(tempo * 2 + z.fase) * 0.3;
+  const h = Math.round((QA - CORTE_CORPO) * (0.5 + 0.08 * puxa));
+  ctx.drawImage(I('zumbiCorpo'), z.quadro * QL, CORTE_CORPO, QL, QA - CORTE_CORPO, x - f * (12 + Math.round(2 * puxa)), y + QA - 1 - h, QL, h);
+  if (!z.semCabeca) ctx.drawImage(I('zumbiCabecas'), (z.cabeca * 2 + (z.boca > 0 || puxa > 0.6 ? 1 : 0)) * QL, 0, QL, QA, x + f * (10 + Math.round(3 * Math.max(0, puxa))), y + 23 - Math.round(2 * Math.max(0, -puxa)), QL, QA);
+}
 // quem esta debrucado em cima de alguem (ou mordendo) passa a cabeca e o braco por cima do personagem
 function porCima(z) {
   if (z.estado === 'comendo') return true;   // corpo no chao: debrucado em cima
@@ -533,6 +568,7 @@ function desenharZumbis(cx, cy) {
     desenharGirado(c.t < 0.3 ? c.meio : c.monte, x, y, 0, c.olha, QL / 2, 58);
   }
   for (const z of zumbis) {
+    if (z.rasteja) { desenharRastejante(z, cx, cy); continue; }
     const c = camadasZumbi(z, cx, cy), cima = porCima(z);
     c.braco(false);
     c.corpo();
@@ -582,6 +618,6 @@ function estadoZumbis() {
 
 // acesso pra testes e pra IA (entra no window.jogo)
 function apiZumbis() {
-  return { zumbis, corpos, pedacos, gotas, pocas, saude, dor, LUGARES_Z, machucar, reagir, agarrar, soltarAgarrao, empurrarZumbi, zumbiColado,
+  return { zumbis, corpos, pedacos, gotas, pocas, saude, dor, LUGARES_Z, cairZumbi, machucar, reagir, agarrar, soltarAgarrao, empurrarZumbi, zumbiColado,
     chumboEmZumbi, matarZumbi, novoZumbi, morrerPers, ligarZumbis, estadoZumbis, estadoSaude, estadoDor, saudeDe, temFerida, multVel, presoPorZumbi };
 }
