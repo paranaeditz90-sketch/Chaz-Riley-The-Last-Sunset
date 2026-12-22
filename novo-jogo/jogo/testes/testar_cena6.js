@@ -34,29 +34,44 @@ setTimeout(()=>{
   ["lm","*Falando baixo* Caraca... Mal cheguei e já tá dando maior pepino-"],
   ["lm","*Olhando para um machado de emergência do corredor, e para uma três zumbis parados no fim do corredor* Isso vai servir como uma luva."],
   ["lm","*Ele quebra o vidro com a própria mão e pega o machado* Caraca, é mais pesada do que me lembro."]];
- const falas=[].concat(...['apartamento6','duto6','corredor6','fogueira6'].map(k=>J.DADOS.cenas[k].passos.filter(p=>p.fala).map(p=>[p.fala,p.texto])));
- ok(JSON.stringify(falas)===JSON.stringify(FALAS),'as falas estao palavra por palavra ('+falas.length+')');
+ const FUGA=[["chaz","Mano... esse aí morava aqui do lado."],["lm","Não olha."],["chaz","Já olhei, porra."],["rilley","Mochila. Água, comida, o que der."],["frankie","*sentada no chão, descascando o esmalte*"],["rilley","Frankie."],["frankie","Tô indo. Tô indo..."],
+  ["lm","Sério?"],["rilley","Cala a boca."],["chaz","Papel higiênico conta?"],["lm","Conta pra caralho."],["chaz","...Nem Chaves."],
+  ["lm","Tá com quanto?"],["chaz","Oito por cento."],["lm","Samsung."],["chaz","Vai se foder."],["urso","Graças a Deus. Gente, gente, me ajuda a—"],["lm","*escopeta levantada* Fica aí."],["urso","Não, calma, isso é do vidro, eu cortei no vidro—"],["lm","Fica. Aí."],["frankie","LM."],["urso","Cara, eu só preciso subir—"],
+  ["lm","...Ele tava vindo."],["lm","Ele tava VINDO, mano."],["chaz","*agachado do lado do urso* ...tem uma chave aqui."],["chaz","A gente precisa de um carro. Né?"],["rilley","O portão não abre sem luz."],["frankie","Segura em alguma coisa."],
+  ["chaz","Essa porra não bota ovo faz uma semana."],["frankie","*cortando mandioca, unha roída até o talo* Ela sabe o que vem depois."],["chaz","Cadê ele?"],["frankie","Onde tu acha?"],["rilley","Tu não dormiu."],["lm","Dormi."],["rilley","LM."],["lm","...Uns vinte minuto."],["rilley","Tem gente vindo pela estrada velha."],["lm","Quantos?"],["rilley","Um. Mancando. Tá sangrando."],["rilley","Dessa vez tu olha primeiro."]];
+ const das=(ids,de,ate)=>[].concat(...ids.map(k=>J.DADOS.cenas[k].passos.filter(p=>p.fala).map(p=>[p.fala,p.texto])));
+ const ap=J.DADOS.cenas.apartamento6.passos, iF=ap.findIndex(p=>p.acao==='rotulo'&&p.id==='fugir'), iK=ap.findIndex(p=>p.acao==='rotulo'&&p.id==='ficar');
+ const fl=l=>l.filter(p=>p.fala).map(p=>[p.fala,p.texto]);
+ const ficar=fl(ap.slice(0,iF)).concat(fl(ap.slice(iK)),das(['duto6','corredor6','fogueira6']));
+ ok(JSON.stringify(ficar)===JSON.stringify(FALAS),'ficar: falas palavra por palavra ('+ficar.length+')');
+ const fuga=fl(ap.slice(iF,iK)).concat(das(['escada6','garagem6','sitio6']));
+ ok(JSON.stringify(fuga)===JSON.stringify(FUGA),'fugir: falas palavra por palavra ('+fuga.length+')');
 
  function jogar(escolha){
   J.sairDaCena(false); J.comecarCena('apartamento6');
-  const R={cenas:[],falas:[],ev:new Set(),agachou:false,barricada:false,machado:false};
+  const R={cenas:[],falas:[],ev:new Set(),rel:new Set(),agachou:false,barricada:false,machado:false};
   for(let k=0;k<120*400;k++){
    const c=J.cena; if(!c.ativa||c.fim) break;
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
    const d=J.dialogo;
    if(d.escolha){ if(d.t>0.6) J.escolher(escolha); }
    else if(d.ativo&&d.mostrado>=d.texto.length&&k%50===0){ R.falas.push(d.texto); J.avancarFala(); }
-   const anda=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel'; E.dirT=!!anda; E.esqT=false;
+   const anda=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel', alvo=c.c6&&c.c6.juntar?c.c6.juntar.x:1e9; E.dirT=!!anda&&alvo>c.atores.lm.x; E.esqT=!!anda&&alvo<c.atores.lm.x;
    if(c.luta&&c.luta.ativa){ if(k%12===0) J.atirarNaLuta(); if(c.atores.lm.arma==='machado') R.machado=true; }
    if(c.sofaX!==undefined&&c.sofaX<60&&c.gelX<40) R.barricada=true;
    if(c.c6&&c.c6.agacha) R.agachou=true;
-   if(k%90===0){J.desenhar(); for(const x of J.montarEstado().eventos) R.ev.add(x.tipo||JSON.stringify(x));}
+   if(k%90===0){J.desenhar(); for(const x of J.montarEstado().eventos){ R.ev.add(x.tipo||JSON.stringify(x)); if(x.tipo==='relacao_mudou') R.rel.add(x.entre.join('+')+(x.para>x.de?'+':x.para<x.de?'-':'=')+' '+x.t); }}
+   if(c.id==='sitio6'&&c.atores.rilley.sentado&&c.atores.rilley.dy<-40) R.telhado=true; if(c.c6&&c.c6.tiro) R.tiro=true; if(c.c6&&c.c6.radio) R.radio=true;
    J.atualizar(dt);
   }
   R.fim=J.cena.fim; R.texto=J.cena.fimTexto; R.id=J.cena.id; R.L=J.cena.luta; return R;
  }
  const F=jogar(1);
- ok(F.fim&&F.id==='apartamento6'&&/fugir/.test(F.texto),'fugir: avisa que o caminho ainda esta sendo escrito');
+ ok(JSON.stringify(F.cenas)===JSON.stringify(['apartamento6','escada6','garagem6','sitio6']),'fugir: passa pelos quatro lugares ('+F.cenas.join(' > ')+')');
+ ok(F.tiro&&F.radio,'o tiro na escada e o radio do carro acontecem');
+ ok(F.telhado,'no sitio a Rilley sobe e senta no telhado');
+ ok(F.fim&&F.id==='sitio6'&&F.texto==='continua...','fugir termina no sitio ('+F.id+': '+F.texto+')');
+ ok([...F.rel].some(x=>/^lm\+frankie-/.test(x))&&[...F.rel].some(x=>/^lm\+rilley\+/.test(x)),'fugir mexe nos pontos de amizade ('+F.rel.size+')');
  const R=jogar(0);
  ok(JSON.stringify(R.cenas)===JSON.stringify(['apartamento6','duto6','corredor6','fogueira6']),'ficar: passa pelos quatro lugares ('+R.cenas.join(' > ')+')');
  ok(R.barricada,'sofa e geladeira vao pra porta');
@@ -64,5 +79,6 @@ setTimeout(()=>{
  ok(R.agachou,'o LM se agacha no duto');
  ok(R.machado,'o LM luta com o machado');
  ok(R.fim&&R.id==='fogueira6'&&R.texto==='continua...','termina na fogueira ('+R.id+': '+R.texto+')');
+ ok(R.rel.size>=5,'ficar mexe nos pontos de amizade ('+R.rel.size+')');
  console.log(errs.length?errs.length+' FALHAS':'TUDO OK'); process.exit(errs.length?1:0);
 },50);

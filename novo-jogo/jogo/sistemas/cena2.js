@@ -337,7 +337,8 @@ function desenharExtraAtor(a, dx, dy, q) {
   if (a.anim === 'pegando' && C && C.pegar) {
     if ((a.tPegar || 0) >= PEGAR.porQuadro * PEGAR.quadroNaMao) { const [hx, hy] = PEGAR.mao[q] || PEGAR.mao[0]; desenharLataVermelha(dx + (f < 0 ? QL - 1 - hx : hx), dy + hy); }
   } else if (a.lata) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
-  if (a.arma === 'machado') machadoFrente(a, dx, dy);
+  if (a.mirando) desenharArmaNoAtor(ctx, 'escopeta', a.id, dx + QL / 2, dy + 63, f, {});   // apontada (Cena 6)
+  else if (a.arma === 'machado') machadoFrente(a, dx, dy);
   else if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f, a.id);   // na luta ele aponta (sistemas/cena5.js)
   if (typeof desenharAlertaNaMao === 'function') desenharAlertaNaMao(a, dx, dy, f);
   if (a.caneca) desenharCaneca(dx, dy, f, a);

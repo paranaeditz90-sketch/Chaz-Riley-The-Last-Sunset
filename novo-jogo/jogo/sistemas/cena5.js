@@ -307,6 +307,7 @@ function passoLuta(dt) {
 }
 // camera: na hora da porta e da luta ela tambem enquadra a porta e os zumbis
 function focoDaLuta() {
+  if (cena.c6 && cena.c6.urso && cena.atores.lm) return [cena.atores.lm.x - 20, cena.c6.urso.x + 10];   // na escada: a turma e o urso
   if (cena.c6 && cena.c6.verPorta) return [56, 204];   // Cena 6: a porta arrombada e os corpos ficam no quadro
   if (cena.c6 && (cena.c6.tombo || cena.c6.ceder) && cena.atores.lm) return [cena.atores.lm.x + 30, cena.atores.lm.x + 30];   // caindo (o ator fica oculto): a camera fica nele
   if (!cena.arromba && !lutaAtiva()) return [];

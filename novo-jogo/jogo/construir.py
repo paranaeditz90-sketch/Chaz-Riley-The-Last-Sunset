@@ -91,7 +91,7 @@ def main():
     cena5 = dados('cena5.json')   # Cena 5 (Parte 5 do roteiro): idem, com escolhas e pontos de amizade
     cena6 = dados('cena6.json')   # Cena 6 (Parte 6 do roteiro): abertura e caminho de ficar
     pers.setdefault('soEmCena', {}).update(cena2.get('soEmCena', {}))
-    for nome, arq in cena2.get('sprites', {}).items():
+    for nome, arq in list(cena2.get('sprites', {}).items()) + list(cena6.get('sprites', {}).items()):
         a = caminho(arq)
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a); numero3[nome] = [None] * (Image.open(a).width // ql)
@@ -162,7 +162,7 @@ def main():
     for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(cena4.get('sons', {}).items()) + list(cena5.get('sons', {}).items()) + list(cena6.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
-    falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {}))
+    falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {}))
     cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {}))
 
     D = {

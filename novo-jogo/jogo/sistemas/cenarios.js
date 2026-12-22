@@ -129,6 +129,11 @@ function desenharSilhueta(a, sx, pes) {
 function desenharAtor(a, sx, pes) {
   if (a.oculto) return null;
   const yPe = Math.round(pes + a.dy);
+  if (a.fixo) {   // quadro desenhado (80 px): sentado no chao, agachado... (sistemas/cena6.js)
+    const f = (a.olha < 0 ? espelho : imgs)[a.fixo[0]]; sombraPe(fino(sx), yPe, 24, 0.3);
+    if (f) ctx.drawImage(f, a.fixo[1] * LQ, 0, LQ, QA, fino(sx) - LQ / 2, yPe - 62, LQ, QA);
+    return null;
+  }
   if (a.silhueta) { if (!a.sentado) sombraPe(fino(sx), yPe, 18, 0.28); desenharSilhueta(a, sx, pes); return null; }
   const d = DEF_ATOR[a.sprite || a.id]; if (!d) return null;
   let nome, q, dyAnim, tipo;
@@ -1088,6 +1093,9 @@ function desenharCena() {
   else if (c === 'duto') desenharDuto();   // sistemas/cena6.js
   else if (c === 'corredor6') desenharCorredor6();
   else if (c === 'fogueira') desenharFogueira();
+  else if (c === 'escada6') desenharEscada6();
+  else if (c === 'garagem6') desenharGaragem6();
+  else if (c === 'sitio6') desenharSitio6();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)

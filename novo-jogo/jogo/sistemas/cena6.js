@@ -60,12 +60,13 @@ function acaoCena6(p) {
   if (a === 'montarFogueira') { C.pan = null; C.titulo = null; C.faiscas = []; C.estalo = 0; proximoPasso(); return true; }
   if (a === 'titulo') { C.titulo = { t: 0, seg: p.seg || 3, texto: p.texto }; evento('cena_titulo', { texto: p.texto }); return dura(); }
   if (a === 'panorama') { C.pan = { t: 0, seg: p.seg || 6 }; return dura(); }
-  return false;
+  return acaoFuga6(p);
 }
 
 // ---------- passo ----------
 function passoCena6(dt) {
   const C = cena.c6; if (!C) return;
+  passoFuga6(dt);
   const B = C.bar;
   if (B) {   // empurrando: o sofa e a geladeira vao ate a porta, dois atras de cada um
     B.t += dt;
@@ -163,6 +164,12 @@ function cena6NoApartamento(ox, chaoY) {   // por cima dos atores: comida no cha
     px(ctx, x - 16, chaoY - 17, 15, 17, '#1b1310'); px(ctx, x - 15, chaoY - 16, 13, 15, '#e8e2cc'); px(ctx, x - 15, chaoY - 11, 13, 6, '#c8453a');
     lata(0, 0, '#3a7ad0'); lata(8, 0, '#c8453a'); lata(16, 0, '#4aa05a'); lata(4, 8, '#d8a030');
   }
+  if (C.juntar) {   // o ponto pra onde andar
+    const x = ox + C.juntar.x, y = chaoY - 72 - Math.round(Math.abs(Math.sin(cena.t * 4)) * 4);
+    px(ctx, x - 4, y - 10, 9, 14, '#1b1310'); px(ctx, x - 1, y - 8, 3, 7, '#f0c040'); px(ctx, x - 1, y + 1, 3, 2, '#f0c040');
+  }
+  const tv = cena.tvRect;
+  if (C.canal && tv) { const cor = P6_CANAL[Math.floor(C.canal.t / 0.6) % P6_CANAL.length]; px(ctx, tv.x, tv.y, tv.w, tv.h, cor); for (let i = 0; i < 30; i++) px(ctx, tv.x + Math.floor(hash(i, Math.floor(cena.t * 20), 68) * tv.w), tv.y + Math.floor(hash(i, 7, Math.floor(cena.t * 20)) * tv.h), 1, 1, '#f0f0f0'); luzPonto(tv.x + 12, tv.y + 8, 40, cor, 3, 0.8); }
   const K = C.conta;
   if (K) {
     const q = cena.atores[K.quem]; if (!q) return;
@@ -314,4 +321,255 @@ function estadoCena6(est) {
   if (!cena.c6) return;
   if (cena.def.cenario === 'duto') est.duto = { rastejou: Math.round(cena.c6.rasto || 0) };
   if (cena.c6.titulo) est.titulo = cena.c6.titulo.texto;
+}
+
+// ---------- caminho FUGIR: o apartamento, a escada, o carro e o sitio tres anos depois ----------
+const P6_CANAL = ['#8a2a2a', '#2a6a8a', '#d8d8d8', '#3a8a3a', '#1c2028', '#c8a030'];
+function acaoFuga6(p) {
+  const a = p.acao, at = p.quem && cena.atores[p.quem], C = c6();
+  const dura = () => { cena.esperando = { tipo: 'tempo', seg: p.seg || 1 }; return true; };
+  const segue = () => { proximoPasso(); return true; };
+  if (a === 'chao' && at) { at.fixo = [p.folha, p.quadro]; at.anim = 'parado'; return segue(); }
+  if (a === 'levantar' && at) { at.fixo = null; return segue(); }
+  if (a === 'juntar' && at) {   // o jogador anda ate o ponto marcado; chegando, a conversa de la comeca
+    C.juntar = { quem: p.quem, x: p.ponto, ir: p.ir };
+    at.controlado = true; at.arma = false; at.alvoX = null; at.vel = 0; at.sentado = false;
+    c2().jog = { quem: p.quem, ate: 1e9, de: 60, dica: true, x0: at.x, andou: false, t: 0 }; ent.pedido = false;
+    cena.esperando = { tipo: 'jogavel' }; return true;
+  }
+  if (a === 'canal') { C.canal = { t: 0, seg: p.seg || 3, n: -1 }; return dura(); }
+  if (a === 'montarEscada') { C.seguem = ['chaz', 'rilley', 'frankie']; C.urso = null; C.objs = []; C.camY = 0; C.tiro = null; return segue(); }
+  if (a === 'descer' && at) {
+    c2().jog = { quem: p.quem, ate: p.ate, de: 60, dica: true, x0: at.x, andou: false, t: 0 };
+    at.controlado = true; at.alvoX = null; at.vel = 0; ent.pedido = false;
+    cena.esperando = { tipo: 'jogavel' }; return true;
+  }
+  if (a === 'ursoSobe') { C.seguem = null; C.urso = { x: 440, de: 440, ate: p.ate, t: 0, seg: p.seg || 3, q: 0, estado: 'sobe' }; som('passo', {}); return dura(); }
+  if (a === 'urso') { if (C.urso) { C.urso.estado = 'fixo'; C.urso.q = p.estado; } return segue(); }
+  if (a === 'mirar' && at) { at.mirando = true; at.arma = true; at.olha = 1; som('bomba'); return segue(); }
+  if (a === 'ursoPasso') { if (C.urso) { C.urso.estado = 'passo'; C.urso.q = 5; C.urso.de = C.urso.x; C.urso.ate = C.urso.x - 16; C.urso.t = 0; C.urso.seg = 0.5; } som('passo', {}); return dura(); }
+  if (a === 'tiro6') {   // a camera nao mostra ele: mostra a Frankie
+    C.tiro = { t: 0 }; som('tiro', { tiro: 'cena6' }); tremer(5);
+    if (C.urso) { C.urso.estado = 'fixo'; C.urso.q = 6; }
+    mudarEmocao('frankie', 'assustado', 'cena'); mudarEmocao('rilley', 'assustado', 'cena'); mudarEmocao('chaz', 'assustado', 'cena');
+    return dura();
+  }
+  if (a === 'cair') {
+    C.tiro = null; if (C.urso) { C.urso.q = 7; C.urso.estado = 'fixo'; }
+    const x = C.urso ? C.urso.x : 300;
+    C.objs = [{ q: 1, x: x - 10, vx: 26, t: 0 }, { q: 3, x: x - 4, vx: 62, t: 0, rola: true }, { q: 4, x: x - 14, vx: 44, t: 0.15, rola: true }];
+    som('aterrissar'); som('mochila', {}); return dura();
+  }
+  if (a === 'semBala' && at) { at.mirando = false; som('sem_municao'); return dura(); }
+  if (a === 'montarCarro') { C.radio = null; C.arranca = null; return segue(); }
+  if (a === 'radio') { C.radio = { t: 0, prox: 0.5 }; som('porta_fecha', {}); return dura(); }
+  if (a === 'desligarRadio') { C.radio = null; som('chave'); if (at) at.pulo = 0.2; return dura(); }
+  if (a === 'arrancar') { C.arranca = { t: 0, bateu: false }; som('pneu_cantando'); return dura(); }
+  if (a === 'montarSitio') { if (cena.atores.lm) cena.atores.lm.dy = -SITIO_TELHADO; C.titulo = null; C.preto = false; C.caneca = null; C.armaColo = true; C.seguraCano = false; C.encara = null; return segue(); }
+  if (a === 'escalar' && at) { C.subida = { quem: p.quem, escada: p.escada, ate: p.ate, fase: 0 }; at.alvoX = null; cena.esperando = { tipo: 'subida' }; return true; }
+  if (a === 'caneca') { C.caneca = { t: 0 }; return dura(); }
+  if (a === 'pegaArma' && at) { C.armaColo = false; C.seguraCano = true; at.olha = 1; som('recarga', { cartuchos: 1 }); return dura(); }
+  if (a === 'encarar') { C.encara = { t: 0 }; const l = cena.atores.lm, r = cena.atores.rilley; if (l && r) { l.olha = r.x > l.x ? 1 : -1; r.olha = -l.olha; } return dura(); }
+  if (a === 'preto') { C.preto = true; som('fala_fecha'); return dura(); }
+  return false;
+}
+const dyEscada = x => x < 150 ? 0 : x < 230 ? (x - 150) * 0.7 : x < 330 ? 56 : x < 410 ? 56 + (x - 330) * 0.7 : 112;
+function passoFuga6(dt) {
+  const C = cena.c6; if (!C) return;
+  const J = C.juntar, lm = cena.atores.lm;
+  if (J) {
+    const q = cena.atores[J.quem];
+    if (q && Math.abs(q.x - J.x) < 14 && !dialogo.ativo) {
+      C.juntar = null; c2().jog = null; q.controlado = false; q.vel = 0; q.anim = 'parado'; q.tParado = 0; som('mochila', {}); irPraRotulo(J.ir);
+    }
+  }
+  if (C.canal) {
+    C.canal.t += dt; const n = Math.floor(C.canal.t / 0.6);
+    if (n !== C.canal.n) { C.canal.n = n; som('botao', {}); }
+    if (C.canal.t >= C.canal.seg) { C.canal = null; C.tvApagada = true; }
+  }
+  if (cena.def.cenario === 'escada6') {
+    if (C.seguem) C.seguem.forEach((nome, i) => {   // os outros vem atras, na fila
+      const q = cena.atores[nome]; if (!q || !lm) return;
+      const d = lm.x - 30 * (i + 1) - q.x;
+      if (d > 1) { const anda = Math.min(d, 75 * dt); q.x += anda; q.olha = 1; q.anim = 'andar'; q.dist += anda; while (q.dist >= FIS.pxPorQuadro) { q.dist -= FIS.pxPorQuadro; q.quadro = (q.quadro + 1) % 8; } }
+      else if (q.alvoX === null) q.anim = 'parado';
+    });
+    const U = C.urso;
+    if (U && (U.estado === 'sobe' || U.estado === 'passo')) {
+      U.t += dt; const k = Math.min(1, U.t / U.seg); U.x = entre(U.de, U.ate, k);
+      if (U.estado === 'sobe') { U.q = Math.floor(U.t * 6) % 4; if (Math.floor(U.t * 3) !== U.n) { U.n = Math.floor(U.t * 3); som('passo', {}); } if (k >= 1) { U.estado = 'fixo'; U.q = 0; } }
+    }
+    for (const nome in cena.atores) { const q = cena.atores[nome]; q.dy = dyEscada(q.x); }
+    if (lm) C.camY += (dyEscada(lm.x) - C.camY) * Math.min(1, dt * 3);
+    if (C.tiro) C.tiro.t += dt;
+    for (const o of C.objs || []) { o.t += dt; if (o.t > 0 && Math.abs(o.vx) > 1) { o.x += o.vx * dt; o.vx *= Math.pow(o.rola ? 0.5 : 0.15, dt); if (o.rola && Math.floor(o.t * 5) !== o.n) { o.n = Math.floor(o.t * 5); if (o.t < 1.6) som('metal'); } } }
+  }
+  const R = C.radio;
+  if (R) { R.t += dt; R.prox -= dt; if (R.prox <= 0) { R.prox = 1.42; som('pagode'); } }
+  const A = C.arranca;
+  if (A) { A.t += dt; if (!A.bateu && A.t >= 1.5) { A.bateu = true; A.tb = 0; som('porta_arromba'); tremer(7); } if (A.bateu) A.tb += dt; }
+  const S = C.subida;
+  if (S) {
+    const q = cena.atores[S.quem];
+    const anda = alvo => { const d = alvo - q.x, v = Math.min(Math.abs(d), 46 * dt); q.x += Math.sign(d) * v; if (d) q.olha = Math.sign(d); q.anim = v > 0.01 ? 'andar' : 'parado'; q.dist += v; while (q.dist >= FIS.pxPorQuadro) { q.dist -= FIS.pxPorQuadro; q.quadro = (q.quadro + 1) % 8; } return Math.abs(alvo - q.x) < 0.5; };
+    if (S.fase === 0) { if (anda(S.escada)) S.fase = 1; }
+    else if (S.fase === 1) { q.anim = 'andar'; q.dist += 30 * dt; while (q.dist >= FIS.pxPorQuadro) { q.dist -= FIS.pxPorQuadro; q.quadro = (q.quadro + 1) % 8; som('passo', {}); } q.dy = Math.max(-SITIO_TELHADO, q.dy - 40 * dt); if (q.dy <= -SITIO_TELHADO) S.fase = 2; }
+    else if (anda(S.ate)) { q.anim = 'parado'; q.olha = -1; q.sentado = true; C.subida = null; if (cena.esperando && cena.esperando.tipo === 'subida') proximoPasso(); }
+  }
+  if (C.caneca) C.caneca.t += dt;
+}
+const SITIO_TELHADO = 56;
+
+// ---------- desenho ----------
+function objeto6(q, x, y) { const img = imgs.objetosEscada; if (img) ctx.drawImage(img, q * 32, 0, 32, 32, fino(x) - 16, fino(y) - 30, 32, 32); }
+function desenharEscada6() {
+  const C = c6(), lm = cena.atores.lm, U = C.urso, L = 460;
+  const camX = atualizarCamX(-40, L), ox = -camX, base = topoDoLugar(150) + 92, oy = base - Math.round(C.camY || 0);
+  const t = C.tiro;
+  ctx.save();
+  if (t && cena.atores.frankie) {   // close na Frankie
+    const f = cena.atores.frankie, k = suave(Math.min(1, t.t / 0.35)), z = 1 + k * 0.9, fx = ox + f.x, fy = oy + f.dy - 34;
+    ctx.translate(vistaL / 2 * k + fx * (1 - k), vistaA * 0.4 * k + fy * (1 - k)); ctx.scale(z, z); ctx.translate(-fx, -fy);
+  }
+  luzComecar('#4a4c66');
+  px(ctx, -200, -200, vistaL + 400, vistaA + 400, '#2b2a33');
+  for (let y = -40; y < vistaA + 60; y += 12) px(ctx, -100, y + ((Math.round(-C.camY) % 12) + 12) % 12, vistaL + 200, 1, '#24232c');
+  for (let i = 0; i < 60; i++) px(ctx, ox + Math.floor(hash(i, 1, 66) * (L + 80)) - 40, oy - 100 + Math.floor(hash(i, 2, 66) * 220), 2 + (i % 3), 1, '#211f28');
+  // porta aberta do 3o andar: a TV azul, a mesa com o prato ainda soltando vapor
+  const dx = ox + 96;
+  px(ctx, dx - 24, oy - 80, 48, 80, '#4a3a2a'); px(ctx, dx - 20, oy - 76, 40, 76, '#10131f');
+  const pisca = 0.5 + 0.5 * Math.abs(Math.sin(cena.t * 5.3) * Math.sin(cena.t * 1.7));
+  px(ctx, dx - 16, oy - 52, 14, 10, pisca > 0.6 ? '#8fb0ff' : '#5a76c8'); px(ctx, dx - 16, oy - 42, 14, 2, '#1c1c24');
+  px(ctx, dx - 2, oy - 22, 20, 2, '#8a6a4a'); px(ctx, dx, oy - 20, 2, 20, '#6a4a2e'); px(ctx, dx + 14, oy - 20, 2, 20, '#6a4a2e');
+  px(ctx, dx + 3, oy - 25, 12, 3, '#e8e8e2'); px(ctx, dx + 5, oy - 27, 8, 2, '#c8803a');
+  for (let i = 0; i < 3; i++) { const k = (cena.t * 0.5 + i * 0.33) % 1; ctx.globalAlpha = 0.5 * (1 - k); px(ctx, dx + 6 + i * 3 + Math.round(Math.sin(k * 6 + i) * 2), oy - 30 - Math.round(k * 14), 1, 3, '#e8e8f0'); ctx.globalAlpha = 1; }
+  px(ctx, dx + 20, oy - 78, 9, 78, '#7a5232');
+  ctx.fillStyle = '#c8c0a8'; ctx.font = '700 18px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('3', ox + 40, oy - 70); ctx.fillText('2', ox + 282, oy - 14); ctx.textAlign = 'left';
+  // chao e degraus
+  for (let x = -60; x < L + 60; x += 4) {
+    const h = Math.round(dyEscada(x) / 8) * 8;
+    px(ctx, ox + x, oy + h, 4, 160, '#3d3a44'); px(ctx, ox + x, oy + h, 4, 2, '#77737f');
+  }
+  for (let x = -40; x < L + 40; x += 2) { const y = oy + dyEscada(x) - 34; px(ctx, ox + x, y, 2, 2, '#5a4632'); if (x % 24 === 0) px(ctx, ox + x, y + 2, 2, 32, '#3a2e24'); }
+  cena.vidaOrigem = { ox, chaoY: oy };
+  if (U) {   // o urso vem de baixo
+    const img = U.olhaDir ? espelho.ursoEscada : imgs.ursoEscada, pe = oy + dyEscada(U.x);
+    if (img) ctx.drawImage(img, U.q * 80, 0, 80, QA, fino(ox + U.x) - 40, fino(pe) - 62, 80, QA);
+  }
+  for (const o of C.objs || []) if (o.t > 0) { const pulo = o.rola && o.t < 1.4 ? Math.abs(Math.sin(o.t * 9)) * 7 * (1 - o.t / 1.4) : 0; objeto6(o.q, ox + o.x, oy + dyEscada(o.x) - pulo); }
+  for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, oy);
+  // a lanterna do celular do Chaz
+  const ch = cena.atores.chaz;
+  if (ch && !ch.fixo) {
+    const x = ox + ch.x + ch.olha * 14, y = oy + ch.dy - 22;
+    px(ctx, x - 2, y - 4, 4, 7, '#14161c'); px(ctx, x - 1, y - 3, 2, 3, '#f4f8ff');
+    luzPonto(x + ch.olha * 46, y + 8, 78, '#e8eeff', 5, 0.7); brilhoFeixe(x + ch.olha * 2, y - 8, ch.olha * 80, 34, ch.olha * 14, '#cfd8ff', 0.07, 3);
+  }
+  if (lm) luzPonto(ox + lm.x + 20, oy + lm.dy - 24, 58, '#c8d0ee', 4, 0.8);
+  if (U) luzPonto(ox + U.x, oy + dyEscada(U.x) - 26, 52, '#d8ccb8', 4, 0.8);
+  luzPonto(dx - 6, oy - 30, Math.round(44 + 14 * pisca), '#7090ff', 4, 0.9);
+  luzAplicar(0.55);
+  ctx.restore();
+  if (t && t.t < 0.12) { ctx.globalAlpha = 0.9 * (1 - t.t / 0.12); px(ctx, 0, 0, vistaL, vistaA, '#fff2c0'); ctx.globalAlpha = 1; }
+  cena.luzDoLugar = 'escada no escuro: a lanterna do celular e a TV de uma porta aberta';
+}
+function desenharGaragem6() {
+  const C = c6(), meio = Math.round(vistaL / 2) - 4, chaoY = topoDoLugar(130) + 100, A = C.arranca;
+  luzComecar('#3c3e52');
+  px(ctx, 0, 0, vistaL, vistaA, '#1c1b22');
+  for (let x = -10; x < vistaL; x += 46) { px(ctx, x, chaoY - 100, 10, 100, '#2a2933'); px(ctx, x, chaoY - 26, 10, 3, '#8a7a2a'); }
+  px(ctx, 0, chaoY, vistaL, vistaA - chaoY, '#2c2b30'); px(ctx, 0, chaoY, vistaL, 1, '#55525a');
+  if (A) {   // de fora: o carro arranca e leva o portao
+    const gx = Math.round(vistaL * 0.72), k = Math.min(1, A.t / 1.5), x = entre(-70, gx - 40, k * k) + (A.bateu ? A.tb * 260 : 0);
+    px(ctx, gx + 24, chaoY - 78, 6, 78, '#4a4c56');
+    if (!A.bateu) for (let i = 0; i < 6; i++) { px(ctx, gx + i * 4, chaoY - 70, 2, 70, '#8a8e98'); if (i === 0) { px(ctx, gx, chaoY - 62, 22, 2, '#8a8e98'); px(ctx, gx, chaoY - 24, 22, 2, '#8a8e98'); } }
+    else for (let i = 0; i < 9; i++) { const t = A.tb, bx = gx + i * 3 + t * (60 + i * 22), by = chaoY - 8 - (i % 4) * 18 - t * (90 - i * 12) + t * t * 220; if (by < chaoY) px(ctx, Math.round(bx), Math.round(by), 2, 14, '#8a8e98'); else px(ctx, Math.round(bx), chaoY - 2, 14, 2, '#6a6e78'); }
+    desenharCarroV(Math.round(x), chaoY, 1, '#a8382e', A.t * 14);
+    luzPonto(Math.round(x) + 60, chaoY - 14, 60, '#ffe9a8', 4, 0.6);
+    luzAplicar(0.5); return;
+  }
+  // o carro aberto de lado: fundo de dentro, bancos, gente, porta por cima
+  const r = (x, y, w, h, cor) => px(ctx, meio + x, chaoY - y, w, h, cor);
+  r(-100, 92, 200, 64, '#17151c');
+  for (const x of [-72, -34, 12, 50]) { r(x - 6, 60, 12, 34, '#3a3540'); r(x - 4, 66, 8, 7, '#46404c'); }
+  const cad = imgs.cadeirinha; if (cad) ctx.drawImage(cad, meio - 98, chaoY - 66);
+  cena.vidaOrigem = { ox: meio, chaoY };
+  for (const a of atoresEmOrdem()) desenharAtor(a, meio + a.x, chaoY);
+  // volante, painel com o radio
+  r(86, 52, 3, 20, '#2a2830'); r(82, 56, 10, 3, '#14121a'); r(92, 48, 12, 16, '#2a2830'); r(94, 45, 8, 5, C.radio ? (Math.floor(cena.t * 6) % 2 ? '#70ffb0' : '#30c880') : '#1a2a22');
+  // lataria, teto, colunas, rodas
+  r(-108, 34, 218, 32, '#a8382e'); r(-108, 34, 218, 2, '#d8604e'); r(-108, 16, 218, 14, '#7a241c'); r(-40, 26, 12, 3, '#d8c8c0'); r(34, 26, 12, 3, '#d8c8c0'); r(-4, 34, 2, 26, '#7a241c');
+  r(-100, 98, 190, 7, '#a8382e'); r(-100, 98, 190, 2, '#d8604e'); r(-102, 92, 7, 58, '#8a2c24'); r(-6, 92, 5, 58, '#8a2c24');
+  for (let i = 0; i < 30; i++) r(88 + Math.round(i * 0.7), 92 - i * 2, 6, 2, '#8a2c24');
+  r(106, 26, 6, 7, '#fff2b0');
+  for (const x of [-72, 68]) { const cx = meio + x, cy = chaoY - 10; for (let y = -10; y <= 10; y++) { const w = Math.round(Math.sqrt(100 - y * y)); px(ctx, cx - w, cy + y, w * 2, 1, '#121016'); } px(ctx, cx - 4, cy - 4, 8, 8, '#8a8e98'); px(ctx, cx - 1, cy - 1, 2, 2, '#3a3c44'); }
+  if (C.radio) {
+    ctx.fillStyle = '#e8ffe8'; ctx.font = '700 11px system-ui,sans-serif';
+    for (let i = 0; i < 4; i++) { const k = (C.radio.t * 0.9 + i * 0.25) % 1; ctx.globalAlpha = 1 - k; ctx.fillText(i % 2 ? '\u266a' : '\u266b', meio + 88 - i * 6 - k * 14, chaoY - 66 - k * 30); }
+    ctx.globalAlpha = 1;
+  }
+  luzPonto(meio - 20, chaoY - 72, 130, '#d8c8b0', 5, 0.7);
+  if (C.radio) luzPonto(meio + 92, chaoY - 46, 40, '#60ffa0', 3, 1);
+  luzAplicar(0.5);
+  cena.luzDoLugar = 'dentro do carro, na garagem escura';
+}
+function desenharSitio6() {
+  const C = c6(), W = vistaL, H = vistaA;
+  const camX = atualizarCamX(-96, 172), ox = -camX, chaoY = topoDoLugar(150) + 118;
+  luzComecar('#d8c8c0');
+  const ceu = ['#3a4a7a', '#5a5e8e', '#8a6c94', '#c07c80', '#e8966a', '#f8b868'];
+  for (let i = 0; i < ceu.length; i++) px(ctx, 0, Math.floor((chaoY - 30) * i / ceu.length), W, Math.ceil((chaoY - 30) / ceu.length) + 1, ceu[i]);
+  const sol = Math.round(W * 0.76); for (let y = -9; y <= 0; y++) { const w = Math.round(Math.sqrt(81 - y * y)); px(ctx, sol - w, chaoY - 40 + y, w * 2, 1, '#ffe8a0'); }
+  for (let x = 0; x < W; x++) { const wx = x + camX * 0.3; px(ctx, x, chaoY - 40 - Math.round(Math.sin(wx * 0.03) * 8 + Math.sin(wx * 0.11) * 3), 1, 50, '#4a5a48'); }
+  px(ctx, 0, chaoY - 8, W, H - chaoY + 8, '#8a6a48'); px(ctx, 0, chaoY - 8, W, 1, '#a88a60'); px(ctx, 0, chaoY, W, 1, '#7a5a3c');
+  for (let i = 0; i < 50; i++) { const x = ox + Math.floor(hash(i, 1, 67) * 320) - 110; px(ctx, x, chaoY - 6 + Math.floor(hash(i, 2, 67) * 26), 2, 1, i % 3 ? '#6a7a3a' : '#a89070'); }
+  // cerca remendada
+  for (let x = -100; x < 200; x += 16) { const torto = Math.round(hash(x, 3, 67) * 3); px(ctx, ox + x, chaoY - 26 + torto, 3, 20 - torto, '#6a4a30'); }
+  px(ctx, ox - 100, chaoY - 22, 300, 2, '#7a5a3a'); px(ctx, ox - 100, chaoY - 14, 300, 2, '#7a5a3a'); px(ctx, ox + 132, chaoY - 24, 18, 14, '#5a6a72'); px(ctx, ox + 134, chaoY - 22, 14, 1, '#8a9aa2');
+  // a casa: parede de barro, janela, porta e o telhado onde o LM fica
+  const r = (x, y, w, h, cor) => px(ctx, ox + x, chaoY - y, w, h, cor);
+  r(-74, 50, 110, 50, '#c8a882'); r(-74, 50, 110, 2, '#8a6a4a'); for (let i = 0; i < 18; i++) r(-70 + Math.floor(hash(i, 4, 67) * 100), 6 + Math.floor(hash(i, 5, 67) * 40), 4, 2, '#b89470');
+  r(-60, 32, 22, 18, '#4a3424'); r(-58, 30, 18, 14, '#2a2430'); r(-50, 30, 2, 14, '#4a3424'); r(-12, 36, 22, 36, '#5a3c24'); r(-9, 33, 16, 33, '#6e4a2c'); r(5, 18, 2, 3, '#e0c27a');
+  r(-84, 56, 130, 7, '#8a4a32'); r(-78, 60, 118, 4, '#a05a3c'); for (let x = -82; x < 44; x += 7) r(x, 55, 3, 5, '#74382a');
+  // a escada de madeira
+  for (const x of [38, 50]) r(x, 62, 2, 62, '#8a6238'); for (let y = 8; y < 62; y += 8) r(38, y, 14, 2, '#a87a48');
+  // o balde
+  r(62, 12, 12, 12, '#7a828c'); r(61, 13, 14, 2, '#a8b0ba'); r(63, 16, 10, 1, '#5a626c');
+  // banco e tabua da mandioca
+  const fr = cena.atores.frankie;
+  if (fr) r(fr.x - 12, 11, 24, 11, '#6a4a2e');
+  cena.vidaOrigem = { ox, chaoY };
+  for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
+  if (fr) {   // tabua, mandioca e a faca subindo e descendo
+    r(fr.x + 10, 15, 20, 3, '#c8a070'); r(fr.x + 12, 19, 12, 4, '#6a3a2a'); r(fr.x + 22, 19, 5, 4, '#f0e8d0');
+    const corta = Math.abs(Math.sin(cena.t * 4)); r(fr.x + 20, 22 + Math.round(corta * 6), 8, 2, '#d8dce4'); r(fr.x + 16, 22 + Math.round(corta * 6), 4, 3, '#3a2a1e');
+    r(fr.x + 11, 12, 2, 12, '#7a5a3a'); r(fr.x + 27, 12, 2, 12, '#7a5a3a');
+  }
+  // a galinha magra, ciscando
+  const g = imgs.galinha, ciclo = (cena.t * 0.45) % 3, gq = ciclo < 1 ? Math.floor(cena.t * 2) % 2 : ciclo < 2 ? 2 + Math.floor(cena.t * 5) % 2 : 4 + Math.floor(cena.t * 6) % 2;
+  if (g) ctx.drawImage(g, gq * 32, 0, 32, 32, fino(ox + 152 - (ciclo > 2 ? (ciclo - 2) * 14 : 0)) - 16, chaoY - 30, 32, 32);
+  // LM e Rilley no telhado: escopeta, canecas
+  const lm = cena.atores.lm, ri = cena.atores.rilley;
+  if (lm && C.armaColo) desenharArmaPeca(ctx, 'escopeta', ox + lm.x + 6, chaoY + lm.dy - 14, lm.olha, { ang: 0 });
+  else if (lm) { desenharArmaPeca(ctx, 'escopeta', ox + lm.x + lm.olha * 16, chaoY + lm.dy - 24, lm.olha, { ang: -20 }); }
+  if (lm && ri && ri.sentado) {
+    const cx = ox + (lm.x + ri.x) / 2, cy = chaoY + lm.dy - 18;
+    if (C.seguraCano) { const x = ox + lm.x + lm.olha * 24; px(ctx, x - 3, chaoY + lm.dy - 30, 7, 6, '#1b1310'); px(ctx, x - 2, chaoY + lm.dy - 29, 5, 4, '#7a1424'); }
+    else { objeto6(6, C.caneca ? entre(cx, ox + lm.x + 10, Math.min(1, C.caneca.t)) : cx, cy + 4); objeto6(6, ox + ri.x - 12, cy + 4); }
+  }
+  // nevoa baixa da manha
+  for (let i = 0; i < 5; i++) { const x = ((cena.t * (3 + i) + i * 90) % (W + 120)) - 60; ctx.globalAlpha = 0.16; px(ctx, Math.round(x), chaoY - 12 + i * 3, 56, 3, '#f0e8ff'); ctx.globalAlpha = 1; }
+  luzPonto(sol, chaoY - 40, 120, '#ffc070', 5, 0.8);
+  luzAplicar(0.25);
+  if (C.preto) px(ctx, 0, 0, W, H, '#000000');
+  desenharTitulo6(C);
+  cena.luzDoLugar = 'amanhecer no sitio';
+}
+function desenharTitulo6(C) {   // titulo sobre o preto, que depois vai embora
+  const T = C.titulo; if (!T || T.t > T.seg + 1.6) return;
+  const preto = T.t < T.seg ? 1 : 1 - (T.t - T.seg) / 1.6;
+  ctx.globalAlpha = Math.max(0, preto); px(ctx, 0, 0, vistaL, vistaA, '#000000');
+  ctx.globalAlpha = Math.max(0, Math.min(1, T.t / 0.8) * preto); ctx.fillStyle = '#f3ead8'; ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(T.texto, vistaL / 2, vistaA * 0.4); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
 }
