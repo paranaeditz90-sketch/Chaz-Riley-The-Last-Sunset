@@ -1,11 +1,11 @@
-// EFEITOS nos inimigos: o acerto, o aviso antes do ataque, a marca de cada variante e o golpe que pegou em voce.
+// EFEITOS nos inimigos: o acerto, a marca de cada variante e o golpe que pegou em voce. Nada de sinal flutuando
+// em cima de ninguem: quem avisa que vai atacar e o corpo do bicho (poseZumbi, sistemas/zumbis.js).
 // Nao mexe em regra nenhuma: le o estado dos zumbis e os eventos a cada quadro (e o ponto do impacto, por efeitoAcerto).
 // Tudo e quadradinho (px), sem suavizar, no mesmo pixel do resto.
 
 const fx = [];                    // { tipo, x, y, vx, vy, g, t, dura, ... } em coordenadas do mundo
 const fxZumbi = new WeakMap();    // zumbi -> o que se viu dele no quadro anterior
 const fxEventos = new WeakSet();  // eventos ja mostrados
-const FX_AVISA = { preparando: 1, vomitando: 1, atirando: 1, bote: 1 };
 
 function fxNovo(o) {
   fx.push(Object.assign({ t: 0, vx: 0, vy: 0, g: 0 }, o));
@@ -32,11 +32,6 @@ function fxDoZumbi(z, dt) {
   const antes = m.estado; m.estado = z.estado;
   const x = centro(z), pe = z.y + z.h, olha = z.olha || 1;
   if (z.estado === 'morto') { if (antes !== 'morto') m.cai = 0.3; if (m.cai > 0) { m.cai -= dt; if (m.cai <= 0) poeira(x, pe, 9, 34); } return; }
-  // te viu: "!" amarelo. Vai atacar: "!" vermelho piscando, o tempo do preparo
-  const viu = z.alerta > 0 && !(m.alerta > 0); m.alerta = z.alerta;
-  if (viu) fxNovo({ tipo: 'aviso', z, x, y: 0, dura: 0.7, cor: '#ffd23a' });
-  if (FX_AVISA[z.estado] && antes !== z.estado) for (let i = fx.length - 1; i >= 0; i--) if (fx[i].tipo === 'aviso' && fx[i].z === z) fx.splice(i, 1);   // um aviso so por vez
-  if (FX_AVISA[z.estado] && antes !== z.estado) fxNovo({ tipo: 'aviso', z, x, y: 0, dura: Math.max(0.45, (z.preparo || 0) + 0.1), cor: '#ff3b30', pisca: true, grande: true });
   if (z.estado === 'atordoado' && antes !== 'atordoado') m.gira = 0;
   if (z.estado === 'atordoado') { m.gira = (m.gira || 0) + dt; }
   m.tic -= dt;
@@ -47,14 +42,12 @@ function fxDoZumbi(z, dt) {
   } else if (t === 'incendiario' && z.temMolotov) {
     const mx = x + olha * 17, my = pe - (z.estado === 'atirando' ? 36 : 22);
     if (m.tic <= 0) { m.tic = z.estado === 'atirando' ? 0.04 : 0.12; fxNovo({ tipo: 'p', x: mx + Math.random() * 4 - 2, y: my - 6, vx: Math.random() * 12 - 6, vy: -22 - Math.random() * 22, g: -20, dura: 0.5, cor: ['#ffdf6a', '#ff9a20', '#e8501c'][Math.floor(Math.random() * 3)], tam: 2 }); }
-    m.luz = [mx, my - 2];
   } else if (t === 'sapador') {
     const prep = z.estado === 'preparando';
     if (m.tic <= 0 || (prep && antes !== 'preparando')) { m.tic = prep ? 0.18 : 1.6 + Math.random(); fxNovo({ tipo: 'brilho', x: x + olha * (prep ? 10 : 6), y: pe - (prep ? 46 : 55), dura: 0.22 }); }
   } else if (t === 'corredor') {
     if (m.tic <= 0 && Math.abs(z.vx) > 30) { m.tic = 0.07; fxSalpico(x - Math.sign(z.vx) * 10, pe - 3, 3, ['#d8c4a0', '#a8906c', '#8a7458'], 55, -Math.sign(z.vx), 60, 3); }
   }
-  if (!z.temMolotov) m.luz = null;
 }
 // o golpe do inimigo que pegou: riscos de garra, mordida ou o arco do machado em cima de quem levou
 function fxDosEventos() {
@@ -95,12 +88,6 @@ function fxPonto(x, y, w, h, cor) { px(ctx, x - 1, y - 1, w + 2, h + 2, '#140d14
 function desenharEfeitos(cx, cy) {
   for (const z of zumbis) {
     const m = fxZumbi.get(z); if (!m || z.estado === 'morto') continue;
-    if (m.luz) {   // o pavio aceso ilumina em volta
-      const x = fino(m.luz[0] - cx), y = fino(m.luz[1] - cy), treme = 0.04 * Math.sin(tempo * 23);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      for (const [r, a] of [[15, 0.06], [10, 0.09], [5, 0.16]]) { ctx.globalAlpha = a + treme; px(ctx, x - r, y - r + 3, r * 2, r * 2 - 6, '#ff8a1c'); px(ctx, x - r + 3, y - r, r * 2 - 6, r * 2, '#ff8a1c'); }
-      ctx.restore();
-    }
     if (z.estado === 'atordoado' && !z.rasteja) {   // tonto: tres estrelinhas rodando na cabeca (e a hora de ir pra cima)
       const x = centro(z) - cx, y = fxAlturaCabeca(z) - cy + 2;
       for (let k = 0; k < 3; k++) { const a = (m.gira || 0) * 7 + k * 2.09; const sx = fino(x + Math.cos(a) * 13), sy = fino(y + Math.sin(a) * 4); fxPonto(sx - 3, sy, 7, 1, '#ffe680'); fxPonto(sx, sy - 3, 1, 7, '#ffe680'); px(ctx, sx - 1, sy - 1, 3, 3, '#ffffff'); }
@@ -119,13 +106,6 @@ function desenharEfeitos(cx, cy) {
     if (f.tipo === 'brilho') {
       const x = fino(f.x - cx), y = fino(f.y - cy), r = Math.round(5 * Math.sin(Math.PI * k)) + 1;
       px(ctx, x - r, y, r * 2 + 1, 1, '#fff6c8'); px(ctx, x, y - r, 1, r * 2 + 1, '#fff6c8'); px(ctx, x - 1, y - 1, 3, 3, '#ffffff');
-      continue;
-    }
-    if (f.tipo === 'aviso') {
-      if (f.z.estado === 'morto' || (f.pisca && !FX_AVISA[f.z.estado])) { f.t = f.dura; continue; }   // morreu ou levou tiro: o ataque foi cortado
-      if (f.pisca && Math.floor(f.t * 9) % 2) continue;
-      const sobe = k < 0.15 ? (0.15 - k) * 30 : 0, x = fino(centro(f.z) - cx), y = fino(fxAlturaCabeca(f.z) - cy - 8 + sobe), w = f.grande ? 4 : 3, h = f.grande ? 10 : 7;
-      fxPonto(x - (w >> 1), y - h, w, h - 1, f.cor); fxPonto(x - (w >> 1), y + 2, w, 3, f.cor);
       continue;
     }
     const p = f.alvo, x = fino(p.x + p.w / 2 - cx), y = fino(p.y + p.h - 28 - cy);

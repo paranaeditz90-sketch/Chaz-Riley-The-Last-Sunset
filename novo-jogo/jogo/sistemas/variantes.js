@@ -25,7 +25,7 @@ function desenharNaMao(z, dx, dy) {
   const M = MAO_VARIANTE[z.tipo]; if (!M) return;
   const x = dx + (z.olha < 0 ? QL - 1 - M[0] : M[0]), y = dy + M[1];
   if (z.tipo === 'sapador') prop(z.estado === 'preparando' ? 0 : z.golpeT > 0 ? 2 : 1, x, y, z.olha);
-  else if (z.temMolotov) prop(3 + Math.floor(tempo * 9) % 2, x, y - (z.estado === 'atirando' ? 14 : 0), z.olha);
+  else if (z.temMolotov) prop(3 + Math.floor(tempo * 9) % 2, x, y - (z.estado === 'atirando' ? 3 : 0), z.olha);
 }
 
 // chamado quando o zumbi esta perseguindo: comeca o ataque proprio se for a hora. true = assumiu
