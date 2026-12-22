@@ -1,36 +1,14 @@
 {
-  "_como_funciona": "Cena 8B (o frentista), pedida pelo LM em 22/12/2026. Chegada no posto e perseguicao no telhado (sistemas/cena8b.js); depois a cutscene que ele aprovou, feita no chat do Claude com os desenhos dele (sistemas/cutscene8b.js, assets/cutscene8b). Entra depois da foto (Cena 8) e antes do sitio.",
-  "sprites": {
-    "guaxinimParado": "assets/sprites/npcs/guaxinim_parado.png",
-    "frentista8b": "assets/cutscene8b/fr.png"
-  },
-  "soEmCena": {
-    "guaxinim": {"nome": "Frentista", "andar": "guaxinimParado", "quadrosAndar": 1, "parado": "guaxinimParado", "quadrosParado": 1, "tempoQuadroParado": 1, "atrasoParado": 0, "_sobre": "desenho do LM (assets/cutscene8b)"}
-  },
-  "falantes": {
-    "frentista": {"nome": "Frentista", "cor": "#7e322c", "retrato": {"sprite": "guaxinimParado"}}
-  },
-  "sons": {
-    "telha_solta": {"onda": "triangle", "notas": [[320, 0.03], [190, 0.05], [130, 0.09]], "volume": 0.16},
-    "lata_telhado": {"onda": "square", "notas": [[1500, 0.02], [900, 0.03], [1900, 0.02], [700, 0.05]], "volume": 0.07}
-  },
+  "_como_funciona": "Cena 8B (o frentista), pedida pelo LM em 22/12/2026. Tudo o que se ve (a chegada, a corrida pelos telhados e a cutscene que ele aprovou, com os desenhos dele) esta em sistemas/cutscene8b.js, junto com as falas; sistemas/cena8b.js liga na historia. Entra depois da foto (Cena 8) e antes do sitio.",
   "cenas": {
     "telhado8b": {
       "titulo": "Cena 8B: o frentista",
       "somAmbiente": [{"som": "amb_vento", "vol": 0.6}],
       "cenario": "telhado8b",
-      "posto8": {"inicio": -70, "fim": 760, "carro": 30, "caminhao": 660, "precisa": 2, "pontos": []},
-      "atores": {"frankie": {"x": -22, "olha": 1}, "chaz": {"x": 104, "olha": 1}, "lm": {"x": 142, "olha": 1}, "rilley": {"x": 180, "olha": -1}, "frentista": {"x": 300, "olha": -1, "sprite": "guaxinim", "oculto": true}},
+      "atores": {"frankie": {"x": -22, "olha": 1}, "chaz": {"x": 104, "olha": 1}, "lm": {"x": 142, "olha": 1}, "rilley": {"x": 180, "olha": -1}},
       "passos": [
         {"acao": "montar8b"},
-        {"acao": "esperar", "seg": 1.2, "rubrica": "*Os galões cheios, em fila, do lado do carro. Falta um.*"},
-        {"fala": "frankie", "texto": "Tinha mais um aqui.", "para": false},
-        {"acao": "lata8b", "seg": 2.2, "rubrica": "*Barulho de lata lá em cima. O guaxinim corre pela cobertura do posto, abraçado no galão.*"},
-        {"fala": "lm", "texto": "EI! LADRÃO!", "efeito": "grito", "emocao": "bravo", "para": false},
-        {"fala": "frentista", "texto": "LADRÃO É TU! EU TRABALHO AQUI!", "efeito": "grito", "para": false},
-        {"acao": "perseguir8b", "pronto": "cutscene", "rubrica": "*Subir a escada e correr atrás dele pelo telhado.*", "_encenacao": "quem sobe junto e o amigo que vai cair"},
-        {"acao": "rotulo", "id": "cutscene"},
-        {"acao": "cutscene8b", "_nova": "a cutscene que o LM aprovou (sistemas/cutscene8b.js), com as falas dela"},
+        {"acao": "cutscene8b", "_ordem": "chegada, corrida, e a cutscene que o LM aprovou"},
         {"acao": "seguir8b"}
       ]
     }

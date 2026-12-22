@@ -119,7 +119,6 @@ function passoExtra(dt) {
   if (typeof passoCena4 === 'function') passoCena4(dt);   // batidas, aviso de amizade e zoom da TV (sistemas/cena4.js)
   if (typeof passoCena5 === 'function') passoCena5(dt);   // alerta, tiros, porta e luta (sistemas/cena5.js)
   if (typeof passoCena7 === 'function') passoCena7(dt);   // avenida, posto e foto (sistemas/cena7.js)
-  if (typeof passoCena8b === 'function') passoCena8b(dt);   // o frentista no telhado (sistemas/cena8b.js)
   if (typeof passoCena6 === 'function') passoCena6(dt);   // barricada, duto, tombo e fogueira (sistemas/cena6.js)
 }
 function passoZoom(dt, C) {
@@ -127,7 +126,7 @@ function passoZoom(dt, C) {
   if (Z.seg > 0 && Z.z !== Z.para) { Z.t += dt; Z.z = Z.t >= Z.seg ? Z.para : Z.de + (Z.para - Z.de) * suave(Z.t / Z.seg); }
 }
 function passoJogavel(dt, C) {
-  const J = C.jog; if (!J || J.manual) return;   // manual: a cena move o personagem (o telhado da 8B)
+  const J = C.jog; if (!J) return;
   const a = cena.atores[J.quem]; if (!a) { C.jog = null; return; }
   J.t += dt;
   const d = DEF_ATOR[a.sprite] || {};

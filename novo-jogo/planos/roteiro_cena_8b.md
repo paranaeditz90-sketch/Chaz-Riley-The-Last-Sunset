@@ -5,9 +5,20 @@ telhado de Detroit: Become Human. O LM pediu pra construir em 22/12/2026. Falas 
 
 ## Como ficou (22/12, depois)
 O LM jogou a cutscene feita no chat do Claude e pediu pra ela entrar no lugar da minha ("Manda pra ele"), com os três desenhos
-dele. No jogo: a chegada e a perseguição jogável são daqui; a cutscene é a dele (`sistemas/cutscene8b.js`,
+dele. A cutscene é a dele (`sistemas/cutscene8b.js`,
 `assets/cutscene8b`, artefato https://claude.ai/artifact/PdSGB2Xrhyfy6iNmt7EKwW).
 Regra dele pra cutscene, repassada pelo outro Claude: manter consistência e comparar com o vídeo de referência.
+
+## Chegada e corrida (22/12, depois do teste do LM)
+O LM achou a parte antes da cutscene "bem paia" e pediu a corrida BEM mais cinematográfica, com as cenas de Detroit de base. Agora
+é tudo no mesmo renderizador da cutscene, sem corte: pátio (os galões em fila, falta um), o frentista correndo na cobertura, a
+escada, a corrida, e o pulo final cai no primeiro quadro da abertura aprovada.
+- O LM corre sozinho; quem joga só responde ao anel que fecha em cima do obstáculo (toque em qualquer lugar, espaço ou setas).
+- O frentista nunca é alcançado. Errar faz tropeçar ou ficar pendurado e subir; ninguém morre e nada recomeça.
+- Duas escolhas de caminho com relógio: DIRETO, MAS ARRISCADO / CONTORNAR, MAIS LENTO e PULAR, MAIS ARRISCADO / PELA TÁBUA, MAIS
+  LENTO. As duas servem; sem escolher, vai pela primeira.
+- Cada telhado tem uma cara: máquinas de ar, varal, outdoor, horta com milho, e o letreiro do POSTO no fim.
+- O Chaz corre pelo prédio do lado e chega no frentista primeiro. Ele só aparece de lado, porque não tem desenho dele de costas.
 
 ## Falas da chegada
 Frankie: Tinha mais um aqui.

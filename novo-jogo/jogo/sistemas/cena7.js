@@ -286,12 +286,12 @@ function bracosFrente(a, dx, dy) {
 }
 
 // ---------- coisas ----------
-function desenharGalao(x, base, cheio) {   // galao vermelho de gasolina: x = meio, base = onde encosta no chao
+function desenharGalao(x, base, cheio, c = ctx) {   // galao vermelho de gasolina: x = meio, base = onde encosta no chao
   x = Math.round(x) - 6; base = Math.round(base);
-  px(ctx, x, base - 13, 13, 13, '#1b1014'); px(ctx, x + 2, base - 16, 8, 4, '#1b1014'); px(ctx, x + 4, base - 15, 4, 2, '#5a4030');
-  px(ctx, x + 1, base - 12, 11, 11, '#c03428'); px(ctx, x + 1, base - 12, 11, 2, '#ea6a52'); px(ctx, x + 1, base - 4, 11, 3, '#8a2018');
-  for (let i = 0; i < 6; i++) { px(ctx, x + 3 + i, base - 9 + i, 1, 1, '#8a2018'); px(ctx, x + 8 - i, base - 9 + i, 1, 1, '#8a2018'); }
-  px(ctx, x + 10, base - 15, 3, 3, cheio ? '#f0c040' : '#3a2a24');
+  px(c, x, base - 13, 13, 13, '#1b1014'); px(c, x + 2, base - 16, 8, 4, '#1b1014'); px(c, x + 4, base - 15, 4, 2, '#5a4030');
+  px(c, x + 1, base - 12, 11, 11, '#c03428'); px(c, x + 1, base - 12, 11, 2, '#ea6a52'); px(c, x + 1, base - 4, 11, 3, '#8a2018');
+  for (let i = 0; i < 6; i++) { px(c, x + 3 + i, base - 9 + i, 1, 1, '#8a2018'); px(c, x + 8 - i, base - 9 + i, 1, 1, '#8a2018'); }
+  px(c, x + 10, base - 15, 3, 3, cheio ? '#f0c040' : '#3a2a24');
 }
 // a foto: moldura branca com o urso, a cachorra caramelo e o Andy no meio, de mao dada (os sprites do proprio jogo)
 function desenharFotoGrande(cx, cy, verso, larg) {
@@ -537,7 +537,7 @@ function arteCaminhao7() {   // caminhao bau parado, de frente pra esquerda. zer
 }
 function desenharPosto8() {
   const C = c7(), cfg = cena.def.posto8, G = C.posto || { pegos: {}, pocas: [] }, lm = cena.atores.lm, chao8 = !!cfg.foto;
-  const foco = chao8 ? cfg.foto : (typeof focoPosto8b === 'function' && focoPosto8b()) || lm.x + lm.olha * 30;
+  const foco = chao8 ? cfg.foto : lm.x + lm.olha * 30;
   const camX = camera7(cfg.inicio, cfg.fim, foco), X = wx => fino(wx - camX), oy = topoDoLugar(130), base = oy + 88, via = oy + 104, pes = oy + 112, hz = base - 14, r = (wx, y, w, h, cor) => px(ctx, X(wx), y, w, h, cor);
   luzComecar('#848cba'); LUZ.borda = { lado: 1, cor: '#8a98d0', forca: 0.45 };
   ceuNoite7(hz);
@@ -592,7 +592,6 @@ function desenharPosto8() {
     luzPonto(x, y - 4, 36, '#e8ecff', 4, 0.8);
     const s = Q.t - 2.2; if (s > 0 && s < 2.5) for (let k = 0; k < 6; k++) { ctx.globalAlpha = 0.25 * (1 - s / 2.5); discoPx(ctx, X(cfg.foto + 10 + k * 13 + s * 30), pes - 4 - Math.round(s * 5) - k % 3 * 3, 6, 4, '#8a8894'); ctx.globalAlpha = 1; }
   }
-  if (typeof extraPosto8b === 'function') extraPosto8b(X, oy);
   luzAplicar(0.5);
   aplicarZoom(X, pes);
   cena.luzDoLugar = 'posto de estrada apagado, so a lua e o farol fraco do carro';
