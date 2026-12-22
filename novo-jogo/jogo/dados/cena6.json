@@ -1197,7 +1197,12 @@
     {
      "acao": "andar",
      "quem": "chaz",
-     "ate": 290
+     "ate": 334
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
     },
     {
      "acao": "chao",
@@ -1230,7 +1235,7 @@
     {
      "acao": "andar",
      "quem": "frankie",
-     "ate": 272
+     "ate": 296
     },
     {
      "acao": "som",
@@ -1393,7 +1398,7 @@
      "acao": "escalar",
      "quem": "rilley",
      "escada": 44,
-     "ate": 16,
+     "ate": 24,
      "rubrica": "*LM no telhado, escopeta no colo, olhando a estrada. Rilley sobe com duas canecas.*"
     },
     {

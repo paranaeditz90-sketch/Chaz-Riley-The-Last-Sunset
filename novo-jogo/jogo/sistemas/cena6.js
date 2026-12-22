@@ -357,7 +357,7 @@ function acaoFuga6(p) {
   if (a === 'cair') {
     C.tiro = null; if (C.urso) { C.urso.q = 7; C.urso.estado = 'fixo'; }
     const x = C.urso ? C.urso.x : 300;
-    C.objs = [{ q: 1, x: x - 10, vx: 26, t: 0 }, { q: 3, x: x - 4, vx: 62, t: 0, rola: true }, { q: 4, x: x - 14, vx: 44, t: 0.15, rola: true }];
+    C.objs = [{ q: 1, x: x - 10, vx: 26, t: 0 }, { q: 3, x: x - 4, vx: 40, t: 0, rola: true }, { q: 4, x: x - 14, vx: 44, t: 0.15, rola: true }];
     som('aterrissar'); som('mochila', {}); return dura();
   }
   if (a === 'semBala' && at) { at.mirando = false; som('sem_municao'); return dura(); }
@@ -459,6 +459,8 @@ function desenharEscada6() {
   }
   for (const o of C.objs || []) if (o.t > 0) { const pulo = o.rola && o.t < 1.4 ? Math.abs(Math.sin(o.t * 9)) * 7 * (1 - o.t / 1.4) : 0; objeto6(o.q, ox + o.x, oy + dyEscada(o.x) - pulo); }
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, oy);
+  const chv = cena.atores.chaz;
+  if (chv && chv.fixo) { luzPonto(ox + chv.x + chv.olha * 18, oy + chv.dy - 16, 26, '#e8eeff', 3, 1); objeto6(5, ox + chv.x + chv.olha * 20, oy + chv.dy - 8); }   // a chave na pata
   // a lanterna do celular do Chaz
   const ch = cena.atores.chaz;
   if (ch && !ch.fixo) {
@@ -493,7 +495,7 @@ function desenharGaragem6() {
   const r = (x, y, w, h, cor) => px(ctx, meio + x, chaoY - y, w, h, cor);
   r(-100, 92, 200, 64, '#17151c');
   for (const x of [-72, -34, 12, 50]) { r(x - 6, 60, 12, 34, '#3a3540'); r(x - 4, 66, 8, 7, '#46404c'); }
-  const cad = imgs.cadeirinha; if (cad) ctx.drawImage(cad, meio - 98, chaoY - 66);
+  const cad = imgs.cadeirinha; if (cad) ctx.drawImage(cad, meio - 96, chaoY - 72);
   cena.vidaOrigem = { ox: meio, chaoY };
   for (const a of atoresEmOrdem()) desenharAtor(a, meio + a.x, chaoY);
   // volante, painel com o radio
@@ -548,15 +550,18 @@ function desenharSitio6() {
   }
   // a galinha magra, ciscando
   const g = imgs.galinha, ciclo = (cena.t * 0.45) % 3, gq = ciclo < 1 ? Math.floor(cena.t * 2) % 2 : ciclo < 2 ? 2 + Math.floor(cena.t * 5) % 2 : 4 + Math.floor(cena.t * 6) % 2;
-  if (g) ctx.drawImage(g, gq * 32, 0, 32, 32, fino(ox + 152 - (ciclo > 2 ? (ciclo - 2) * 14 : 0)) - 16, chaoY - 30, 32, 32);
+  if (g) ctx.drawImage(g, gq * 32, 0, 32, 32, fino(ox + 10 - (ciclo > 2 ? (ciclo - 2) * 14 : 0)) - 16, chaoY - 30, 32, 32);
   // LM e Rilley no telhado: escopeta, canecas
   const lm = cena.atores.lm, ri = cena.atores.rilley;
   if (lm && C.armaColo) desenharArmaPeca(ctx, 'escopeta', ox + lm.x + 6, chaoY + lm.dy - 14, lm.olha, { ang: 0 });
   else if (lm) { desenharArmaPeca(ctx, 'escopeta', ox + lm.x + lm.olha * 16, chaoY + lm.dy - 24, lm.olha, { ang: -20 }); }
   if (lm && ri && ri.sentado) {
-    const cx = ox + (lm.x + ri.x) / 2, cy = chaoY + lm.dy - 18;
+    const cy = chaoY + lm.dy - 18;
     if (C.seguraCano) { const x = ox + lm.x + lm.olha * 24; px(ctx, x - 3, chaoY + lm.dy - 30, 7, 6, '#1b1310'); px(ctx, x - 2, chaoY + lm.dy - 29, 5, 4, '#7a1424'); }
-    else { objeto6(6, C.caneca ? entre(cx, ox + lm.x + 10, Math.min(1, C.caneca.t)) : cx, cy + 4); objeto6(6, ox + ri.x - 12, cy + 4); }
+    else {   // as duas canecas sobem com Rilley; uma passa pro LM
+      const k = C.caneca ? Math.min(1, C.caneca.t) : 0;
+      objeto6(6, entre(ox + ri.x - 14, ox + lm.x + 14, k), cy + 6); objeto6(6, ox + ri.x + 10 - 22 * k, cy + 6);
+    }
   }
   // nevoa baixa da manha
   for (let i = 0; i < 5; i++) { const x = ((cena.t * (3 + i) + i * 90) % (W + 120)) - 60; ctx.globalAlpha = 0.16; px(ctx, Math.round(x), chaoY - 12 + i * 3, 56, 3, '#f0e8ff'); ctx.globalAlpha = 1; }
