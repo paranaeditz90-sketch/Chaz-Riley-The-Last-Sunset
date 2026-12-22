@@ -71,7 +71,8 @@ Fala do LM: "Andy vira primo do Chaz, igual no original".
 O que isso mexe no rascunho (a resolver antes de construir as cenas 10B a 13):
 - A Moça (mãe do Andy) passa a ser família do Chaz, e o urso também.
 - Na Cena 6 os quatro estavam na escada quando o LM atirou no urso; o Chaz precisa de um motivo pra não ter reconhecido o tio.
-- Proposta (falta o LM confirmar): o Chaz nunca viu o marido da tia; reconhece a tia e o Andy na foto da Cena 8, e aí entende quem levou o tiro. Guardar, mostrar ou jogar fora passa a ser sobre esse segredo.
+- Decidido pelo LM (22/12): "Fecha, o Chaz nunca conheceu o tio". O Chaz reconhece a tia e o Andy na foto da Cena 8, e aí entende quem levou o tiro. Guardar, mostrar ou jogar fora passa a ser sobre esse segredo.
+- Consequência a tratar no roteiro: a tia conhece o Chaz, então no portão (Cena 11) ela reconhece o sobrinho. Na Cena 10B ela não pode ter visto o Chaz na escada.
 
 ## Dano entre os personagens (LM, 22/12)
 
