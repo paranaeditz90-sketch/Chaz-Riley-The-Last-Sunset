@@ -11392,7 +11392,7 @@ const ponho=(n,q,x,y,z,alt,o={},chao=chaoEm(z))=>{const p=proj(x,y,z);if(chao>GY
 const HORDA=[[-3.6,.3],[-1.9,-.6],[-.4,.7],[1.2,-.2],[2.6,.5],[4.4,-.5],[6.4,.4],[8.3,-.3],[10.6,.6],[13,-.5],[15.5,.2]];
 function beco(z,l=1){HORDA.forEach(([x,d],i)=>{const X=x+Math.sin(T*.8+i*2)*.3,Q=z+d*l,p=proj(X,GY+.8,Q);if(p[2]>.3&&p[2]<45)lista.push([p[2],()=>boneco('zumbi',(i%2?4:0)+(T*4+i|0)%4,X,GY+Math.abs(Math.sin(T*3+i))*.12,Q,1.75,{flip:viraDe(E.x-X,E.z-Q),luz:1.2})])})}
 function chazLado(){if(!E.verChaz||C.c>.75)return;const r=rota(E.cz,1);ponho('chRun',r.voa?3:E.ph,10.6+Math.sin(E.cz*.2)*.5,r.y-.3,E.cz,1.75,{flip:viraDe(0,1),luz:1.25},r.voa?GY:r.y-.3)}   // de costas nao tem desenho dele: nesses angulos ele fica fora do quadro
-function frentistaFoge(){const r=rota(E.fz),x=frX(E.fz),vx=(frX(E.fz+.1)-x)*10;ponho('fr',r.voa?4:E.fph,x,r.y,E.fz,1.856,{flip:viraDe(vx*3,1),luz:1.2},chaoEm(E.fz))}
+function frentistaFoge(){if(TOMADAS[E.tom].semFrentista)return;const r=rota(E.fz),x=frX(E.fz),vx=(frX(E.fz+.1)-x)*10;ponho('fr',r.voa?4:E.fph,x,r.y,E.fz,1.856,{flip:viraDe(vx*3,1),luz:1.2},chaoEm(E.fz))}
 const PXG=1.5; // altura do braco esticado
 function eu(){const costas=C.c>.6,m=E.modo,ch=E.naPonte?PONTE.h:chaoEm(E.z);
  if(m==='beirada'){const s=E.s,b=mix(0,Math.sin(T*3)*.04,1-s);
@@ -11410,7 +11410,7 @@ const TOMADAS=[
  {ate:-128.5,cam:t=>{const k=sm(t/1.4);atrasDele(mix(4.4,3.6,k),mix(2.2,1.45,k),mix(.75,1.15,k),mix(-.2,-.09,k))}},
  {ate:-112.6,beco:-116.2,postes:1,cam:t=>{olha(-6.5,E.cy+1.35,E.z+.7+E.puxa,Math.PI/2-.33,-.14);rol=.02}},
  {ate:-102.8,cam:t=>{atrasDele(3.5,1.3,1.1-.4*sm(t/1.2),-.05)}},
- {ate:-93.6,cam:t=>{olha(-1.3+t*.16,.42,-91.4,Math.PI-.2,.085);rol=-.05}},
+ {ate:-93.6,semFrentista:1,cam:t=>{olha(-1.3+t*.16,.42,-91.4,Math.PI-.2,.085);rol=-.05}},
  {ate:-80.4,luzBeco:-82.3,cam:t=>{olha(-3.2+t*.2,-5.6,-82.5,Math.PI/2,.73);rol=.1-t*.06;for(const[x,z,q]of[[-1.1,-83.6,0],[-.9,-81.5,4],[.9,-82.7,0]])lista.push([proj(x,GY+.8,z)[2],()=>boneco('zumbi',q+(T*4|0)%4,x,GY+Math.abs(Math.sin(T*3+q+x))*.2,z,1.75,{flip:z>-82,luz:.8})])}},
  {ate:-59.6,cam:t=>{const k=sm(t/1.3);atrasDele(mix(4.4,3.7,k),mix(1.9,1.4,k),mix(.5,1.15,k),mix(-.02,-.07,k))}},
  {ate:-42.9,beco:-48,postes:1,cam:t=>{
