@@ -106,7 +106,7 @@ const NUMERO3 = DADOS.numero3;   // calculado pelo construir.py
 const LQ = 80;   // largura do quadro das folhas de queda (cabe o corpo deitado)
 function espelhar(img, nome) {
   const c = novoCanvas(img.width, img.height), g = c.getContext('2d');
-  const L = /(Queda|Luta|ChaoB?|Duto|Tombo|Agacha|Bote|BoteB|BoteFrente|BoteGolpe|ArremessoB?)$/.test(nome) ? LQ : QL, n = img.width / L;
+  const L = /(Queda|Luta|ChaoB?|Duto|Tombo|Agacha|Bote|BoteB|BoteFrente|BoteGolpe|ArremessoB?|Estrelas)$/.test(nome) ? LQ : QL, n = img.width / L;
   for (let i = 0; i < n; i++) { g.save(); g.translate(i * L + L, 0); g.scale(-1, 1); g.drawImage(img, i * L, 0, L, QA, 0, 0, L, QA); g.restore(); }
   const caixas = NUMERO3[nome] || [];
   for (let i = 0; i < n; i++) {

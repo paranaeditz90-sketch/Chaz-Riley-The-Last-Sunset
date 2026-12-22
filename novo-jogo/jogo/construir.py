@@ -30,6 +30,7 @@ ARQUIVOS = [
     'motor/tela.js',
     'motor/controles.js',
     'motor/interface.js',   # cartao do personagem, atalhos, menu, mochila aberta e o corpo
+    'motor/menu.js',          # menu inicial: os quatro na fogueira olhando as estrelas
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
     'sistemas/luz.js',
@@ -97,6 +98,10 @@ def main():
             if im.height != qa or im.width % ql: sys.exit('tamanho errado (quadros de %dx%d): %s' % (ql, qa, a))
             pers['sprites'][nome] = 'assets/sprites/' + os.path.basename(a)
             caixa = im.getbbox(); pes_pose[nome] = max(0, 63 - caixa[3]) if caixa else 0
+    # menu inicial (motor/menu.js): os quatro sentados olhando pro ceu, quadros de 80 px
+    for quem in ('chaz', 'rilley', 'frankie', 'lm'):
+        a = os.path.join(pasta_spr, quem + '_estrelas.png')
+        if os.path.exists(a): pers['sprites'][quem + 'Estrelas'] = 'assets/sprites/' + quem + '_estrelas.png'
     # Cena 2 (dados/cena2.json): cenas, falantes, NPC caramelo e sons novos entram junto dos da Cena 1
     cena2 = dados('cena2.json')
     cena3 = dados('cena3.json')   # Cena 3 (Parte 3 do roteiro): mesma estrutura da cena2.json
@@ -112,6 +117,7 @@ def main():
         a = caminho(arq)
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
+        if nome.endswith('Estrelas'): numero3[nome] = caixas_do_3(a, 80, qa); continue
         if nome.endswith('BoteFrente'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # so o braco
         if nome.endswith('BoteGolpe'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue
         if nome.endswith('Bote'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue   # deitado: o "3" fica mais baixo

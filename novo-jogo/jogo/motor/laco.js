@@ -49,6 +49,7 @@ let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, ms
 const LENTO_MS = 18;
 function laco(agora) {
   const dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
+  if (noMenu) { desenharInicio(dt); requestAnimationFrame(laco); return; }   // no menu o jogo fica parado (motor/menu.js)
   const ini = performance.now();
   // passos de no maximo 1/120 s que somam exatamente o tempo do quadro. Com passo fixo sobrava resto, e em tela de
   // 90 ou 120 Hz havia quadros em que o jogo andava 2 passos e outros nenhum (engasgo).
@@ -75,6 +76,7 @@ function iniciar() {
   atualizarHud();
   document.getElementById('carregando').style.display = 'none';
   if (CENAS.abrirAoIniciar && CENA_INICIO) comecarCena(CENA_INICIO);   // a cena de abertura roda quando o jogo abre
+  abrirInicio();   // o menu vem por cima; 'Jogar' recomeca a cena
   ultimo = performance.now();
   requestAnimationFrame(laco);
 }

@@ -6,12 +6,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b1310">
 <title>Fase de teste: Chaz e Rilley (motor)</title>
-<meta name="claude:search" content="Jogo de plataforma 2D em pixel art chibi com bichos antropomórficos. História em cenas animadas, com som ambiente e latidos e miados nas falas: elevador, ônibus, apartamento de vários cômodos, rua com ambulância, mercado, frente do prédio, corredor, jornal de emergência na TV e um alerta no celular, com escolhas que mudam a amizade e uma briga contra zumbis. Há trechos em que o jogador anda e corre. Depois vem a fase de teste: andar, pular, conversar, abrir armário, cair de lugar alto, usar 15 armas e enfrentar zumbis. Botões para celular, botão de som e painel de estado em JSON.">
+<meta name="claude:search" content="Jogo de plataforma 2D em pixel art chibi com bichos antropomórficos. Menu com os quatro amigos na fogueira olhando as estrelas, música e escolha de dificuldade. História em cenas animadas, do elevador à briga contra zumbis, com escolhas que mudam a amizade. Fase de teste com sobrevivência: ferimentos, curativo, fôlego, infecção, mochila com espaços, 15 armas e zumbis. Controles de toque para celular.">
 <style>
 /*ESTILO*/
 </style>
 </head>
 <body>
+<div id="inicio">
+  <canvas id="inicioTela"></canvas>
+  <div id="inicioTitulo"><small>Chaz &amp; Rilley</small><b>THE LAST SUNSET</b><i id="inicioSom">toque na tela pra ligar o som</i></div>
+  <div id="pgMenu" class="inicioPagina ativa">
+    <button id="btJogar" class="bt grande">Jogar</button>
+    <button id="btTeste" class="bt">Fase de teste</button>
+    <button id="btSomInicio" class="bt">Som: tudo</button>
+    <button id="btCreditos" class="bt">Créditos</button>
+  </div>
+  <div id="pgPersonagem" class="inicioPagina caixa">
+    <b>Quem chega da roça?</b>
+    <div id="cartas">
+      <button id="persLm" class="bt carta"><canvas id="carta_lm" width="52" height="64"></canvas>LM</button>
+      <button class="bt carta" disabled><canvas id="carta_chaz" width="52" height="64"></canvas>Chaz<small>em breve</small></button>
+      <button class="bt carta" disabled><canvas id="carta_rilley" width="52" height="64"></canvas>Rilley<small>em breve</small></button>
+      <button class="bt carta" disabled><canvas id="carta_frankie" width="52" height="64"></canvas>Frankie<small>em breve</small></button>
+    </div>
+    <button id="voltarPers" class="bt">Voltar</button>
+  </div>
+  <div id="pgDificuldade" class="inicioPagina caixa">
+    <b>Dificuldade</b>
+    <button id="df_facil" class="bt dif">Fácil<small id="chance_facil"></small></button>
+    <button id="df_medio" class="bt dif">Médio<small id="chance_medio"></small></button>
+    <button id="df_dificil" class="bt dif">Difícil<small id="chance_dificil"></small></button>
+    <button id="df_hardcore" class="bt dif">Hardcore<small id="chance_hardcore"></small></button>
+    <button id="voltarDif" class="bt">Voltar</button>
+  </div>
+  <div id="pgCreditos" class="inicioPagina caixa">
+    <b>Créditos</b>
+    <p>História e direção: LM<br>Chaz, Riley e Andy: personagens de Bruce Bronze<br>Música do menu: "Chill (Loopable)", Pro Sensory (CC0)<br>Fogueira: "Fire Crackling", OpenGameArt (CC0)<br>Sons de besta: HolgiB, CC-BY 3.0, modificados<br>Demais sons: gravações CC0</p>
+    <button id="voltarCred" class="bt">Voltar</button>
+  </div>
+</div>
 <canvas id="tela"></canvas>
 <div id="carregando">carregando...</div>
 <div id="avisoSom" style="display:none"></div>
@@ -32,6 +65,7 @@
 </div>
 <div id="menu" class="painel">
   <div class="cab"><b>Menu</b><span id="nome">Chaz</span><button class="bt" id="menuFechar">Fechar</button></div>
+  <div class="grade"><button id="btInicio" class="bt">Menu principal</button></div>
   <div class="secao">História</div>
   <div class="grade">
     <button class="bt" id="btCena">Ver cena</button>
