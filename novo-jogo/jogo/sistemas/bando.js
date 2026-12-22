@@ -150,7 +150,7 @@ function uiPerigo() {
   const t = textoPerigo(); if (t === perigoAntes || !perigoEl) return;
   perigoAntes = t; perigoEl.textContent = t; perigoEl.classList.toggle('on', !!t);
 }
-// olhos que brilham no escuro, o ! de quem vai se jogar e, na beira da tela, de que lado vem gente
+// olhos que brilham no escuro e, na beira da tela, de que lado vem gente (quem vai se jogar avisa com o corpo)
 function desenharChegando(cx, cy) {
   const noite = escuroDaMissao(), lados = { '-1': 0, 1: 0 };
   for (const z of zumbis) {
@@ -163,6 +163,5 @@ function desenharChegando(cx, cy) {
       continue;
     }
     if (noite > 0.45 && !z.semCabeca && !z.rasteja && !z.virou && !z.salta) { px(ctx, x + z.olha * 14 - 1, y - 37, 2, 2, '#ff6a4a'); px(ctx, x - z.olha - 1, y - 37, 2, 2, '#ff6a4a'); }
-    if (z.estado === 'armando') { px(ctx, x - 2, y - 70, 5, 13, '#1a0e2a'); px(ctx, x - 1, y - 69, 3, 7, '#ff5a4a'); px(ctx, x - 1, y - 61, 3, 3, '#ff5a4a'); }
   }
 }

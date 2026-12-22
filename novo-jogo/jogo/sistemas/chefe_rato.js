@@ -325,7 +325,6 @@ function uiChefe(forcar) {
 function avisoDoChefe() {
   const r = chefe.rato, j = pers[atual]; if (!r || chefe.fim || mortoNoChefe(j) || j.pego) return '';
   if (r.vit) return r.estado === 'segura' ? 'Atire no rato pra ele soltar!' : '';
-  if (r.estado === 'levanta' || r.estado === 'ameaca') return longeDoRato(r, j) > 0 ? 'Vai agarrar! Saia de perto ou acerte a barriga' : 'Você tá nas costas dele';
   return '';
 }
 function cameraDoChefe(e, util) {   // o rato e quem joga cabem na tela
