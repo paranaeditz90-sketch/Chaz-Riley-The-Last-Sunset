@@ -22,7 +22,7 @@
   "_entrega": "quando quem voce controla esta sem nada, um companheiro com sobra traz. guarda: quantas partes de caixa ele nunca entrega | descanso: tempo ate poder entregar de novo.",
   "entrega": {"guarda": 1, "descanso": 12},
   "_ritmo": "vezes a pausa entre um ataque e outro, por dificuldade.",
-  "ritmo": {"facil": 1, "medio": 2, "dificil": 3, "hardcore": 4},
+  "ritmo": {"facil": 1, "medio": 6, "dificil": 7, "hardcore": 8},
   "_amizade": "pontos de 0 a 10 (dados/cena5.json, comeca em 5). Abaixo de normal, cada ponto que falta soma atraso ao tempo de reagir, atacar e socorrer. curativo / municao: amizade minima pra dividir.",
   "amizade": {"normal": 5, "atraso": 0.3, "curativo": 2, "municao": 4},
   "_temperamentos": "reage: tempo ate agir contra um alvo novo | pausa: entre um ataque e outro | perto: com arma de fogo, recua se chegarem mais perto que isso | recua: com menos vida que isso (ou sangrando) sai da luta pra se tratar | tiroCom: a partir de quantos infectados gasta bala (menos que isso, vai no golpe) | desvio: graus a mais na mira.",
