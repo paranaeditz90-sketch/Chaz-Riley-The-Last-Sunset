@@ -51,6 +51,7 @@ ARQUIVOS = [
     'sistemas/cena4.js',      # Cena 4: corredor, aviso de amizade, jornal e zoom na TV (usa cena2.js e cena3.js)
     'sistemas/cena5.js',      # Cena 5: escolhas, alerta no celular, porta arrombada e a luta (usa cena2 a cena4)
     'sistemas/cena6.js',      # Cena 6: barricada, duto, machado e a fogueira (usa cena2 e cena5)
+    'sistemas/cena7.js',      # Cenas 7 e 8: a avenida, a ambulancia, o posto e a foto (usa cena2, cena5 e cena6)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -123,6 +124,7 @@ def main():
     cena4 = dados('cena4.json')   # Cena 4 (Parte 4 do roteiro): idem
     cena5 = dados('cena5.json')   # Cena 5 (Parte 5 do roteiro): idem, com escolhas e pontos de amizade
     cena6 = dados('cena6.json')   # Cena 6 (Parte 6 do roteiro): abertura e caminho de ficar
+    cena7 = dados('cena7.json')   # Cenas 7 e 8 (caminho fugir): a avenida e o posto
     pers.setdefault('soEmCena', {}).update(cena2.get('soEmCena', {}))
     for nome, arq in list(cena2.get('sprites', {}).items()) + list(cena6.get('sprites', {}).items()):
         a = caminho(arq)
@@ -195,11 +197,11 @@ def main():
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
 
     armas = dados('armas.json')   # sons sinteticos provisorios das armas (golpe, troca, quebra)
-    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(cena4.get('sons', {}).items()) + list(cena5.get('sons', {}).items()) + list(cena6.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
+    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(cena4.get('sons', {}).items()) + list(cena5.get('sons', {}).items()) + list(cena6.get('sons', {}).items()) + list(cena7.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {}))
 
     D = {
         'imagens': imagens,

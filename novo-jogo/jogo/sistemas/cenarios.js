@@ -154,7 +154,7 @@ function desenharAtor(a, sx, pes) {
     ctx.globalAlpha = 1;
   }
   const V = img && !poseSentada(a) ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
-  if (a.arma === 'machado') machadoAtras(a, dx, dy);   // o braco de longe e o machado levantado ficam atras do corpo (sistemas/cena6.js)
+  if (a.arma === 'machado') machadoAtras(a, dx, dy); else if (a.arma === 'bracos') bracosAtras(a, dx, dy);   // o braco de longe e o machado levantado ficam atras do corpo (sistemas/cena6.js)
   if (img && !desenharSentado(ctx, a, d, nome, q, dx, dy, yPe, dyAnim, sx)) desenharVivo(ctx, img, q, dx, dy, V, a.olha);   // sentado: pernas dobradas, rabo caido (sistemas/sentado.js)
   if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando
   if (a.mochila) desenharMochila(dx, dy, a.olha);
@@ -1096,6 +1096,9 @@ function desenharCena() {
   else if (c === 'escada6') desenharEscada6();
   else if (c === 'garagem6') desenharGaragem6();
   else if (c === 'sitio6') desenharSitio6();
+  else if (c === 'carro7') desenharCarro7();   // sistemas/cena7.js
+  else if (c === 'avenida7') desenharAvenida7();
+  else if (c === 'posto8') desenharPosto8();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)

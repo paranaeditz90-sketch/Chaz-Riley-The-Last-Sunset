@@ -24,6 +24,7 @@ window.addEventListener('keydown', ev => {
     if (ev.code === 'KeyI' && !ev.repeat) alternarPainel();
     if (lutaAtiva() && ['KeyJ', 'KeyX', 'KeyF', 'Space', 'Enter'].includes(ev.code)) { ev.preventDefault(); if (!ev.repeat) atirarNaLuta(); return; }   // Cena 5
     if (alertaEsperaOk() && ['Space', 'Enter'].includes(ev.code)) { ev.preventDefault(); if (!ev.repeat) apertarOkAlerta(); return; }
+    if (acaoCenaPronta() && ['KeyE', 'KeyJ', 'KeyX', 'Space', 'Enter'].includes(ev.code)) { ev.preventDefault(); if (!ev.repeat) fazerAcaoCena(); return; }   // desligar a sirene, encher galao (sistemas/cena7.js)
     const k = TECLA[ev.code];
     if (k && k !== 'p' && (jogavelAtivo() || lutaAtiva())) { teclas[k] = true; sincTeclas(); }   // trecho jogavel da cena 2: andar e correr (sem pular)
     return;
