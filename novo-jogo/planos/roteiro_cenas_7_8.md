@@ -42,7 +42,10 @@ LM: Bebi meio litro.
 sobrarem são a gasolina do sítio, três anos depois.*
 
 *Corta pro Chaz, sozinho no carro, procurando pano no porta-luvas. Cai uma foto: o urso, uma cachorra caramelo e um
-filhote enrolado numa manta. Atrás, na caneta: "Andy, 3 meses".*
+menino no meio dos dois, de mão dada. Atrás, na caneta: "Andy, 3 anos".*
+
+(Mudado em 22/12: o LM disse "Ele é criança, não recém nascido". Antes era "3 meses", numa manta. O número 3 é escolha do
+Claude do chat.)
 
 Chaz: ...
 LM: *de longe, cuspindo gasolina* ACHOU O PANO?

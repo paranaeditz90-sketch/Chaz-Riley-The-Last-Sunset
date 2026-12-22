@@ -293,7 +293,7 @@ function desenharGalao(x, base, cheio) {   // galao vermelho de gasolina: x = me
   for (let i = 0; i < 6; i++) { px(ctx, x + 3 + i, base - 9 + i, 1, 1, '#8a2018'); px(ctx, x + 8 - i, base - 9 + i, 1, 1, '#8a2018'); }
   px(ctx, x + 10, base - 15, 3, 3, cheio ? '#f0c040' : '#3a2a24');
 }
-// a foto: moldura branca com o urso, a cachorra caramelo e o Andy na manta (os sprites do proprio jogo)
+// a foto: moldura branca com o urso, a cachorra caramelo e o Andy no meio, de mao dada (os sprites do proprio jogo)
 function desenharFotoGrande(cx, cy, verso, larg) {
   const W = 132, H = 118, k = larg === undefined ? 1 : larg, w = Math.max(2, Math.round(W * k)), x = Math.round(cx - w / 2), y = Math.round(cy - H / 2);
   px(ctx, x + 3, y + 4, w, H, 'rgba(0,0,0,.45)'); px(ctx, x - 1, y - 1, w + 2, H + 2, '#1b1310'); px(ctx, x, y, w, H, verso ? '#ddd0b0' : '#efe8d6');
@@ -302,7 +302,7 @@ function desenharFotoGrande(cx, cy, verso, larg) {
   if (verso) {
     for (let i = 0; i < 46; i++) r(Math.floor(hash(i, 1, 71) * W), Math.floor(hash(i, 2, 71) * H), 1 + i % 3, 1, i % 2 ? '#cdbd98' : '#e8dcc0');
     r(0, 0, W, 2, '#efe4c8'); r(0, H - 3, W, 3, '#b8a884'); r(94, 0, 1, H, '#cbbb96'); r(95, 0, 1, H, '#ece0c4');
-    escreverCaneta(W / 2 - 47, 48, '#28407e');
+    escreverCaneta(W / 2 - 41, 48, '#28407e');
   } else {
     r(8, 8, W - 16, 86, '#6e8a5e');
     r(8, 8, W - 16, 44, '#e8c890'); r(8, 20, W - 16, 32, '#dcb47c'); r(18, 14, 26, 24, '#8a6a4a'); r(20, 16, 22, 20, '#bfe0e8'); r(30, 16, 2, 20, '#8a6a4a'); r(20, 25, 22, 2, '#8a6a4a');   // sala, janela
@@ -310,30 +310,30 @@ function desenharFotoGrande(cx, cy, verso, larg) {
     r(8, 66, W - 16, 28, '#9a5a42'); r(8, 66, W - 16, 3, '#ba7454'); for (let i = 0; i < 6; i++) r(12 + i * 19, 72, 12, 1, '#844a36');   // sofa
     ctx.save(); ctx.beginPath(); ctx.rect(8, 8, W - 16, 86); ctx.clip();
     const urso = imgs.ursoParado, cad = espelho.carameloParado, andy = imgs.andyParado;
-    if (urso) ctx.drawImage(urso, 0, 0, QL, QA, 7, 24, QL, QA);
-    if (cad) ctx.drawImage(cad, 0, 0, QL, QA, 73, 25, QL, QA);
-    // a manta: o Andy so com a cabeca de fora
-    const mx = 66, my = 75;
-    discoPx(ctx, mx, my + 4, 22, 17, '#1b1310'); discoPx(ctx, mx, my + 4, 21, 16, '#8fb8d8'); discoPx(ctx, mx, my + 2, 17, 13, '#b4d4ea');
-    if (andy) ctx.drawImage(andy, 8, 20, 34, 25, mx - 17, my - 14, 34, 25);
-    for (let y0 = 0; y0 < 18; y0++) { const l = Math.round(23 - Math.abs(y0 - 7) * 0.8); r(mx - l, my + 10 + y0, l * 2, 1, y0 < 1 ? '#1b1310' : y0 < 4 ? '#d4e8f4' : '#a4c8e2'); r(mx - l - 1, my + 10 + y0, 1, 1, '#1b1310'); r(mx + l, my + 10 + y0, 1, 1, '#1b1310'); }
-    for (let i = 0; i < 9; i++) r(mx - 14 + i * 3, my + 14 + (i % 3) * 3, 2, 1, '#f0d070'); for (let i = 0; i < 14; i++) r(mx - 12 + i, my + 12 + i, 2, 1, '#7ca4c6');
+    // o Andy em pe no meio dos dois, de mao dada (ele e crianca, nao recem-nascido: LM, 22/12)
+    if (urso) ctx.drawImage(urso, 0, 0, QL, QA, 3, 24, QL, QA);
+    if (cad) ctx.drawImage(cad, 0, 0, QL, QA, 77, 25, QL, QA);
+    if (andy) ctx.drawImage(andy, 0, 0, QL, QA, 40, 24, QL, QA);
+    const maos = (x0, y0, x1, y1, cor) => { for (let i = 0; i <= 8; i++) { const x = Math.round(x0 + (x1 - x0) * i / 8), y = Math.round(y0 + (y1 - y0) * i / 8 + Math.sin(i / 8 * Math.PI) * 2); r(x - 2, y - 2, 5, 5, '#1b1310'); }
+      for (let i = 0; i <= 8; i++) { const x = Math.round(x0 + (x1 - x0) * i / 8), y = Math.round(y0 + (y1 - y0) * i / 8 + Math.sin(i / 8 * Math.PI) * 2); r(x - 1, y - 1, 3, 3, cor); } r(Math.round(x1) - 2, Math.round(y1) - 2, 5, 5, '#f4c060'); r(Math.round(x1) - 2, Math.round(y1) - 2, 5, 1, '#1b1310'); };
+    maos(41, 68, 53, 74, '#8a572d'); maos(90, 69, 76, 74, '#c87830');
     ctx.restore();
     ctx.globalAlpha = 0.13; r(8, 8, W - 16, 86, '#ffb050'); ctx.globalAlpha = 0.16; for (let i = 0; i < 34; i++) r(92 - i, 8 + i * 2, 14, 2, '#ffffff'); ctx.globalAlpha = 1;
     r(8, 8, W - 16, 1, '#c8bca0'); r(8, 8, 1, 86, '#c8bca0');
   }
   ctx.restore();
 }
-// "Andy, 3 meses" de caneta: cada letra e um risco (pontos numa grade), um pouco deitado
+// "Andy, 3 anos" de caneta: cada letra e um risco (pontos numa grade), um pouco deitado
 const CANETA = {
   A: [7, [[0, 12], [3, 0], [6, 12]], [[1, 8], [6, 7]]], n: [6, [[0, 5], [0, 12]], [[0, 7], [2, 5], [4, 6], [4, 12]]], d: [6, [[4, 6], [1, 6], [0, 9], [1, 12], [4, 11]], [[4, 0], [4, 12]]],
   y: [6, [[0, 5], [1, 10], [4, 10]], [[4, 5], [4, 14], [1, 16]]], ',': [4, [[1, 11], [0, 14]]], 3: [7, [[0, 1], [3, 0], [5, 2], [2, 5], [5, 8], [3, 12], [0, 11]]],
-  m: [8, [[0, 5], [0, 12]], [[0, 7], [2, 5], [3, 6], [3, 12]], [[3, 7], [5, 5], [6, 6], [6, 12]]], e: [6, [[0, 9], [4, 8], [3, 5], [1, 5], [0, 9], [1, 12], [4, 11]]], s: [6, [[4, 5], [1, 5], [0, 7], [4, 10], [3, 12], [0, 12]]], ' ': [5]
+  m: [8, [[0, 5], [0, 12]], [[0, 7], [2, 5], [3, 6], [3, 12]], [[3, 7], [5, 5], [6, 6], [6, 12]]], e: [6, [[0, 9], [4, 8], [3, 5], [1, 5], [0, 9], [1, 12], [4, 11]]], s: [6, [[4, 5], [1, 5], [0, 7], [4, 10], [3, 12], [0, 12]]], ' ': [5],
+  a: [6, [[4, 6], [1, 6], [0, 9], [1, 12], [4, 11]], [[4, 5], [4, 12]]], o: [6, [[1, 5], [3, 5], [4, 8], [3, 12], [1, 12], [0, 9], [1, 5]]]
 };
 function riscoPx(x0, y0, x1, y1, cor) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) px(ctx, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 2, 1, cor); }
 function escreverCaneta(x, y, cor) {
   let i = 0;
-  for (const ch of 'Andy, 3 meses') {
+  for (const ch of 'Andy, 3 anos') {
     const [w, ...ris] = CANETA[ch], b = y + Math.round(Math.sin(i * 1.9)) - Math.round(i * 0.25);
     for (const l of ris) for (let k = 1; k < l.length; k++) riscoPx(x + l[k - 1][0] * 1.1 - l[k - 1][1] * 0.15, b + l[k - 1][1], x + l[k][0] * 1.1 - l[k][1] * 0.15, b + l[k][1], cor);
     x += w * 1.1 + 1; i++;
