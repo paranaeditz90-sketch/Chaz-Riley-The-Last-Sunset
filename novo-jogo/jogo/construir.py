@@ -54,6 +54,7 @@ ARQUIVOS = [
     'sistemas/cena5.js',      # Cena 5: escolhas, alerta no celular, porta arrombada e a luta (usa cena2 a cena4)
     'sistemas/cena6.js',      # Cena 6: barricada, duto, machado e a fogueira (usa cena2 e cena5)
     'sistemas/cena7.js',      # Cenas 7 e 8: a avenida, a ambulancia, o posto e a foto (usa cena2, cena5 e cena6)
+    'sistemas/cutscene8b.js',   # a cutscene da 8B aprovada pelo LM (renderizador proprio, desenhos dele)
     'sistemas/cena8b.js',     # Cena 8B: o frentista no telhado (perseguicao, planos em perspectiva e escolha com relogio)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
@@ -93,6 +94,14 @@ def caixas_do_3(arq, ql, qa, de=32):
                if (lambda p: p[3] and (p[:3] in ((238, 186, 214), (202, 163, 175)) or (abs(p[0] - 238) < 6 and abs(p[2] - 200) < 8 and p[1] > 215)))(im.getpixel((i * ql + x, y)))]
         res.append([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)] if pts else None)
     return res
+
+def cutscene8b():
+    """As folhas da cutscene da 8B: {nome: [largura do quadro, png em base64]}."""
+    pasta = caminho('assets/cutscene8b')
+    with open(os.path.join(pasta, 'quadros.json'), encoding='utf-8') as f:
+        quadros = json.load(f)
+    return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in quadros.items()}
+
 
 def main():
     pers = dados('personagens.json')
@@ -228,6 +237,7 @@ def main():
         'arquivosSom': arquivos_som,
         'zumbis': zumbis,
         'missao': dados('missao.json'),
+        'cut8b': cutscene8b(),
     }
     js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
     partes = ["(() => {", "'use strict';", '', js_dados]

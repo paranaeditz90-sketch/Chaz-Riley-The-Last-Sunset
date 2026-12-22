@@ -1,0 +1,19 @@
+{
+ "lmRun": 52,
+ "chRun": 52,
+ "lmIdle": 52,
+ "lmReach": 80,
+ "chSit": 80,
+ "zumbi": 52,
+ "fr": 64,
+ "lmBack": 49,
+ "lmFace": 52,
+ "lmBackRun": 56,
+ "pDentro": 29,
+ "briga": 120,
+ "frEmp": 120,
+ "chPend": 56,
+ "pLongo": 48,
+ "lmPega": 20,
+ "chCai": 80
+}

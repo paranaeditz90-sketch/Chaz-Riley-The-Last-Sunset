@@ -165,24 +165,31 @@ body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,b
   #missaoHud{top:calc(84px + env(safe-area-inset-top))}
   body.emMissao #perigo{top:calc(126px + env(safe-area-inset-top))}
 }
-/* Cena 8B: a escolha com relogio (dois botoes redondos com o anel fechando) e a tela preta de quem morre */
-#escolha8b{position:fixed;inset:0;display:none;z-index:4;pointer-events:none;font-family:var(--letra);color:var(--creme);text-shadow:var(--contorno)}
-#escolha8b.on{display:block}
-#escolha8b .e8{position:absolute;top:44%;width:min(32vmin,132px);height:min(32vmin,132px);margin-top:max(-16vmin,-66px);border:0;border-radius:50%;background:rgba(20,14,34,.86);color:#fff3da;font-family:var(--letra);pointer-events:auto;cursor:pointer;padding:12px;animation:e8entra .22s ease-out}
-#escolha8b .esq{left:4%}
-#escolha8b .dir{right:4%}
-#escolha8b b{display:block;position:relative;font:400 clamp(19px,5.4vmin,26px)/1.05 var(--letra);color:#fff3da;text-shadow:0 2px 0 #000,0 0 6px #000}
-#escolha8b svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-#escolha8b circle{fill:none;stroke-width:6}
-#escolha8b .trilho{stroke:rgba(255,255,255,.16)}
-#escolha8b .anel{stroke:#f7c987;stroke-dasharray:289;stroke-dashoffset:0}
-#escolha8b.pouco .anel{stroke:#ff6470}
-#escolha8b .e8:active{background:#4a3566}
-#chance8b{position:absolute;right:4%;top:calc(44% - min(23vmin,96px));width:min(32vmin,132px);text-align:center;font:400 17px/18px var(--letra);white-space:nowrap;display:flex;justify-content:center}
-#escolha8b.pouco #chance8b{color:#ff8a80}
-@keyframes e8entra{from{transform:scale(1.35);opacity:0}to{transform:scale(1);opacity:1}}
-#preto8b{position:fixed;inset:0;display:none;z-index:6;align-items:center;justify-content:center;background:#000;color:#e8e4f4;font-family:var(--letra);text-align:center;padding:24px}
-#preto8b.on{display:flex;animation:p8entra 1.2s ease-in}
-#preto8b p{margin:0;font:400 26px/30px var(--letra)}
-@keyframes p8entra{from{opacity:0}to{opacity:1}}
-body.noMenu #escolha8b,body.noMenu #preto8b{display:none!important}
+/* Cena 8B: a camada da cutscene (estilos do arquivo dela, presos em #cut8b). Fica abaixo de "Pular cena" */
+#cut8b{position:fixed;inset:0;display:none;z-index:2;overflow:hidden;background:#05060b;color:#f2efe6;font:28px/1 var(--letra);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#cut8b.on{display:block}
+#cut8b *{box-sizing:border-box}
+#c8s{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:#000}
+#cut8b #c8c{position:static;width:960px;height:540px;image-rendering:pixelated;display:block}
+#cut8b button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;min-width:0;min-height:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#cut8b button:focus-visible{outline:4px solid #ffd23e;outline-offset:4px}
+#cut8b [hidden]{display:none!important}
+#c8leg{position:absolute;left:60px;right:60px;bottom:14px;min-height:44px;text-align:center;font-size:36px;text-shadow:3px 3px 0 #000,-2px 0 0 #000,0 -2px 0 #000}
+#c8leg b{font-weight:400;margin-right:10px}
+#cut8b .op{position:absolute;top:50px;width:300px;height:400px;display:grid;justify-items:center;gap:6px;align-content:start;animation:c8sobe .25s steps(4)}
+#cut8b .op span{background:#0b0b12;border:3px solid #f2efe6;padding:7px 14px 9px;font-size:34px;white-space:nowrap}
+#cut8b .op svg{width:94px;height:94px;shape-rendering:crispEdges;overflow:visible}
+#cut8b .op:active span,#cut8b .op:hover span{background:#ffd23e;color:#14101f;border-color:#ffd23e}
+#cut8b #c8a{left:22px}#cut8b #c8b{right:22px}#c8a span{transform:rotate(-2deg)}#c8b span{transform:rotate(2deg)}
+#c8ch{position:absolute;right:22px;width:300px;top:206px;pointer-events:none;text-align:center;font-size:32px;color:#ff8a70;text-shadow:3px 3px 0 #000}
+#c8ch i{font-style:normal;font-size:46px;color:#fff}
+#c8q{position:absolute;left:0;right:0;bottom:78px;display:flex;justify-content:center;gap:24px}
+#cut8b #c8q button,#cut8b #c8m button{background:#0b0b12;border:3px solid #f2efe6;padding:12px 22px 15px;font-size:34px;min-height:64px}
+#cut8b #c8q button:hover,#cut8b #c8m button:hover{background:#ffd23e;color:#14101f;border-color:#ffd23e}
+#c8m{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:18px;text-align:center;padding:0 90px}
+#c8m h1{font-weight:400;font-size:92px;line-height:.9;margin:0;text-shadow:5px 5px 0 #000}
+#c8m p{margin:0;font-size:34px;line-height:1.12;text-shadow:3px 3px 0 #000;max-width:760px}
+#c8m div{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+@keyframes c8sobe{from{transform:translateY(24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#cut8b .op{animation:none}}
+body.noMenu #cut8b{display:none!important}

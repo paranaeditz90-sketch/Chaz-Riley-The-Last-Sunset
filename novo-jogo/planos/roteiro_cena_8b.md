@@ -3,27 +3,29 @@
 Roteiro do Claude do chat (Doc "The Last Sunset: da garagem até a gasolina"), a partir da ideia do LM em cima da cena do
 telhado de Detroit: Become Human. O LM pediu pra construir em 22/12/2026. Falas como estão no Doc; `{pron}` vira ELE, ELA ou o nome.
 
-## Falas
+## Como ficou (22/12, depois)
+O LM jogou a cutscene feita no chat do Claude e pediu pra ela entrar no lugar da minha ("Manda pra ele"), com os três desenhos
+dele. No jogo: a chegada e a perseguição jogável são daqui; a cutscene é a dele (`sistemas/cutscene8b.js`,
+`assets/cutscene8b`, artefato https://claude.ai/artifact/PdSGB2Xrhyfy6iNmt7EKwW).
+Regra dele pra cutscene, repassada pelo outro Claude: manter consistência e comparar com o vídeo de referência.
+
+## Falas da chegada
 Frankie: Tinha mais um aqui.
 LM: EI! LADRÃO!
 Frentista: LADRÃO É TU! EU TRABALHO AQUI!
-Frentista: Desculpa! Desculpa, mano!
-Frentista: É pro gerador. Meu pai respira por aparelho.
-Frentista: AJUDA {pron}, PORRA!
 
-## Quem cai (pendurado | se foi puxado | se subiu sem ajuda)
-- Chaz: Não vou aguentar, mano, não vou aguentar! | Tu veio. | Achei que tu vinha.
-- LM: ME LARGA! PEGA A GASOLINA! | E a gasolina? | De boa. Nem tava alto.
-- Rilley: Não olha pra baixo. Não olha pra baixo. | Já pode soltar. *Mas não solta.* | Pegou, pelo menos?
-- Frankie: Tá escorregando! | Se tu fosse atrás dele, eu te matava. | Eu contei. Seis segundos.
+## Falas da cutscene
+Chaz: PUTA MERDA!
+Frentista: Desculpa! Desculpa, mano!
+Chaz: Tu veio.
+Frentista: É pro gerador. Meu pai respira por aparelho.
+Frentista: Teu amigo. Vai. VAI!
+Chaz: Achei que tu vinha.
+Frankie: Cadê ele?
+Frentista: AJUDA ELE, PORRA!
 
 ## Regras
-- Quem cai é o par do jogador: LM com Chaz, Rilley com Frankie; se o par morreu, quem tiver mais amizade.
-- Escolha com 6 segundos: ir atrás do cara ou puxar o amigo. "Chance de aguentar" começa em 89% e cai com o tempo.
-- Puxar salva. Ir atrás vale a chance. Tempo zerado perde os dois.
+- Cai o par do jogador (hoje sempre o Chaz, porque só o LM é escolhível).
+- 6 segundos; "Chance de aguentar" começa em 89% e cai até 41%.
+- Puxar salva. Ir atrás vale a chance. Tempo zerado perde o amigo e o galão.
 - Morto fica morto: `historia.mortos`, e as cenas seguintes usam `mortosSomem` e `se_vivo`.
-
-## Câmera (pedido do LM em 22/12)
-- A escolha vista de cima ficou estranha. Ele mandou um vídeo da cena do Detroit e disse que aquele enquadramento é "sensacional":
-  as mãos na beirada em primeiro plano com o outro correndo atrás, e a escolha por cima do ombro, na altura do olho.
-- O LM de costas (`assets/sprites/lm_costas.png`) é derivado do sprite parado (ferramentas/desenhar_costas.py); falta o OK dele.

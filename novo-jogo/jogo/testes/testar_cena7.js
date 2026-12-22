@@ -58,7 +58,7 @@ setTimeout(()=>{
     if(t&&(t==='Procurar'||t==='Encher galão'&&alvo===cfg.caminhao||t==='Empurrar'&&op.reage||/^Ir/.test(t)&&G.entregues>=op.quer)) J.fazerAcaoCena();
     dir=Math.abs(alvo-lm.x)<8?0:Math.sign(alvo-lm.x);
    }
-   if(c.id==='telhado8b'){ const T=c.c8b||{}; if(T.relogio&&T.relogio.t>0.6) J.decidir8b('puxar'); const q=T.jog; if(q&&joga){ dir=1; if([330,480,620,880].some(o=>o-q.x>8&&o-q.x<28)) J.fazerAcaoCena(); } }
+   if(c.id==='telhado8b'){ const T=c.c8b||{}; if(T.naCutscene) J.terminarCutscene8b({escolha:'puxar',chance:80}); const q=T.jog; if(q&&joga){ dir=1; if([330,480,620,880].some(o=>o-q.x>8&&o-q.x<28)) J.fazerAcaoCena(); } }
    E.dirT=dir>0; E.esqT=dir<0;
    if(k%60===0){ J.desenhar(); for(const x of J.montarEstado().eventos){ const n=x.tipo; if(n) (R.ev[n]=R.ev[n]||new Set()).add(x.t); } }
    J.atualizar(dt);
