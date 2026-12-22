@@ -1,4 +1,4 @@
-"""Arte FINAL do ciclo de luta (quadros 10..19 de <nome>_luta.png). Usado por desenhar_luta.py.
+"""Arte FINAL da luta: ciclo (quadros 10..19 de <nome>_luta.png) e as poses 6 a 9. Usado por desenhar_luta.py.
 
 Diferente das poses soltas (capsulas), aqui:
   * tronco + perna de perto sao UMA silhueta so, com coluna curva; o contorno de dentro so aparece onde uma forma
@@ -51,6 +51,17 @@ PATAS = {
              'OBBBBBOO.',
              '.OOOOO...'],
 }
+# punho fechado de lado, polegar por cima (cotovelada), e a mao que agarra quem esta atras
+PATAS['punho'] = ['..OOOOO..',
+                  '.OBBBBBO.',
+                  'OBBBBBOOO',
+                  'BBBOBBBBO',
+                  'BBBOBBOOO',
+                  'BBBOOBBBO',
+                  'OBBBBBOOO',
+                  '.OBBBBBO.',
+                  '..OOOOO..']
+PATAS['agarra_tras'] = [l[::-1] for l in PATAS['queixo']]
 PATA_LONGE = ['..OOOO..',
               '.OBBBBO.',
               'BBBBBOBO',
@@ -237,6 +248,31 @@ MOV = [
 ]
 
 
+# Poses soltas em arte final (quadros 6 a 9). Mesmos campos do MOV, mais:
+#   cot = cotovelo de perto (sem ele, sai sozinho) | atras = o braco de perto passa por tras da cabeca |
+#   longe_cot = cotovelo de longe | olha = 'tras' vira as pupilas pra esquerda | olho2 = expressao do olho de longe |
+#   lag = (orelhas x, orelhas y, rabo x, rabo sobe) | lagrima
+SOLTAS = {
+    # arranca: explosao, corpo inteiro numa linha so do pe de tras ate as maos, orelhas ficam pra tras
+    6: dict(h=(40.0, 50.0), n=(47.0, 42.0), ang=6, cd=(-3, -1), xp=56, xl=25, calc=20,
+            mp=(66, 45, 'empurra'), ml=(67, 40), olhos='forca', boca='grito', lag=(-4.5, 0, -3, -4)),
+    # costas_a: puxado por tras, barriga pra frente e queixo pra cima; a mao de perto vai por cima do ombro agarrar
+    # quem esta atras, a de longe segura o da frente
+    7: dict(h=(44.0, 49.5), n=(39.5, 41.0), ang=-13, cd=(-1, 0), xp=52, xl=36, calc=14,
+            mp=(13, 35, 'agarra_tras'), cot=(23, 46.5), atras=True, ml=(61, 43), olhos='medo', boca='grito',
+            olha='tras', lag=(3, -1, 1, 1)),
+    # cotovelada: cotovelo enterrado em quem esta atras, punho fechado junto das costelas
+    8: dict(h=(43.0, 50.0), n=(41.5, 40.5), ang=-4, cd=(1, -1), xp=53, xl=31, calc=0,
+            mp=(40, 51, 'punho'), cot=(22.5, 42.5), dobrado=True, ml=(61, 43), olhos='forca', boca='cerrada',
+            olha='tras', lag=(4, 0, 2, -2)),
+    # mordido: cabeca jogada pra longe, ombro encolhido, o braco de longe preso nos dentes e a mao de
+    # perto agarrada nele tentando soltar, um olho fechado e o outro esbugalhado
+    9: dict(h=(39.0, 51.0), n=(39.5, 42.5), ang=-17, cd=(-4, 1), xp=48, xl=31, calc=6,
+            mp=(53, 46, 'empurra'), ml=(62, 41), olhos='fechado', olho2='medo', boca='grito',
+            lag=(4.5, -1, 2, 1), lagrima=True),
+}
+
+
 def ciclico(vals, t):
     """valor da curva periodica no quadro t (fracionario)."""
     i = math.floor(t)
@@ -252,6 +288,23 @@ QUAD_X = [m[0][0] + 2 * m[4] for m in MOV]
 
 def atraso(vals, f, lag):
     return ciclico(vals, f - lag) - vals[f]
+
+
+def pose_do_ciclo(f):
+    h, n, ang, cd, tor, xp, xl, calc, mp, ml, olhos, boca = MOV[f]
+    return dict(h=h, n=n, ang=ang, cd=cd, tor=tor, xp=xp, xl=xl, calc=calc, mp=mp, ml=ml, olhos=olhos, boca=boca,
+                lag=(atraso(TOPO_X, f, 1.2), atraso(TOPO_Y, f, 1.0), atraso(QUAD_X, f, 1.4),
+                     2.5 * math.sin(2 * math.pi * (f - 1.5) / N) - 1.5))
+
+
+def olha_pra_tras(mapa):
+    """espelha so o miolo do olho (branco e iris): a pupila vai pro outro lado e a moldura fica."""
+    o = []
+    for linha in mapa:
+        i = min((linha.find(c) for c in 'WI' if c in linha), default=-1)
+        j = max(linha.rfind(c) for c in 'WI')
+        o.append(linha if i < 0 else linha[:i] + linha[i:j + 1][::-1] + linha[j + 1:])
+    return o
 
 
 # ------------------------------------------------------------------ utilidades
@@ -427,12 +480,10 @@ class Arte:
             h = fundo
         self.cab = np.pad(h, M)
 
-    def cabeca(self, f):
-        """cabeca do quadro f: camadas entortadas com atraso, queixo aberto, inclinada, com olhos e boca novos."""
-        m = MOV[f]
-        dx = atraso(TOPO_X, f, 1.2)                  # >0: as pontas ficaram pra direita
-        dy = atraso(TOPO_Y, f, 1.0)
-        olhos, boca = m[10], m[11]
+    def cabeca(self, p):
+        """cabeca da pose p: camadas entortadas com atraso, queixo aberto, inclinada, com olhos e boca novos."""
+        dx, dy = p['lag'][:2]                        # dx > 0: as pontas ficaram pra direita
+        olhos, boca = p['olhos'], p['boca']
         mapa_boca, queixo = BOCAS[boca]
         c = self.cab.copy()
         # queixo desce: abre linhas de pele logo acima do contorno do queixo
@@ -497,7 +548,7 @@ class Arte:
                     o = np.vstack([np.delete(o, yb - 8 + M, 0), np.zeros((1, o.shape[1]), o.dtype)])
             c = sobre(c, o)
         # inclinacao: tres cisalhamentos inteiros = rotacao sem perder pixel
-        ang = math.radians(m[2])
+        ang = math.radians(p['ang'])
         px, py = self.pc.P['pescoco'][0] + M, self.pc.P['pescoco'][1] + M - 3
         a, b = -math.tan(ang / 2), math.sin(ang)
         c = desloca_linhas(c, lambda y: a * (y - py))
@@ -505,15 +556,20 @@ class Arte:
         c = desloca_linhas(c, lambda y: a * (y - py))
         c = penteia(c, self.k)
 
-        def leva(p):
-            x, y = p[0] + M, p[1] + M
+        def leva(q):
+            x, y = q[0] + M, q[1] + M
             x += a * (y - py); y += b * (x - px); x += a * (y - py)
             return x, y
         cores = {'O': self.k, 'W': Q.emp(self.R['branco']), 'I': Q.emp(self.R['iris']), 'T': Q.emp(self.R['lingua'])}
-        par = FECHADO if olhos == 'fechado' else OLHOS[self.nome][olhos]
+        def mapas(nome):
+            return FECHADO if nome == 'fechado' else OLHOS[self.nome][nome]
+        longe = p.get('olho2', olhos)
+        par = [mapas(olhos)[0], mapas(longe)[1]]
+        if p.get('olha') == 'tras':
+            par = [olha_pra_tras(q) for q in par]
 
-        def poe(mp, p, ddx=0, ddy=0):
-            x, y = leva(p)
+        def poe(mp, q, ddx=0, ddy=0):
+            x, y = leva(q)
             carimba(c, mp, int(round(x + ddx - (len(mp[0]) - 1) / 2.0)), int(round(y + ddy - (len(mp) - 1) / 2.0)), cores)
         if self.testa is not None:
             x, y = leva((34.5, 17))
@@ -522,21 +578,30 @@ class Arte:
         poe(par[1], self.R['longe'])
         if olhos == 'medo':
             poe(SOBRANCELHA[0], self.R['olho'], 0, -8)
+        if longe == 'medo':
             poe(SOBRANCELHA[1], self.R['longe'], 0, -8)
+        if p.get('lagrima'):
+            poe(['.W', 'WW', 'WW'], self.R['olho'], -1, 7)
         poe(mapa_boca, self.R['boca'], 0, queixo * 0.5)
         return c, (self.pc.P['pescoco'][0] + M, self.pc.P['pescoco'][1] + M)
 
     # -------------------------------------------------------------- quadro inteiro
     def quadro(self, f):
-        (hx, hy), (nx, ny), ang, (cdx, cdy), tor, xp, xl, calc, mp, ml, _, _ = MOV[f]
+        return self.pose(pose_do_ciclo(f))
+
+    def solta(self, i):
+        return self.pose(SOLTAS[i])
+
+    def pose(self, p):
+        (hx, hy), (nx, ny), (cdx, cdy) = p['h'], p['n'], p['cd']
+        ang, tor, xp, xl, calc, mp, ml = p['ang'], p.get('tor', 0.0), p['xp'], p['xl'], p['calc'], p['mp'], p['ml']
         k, base, esc = self.k, self.base, self.escuro
         t = np.zeros((Q.NA, Q.NL), dtype=np.uint32)
         cb = {'O': k, 'B': base, 'S': esc}
         ce = {'O': k, 'B': esc, 'S': esc}
 
         def rabo():
-            lag = atraso(QUAD_X, f, 1.4)
-            sob = 2.5 * math.sin(2 * math.pi * (f - 1.5) / N) - 1.5
+            lag, sob = p['lag'][2:]
             R = self.pc.P['rabo']['raiz']
             rx, ry = R[0] + M, R[1] + M
             r = desloca_colunas(self.rabo, lambda x: (sob * 0.5 * (rx - x) + sob * 0.05 * (rx - x) ** 2) / 12.0)
@@ -559,6 +624,7 @@ class Arte:
         ql = (hx - 2.5, hy + 0.5)
         torn = (xl, 55.0 - calc * 0.1)
         jl, el = Q.ik(ql, torn, 6.2, 6.2, -1)
+        jl = (jl[0], min(jl[1], 56.0))
         Q.pinta(t, alisa(traco(np.vstack([curva([ql, jl], 12), curva([jl, torn], 12)]), [4.2, 4.0, 3.6])), esc, k)
         bota(xl, ce, calc)
         ol = (nx + 3 - 5 * tor, ny + 5)
@@ -600,22 +666,42 @@ class Arte:
             Q.cola(t, self.pc.marca, x0, y0)
             caixa = [x0, y0, x0 + mw - 1, y0 + mh - 1]
 
-        # cabeca
-        c, piv = self.cabeca(f)
-        Q.cola(t, c, int(round(nx + cdx)) - piv[0], int(round(ny + cdy)) - piv[1] - 1)
-
-        # braco de perto por cima, aberto no ombro (sem risco onde ele nasce do corpo)
+        # braco de perto, aberto no ombro (sem risco onde ele nasce do corpo)
         mx, my, mapa = mp
         pata = PATAS[mapa]
-        punho = (mx - 3, my) if mapa != 'queixo' else (mx - 1.5, my + 4)
-        lb = 0.55 * math.hypot(punho[0] - op[0], punho[1] - op[1]) + 0.4
-        jb, _ = Q.ik(op, punho, lb, lb, 1)
-        braco = traco(np.vstack([curva([op, jb], 16), curva([jb, punho], 16)]), [3.4, 3.1, 2.7])
-        braco = alisa(braco)
-        anel = Q.dilata4(braco) & ~braco
-        aberto = ((XS - op[0]) ** 2 + (YS - op[1]) ** 2 <= 4.8 ** 2) & corpo
-        t[anel & ~aberto] = k
-        t[braco] = base
+
+        def braco():
+            punho = {'queixo': (mx - 1.5, my + 4), 'agarra_tras': (mx + 1.5, my + 4), 'punho': (mx - 2, my),
+                     }.get(mapa, (mx - 3, my))
+            if 'cot' in p:
+                jb = p['cot']
+                pts = np.vstack([curva([op, jb], 16), curva([jb, punho], 16)])
+            else:
+                lb = 0.55 * math.hypot(punho[0] - op[0], punho[1] - op[1]) + 0.4
+                jb, _ = Q.ik(op, punho, lb, lb, 1)
+                pts = np.vstack([curva([op, jb], 16), curva([jb, punho], 16)])
+            if p.get('dobrado'):                     # antebraco passa na frente do braco: risco entre os dois
+                cima = alisa(traco(pts[:16], [3.4, 3.2]))
+                aberto = ((XS - op[0]) ** 2 + (YS - op[1]) ** 2 <= 5.2 ** 2) & corpo
+                t[Q.dilata4(cima) & ~cima & ~aberto] = k
+                t[cima] = base
+                baixo = alisa(traco(pts[16:], [3.2, 2.7]))
+                junta = (XS - jb[0]) ** 2 + (YS - jb[1]) ** 2 <= 4.0 ** 2
+                t[Q.dilata4(baixo) & ~baixo & ~(junta & cima)] = k
+                t[baixo] = base
+                return
+            b = alisa(traco(pts, [3.4, 3.1, 2.7]))
+            anel = Q.dilata4(b) & ~b
+            aberto = ((XS - op[0]) ** 2 + (YS - op[1]) ** 2 <= 4.8 ** 2) & corpo
+            t[anel & ~aberto] = k
+            t[b] = base
+
+        if p.get('atras'):
+            braco()
+        c, piv = self.cabeca(p)
+        Q.cola(t, c, int(round(nx + cdx)) - piv[0], int(round(ny + cdy)) - piv[1] - 1)
+        if not p.get('atras'):
+            braco()
         ph, pw = len(pata), len(pata[0])
         carimba(t, pata, mx - pw // 2, my - ph // 2, cb)
 

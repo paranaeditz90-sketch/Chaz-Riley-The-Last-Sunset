@@ -180,7 +180,8 @@ def gera(src, out, contato=None):
     for nome in ('chaz', 'rilley', 'frankie'):
         pc = PecasLuta(nome, src)
         arte = ciclo_luta.Arte(nome, pc)
-        feitos = [Q.desenha_quadro(pc, p) for p in POSES] + [arte.quadro(f) for f in range(ciclo_luta.N)]
+        feitos = [arte.solta(i) if i in ciclo_luta.SOLTAS else Q.desenha_quadro(pc, p)
+                  for i, p in enumerate(POSES)] + [arte.quadro(f) for f in range(ciclo_luta.N)]
         img = Q.para_img(np.concatenate([f[0] for f in feitos], axis=1))
         img.save(os.path.join(out, nome + '_luta.png'))
         folhas[nome] = (img, pc)

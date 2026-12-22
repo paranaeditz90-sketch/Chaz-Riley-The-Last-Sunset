@@ -116,7 +116,7 @@ function passoZumbis(dt) {
         z.lunge += ((g && !g.empurrando && !z.porTras ? 1 : 0) - z.lunge) * Math.min(1, dt * 11);
         if (comendo ? Math.sin(tempo * 9 + z.fase) > 0 : Math.random() < dt * 3) z.boca = Math.max(z.boca, 0.12);
         // fica a um braco de distancia, com as maos no ombro; quando o personagem empurra, vai um pouco pra tras; derrubado, chega em cima
-        const longe = comendo ? vit.w / 2 + 8 + (g && g.zumbis.indexOf(z) === 2 ? 6 : 0) : (vit.w + z.w) / 2 + AG.distancia - (z.porTras ? 7 : 0) + (g && g.empurrando && !z.porTras ? AG.recuoEmpurrao : 0);
+        const longe = comendo ? vit.w / 2 + 8 + (g && g.zumbis.indexOf(z) === 2 ? 6 : 0) : (vit.w + z.w) / 2 + AG.distancia - (z.porTras ? 1 : 0) + (g && g.empurrando && !z.porTras ? AG.recuoEmpurrao : 0);
         const lado = Math.sign(centro(z) - centro(vit)) || -z.olha;
         moverX(z, (centro(vit) + (z.lado || lado) * longe - centro(z)) * Math.min(1, dt * (g && !comendo ? 30 : 12)));
         z.olha = -(z.lado || lado);
@@ -555,10 +555,14 @@ function desenharRastejante(z, cx, cy) {
   ctx.drawImage(I('zumbiCorpo'), z.quadro * QL, CORTE_CORPO, QL, QA - CORTE_CORPO, x - f * (12 + Math.round(2 * puxa)), y + QA - 1 - h, QL, h);
   if (!z.semCabeca) ctx.drawImage(I('zumbiCabecas'), (z.cabeca * 2 + (z.boca > 0 || puxa > 0.6 ? 1 : 0)) * QL, 0, QL, QA, x + f * (10 + Math.round(3 * Math.max(0, puxa))), y + 23 - Math.round(2 * Math.max(0, -puxa)), QL, QA);
 }
-// no ciclo da luta, quando a pata do personagem sobe na cara do zumbi (quadros 2 a 6), o braco do zumbi passa por BAIXO
+// quando o braco do zumbi passa por BAIXO do personagem, pra nao tampar o que o desenho da luta mostra:
+// o de tras, enquanto ele alcanca por cima do ombro ou da a cotovelada; o da frente, no empurrao no queixo e na mordida
 function bracoPorBaixo(z) {
   const s = saude[z.alvo], g = s && s.agarrado;
-  return !!(z.estado === 'agarrando' && !z.porTras && g && !g.devorando && g.empurrando && !g.zumbis.some(q => q.porTras || q.morde > 0));
+  if (!g || g.devorando || z.estado !== 'agarrando') return false;
+  const tras = g.zumbis.some(q => q.porTras), mordendo = g.zumbis.some(q => q.morde > 0);
+  if (z.porTras) return !mordendo;
+  return mordendo || (!tras && g.empurrando);
 }
 // quem esta debrucado em cima de alguem (ou mordendo) passa a cabeca e o braco por cima do personagem
 function porCima(z) {
