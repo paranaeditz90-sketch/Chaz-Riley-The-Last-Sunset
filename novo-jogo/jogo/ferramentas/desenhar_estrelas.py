@@ -6,10 +6,11 @@ Uso:  python3 ferramentas/desenhar_estrelas.py [--out PASTA] [--contato ARQUIVO.
 Folha: 6 quadros de 80x64 (loop calmo, uns 2 a 3 quadros por segundo), olhando pra DIREITA, corpo centrado em x=40, pixel mais
 baixo na linha 61. Respiracao nos 6 quadros, uma piscada no quadro 4, rabo e ponta da orelha mexem 1 px.
 
-A cabeca NAO e a do parado girada: cada uma e desenhada de novo olhando pra cima (queixo erguido, a parte de baixo do queixo
-aparecendo na sombra, olhos subindo pra direita, orelhas caindo retas pela gravidade). As cores, a construcao do olho (tampa
-escura, branco a esquerda, iris a direita), a marca do peito e as marcas da testa sao as do <id>_parado.png.
-As coordenadas da cabeca sao as do quadro 52x64 do parado; o pescoco fica em (26, 36).
+A CABECA e o RABO sao os pixels ORIGINAIS de <id>_parado.png. O olhar pra cima vem de duas coisas so: a iris sobe 1 px dentro
+do olho (iris_acima) e a cabeca inclina bem pouco, com faixas de colunas inteiras subindo 1 px cada (DEGRAUS; nenhum degrau
+corta olho nem boca). A piscada e a do quadro 13 do parado; o LM nao tem piscada na folha, entao a dele e desenhada aqui.
+Tronco, bracos e pernas sentados sao desenhados aqui, com as cores do sprite. --confere desfaz a inclinacao e compara a cabeca
+com o original, pixel a pixel.
 """
 import argparse
 import os
@@ -17,12 +18,18 @@ import os
 import numpy as np
 from PIL import Image, ImageDraw
 
+import desenhar_quedas as dq
+import desenhar_lm_duto          # noqa: F401  (registra o LM em dq.PERS)
+
 SPR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sprites')
 L, A, CHAO, N = 80, 64, 61, 6
 IDS = ('chaz', 'rilley', 'lm', 'frankie')
-MX, MY = 14, 14                   # folga em volta da cabeca
+# colunas do parado onde a cabeca sobe mais 1 px (a 1a coluna de cada faixa); a faixa da esquerda desce 1
+DEGRAUS = {'chaz': (12, 37), 'rilley': (17, 37), 'lm': (13, 39), 'frankie': (10, 32)}
+# caixas dos olhos (x0, y0, x1, y1) no parado
+OLHOS = {'chaz': [(23, 23, 34, 31), (36, 23, 43, 29)], 'rilley': [(21, 24, 34, 29), (36, 24, 43, 28)],
+         'lm': [(24, 24, 36, 31), (39, 24, 45, 31)], 'frankie': [(20, 22, 30, 28), (35, 22, 42, 28)]}
 RESP = [0, 0, 1, 1, 1, 0]         # quanto a cabeca e o peito baixam
-RABO = [0, 0, 1, 1, 0, 0]
 PISCA = 4
 
 
@@ -117,8 +124,8 @@ class Tela:
             if 0 <= y + dy < self.tam[1] and 0 <= x + dx < self.tam[0]: self.t[y + dy, x + dx] = img[y, x]
 
 
-def original(nome):
-    return np.array(Image.open(os.path.join(SPR, nome + '_parado.png')).convert('RGBA').crop((0, 0, 52, 64)))
+def original(nome, q=0):
+    return np.array(Image.open(os.path.join(SPR, nome + '_parado.png')).convert('RGBA').crop((q * 52, 0, q * 52 + 52, 64)))
 
 
 def recorte(nome, cx, cores):
@@ -128,136 +135,75 @@ def recorte(nome, cx, cores):
     return r
 
 
-# ---------------------------------------------------------------- cabecas (coordenadas do parado, pescoco em 26,36)
-OLHO = ['........oooo.',
-        '.....oooiiiio',
-        '..oooowwiiiio',
-        '.oowwwwiiiiio',
-        '.owwwwwwiiiio',
-        '.owwwwwwiiio.',
-        '.owwwwwwwoo..',
-        '..oowwwoo....',
-        '....ooo......']
-LONGE = ['....oo.',
-         '..ooiio',
-         '.owwiio',
-         '.owwiio',
-         '.owwiio',
-         '.owwwo.',
-         '..ooo..']
+# ---------------------------------------------------------------- cabeca e rabo: pixels do parado
+PC = {n: dq.Pecas(n, SPR) for n in IDS}
+IRIS = {'chaz': ['8350e8'], 'rilley': ['8350e8'], 'lm': ['926da2', 'bd99ca', 'b995c9'], 'frankie': ['3a1118']}
 
 
-def cab_chaz(T, f, pisca):
-    v = RABO[f]
-    # o tufo de tras (igual ao do parado, so mais baixo porque a cabeca foi pra tras)
-    T.pinta(T.poli((6, 18), (10, 17), (12, 21), (9.5, 24), (11, 28), (9, 31), (6, 30), (6, 26), (4, 23)), 'p')
-    # topete: cai pra tras
-    T.pinta(T.poli((14, 13, 1), (18, 8.4, 1), (16, 4.6, 1), (20, 5.6, 1), (21, .2, 1), (23, .2, 1), (27, 4.4, 1), (31, 8.6, 1), (24, 13, 1)), 'p')
-    rosto = T.poli((24, 36.5), (17, 30), (13.5, 22), (15.5, 14), (21, 9), (28.5, 6.6), (36, 7), (42.6, 10.5), (45.8, 16), (47, 21), (46.5, 26), (44, 29.5), (37, 32.5), (30, 35.8))
-    T.pinta(rosto, 'p')
-    T.risco([(17, 9), (21, 8), (25, 7)]); T.risco([(18, 8), (22, 7), (24, 6)]); T.risco([(20, 6), (22, 6)])
-    T.dentro(T.poli((25, 38, 1), (27, 34.6, 1), (37, 31, 1), (45, 27.4, 1), (46, 31, 1), (38, 35, 1)), 's', 'p')
-    # orelha de perto: cai reta
-    T.pinta(T.poli((21, 13.5), (15, 14), (11, 19), (8.7, 26), (8.2 - v * .6, 33), (10.5 - v * .6, 37.6), (15 - v * .4, 38.2), (18.7, 35), (20.3, 29), (22, 22), (23, 17)), 'p',
-            sem=T.poli((13, 8, 1), (28, 8, 1), (24, 15, 1), (20, 15, 1), (13, 16, 1)))
-    T.risco([(24, 16), (22, 21), (21, 27), (20, 32)]); T.risco([(21, 21), (20, 26)], 's')
-    if pisca:
-        T.mapa(26, 20, ['.........o', 'o......ooo', 'ooo.oooo..', '.ooooo....']); T.mapa(40, 16, ['....o', 'o.ooo', 'ooo..'])
-    else:
-        T.mapa(25, 16, OLHO); T.mapa(38, 13, LONGE)
-    T.risco([(38, 10), (40, 10)])                      # sobrancelha
-    T.px(41, 22, 'w'); T.mapa(41, 25, ['.oo', 'o..'])
-    T.risco([(45, 22), (46, 21)])
+def igual(p, cor): return tuple(int(v) for v in p) == cor
 
 
-def cab_rilley(T, f, pisca):
-    v = RABO[f]
-    T.pinta(T.poli((27, 13, 1), (30.6, 5.4), (34, -.6, 1), (36, -.6, 1), (40.6, 5), (44, 15, 1), (36, 15)), 'p')
-    T.dentro(T.poli((35.6, 3, 1), (39.4, 7.4), (42.4, 14, 1), (34, 12, 1)), 's', 'p')
-    T.pinta(T.poli((12.5, 28, 1), (9.6, 17), (10 - v, 3, 1), (11.6 - v, 3, 1), (19, 7.6), (27, 14, 1), (20, 26)), 'p')
-    T.dentro(T.poli((12.4 - v * .6, 8, 1), (17, 10.6), (22, 16, 1), (17, 21), (15, 26, 1), (12, 18)), 's', 'p')
-    rosto = T.poli((25, 36, 1), (18, 36.6, 1), (18.6, 33.4, 1), (11.4, 34.4, 1), (13.4, 30.6, 1), (7, 29.4, 1), (12.6, 24.5, 1), (15.6, 18), (21, 13.5), (28, 10.5), (36, 10.5),
-                   (42.5, 13), (45.5, 15.5, 1), (49, 15.4, 1), (47.6, 19, 1), (49, 21.5, 1), (46.8, 24, 1), (45.5, 27.8), (39, 31.4), (31, 35))
-    T.pinta(rosto, 'p')
-    T.dentro(T.poli((23, 38, 1), (28, 33.6, 1), (38, 30, 1), (46, 25.6, 1), (47, 30, 1), (38, 34, 1)), 's', 'p')
-    T.mapa(29, 12, ['....m...', 'm...m..m', '.m...m.m', '..m..mmm', '......m.'])
-    if pisca:
-        T.mapa(25, 21, ['.........o', 'o......ooo', 'ooo.oooo..', '.ooooo....']); T.mapa(40, 17, ['....o', 'o.ooo', 'ooo..'])
-    else:
-        T.mapa(23, 18, ['.........oooo.',
-                        '......oooooooo',
-                        '...ooooowiiiio',
-                        'ooooowwwwiiiio',
-                        '.ooowwwwwiiio.',
-                        '...owwwwwiio..',
-                        '....oooooo....'])
-        T.mapa(38, 16, ['....ooo', '.oooooo', '.owwiio', '.owwio.', '..ooo..'])
-    T.px(41, 24, 'n'); T.mapa(41, 26, ['.oo', 'o..'])
+def cabeca_reta(nome, pisca=False, olhar=True):
+    """a cabeca do quadro 0, com a iris 1 px mais alta ou com os olhos do quadro 13."""
+    c = np.array(dq.para_img(PC[nome].cabeca))
+    if pisca and nome != 'lm':
+        q = np.roll(original(nome, 13), -1, 0)            # no quadro 13 a cabeca esta 1 px mais baixa
+        for x0, y0, x1, y1 in OLHOS[nome]: c[y0:y1 + 1, x0:x1 + 1] = q[y0:y1 + 1, x0:x1 + 1]
+    elif pisca:
+        for x0, y0, x1, y1 in OLHOS[nome]: c[y0:y1 + 1, x0:x1 + 1] = COR['lm']['p']
+        for x in range(26, 35): c[28 + (28 <= x <= 32), x] = COR['lm']['q']
+        for x in range(40, 44): c[28 + (41 <= x <= 42), x] = COR['lm']['q']
+    elif olhar:
+        iris = [h(i) for i in IRIS[nome]]
+        for x0, y0, x1, y1 in OLHOS[nome]:
+            for x in range(x0, x1 + 1):
+                ys = [y for y in range(y0, y1 + 1) if any(igual(c[y, x], i) for i in iris)]
+                if len(ys) < 2: continue
+                c[ys[0]:ys[-1], x] = c[ys[0] + 1:ys[-1] + 1, x].copy()
+                c[ys[-1], x] = COR[nome]['w']
+    return c
 
 
-def cab_lm(T, f, pisca):
-    v = RABO[f]
-    T.pinta(T.poli((41, 11), (47, 14), (49.4, 21), (49, 28), (46.5, 33.6), (42, 34), (39, 29)), 's')       # orelha de longe
-    T.pinta(T.poli((14, 13, 1), (18, 9.4, 1), (15, 4.6, 1), (20.2, 6.8, 1), (20.8, 1, 1), (22.8, 1, 1), (27, 5.4, 1), (31, 9.6, 1), (24, 14, 1)), 'p')
-    rosto = T.poli((24, 36.5), (17, 30), (13.5, 23), (15, 15), (21, 10), (28.5, 7.6), (36, 8), (42.6, 11.4), (45.6, 17), (46.2, 22), (45.4, 27), (43, 30), (37, 32.8), (30, 36))
-    T.pinta(rosto, 'p')
-    T.risco([(18, 11), (21, 9), (23, 9)]); T.risco([(20, 7), (22, 9)])
-    T.dentro(T.poli((25, 38, 1), (27, 35, 1), (37, 31.4, 1), (45, 27.4, 1), (46, 31, 1), (38, 35, 1)), 's', 'p')
-    T.pinta(T.poli((20, 13.5), (14.6, 14), (11.4, 17.4), (8.6, 19.6, 1), (10, 22), (8.4, 28), (8 - v * .6, 34), (10.5 - v * .6, 38), (15 - v * .4, 38.4), (18.4, 35), (20, 29), (21.6, 23), (23, 17)), 'p',
-            sem=T.poli((13, 9, 1), (28, 9, 1), (24, 16, 1), (20, 16, 1), (14, 15.5, 1)))
-    T.risco([(24, 17), (22, 22), (21, 28), (20, 33)]); T.risco([(20, 25), (19, 32)], 's')
-    T.mapa(30, 11, ['...q...', '...m...', 'q...m.q', '.q...q.'])
-    if pisca:
-        T.mapa(26, 20, ['.........q', 'q......qqq', 'qqq.qqqq..', '.qqqqq....']); T.mapa(40, 17, ['....q', 'q.qqq', 'qqq..'])
-    else:
-        T.mapa(24, 16, ['..........ooo.',
-                        '.......oooIIIo',
-                        '....oooWIIIIIo',
-                        '.ooooWWWwiiiio',
-                        '..owwwwwwiiiio',
-                        '..owwwwwwiiio.',
-                        '..owwwwwwwoo..',
-                        '...oowwwoo....',
-                        '.....ooo......'])
-        T.mapa(38, 14, ['....ooo', '..oooIo', '.oWWIio', '.owwiio', '.owwiio', '.owwwo.', '..ooo..'])
-    T.mapa(40, 25, ['..oo', 'oo..'])
-
-
-def cab_frankie(T, f, pisca):
-    v = RABO[f]
-    T.pinta(T.poli((33, 8), (38, 5.5), (44, 7), (47.5, 13), (49.5, 19), (51, 21, 1), (49.6, 25), (51, 32), (49, 39 + v * .5), (43, 42), (37, 40.5), (33, 34)), 's')
-    rosto = T.poli((25, 36.6), (17, 31), (13.5, 23), (15, 14), (21, 9), (28, 7), (36, 7.5), (42, 10.5), (45, 15), (46.2, 19.6), (47, 23.5), (45, 27.6), (38, 32), (31, 35.8))
-    T.pinta(rosto, 'p')
-    # focinho e risca brancos: a risca sobe do focinho e vira pra tras com a testa
-    T.dentro(T.poli((20, 38, 1), (22, 33.4, 1), (27, 31), (33, 28.6), (36, 24.6), (36.6, 20), (34, 13.5), (28.5, 9), (24, 7.4, 1), (31, 5, 1), (36, 9.4), (39.4, 15), (41, 20), (45, 20.6), (49, 23, 1), (46, 30, 1), (38, 35, 1)), 'c', 'p')
-    T.dentro(T.poli((25, 38, 1), (28, 34.2, 1), (37, 30.4, 1), (46, 25.4, 1), (47, 30, 1), (38, 35, 1)), 'd', 'c')
-    # orelhona de perto
-    T.pinta(T.poli((21, 9.5), (14, 9.5), (9.5, 11.6, 1), (10, 15), (6.5, 21), (6.8, 25), (4.5, 29.5), (5.5, 32), (3, 35, 1), (5.5, 37), (6.4 - v * .5, 41.5), (12 - v * .5, 44), (17, 42),
-                   (20, 36), (20.6, 29), (22.6, 23), (24, 16)), 'p', sem=T.poli((12, 5, 1), (26, 5, 1), (25, 13, 1), (20, 11.5, 1), (12, 11, 1)))
-    T.risco([(24, 13), (23, 18), (22, 23), (20, 29), (20, 34)]); T.risco([(22, 14), (21, 20)], 'b'); T.risco([(6, 26), (7, 28)], 'b'); T.risco([(5, 36), (7, 40)], 'b')
-    T.risco([(27, 14), (30, 13), (31, 13)], 's'); T.risco([(41, 11), (43, 11)], 's')      # sobrancelhas
-    if pisca:
-        T.mapa(24, 20, ['.........ooo', '......oooo..', 'oooooooo....', '..sss.......']); T.mapa(40, 15, ['...oo', 'oooo.'])
-    else:
-        T.mapa(24, 17, ['.........ooo',
-                        '......oooooo',
-                        'oooooooowiio',
-                        '.ooooowwiiio',
-                        '..owwwwwiie.',
-                        '...ewwwwes..',
-                        '....eeees...'])
-        T.mapa(39, 13, ['...ooo', '.ooooo', '.oowiio'[:6], '.owwie', '..eee.'])
-    T.mapa(42, 20, ['oo', 'o.'])                                    # nariz
-    T.mapa(38, 23, ['....o..', '.o.o.oo', '.oo....'])               # sorrisinho
-
-
-CAB = dict(chaz=cab_chaz, rilley=cab_rilley, lm=cab_lm, frankie=cab_frankie)
+def sobe(nome, x): return -1 + sum(x >= d for d in DEGRAUS[nome])
 
 
 def cabeca(nome, f):
-    T = Tela(52 + 2 * MX, 50 + MY, COR[nome], MX, MY)
-    CAB[nome](T, f, f == PISCA)
-    return T.t
+    c = cabeca_reta(nome, f == PISCA)
+    o = np.zeros((66, 52, 4), np.uint8)                   # 2 linhas de folga em cima
+    for x in range(52):
+        d = 2 - sobe(nome, x)
+        o[d:d + 63, x] = c[:63, x]
+    return o
+
+
+def rabo(T, nome, f, dx, dy):
+    """o rabo original no balanco dele (quadros 0, 1 e 2 do parado), so movido."""
+    q = [0, 1, 2, 2, 1, 0][f]
+    p, R, o = original(nome, q), dq.PERS[nome]['rabo'], np.zeros((64, 52, 4), np.uint8)
+    cab = PC[nome].cabeca != 0
+    for y in range(R['linhas'][0], min(64, R['linhas'][1] + 3)):
+        xm = R.get('xmax_alto', R['xmax']) if y < R.get('linha_alta', 0) else R['xmax']
+        o[y, :xm + 1] = p[y, :xm + 1]
+        o[y, cab[y]] = 0
+        if nome == 'rilley' and y < 34: o[y, 10:] = 0       # pontinhos soltos entre o rabo e a bochecha
+        if nome == 'frankie':                               # tira o braco e a orelha, que dividem essas linhas com o rabo
+            if y < 45: o[y, 13:] = 0
+            o[y, np.any([(o[y] == np.array(COR[nome][k])).all(-1) for k in 'cdw'], 0)] = 0
+    T.cola(o, dx + T.ox, dy)
+
+
+def confere():
+    """desfaz a inclinacao de cada quadro e compara com o quadro 0 do parado."""
+    for nome in IDS:
+        base = np.array(dq.para_img(PC[nome].cabeca))
+        for f in range(N):
+            t, volta = cabeca(nome, f), np.zeros((64, 52, 4), np.uint8)
+            for x in range(52):
+                d = 2 - sobe(nome, x); volta[:63, x] = t[d:d + 63, x]
+            dif = (volta != base).any(-1)
+            fora = dif.copy()
+            for x0, y0, x1, y1 in OLHOS[nome]: fora[y0:y1 + 1, x0:x1 + 1] = False
+            print(nome, f, 'pixels da cabeca:', int((base[..., 3] > 0).sum()), 'diferentes:', int(dif.sum()), 'fora dos olhos:', int(fora.sum()))
 
 
 # ---------------------------------------------------------------- corpos (tela 80x64)
@@ -268,9 +214,9 @@ def bota(T, x, y=56.3, pe=False):
 
 
 def corpo_chaz(T, f):
-    r, v = RESP[f], RABO[f]
+    r = RESP[f]
     n = (31, 39 + r)
-    T.pinta(T.tubo((30, 56.6, 1.8), (20, 57.4, 2.8), (12, 55.4 - v, 2.7), (6.6, 49.6 - 2 * v, .8)), 'p')     # rabo no chao
+    rabo(T, 'chaz', f, 5, 10)
     T.pinta(T.tubo((35, 45 + r, 2.4), (28, 52, 2.4), (26.5, 58, 2.6)), 'd')                                  # braco de longe
     T.pinta(bota(T, 57), 'd'); T.pinta(T.tubo((41, 54, 3.2), (50, 44.6, 3.1), (55.4, 55, 2.8)), 'd')       # perna de longe, joelho em pe
     tr = T.tubo((n[0] + .5, n[1], 5), (33, 47 + r * .5, 5.9), (37, 54.4, 5.9))
@@ -287,11 +233,9 @@ def corpo_chaz(T, f):
 
 def corpo_rilley(T, f):
     T.ox = 4
-    r, v = RESP[f], RABO[f]
+    r = RESP[f]
     n = (33, 38 + r)
-    # rabo: sai de tras, deita no chao e enrola no laco dela
-    m = T.tubo((27, 56, 1.7), (20, 58, 1.7), (13.5, 57.6, 1.7), (9.6, 53.4, 1.7), (10.2, 48.4, 1.7), (14, 45.6 - v, 1.7), (17.6, 47.6 - v, 1.6), (17.4, 51 - v, 1.2))
-    T.pinta(m, 'p'); T.dentro(m & ~np.roll(m, -1, 0), 's')
+    rabo(T, 'rilley', f, 8, 9)
     T.pinta(bota(T, 55.5), 'd'); T.pinta(T.tubo((42, 53, 3.4), (50.5, 44.6, 3.4), (52.5, 55, 3)), 'd')
     T.pinta(T.tubo((n[0] - .5, n[1], 5), (30.5, 47 + r * .5, 5.9), (31, 54.2, 6.2)), 'p')
     T.cola(MARCA['rilley'], 35, 40 + r)
@@ -304,9 +248,9 @@ def corpo_rilley(T, f):
 
 
 def corpo_lm(T, f):
-    r, v = RESP[f], RABO[f]
+    r = RESP[f]
     n = (38, 38 + r)
-    T.pinta(T.tubo((32, 55, 1.8), (22, 57, 2.7), (15, 55 - v, 2.6), (10, 49 - 2 * v, .8)), 'p')
+    rabo(T, 'lm', f, 5, 8)
     T.pinta(T.tubo((n[0], n[1], 4.6), (38, 46 + r * .5, 5.8), (38, 54, 5.8)), 'p')
     # pernas cruzadas: um joelho pra cada lado, a canela de perto passa na frente e a pata aparece do outro lado
     T.pinta(T.tubo((43, 54.4, 3.6), (53, 53.8, 3.9), (52, 57, 3.4), (44, 58, 2.6)), 's')
@@ -321,9 +265,9 @@ def corpo_lm(T, f):
 
 
 def corpo_frankie(T, f):
-    r, v = RESP[f], RABO[f]
+    r = RESP[f]
     n = (28, 44 + r)
-    T.pinta(T.poli((44, 56, 1), (47, 51), (50, 47 - v), (54.5, 44.6 - v, 1), (55, 46.8 - v), (59.4, 46.6 - v, 1), (58, 49.4), (60, 51.6, 1), (54, 54), (52, 57, 1)), 'p')   # rabo, do lado de la
+    rabo(T, 'frankie', f, 4, 8)
     T.pinta(T.tubo((44, 56, 3.6), (56, 56.6, 3.4), (62, 57, 3)), 'd'); T.pinta(bota(T, 67, pe=True), 'd')
     T.pinta(T.tubo((n[0], n[1], 5), (35, 50 + r * .6, 5.4), (42, 55, 5.4)) | T.tubo((43, 56, 4.4), (53, 57.3, 3.4), (60, 57.4, 3.1)), 'c')
     T.pinta(bota(T, 62, pe=True), 'c')
@@ -348,7 +292,7 @@ def quadro(nome, f):
     T = Tela(L, A, COR[nome])
     dx, dy = CORPO[nome](T, f)
     T.t[CHAO + 1:] = 0
-    T.cola(cabeca(nome, f), dx - MX, dy - MY)
+    T.cola(cabeca(nome, f), dx, dy - 2)
     ys = np.where(T.t[..., 3].any(1))[0]; xs = np.where(T.t[..., 3].any(0))[0]
     assert ys.max() == CHAO and ys.min() > 0 and xs.min() > 0 and xs.max() < L - 1, (nome, f, ys.min(), ys.max(), xs.min(), xs.max())
     return Image.fromarray(T.t, 'RGBA')
@@ -356,8 +300,9 @@ def quadro(nome, f):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--out', default=SPR); ap.add_argument('--contato')
+    ap.add_argument('--out', default=SPR); ap.add_argument('--contato'); ap.add_argument('--confere', action='store_true')
     a = ap.parse_args()
+    if a.confere: confere()
     folhas = {}
     for nome in IDS:
         s = Image.new('RGBA', (L * N, A))
