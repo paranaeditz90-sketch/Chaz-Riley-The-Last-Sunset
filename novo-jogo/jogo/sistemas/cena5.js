@@ -188,7 +188,7 @@ let ultimaMunicao = '';
 function uiLuta() {
   const L = cena.luta, s = L.arma === 'machado' ? ' ' : L.recarregando ? 'recarregando ' + L.cart : L.cart + '/' + LUTA.cartuchos;
   if (s === ultimaMunicao) return; ultimaMunicao = s;
-  rotuloAtirarEl.textContent = L.arma === 'machado' ? 'Machado' : 'Atirar'; municaoEl.textContent = s; btAtirar.classList.toggle('vazio', L.arma !== 'machado' && L.cart === 0);
+  rotuloAtirarEl.textContent = L.arma === 'machado' ? 'Machado' : 'Atirar'; municaoEl.textContent = s; iconeAtaque(ARMAS[L.arma].visual); btAtirar.classList.toggle('vazio', L.arma !== 'machado' && L.cart === 0);
 }
 function atirarNaLuta() {
   if (!lutaAtiva()) return false;

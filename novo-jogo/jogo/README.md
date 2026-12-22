@@ -59,7 +59,7 @@ node testes/testar.js
 
 Precisa de Python 3 com Pillow e de Node. Nenhuma biblioteca a mais. O teste tem que terminar com `TUDO OK`.
 
-Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_cena4.js` (Parte 4: falas exatas, batidas, aviso de amizade, jornal e zoom), `testar_armas.js` (as 15 armas), `testar_sobrevivencia.js` (sangrar, curativo, fôlego, infecção escondida, virar zumbi e as poses de machucado), `testar_sentado.js` (pose sentada de todos), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
+Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_cena4.js` (Parte 4: falas exatas, batidas, aviso de amizade, jornal e zoom), `testar_armas.js` (as 15 armas), `testar_sobrevivencia.js` (sangrar, curativo, fôlego, infecção escondida, virar zumbi e as poses de machucado), `testar_hud.js` (a interface que se machuca: qual ferida estraga qual botão, curativo, cura, troca e infecção escondida), `testar_sentado.js` (pose sentada de todos), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
 
 Se mudar só a organização do código (sem querer mudar o jogo), compare com a versão anterior:
 
@@ -143,3 +143,11 @@ Os nomes de evento estão listados no topo de `sons.json`.
 ## Versão antiga
 
 `novo-jogo/prototipo/` é a versão de antes da organização (um arquivo só). Fica lá só pra comparação. O jogo agora é este aqui.
+
+## A interface que se machuca
+
+- `pagina/hud.css`: tamanhos, posições e tudo que se mexe (gotas, tremida, pulso, bafo). Só `transform` e `opacity`, pra não pesar.
+- `motor/hud_arte.js`: o pixel art das placas, ícones e estragos (um desenho por tipo de ferida).
+- `motor/hud_ferido.js`: a regra. `sinaisHud` lê o corpo, `danosDe` diz o estrago de cada botão, `uiHud` repinta só o que mudou. Pra ligar uma parte do corpo em outro botão, mexa em `PARTE_ALVOS`.
+- O tamanho de cada botão está em dois lugares: `HUD_ALVOS` (pixels de arte) e `hud.css` (o dobro). Mude os dois juntos.
+- Nas cenas da história (`body.emCena`) a interface aparece sempre limpa. A infecção nunca entra nessa conta: é segredo.

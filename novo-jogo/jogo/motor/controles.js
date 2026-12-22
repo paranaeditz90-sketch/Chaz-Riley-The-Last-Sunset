@@ -96,7 +96,7 @@ function uiBotoes() {
   else if (pertoDe && !dialogo.ativo) { btFalar.textContent = pertoDe.id === 'radio' ? 'Usar rádio' : 'Falar com ' + pertoDe.nome; btFalar.classList.add('on'); }
   else btFalar.classList.remove('on');
   rotuloAtirarEl.textContent = ARMA.tipo === 'corpo' ? 'Golpear' : 'Atirar';
-  municaoEl.textContent = textoMunicao();
+  municaoEl.textContent = textoMunicao(); municaoEl.classList.toggle('longo', municaoEl.textContent.length > 11); iconeAtaque(ARMA.visual);   // o icone acompanha a arma da mao
   btAtirar.classList.toggle('vazio', ARMA.tipo !== 'corpo' && arma.cartuchos === 0 && (arma.reserva === null || arma.reserva === 0));
   btTrocarArma.textContent = ARMA.nome;
   btTrocarArma.classList.toggle('on', maos.tem.length > 1);

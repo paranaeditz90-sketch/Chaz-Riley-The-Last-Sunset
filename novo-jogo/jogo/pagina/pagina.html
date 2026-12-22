@@ -80,15 +80,16 @@
 <div id="avisoSom" style="display:none"></div>
 <div id="topo">
   <div id="hud">
-    <button id="btCorpo" title="Ver o corpo"><canvas id="hudFace" width="40" height="36"></canvas>
-      <span class="hud-txt"><b id="hudNome">Chaz</b><span class="barra"><em>vida</em><span class="folego"><i id="hudVida" class="vida"></i></span></span><span class="barra" id="hudFolegoLinha"><em>fôlego</em><span class="folego"><i id="hudFolego"></i></span></span><span id="hudEstado">Bem</span></span></button>
+    <button id="btCorpo" title="Ver o corpo"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><i class="pulso"></i><span id="hudRosto"><canvas id="hudFace" width="48" height="40"></canvas></span>
+      <span class="pingos"></span>
+      <span class="hud-txt"><b id="hudNome">Chaz</b><span class="barra"><em>vida</em><span class="folego"><i id="hudVida" class="vida"></i></span></span><span class="barra" id="hudFolegoLinha"><em>fôlego</em><span class="folego"><i id="hudFolego"></i></span></span><span class="hud-linha"><canvas id="hudIcone" width="7" height="9"></canvas><span id="hudEstado">Bem</span></span></span></button>
     <button class="bt" id="btTrocar">Trocar</button>
   </div>
   <div id="direita">
     <div id="atalhos"></div>
     <div id="direita2">
-      <button id="btMochila" title="Mochila"><canvas data-ic="mochila"></canvas><small id="mochilaN">2/3</small></button>
-      <button id="btMenu" title="Menu"><canvas data-ic="menu"></canvas></button>
+      <button id="btMochila" title="Mochila"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><span class="pingos"></span><canvas data-ic="mochila"></canvas><small id="mochilaN" class="selo">2/3</small></button>
+      <button id="btMenu" title="Menu"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas data-hud="engrenagem"></canvas></button>
     </div>
   </div>
   <button class="bt" id="btPularCena">Pular cena</button>
@@ -127,17 +128,17 @@
 </div>
 <div id="toast" aria-live="polite"></div>
 <div id="controles">
-  <div id="direcional"><div id="setaE"><canvas data-ic="esquerda"></canvas></div><div id="setaD"><canvas data-ic="esquerda" data-esp="1"></canvas></div></div>
+  <div id="direcional"><div id="setaE"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><canvas class="ic" data-hud="esquerda"></canvas><canvas class="ic ic-mal"></canvas></div><div id="setaD"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><canvas class="ic" data-hud="esquerda" data-esp="1"></canvas><canvas class="ic ic-mal"></canvas></div></div>
   <div id="acoes">
     <button id="falar">Falar</button>
     <button id="trocarArma">Escopeta</button>
     <div class="fileira">
-      <div id="curativo" class="redondo"><canvas data-ic="curativo"></canvas><small id="curativoN">×2</small></div>
-      <div id="correr" class="redondo"><canvas data-ic="correr"></canvas><small>Correr</small></div>
+      <div id="curativo" class="redondo"><canvas class="placa"></canvas><i class="pulso"></i><canvas data-ic="curativo"></canvas><small id="curativoN">×2</small></div>
+      <div id="correr" class="redondo"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><span class="miolo"><canvas class="ic" data-hud="correr"></canvas><canvas class="ic ic-mal"></canvas><small>Correr</small></span></div>
     </div>
     <div class="fileira">
-      <div id="atirar" class="redondo"><div><span id="rotuloAtirar">Atirar</span><small id="municao">6/6</small></div></div>
-      <div id="pulo" class="redondo"><canvas data-ic="pulo"></canvas><small>Pular</small></div>
+      <div id="atirar" class="redondo"><span class="tremor"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><span class="miolo"><span class="cx-arma"><canvas class="ic" id="icAtaque"></canvas><canvas class="ic ic-mal" id="icAtaqueMal"></canvas></span><span id="rotuloAtirar">Atirar</span><small id="municao">6/6</small></span></span></div>
+      <div id="pulo" class="redondo"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><span class="miolo"><canvas class="ic" data-hud="pulo"></canvas><canvas class="ic ic-mal"></canvas><small>Pular</small></span></div>
     </div>
   </div>
 </div>
