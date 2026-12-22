@@ -100,6 +100,7 @@ def main():
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
         if nome.endswith('BoteFrente'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # so o braco
+        if nome.endswith('BoteGolpe'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue
         if nome.endswith('Bote'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue   # deitado: o "3" fica mais baixo
         if nome in ('lmDuto', 'lmTombo', 'lmAgacha'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # quadros de 80 px
         # folhas de rostos (emocao e boca) so tem a cara: nada de "3" pra procurar

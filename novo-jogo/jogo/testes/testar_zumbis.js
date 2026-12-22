@@ -117,16 +117,14 @@ setTimeout(()=>{
  // ---- variantes ----
  const tipo=(t,col)=>{ const zz=J.novoZumbi({id:'v',col,chao:16,cabeca:0,olha:-1,area:[col-6,col+6],tipo:t}); J.zumbis.push(zz); return zz; };
  const zera=()=>{ limpar(); J.perigos.tiros.length=J.perigos.fogos.length=J.perigos.pocas.length=0; c.acao=null; };
- zera(); let zz=tipo('corredor',58); const fases=new Set(); let vidaMorte=null;
- step(120*12,()=>{ if(zz.salta) fases.add(zz.salta.fase); });   // parado: ninguem tira
- ok(['salto','impacto','preso','estouro','comendo'].every(f=>fases.has(f)),'corredor salta, derruba, fica por cima e mata ('+[...fases].join(' > ')+')');
- ok(!zz.salta&&!c.pego,'depois que a pessoa volta ele levanta');
- // se soltar apertando
- zera(); zz=tipo('corredor',58); let solto=false, preso=false; step(120*9,()=>{ if(zz.salta&&zz.salta.fase==='preso'){ preso=true; J.apertarBote(); } if(zz.salta&&zz.salta.fase==='solto') solto=true; });
- ok(preso&&solto&&J.saude.chaz.morto<=0,'apertando varias vezes ele sai de cima e a pessoa fica viva');
- // o parceiro acerta o corredor
- zera(); zz=tipo('corredor',58); let salvo=false, atirou=false; step(120*9,()=>{ if(zz.salta&&zz.salta.fase==='preso'&&zz.salta.t>0.8&&!atirou){ atirou=true; J.acertouZumbi(zz,{tiro:{acertos:0,alvos:{},corpo:true},vx:100,x:zz.x,y:zz.y,dist:100,arma:'pistola',dano:2},'tronco'); } if(zz.salta&&zz.salta.fase==='solto'&&zz.salta.salvo) salvo=true; });
- ok(salvo,'levando um tiro do parceiro ele sai de cima');
+ zera(); let zz=tipo('corredor',58); const fases=new Set(); let longe=0;
+ step(120*7,()=>{ if(zz.salta) fases.add(zz.salta.fase); if(zz.salta&&zz.salta.fase==='caido') longe=Math.abs(zz.x-c.x); });   // parado: sozinho ele nao mata
+ ok(['salto','impacto','preso','golpe','voo','caido'].every(f=>fases.has(f))&&!fases.has('estouro'),'sozinho: derruba e leva um golpe ('+[...fases].join(' > ')+')');
+ ok(J.saude.chaz.morto<=0&&longe>40,'a pessoa fica viva e o corredor vai parar longe ('+Math.round(longe)+' px)');
+ zera(); zz=tipo('corredor',58); let t0=null,t1=null,k=0; step(120*5,()=>{ k++; if(zz.salta&&zz.salta.fase==='preso'){ if(t0===null)t0=k; J.apertarBote(); } if(zz.salta&&zz.salta.fase==='golpe'&&t1===null) t1=k; });
+ ok(t0!==null&&t1!==null&&(t1-t0)<120,'apertando, o golpe sai antes');
+ zera(); zz=tipo('corredor',58); const f2=new Set(); let chamou=false; step(120*9,()=>{ if(zz.salta){ f2.add(zz.salta.fase); if(zz.salta.fase==='impacto'&&!chamou){ chamou=true; const o=tipo('normal',54); o.x=c.x+c.w+2; } } });
+ ok(['estouro','comendo'].every(f=>f2.has(f)),'com um segundo zumbi em cima ai morre e o corredor come ('+[...f2].join(' > ')+')');
  zera(); zz=tipo('vomitador',55); let vom=false; step(120*4,()=>{ const s=J.saude.chaz; if(s&&s.enjoado>0) vom=true; });
  ok(vom && J.saude.chaz.infectado && J.multVel(c)<=1,'vomitador acerta de longe: enjoa e infecta');
  zera(); zz=tipo('sapador',53); let mach=false, avisou=-1, bateu=-1, agar=false; step(120*6,i=>{ if(avisou<0&&zz.estado==='preparando') avisou=i; if(bateu<0&&J.saude.chaz&&J.saude.chaz.feridas.some(f=>f.tipo==='machado')) bateu=i; if(J.saude.chaz&&J.saude.chaz.agarrado) agar=true; });

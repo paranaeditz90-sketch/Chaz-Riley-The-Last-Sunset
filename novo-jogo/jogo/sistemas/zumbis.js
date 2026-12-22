@@ -148,7 +148,7 @@ function passoZumbis(dt) {
         if (!vivo || (!mesmoNivel && Math.abs(dx) > ZB.visao * 1.5) || Math.abs(dx) > z.v.visao * 2.2) { z.estado = 'vagando'; }
         else {
           z.olha = Math.sign(dx) || z.olha;
-          if (j.pego) quer = borda > 34 ? z.olha : 0;   // ja tem um corredor em cima: espera
+          if (j.pego) quer = borda > 4 ? z.olha : 0;   // um corredor derrubou: este vem pra cima (ai sim tem mordida)
           else if (ataqueEspecial(z, j, dx, borda, mesmoNivel)) { /* a variante fez o dela */ }
           else if (borda <= ZB.alcance && mesmoNivel && z.tGolpe <= 0) { z.estado = 'preparando'; z.preparo = ZB.preparo; }
           else if (borda > 1) quer = z.olha;

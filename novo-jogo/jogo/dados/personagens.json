@@ -79,6 +79,10 @@
  },
  "_notas_arma": "Folhas {folha}Arma1 / {folha}Arma2: o mesmo quadro sem o braco de perto / sem os dois bracos, usadas so com uma arma na pata (o braco e desenhado do ombro ate a arma: sistemas/arma.js). Geradas por ferramentas/desenhar_sem_braco.py: mudou a folha, rode de novo.",
  "sprites": {
+    "chazBoteGolpe": "assets/sprites/chaz_bote_golpe.png",
+    "rilleyBoteGolpe": "assets/sprites/rilley_bote_golpe.png",
+    "frankieBoteGolpe": "assets/sprites/frankie_bote_golpe.png",
+    "lmBoteGolpe": "assets/sprites/lm_bote_golpe.png",
     "chazBoteFrente": "assets/sprites/chaz_bote_frente.png",
     "rilleyBoteFrente": "assets/sprites/rilley_bote_frente.png",
     "frankieBoteFrente": "assets/sprites/frankie_bote_frente.png",
