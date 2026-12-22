@@ -47,16 +47,16 @@
     "chanceRastejar": 0.45, "velRastejar": 11, "alturaRastejando": 18, "corposMax": 12
   },
 
-  "_notas_agarrao": "Como no GnB: o zumbi agarra quando o jogador anda na direcao dele ou fica parado; senao arranha. Luta dura tempoLuta e o personagem empurra sozinho (sem botao). UM zumbi sozinho nao morde quem tem folego e braco sem ferida aberta; senao o primeiro empurrao falha: ele morde uma vez e o empurrao seguinte (tentaDeNovo s depois) funciona (LM, 2026-12-22). O segundo da a volta, pega por tras e morde depois de botePorTras s, numa parte sorteada de partesMordida. Com devorarCom (3) agarrando, derrubam o personagem: mordidas nos instantes de mordidasNoChao e morte em devorarDura s. Perna machucada: luta dura tempoLutaPerna. Zumbi sem os dois bracos nao agarra nem arranha, so morde de perto e, a cada mordida, pode cair (chanceRastejar) e passar a se arrastar, mordendo a perna. Mordida por tras no braco pode arranca-lo (chanceArrancar): o personagem se solta mas sangra ate morrer, e com um braco so nao usa arma de duas maos (regras do LM, 2026-12-22). distancia: px entre as caixas com as maos no ombro | recuoEmpurrao: quanto o zumbi vai pra tras a cada empurrao | balancoLuta: px que o personagem vai e volta no cabo de guerra.",
+  "_notas_agarrao": "Como no GnB: o zumbi agarra quando o jogador anda na direcao dele ou fica parado; senao arranha. Luta dura tempoLuta e o personagem empurra sozinho (sem botao). UM zumbi sozinho nao morde quem tem folego e braco sem ferida aberta; senao o primeiro empurrao falha: ele morde uma vez e o empurrao seguinte (tentaDeNovo s depois) funciona (LM, 2026-12-22). O segundo da a volta, pega por tras e morde depois de botePorTras s, numa parte sorteada de partesMordida. Com devorarCom (3) agarrando, derrubam o personagem: mordidas nos instantes de mordidasNoChao e morte em devorarDura s. Perna machucada: luta dura tempoLutaPerna. Zumbi sem os dois bracos nao agarra nem arranha, so morde de perto e, a cada mordida, pode cair (chanceRastejar) e passar a se arrastar, mordendo a perna. Mordida por tras no braco pode arranca-lo (chanceArrancar x braco da dificuldade): antes ele puxa por avisoBraco segundos, com aviso na tela, e quem tirar esse zumbi de cima salva o braco. Derrubado por tres: um amigo perto ainda tira alguem de cima ate socorroAte segundos (antes de arrancarem o braco, na segunda mordida). Arrancado, o personagem se solta mas sangra ate morrer, e com um braco so nao usa arma de duas maos (regras do LM, 2026-12-22). distancia: px entre as caixas com as maos no ombro | recuoEmpurrao: quanto o zumbi vai pra tras a cada empurrao | balancoLuta: px que o personagem vai e volta no cabo de guerra.",
   "bote": {"_sobre": "o corredor salta e derruba (sistemas/bote.js). Sozinho so morde (uma vez) quem esta sem folego ou com ferida aberta no braco: em preso segundos (ou antes, com toques apertos) a pessoa da um socao/chute. Com outro zumbi em cima: mordidas e, em grupoMata segundos, morre", "alcance": 46, "minVel": 48, "salto": 0.32, "impacto": 0.4, "preso": 2.6, "toques": 9, "perdePorSegundo": 1.5, "golpe": 0.85, "golpeAcerta": 0.2, "golpeSolta": 0.4, "golpeSenta": 0.62, "arremesso": [210, 130], "caido": 1.4, "mordidas": [0.7, 1.9], "grupoMata": 3.2, "estouro": 0.6, "espera": 3},
   "agarrao": {
     "tempoLuta": 4.5, "tempoLutaPerna": 7, "tentaDeNovo": 1.5,
     "devorarCom": 3, "empurraLonge": 70,
-    "distancia": 11, "recuoEmpurrao": 3, "balancoLuta": 1.5, "cicloQps": 8, "tremorLuta": 0.6, "chanceArrancar": 0.5, "sangriaSemBraco": 5, "botePorTras": 0.8, "devorarDura": 3.4, "mordidasNoChao": [0.4, 1.3, 2.3], "partesMordida": ["pescoco", "pescoco", "ombro", "braco", "tronco", "perna"]},
+    "distancia": 11, "recuoEmpurrao": 3, "balancoLuta": 1.5, "cicloQps": 8, "tremorLuta": 0.6, "chanceArrancar": 0.12, "avisoBraco": 1.4, "socorroAte": 1.7, "sangriaSemBraco": 5, "botePorTras": 0.8, "devorarDura": 3.9, "mordidasNoChao": [0.5, 1.9, 2.8], "partesMordida": ["pescoco", "pescoco", "ombro", "braco", "tronco", "perna"]},
 
   "_notas_dano": "vida do jogador 100. lugar: em pe arranha braco ou tronco; mordida no agarrao pega pescoco ou ombro; zumbi caido (sem pernas, futuro) pega perna. sangra: [dano por segundo, por quantos segundos]; null = ate por curativo. cura: segundos pra ferida sumir DEPOIS do curativo (sem curativo nao sara). infecta: mordida, o alcool pode limpar (sobrevivencia.curativo).",
   "dano": {
-    "vida": 100,
+    "vida": 100, "golpeFatal": 35, "sobraVida": 6, "_golpeFatal": "com golpeFatal de vida pra cima, um golpe so nunca mata: sobra sobraVida e a tela avisa",
     "arranhao": {"dano": 8, "partes": ["braco", "braco", "tronco"], "sangra": [0.3, 30], "cura": 40},
     "mordida": {"dano": 16, "partes": ["pescoco", "ombro"], "sangra": [0.9, null], "cura": 90, "infecta": true},
     "machado": {"dano": 34, "partes": ["ombro", "braco", "tronco"], "sangra": [0.75, null], "cura": 90},
@@ -105,12 +105,26 @@
 
   "_notas_tipos": "Variantes (sistemas/variantes.js). Cada uma troca os numeros do zumbi normal. alturas e distancias em px, tempos em s.",
   "tipos": {
-    "normal": {"nome": "Comum"},
+    "normal": {"nome": "Comum", "investe": true},
     "corredor": {"nome": "Corredor", "velAndar": 26, "velPerseguir": 76, "vida": 9, "vidaCabeca": 4, "visao": 150, "passoPx": 7, "atropela": {"minVel": 48, "espera": 2.2}},
     "vomitador": {"nome": "Vomitador", "visao": 130, "velPerseguir": 24, "vida": 18, "vomito": {"de": 26, "ate": 96, "preparo": 0.75, "espera": 4.5, "enjoo": 3.5, "poca": 7}},
-    "sapador": {"nome": "Sapador", "velAndar": 13, "velPerseguir": 24, "vida": 44, "vidaCabeca": 14, "semFalta": true, "naoAgarra": true, "resiste": 0.3, "machado": {"alcance": 15, "preparo": 0.75, "espera": 1.6, "arrancaBraco": 0.25}},
+    "sapador": {"nome": "Sapador", "velAndar": 13, "velPerseguir": 24, "vida": 44, "vidaCabeca": 14, "semFalta": true, "naoAgarra": true, "resiste": 0.3, "machado": {"alcance": 15, "preparo": 0.75, "espera": 1.6, "arrancaBraco": 0.12}},
     "incendiario": {"nome": "Incendiario", "visao": 176, "velPerseguir": 30, "vida": 12, "semFalta": true, "molotov": {"de": 55, "ate": 170, "preparo": 0.8, "fogo": 7}}
   },
+  "_notas_dificuldades": "Um lugar so pra tudo que a dificuldade muda (DIF() em sistemas/bando.js). dano: vezes o dano dos infectados | braco: vezes a chance de arrancar o braco (agarrao.chanceArrancar) | bando: [min, max] infectados por bando | puxa: quanto cada barulho enche a atencao (1 = chama um bando) | ritmo: [min, max] vezes a velocidade de cada um do bando | aviso: segundos encolhido antes de investir | esperaTerceiro: segundos que o terceiro espera antes de derrubar quem ja tem dois em cima | ajudaDescanso / ajudaAlcance: de quanto em quanto tempo e de que distancia cada amigo socorre | municao: vezes a municao do comeco e das caixas | curativos: com quantos comeca a missao | vivos: quantos cacam ao mesmo tempo (os outros esperam a vez) | folga: na missao, o proximo bando so vem quando restam ate tantos.",
+  "dificuldades": {
+    "facil":    {"dano": 0.7, "braco": 0.25, "bando": [3, 3], "puxa": 0.08,  "ritmo": [0.9, 1.5], "aviso": 0.65, "esperaTerceiro": 1.8, "ajudaDescanso": 14, "ajudaAlcance": 190, "municao": 1.5,  "curativos": 3, "vivos": 5, "folga": 0},
+    "medio":    {"dano": 1,   "braco": 1,    "bando": [3, 4], "puxa": 0.12, "ritmo": [1, 1.9],   "aviso": 0.5,  "esperaTerceiro": 1,   "ajudaDescanso": 25, "ajudaAlcance": 150, "municao": 1,    "curativos": 2, "vivos": 6, "folga": 1},
+    "dificil":  {"dano": 1.2, "braco": 2,    "bando": [4, 4], "puxa": 0.16, "ritmo": [1, 2], "aviso": 0.42, "esperaTerceiro": 0.8, "ajudaDescanso": 32, "ajudaAlcance": 130, "municao": 0.75, "curativos": 1, "vivos": 6, "folga": 1},
+    "hardcore": {"dano": 1.4, "braco": 3.5,  "bando": [5, 5], "puxa": 0.2,  "ritmo": [1.2, 2.5], "aviso": 0.35, "esperaTerceiro": 0.3, "ajudaDescanso": 60, "ajudaAlcance": 110, "municao": 0.55, "curativos": 1, "vivos": 9, "folga": 3}
+  },
+  "_notas_barulho": "Barulho tem preco (sistemas/bando.js). So conta barulho com raio de minimo px pra cima: tiro, marreta, frigideira, machado e pe de cabra; faca, facao, taco e besta sao quietos. Cada um soma puxa (da dificuldade) x raio / referencia; com 1 vem um bando de fora da tela, dos dois lados. esfria: quanto some por segundo | espera: segundos entre um bando e outro | rajada: intervalo (s) em que tiro automatico conta como um so.",
+  "barulho": {"minimo": 80, "referencia": 260, "esfria": 0.03, "espera": 12, "rajada": 0.3},
+  "_notas_bandos": "intervalo: segundos entre um e outro do mesmo bando | cacam: por quantos segundos sabem onde o jogador esta | longe: px; ficou mais longe que isso, sai e entra de novo por perto | degrau: quantos blocos escalam | subida: segundos por bloco escalado.",
+  "bandos": {"intervalo": [0.35, 1], "cacam": 90, "longe": 620, "degrau": 3, "subida": 0.28},
+  "_notas_investida": "O comum, de perto, encolhe (aviso da dificuldade, com ! em cima), depois se joga em linha reta. de / ate: distancia em px | vel e dura: px/s e segundos do pulo | errou: segundos tonto quando passa no vazio | espera: segundos ate poder de novo | entre: segundos entre a investida de um e a de outro. Pular, correr pra longe ou acertar ele no aviso evita. Vale a regra de sempre: um sozinho agarra, nao morde.",
+  "investida": {"de": 12, "ate": 46, "vel": 175, "dura": 0.32, "errou": 0.9, "espera": 4, "entre": 0.7},
+
   "_notas_lugar": "Zumbis da fase de teste (col/chao em blocos). cabeca: 0 caramelo, 1 urso. volta: segundos pra nascer de novo depois de morto (so teste). Ficam depois da praca, no comeco do percurso.",
   "lugares": [
     {"id": "z1", "col": 66, "chao": 16, "cabeca": 0, "olha": -1, "area": [62, 80], "volta": 10},
@@ -126,6 +140,13 @@
 
   "_notas_sons": "Sons provisorios sintetizados (ate ter arquivos de verdade). Entram em sons.json pelo construir.py so se o evento nao existir la.",
   "sons": {
+    "tensao_1": {"onda": "sine", "notas": [[52, 0.12]], "volume": 0.16},
+    "tensao_2": {"onda": "sine", "notas": [[56, 0.1], [0, 0.09], [50, 0.12]], "volume": 0.26},
+    "tensao_3": {"onda": "triangle", "notas": [[62, 0.08], [0, 0.07], [54, 0.09], [0, 0.05], [58, 0.1]], "volume": 0.34},
+    "onda_vem": {"onda": "sawtooth", "notas": [[58, 0.35], [55, 0.35], [62, 0.5], [49, 0.7]], "volume": 0.12},
+    "motor_falha": {"onda": "sawtooth", "notas": [[70, 0.07], [0, 0.04], [78, 0.07], [0, 0.04], [66, 0.07], [0, 0.04], [52, 0.14]], "volume": 0.09},
+    "motor_pega": {"onda": "sawtooth", "notas": [[70, 0.07], [0, 0.03], [84, 0.07], [62, 0.2], [74, 0.3], [68, 0.6]], "volume": 0.12},
+    "investida": {"onda": "sawtooth", "notas": [[120, 0.05], [170, 0.06], [210, 0.09]], "volume": 0.09},
     "vomito": {"onda": "sawtooth", "notas": [[150, 0.08], [95, 0.14], [70, 0.22]], "volume": 0.14},
     "vidro_quebra": {"onda": "square", "notas": [[2400, 0.02], [1700, 0.03], [3100, 0.02], [900, 0.05]], "volume": 0.09},
     "fogo": {"onda": "sawtooth", "notas": [[75, 0.1], [60, 0.14], [90, 0.1], [55, 0.2]], "volume": 0.08},

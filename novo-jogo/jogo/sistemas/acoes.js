@@ -83,6 +83,7 @@ function atingirAmigo(p, tipo, dir) {
   evento('acertou_parceiro', { quem: p.id, como: tipo });
 }
 function chumboNoAmigo(p) {
+  if (missaoAtiva()) return;   // na missao quem anda com o amigo e o jogo: ele se abaixa
   const s = saude[p.id]; if (s && s.morto > 0) return;
   for (let i = chumbos.length - 1; i >= 0; i--) {
     const c = chumbos[i];
@@ -96,6 +97,7 @@ function chumboNoAmigo(p) {
   }
 }
 function golpeNoAmigo(e, dir) {
+  if (missaoAtiva()) return;
   const borda = e.x + e.w / 2 + dir * (e.w / 2 - 4), ponta = e.x + e.w / 2 + dir * (e.w / 2 + ARMA.alcance);
   for (const p of pers) {
     if (p === e || (saude[p.id] && saude[p.id].morto > 0)) continue;

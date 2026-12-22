@@ -65,8 +65,9 @@ function montarEstado() {
   } : { ativo: false };
   const est = {
     versao: 4,
-    modo: cenaAtiva() ? 'cena (a fase de teste esta parada)' : 'fase de teste',
+    modo: cenaAtiva() ? 'cena (a fase de teste esta parada)' : missaoAtiva() ? 'missao' : 'fase de teste',
     cena: estadoCena(),
+    missao: estadoMissao(),   // sistemas/missao.js
     iniciadoEm,
     tempo: r1(tempo),
     quadro: quadroN,

@@ -21,6 +21,7 @@ function mochilaGasta(e, id, n) {
 // cabe? (id de coisa usavel, ou de arma com ehArma)
 function mochilaCabe(id, ehArma) {
   if (id === 'mochila') return true;
+  if (id === 'municao') return !!armaDaCaixa();   // nao ocupa espaco: vai direto pra arma (sistemas/municao.js)
   if (ehArma) return maos.tem.includes(id) || mochilaUsados() < mochilaEspacos();
   const def = MOCHILA_ITENS[id]; if (!def) return false;
   const n = mochila.itens[id] || 0;
@@ -29,6 +30,7 @@ function mochilaCabe(id, ehArma) {
 function mochilaDa(id) {
   if (id === 'mochila') { mochila.tem = true; evento('mochila_pega', { espacos: mochilaEspacos() }); return true; }
   if (!mochilaCabe(id)) return false;
+  if (id === 'municao') return pegarMunicao();
   mochila.itens[id] = (mochila.itens[id] || 0) + 1; return true;
 }
 const nomeCurto = id => ARMAS[id].nome.replace(/\s*\(.*\)/, '').replace(/^./, c => c.toUpperCase());
@@ -46,6 +48,7 @@ const ICONES = {
   curativo: ['............', '...kkkkkk...', '..kwwwwwwk..', '.kwwwrrwwwk.', '.kwwrrrrwwk.', '.kwwrrrrwwk.', '.kswwrrwwsk.', '..ksswwssk..', '...kkkkkkkk.', '.........kwk', '..........kk', '............'],
   alcool: ['....kkkk....', '....kcck....', '.....kk.....', '....kmmk....', '...kmmmmk...', '...kwwwwk...', '...kwrrwk...', '...kwwwwk...', '...kmmmmk...', '...kmbbmk...', '...kkkkkk...', '............'],
   comida: ['............', '..kkkkkkkk..', '.kcccccccck.', '.kkkkkkkkkk.', '.krrrrrrrrk.', '.krwwwwwwrk.', '.krwyyyywrk.', '.krrrrrrrrk.', '.kkkkkkkkkk.', '.kcccccccck.', '..kkkkkkkk..', '............'],
+  municao: ['............', '..r..r..r...', '..r..r..r...', '..y..y..y...', '.kkkkkkkkkk.', '.kmmmmmmmmk.', '.kmwwwwwwmk.', '.kmwrwrrwmk.', '.kmwwwwwwmk.', '.kmmmmmmmmk.', '.kbbbbbbbbk.', '.kkkkkkkkkk.'],
   refri: ['............', '...kkkkk....', '..kccccck...', '..kyyyyyk...', '..kywyyyk...', '..kyrrryk...', '..kyrrryk...', '..kywyyyk...', '..kyyyyyk...', '..kccccck...', '...kkkkk....', '............'],
   mochila: ['....kkkk....', '...k....k...', '..kkkkkkkk..', '.kmmmmmmmmk.', '.kmkkkkkkmk.', '.kmbbbbbbmk.', 'kbkbbyybbkbk', 'kbkbbbbbbkbk', 'kbkkkkkkkkbk', '.kmmmmmmmmk.', '..kkkkkkkk..', '............'],
   pulo: ['.....kk.....', '....kwwk....', '...kwwwwk...', '..kwwwwwwk..', '.kkkwwwwkkk.', '...kwwwwk...', '...kwwwwk...', '...kkkkkk...', '............', '..kkkkkkkk..', '..kyyyyyyk..', '..kkkkkkkk..'],

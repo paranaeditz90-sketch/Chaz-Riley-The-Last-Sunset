@@ -164,6 +164,11 @@
       "som": {"golpe": "golpe_leve", "acerta": "acerta_lamina", "sacar": "sacar_lamina"}
     }
   },
+  "_notas_municao": "So vale quando a municao e contada (sistemas/municao.js: missao e, depois, historia). reserva: cartuchos fora da arma no comeco | caixa: quantos vem numa caixa achada. Os dois vezes a municao da dificuldade (dados/zumbis.json). Na fase de teste a municao e infinita.",
+  "municao": {
+    "escopeta": {"reserva": 8, "caixa": 5}, "pistola": {"reserva": 12, "caixa": 12}, "revolver": {"reserva": 6, "caixa": 6}, "submetralhadora": {"reserva": 32, "caixa": 32},
+    "fuzil": {"reserva": 10, "caixa": 8}, "serrada": {"reserva": 6, "caixa": 4}, "besta": {"reserva": 6, "caixa": 4}
+  },
   "maos": {
     "chaz":    {"cor": "#2830da", "sombra": "#1a1c96", "contorno": "#0e0a22", "ajuste": [0, 0]},
     "rilley":  {"cor": "#7c1424", "sombra": "#560c1c", "contorno": "#1c060c", "ajuste": [0, 0]},

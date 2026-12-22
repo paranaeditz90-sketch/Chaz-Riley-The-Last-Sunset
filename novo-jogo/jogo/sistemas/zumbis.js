@@ -90,6 +90,7 @@ function passoZumbis(dt) {
   passoPedacos(dt);
   passoAgarrao(dt);
   passoPerigos(dt);
+  passoBandos(dt);   // barulho, bandos e quem ainda vai chegar (sistemas/bando.js)
   const j = pers[atual], sj = saude[j.id] || { morto: 0, agarrado: null };
   // ouviu tiro: vai ate onde foi o tiro
   const ult = ruidos[ruidos.length - 1];   // tiro ou golpe: cada arma tem o seu alcance de barulho (sistemas/arma.js)
@@ -106,6 +107,8 @@ function passoZumbis(dt) {
     const dx = centro(j) - centro(z), mesmoNivel = Math.abs((j.y + j.h) - (z.y + z.h)) < 34;
     const borda = Math.max(0, Math.abs(dx) - (j.w + z.w) / 2);
     const vivo = sj.morto <= 0;
+    if (passoEscalada(z, dt)) continue;   // subindo um degrau (sistemas/bando.js)
+    cacar(z, j, dt, vivo);
     let quer = 0;   // pra onde quer andar
     if (z.atordoado > 0) {
       z.atordoado -= dt; if (z.atordoado <= 0) z.estado = 'perseguindo';
@@ -131,12 +134,15 @@ function passoZumbis(dt) {
       else {
         const primeiro = g.zumbis[0], lado = g.zumbis.length === 1 ? -(primeiro.lado || 1) : (Math.sign(centro(z) - centro(j)) || 1);
         const d = centro(j) + lado * ((j.w + z.w) / 2 + AG.distancia - 3) - centro(z);
-        if (Math.abs(d) < 3) agarrar(z, j);
+        if (Math.abs(d) < 3 && !(g.zumbis.length === 2 && tempo - g.tDois < DIF().esperaTerceiro)) agarrar(z, j);
+        else if (g.zumbis.length === 2 && tempo - g.tDois < DIF().esperaTerceiro && Math.abs(d) < 14) z.olha = Math.sign(-lado);   // o terceiro ronda um instante antes de derrubar
         else if (z.travado > 0.35 && borda <= ZB.alcance + 6) agarrar(z, j);   // parede no caminho: pega de onde estiver
         else { quer = Math.sign(d); z.olha = Math.abs(dx) < 8 ? -lado : quer; }
       }
     } else if (z.estado === 'vomitando' || z.estado === 'atirando') {
       passoEspecial(z, j, dt);
+    } else if (z.estado === 'armando' || z.estado === 'investindo') {
+      passoInvestida(z, j, dx, borda, mesmoNivel, dt);   // sistemas/bando.js
     } else if (z.estado === 'preparando') {
       z.preparo -= dt;
       if (z.preparo <= 0) golpe(z, j, dx, borda, mesmoNivel);
@@ -151,6 +157,7 @@ function passoZumbis(dt) {
           z.olha = Math.sign(dx) || z.olha;
           if (j.pego) quer = borda > 4 ? z.olha : 0;   // um corredor derrubou: este vem pra cima (ai sim tem mordida)
           else if (ataqueEspecial(z, j, dx, borda, mesmoNivel)) { /* a variante fez o dela */ }
+          else if (tentarInvestida(z, j, borda)) { /* encolheu pra se jogar */ }
           else if (borda <= ZB.alcance && mesmoNivel && z.tGolpe <= 0) { z.estado = 'preparando'; z.preparo = ZB.preparo; }
           else if (borda > 1) quer = z.olha;
         }
@@ -163,18 +170,19 @@ function passoZumbis(dt) {
       }
     }
     const vel = z.rasteja ? ZB.velRastejar : z.estado === 'contornando' ? z.v.velPerseguir * 1.4 : z.estado === 'perseguindo' || z.estado === 'investigando' ? z.v.velPerseguir : z.v.velAndar;
-    if (z.estado !== 'agarrando' && z.estado !== 'comendo') {
+    if (z.estado === 'investindo') z.vx = z.olha * ZD.investida.vel;
+    else if (z.estado !== 'agarrando' && z.estado !== 'comendo') {
       const alvoV = quer * (z.alerta > 0.15 ? 0 : vel);   // acabou de ver: para um instante, levanta a cabeca e vem
       z.vx += (alvoV - z.vx) * Math.min(1, dt * (z.atordoado > 0 ? 3 : 6));
     } else z.vx = 0;
     z.vy = Math.min(FIS.quedaMax, z.vy + G * 1.6 * dt);
     const xAntes = z.x;
     moverX(z, z.vx * dt); moverY(z, z.vy * dt);
-    if (quer && Math.abs(z.x - xAntes) < 0.01 && z.noChao && z.estado !== 'perseguindo') z.alvoX = null;   // bateu na parede: escolhe outro lugar
+    if (quer && Math.abs(z.x - xAntes) < 0.01 && z.noChao && !comecarEscalada(z, quer) && z.estado !== 'perseguindo') z.alvoX = null;   // bateu na parede: escolhe outro lugar
     z.travado = z.estado === 'contornando' && quer && Math.abs(z.x - xAntes) < 0.01 ? z.travado + dt : 0;
     // nao deixa cair no buraco: para na beirada
     const pe = Math.floor((z.y + z.h + 2) / T), frenteX = Math.floor((centro(z) + z.olha * (z.w / 2 + 2)) / T);
-    if (z.noChao && !solido(frenteX, pe) && !solido(frenteX, pe + 1)) { z.x = xAntes; z.vx = 0; if (z.estado === 'vagando') z.alvoX = null; }
+    if (z.noChao && !solido(frenteX, pe) && !solido(frenteX, pe + 1) && !podeDescer(z, frenteX)) { z.x = xAntes; z.vx = 0; if (z.estado === 'vagando') z.alvoX = null; }
     // animacao do andar (8 quadros, pe nao escorrega)
     if (z.rasteja && Math.abs(z.vx) > 2 && Math.random() < dt * 9) pintarMancha(centro(z) - z.olha * 6 + (Math.random() - 0.5) * 8, z.y + z.h - 1, '#5a070c', 3, 1);   // rastro
     if (z.rasteja) z.arrasto = (z.arrasto || 0) + Math.abs(z.vx) * dt / 3.5;   // um quadro a cada 3,5 px arrastados
@@ -233,7 +241,7 @@ function agarrar(z, j) {
   }
   const g = s.agarrado;
   z.porTras = z.lado !== g.zumbis[0].lado;
-  g.zumbis.push(z);
+  g.zumbis.push(z); g.tDois = tempo;
   z.bote = AG.botePorTras;   // da tempo de ver o bote antes da mordida
   g.t = Math.min(g.t, g.dur - AG.botePorTras - 1.2);
   evento(z.porTras ? 'agarrado_por_tras' : 'agarrado_junto', { quem: j.id, zumbi: z.id });
@@ -250,27 +258,27 @@ function morderAgarrado(e, z, naoMata, porque) {
   machucar(e, 'mordida', -z.lado, { parte, naoMata });
   // mordida por tras no braco pode levar o braco: o personagem se solta, mas nao para mais de sangrar (morre por isso)
   const s = saude[e.id];
-  if (!naoMata && parte === 'braco' && z.porTras && s && s.morto <= 0 && !s.semBraco && Math.random() < AG.chanceArrancar) {
-    arrancarBraco_pers(e, -z.lado);
-    feridaEterna(s, 'mordida');
-    soltarAgarrao(e, true);
+  if (!naoMata && parte === 'braco' && z.porTras && s && s.morto <= 0 && !s.semBraco && Math.random() < AG.chanceArrancar * DIF().braco && s.agarrado) {
+    s.agarrado.puxa = { z, t: AG.avisoBraco };   // primeiro puxa, com aviso na tela: tirar ele de cima salva o braco
+    evento('puxando_braco', { quem: e.id, zumbi: z.id }); som('zumbi_agarra');
   }
 }
 // um amigo perto vem ajudar: corre ate o zumbi (de preferencia o das costas) e empurra pra longe. E so isso que se
-// faz no agarrao (pedido do LM): cada amigo so ajuda de tempos em tempos, e ninguem levanta quem ja caiu.
-const AJUDA = { reage: 0.35, alcance: 150, vel: 125, toca: 20, desiste: 3, descanso: 25 };
+// faz no agarrao (pedido do LM): cada amigo so ajuda de tempos em tempos, e quem ja caiu so se salva nos
+// primeiros instantes (agarrao.socorroAte).
+const AJUDA = { reage: 0.35, vel: 125, toca: 20, desiste: 3 };   // de quanto em quanto tempo e de que distancia: dificuldade (dados/zumbis.json)
 function podeAjudar(f) {
   const s = saude[f.id];
   return f !== pers[atual] && !f.virou && !f.pego && !f.semAr && !f.curando && f.noChao && !presoPorZumbi(f) && (!s || s.vida > 35);
 }
 function passoAjuda(e, g, dt) {
-  if (g.devorando) return;
+  if (g.devorando && g.devorando.t > AG.socorroAte) { if (g.ajuda) { g.ajuda.quem.vx = 0; g.ajuda = null; } return; }
   let a = g.ajuda;
   if (!a) {
     if (g.t < AJUDA.reage) return;
-    const f = pers.find(p => p !== e && podeAjudar(p) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < AJUDA.alcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
+    const f = pers.find(p => p !== e && podeAjudar(p) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < DIF().ajudaAlcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
     if (!f) return;
-    a = g.ajuda = { quem: f, t: 0 }; f.ajudaEm = tempo + AJUDA.descanso;
+    a = g.ajuda = { quem: f, t: 0 }; f.ajudaEm = tempo + DIF().ajudaDescanso;
     som('esforco_' + ((DADOS.personagens.vozDor || {})[f.id] || 'cachorro'), { quem: f.id });
   }
   const f = a.quem, z = g.zumbis.find(q => q.porTras) || g.zumbis[g.zumbis.length - 1];
@@ -283,6 +291,10 @@ function passoAjuda(e, g, dt) {
   f.vx = 0; f.ajudando = tempo + 0.45; g.ajuda = null;
   z.estado = 'atordoado'; z.atordoado = ZB.atordoaEmpurrao; z.vx = lado * AG.empurraLonge; z.tGolpe = ZB.esperaGolpe; z.porTras = false; z.bote = 0; z.morde = 0;
   som('empurrao'); evento('amigo_ajudou', { quem: f.id, salvou: e.id }); dorGolpe(lado, false, 0.3);
+  if (g.devorando) {   // ainda dava tempo: levanta e volta a lutar com quem sobrou
+    g.devorando = null; g.t = Math.min(g.t, g.dur - 1.4); g.tDois = tempo;
+    evento('salvo_do_chao', { quem: e.id, por: f.id });
+  }
 }
 function passoAgarrao(dt) {
   for (const e of pers) {
@@ -306,6 +318,11 @@ function passoAgarrao(dt) {
     }
     for (const z of g.zumbis) if (z.bote > 0) { z.bote -= dt; if (z.bote <= 0) morderAgarrado(e, z); }
     if (!s.agarrado) continue;   // morreu na mordida
+    if (g.puxa) {   // puxando o braco: da tempo de ver e de um amigo tirar
+      const p = g.puxa; p.t -= dt; g.t = Math.min(g.t, g.dur - 0.3); if (p.z.morde <= 0) p.z.morde = 0.2;
+      if (p.z.estado !== 'agarrando') { g.puxa = null; evento('braco_salvo', { quem: e.id }); }
+      else if (p.t <= 0) { arrancarBraco_pers(e, -p.z.lado); feridaEterna(s, 'mordida'); soltarAgarrao(e, true); continue; }
+    }
     // a luta roda o ciclo desenhado (10 quadros, copiado do gif do LM); empurrando = o trecho em que a pata sobe na cara do zumbi
     const q = Math.floor(g.t * AG.cicloQps) % 10, empurra = q >= 2 && q <= 6, comecou = empurra && !g.empurrando;
     g.quadro = q; g.empurrando = empurra;
@@ -486,6 +503,7 @@ function matarZumbi(z, c) {
   jorrarSangue(centro(z), z.y + z.h - 20, 40, dir, 1.3);
   poca(centro(z) + dir * 10, z.y + z.h, 18 + Math.random() * 10);
   z.estado = 'morto'; z.vida = 0;
+  if (missaoAtiva()) missao.mortos++;
   // solta quem estava agarrado por ele
   for (const e of pers) { const s = saude[e.id]; if (s && s.agarrado) s.agarrado.zumbis = s.agarrado.zumbis.filter(q => q !== z); }
   evento('zumbi_morreu', { zumbi: z.id, semCabeca: !!z.semCabeca });
@@ -545,6 +563,9 @@ function poseZumbi(z) {
     }
     return p;
   }
+  if (z.sobe) { p.inc = 2; p.bracoY = -7; p.bracoX = 2; p.cabY = -1; p.alterna = Math.sin(tempo * 16) * 3; return p; }   // escalando
+  if (z.estado === 'armando') { p.inc = -3; p.desce = 4; p.cabX = -3 + Math.floor(tempo * 20) % 2; p.cabY = 1; p.bracoY = -6; p.bracoX = -2; return p; }   // encolhe
+  if (z.estado === 'investindo') { p.inc = 6; p.desce = 1; p.cabX = 4; p.bracoY = -5; p.bracoX = 4; return p; }                 // e se joga
   if (z.estado === 'preparando') {
     if (z.preparo > 0.14) { p.inc = -2; p.cabX = -1; p.cabY = -1; p.bracoY = -5; p.bracoX = -1; }   // recua
     else { p.inc = 4; p.cabX = 3; p.cabY = 1; p.bracoY = -3; p.bracoX = 3; }                        // e da o bote

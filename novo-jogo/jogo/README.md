@@ -46,6 +46,9 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | Quem fala olha pra quem ouve (`conversaAoFalar` na cena, `para` / `para: false` na fala) | `sistemas/cena.js` (`orientarConversa`) |
 | Movimento natural em cima dos sprites (cabeça quica ao andar, tronco balança, rabo abana; NPC respira e gingado) | `sistemas/movimento.js` + `corpo` em `dados/personagens.json` (onde ficam cabeça, tronco e rabo de cada um). Correr e pulo de quem tem folha de pulo não são mexidos |
 | Emoção na cara e boca mexendo na fala | `sistemas/rostos.js` + `dados/rostos.json` (gerado) |
+| Dificuldade (tudo que ela muda), barulho, bandos e investida | `dados/zumbis.json` (`dificuldades`, `barulho`, `bandos`, `investida`) + `sistemas/bando.js` |
+| Missão do carro: relógio, ondas, itens, onde fica cada coisa, telas de fim | `dados/missao.json` + `sistemas/missao.js` |
+| Munição contada (`contarMunicao(true)` liga; a fase de teste é infinita) | `dados/armas.json` (`municao`) + `sistemas/municao.js` |
 | Itens no chão que dá pra pegar | `sistemas/itens.js` + `itens` em `dados/fase_teste.json` |
 
 Todo arquivo começa com um comentário dizendo o que ele faz. Nos JSON, campos que começam com `_` são só explicação; o jogo ignora.
@@ -60,7 +63,7 @@ node testes/testar.js
 
 Precisa de Python 3 com Pillow e de Node. Nenhuma biblioteca a mais. O teste tem que terminar com `TUDO OK`.
 
-Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_cena4.js` (Parte 4: falas exatas, batidas, aviso de amizade, jornal e zoom), `testar_armas.js` (as 15 armas), `testar_sobrevivencia.js` (sangrar, curativo, fôlego, infecção escondida, virar zumbi e as poses de machucado), `testar_hud.js` (a interface que se machuca: qual ferida estraga qual botão, curativo, cura, troca e infecção escondida), `testar_sentado.js` (pose sentada de todos), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
+Outros testes (todos terminam com `TUDO OK`): `testar_cena2.js` (Cena 2 inteira), `testar_cena3.js` (Parte 3: falas exatas, TV, LM no sofá, Rilley saindo), `testar_cena4.js` (Parte 4: falas exatas, batidas, aviso de amizade, jornal e zoom), `testar_armas.js` (as 15 armas), `testar_sobrevivencia.js` (sangrar, curativo, fôlego, infecção escondida, virar zumbi e as poses de machucado), `testar_hud.js` (a interface que se machuca: qual ferida estraga qual botão, curativo, cura, troca e infecção escondida), `testar_sentado.js` (pose sentada de todos), `testar_missao.js` (bandos, morte justa e um robô que joga a missão; `node testes/testar_missao.js robo 40` dá o placar por dificuldade), `testar_som.js`, `testar_conversa.js` (ninguém fala pra costas de quem escuta), `testar_movimento.js` (camada de movimento) e `testar_zumbis.js` (tem rodadas que falham por sorte: "agarrado não anda" e "zumbi ouve o tiro").
 
 Se mudar só a organização do código (sem querer mudar o jogo), compare com a versão anterior:
 

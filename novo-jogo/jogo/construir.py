@@ -21,6 +21,7 @@ ARQUIVOS = [
     'sistemas/inventario.js',   # a mochila do grupo: 3 espacos sem ela, 10 com
     'sistemas/rostos.js',
     'sistemas/armas_arte.js',  # o pixel art de cada arma e o giro
+    'sistemas/municao.js',     # municao contada (missao e historia); na fase de teste e infinita
     'sistemas/arma.js',
     'sistemas/alvos.js',
     'sistemas/estado_ia.js',
@@ -58,11 +59,13 @@ ARQUIVOS = [
     'sistemas/sangue.js',     # sangue e curativo pintados no proprio corpo, braco arrancado
     'sistemas/sofrer.js',     # a dor que continua em toda acao: careta, corpo curvado, tremor, recarga sofrida
     'sistemas/zumbis.js',
+    'sistemas/bando.js',      # dificuldade, barulho que chama bando, investida, escalar degrau e avisos de perigo
     'sistemas/bote.js',       # o bote do corredor (salta, derruba, fica por cima)
     'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
     'sistemas/sobrevivencia.js',  # folego, curativo, infeccao escondida, virar zumbi e as poses de quem nao ta bem
     'sistemas/andy.js',          # o primo do Chaz, atras dele na fase de teste
     'sistemas/dor.js',
+    'sistemas/missao.js',     # a missao do carro: relogio, ceu, ondas, objetivo e as telas de fim
     'motor/laco.js',
 ]
 
@@ -219,6 +222,7 @@ def main():
         'sons': sons,
         'arquivosSom': arquivos_som,
         'zumbis': zumbis,
+        'missao': dados('missao.json'),
     }
     js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
     partes = ["(() => {", "'use strict';", '', js_dados]

@@ -24,7 +24,7 @@ const ruidos = [];          // ultimos barulhos (tiro, golpe): o zumbi vai ver d
 const totalTiros = { disparos: 0, chumbos: 0, chumbosAcertaram: 0, disparosQueAcertaram: 0, golpes: 0, golpesQueAcertaram: 0 };
 let tiroN = 0, ruidoN = 0, tremor = 0;
 
-function estadoNovo(id) { const d = ARMAS[id]; return { cartuchos: d.cartuchos || 0, reserva: d.reserva === undefined ? null : d.reserva, durabilidade: d.durabilidade === undefined ? null : d.durabilidade }; }
+function estadoNovo(id) { const d = ARMAS[id]; return { cartuchos: d.cartuchos || 0, reserva: d.reserva == null ? reservaInicial(id) : d.reserva, durabilidade: d.durabilidade === undefined ? null : d.durabilidade }; }
 function guardarArma() { if (arma.id) guardadas[arma.id] = { cartuchos: arma.cartuchos, reserva: arma.reserva, durabilidade: arma.durabilidade }; }
 function somArma(qual, padrao, dados) { const n = (ARMA.som && ARMA.som[qual]) || padrao; if (n) som(n, dados); }
 

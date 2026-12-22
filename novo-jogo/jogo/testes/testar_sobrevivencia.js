@@ -63,7 +63,7 @@ setTimeout(()=>{
  limpar(); J.machucar(c,'pancada',1,{parte:'perna'}); J.machucar(c,'mordida',1,{parte:'pescoco'}); semAcao(); J.comecarCurativo(c); ok(c.curando.parte==='pescoco','primeiro a que sangra'); seg(3.2);
  ok(!J.sangrando(c)&&J.podeCurar(c),'estancou a mordida; a perna ainda espera');
  // braco arrancado: nao tem curativo que segure
- limpar(); J.machucar(c,'mordida',1,{parte:'braco'}); { const s=J.saude.chaz, a=Z.agarrao, g=[a.chanceArrancar,a.partesMordida]; a.chanceArrancar=1; a.partesMordida=['braco']; const z=novo(51,-1), y=novo(49,1); J.agarrar(z,c); J.agarrar(y,c); seg(1.2,()=>{J.dor.pausa=0;}); a.chanceArrancar=g[0]; a.partesMordida=g[1];
+ limpar(); J.machucar(c,'mordida',1,{parte:'braco'}); { const s=J.saude.chaz, a=Z.agarrao, g=[a.chanceArrancar,a.partesMordida]; a.chanceArrancar=1; a.partesMordida=['braco']; const z=novo(51,-1), y=novo(49,1); J.agarrar(z,c); J.agarrar(y,c); seg(1.2+a.avisoBraco,()=>{J.dor.pausa=0;}); a.chanceArrancar=g[0]; a.partesMordida=g[1];
    J.zumbis.length=0; M.itens.curativo=5; ok(s.semBraco,'braco arrancado'); let n=0; for(let k=0;k<4&&J.podeCurar(c);k++){ semAcao(); if(J.comecarCurativo(c)){ seg(3.1); n++; } }
    ok(n>0&&J.sangrando(c)&&!J.podeCurar(c),'trata o resto, mas o toco continua sangrando e nao da pra tratar'); let t=0; while(!(s.morto>0)&&t<60){ seg(1); t++; } ok(s.causa==='sangrou','e morre disso ('+t+' s)'); }
 

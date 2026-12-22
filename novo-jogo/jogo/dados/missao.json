@@ -1,0 +1,31 @@
+{
+  "_sobre": "A missao 'chegue no carro antes de escurecer' (sistemas/missao.js). Usa o mapa de dados/fase_teste.json. col/chao em blocos, tempos em s. O que muda por dificuldade e uma lista ou um valor pra cada: facil, medio, dificil, hardcore.",
+  "grupo": {"chaz": [14, 16], "rilley": [11, 16], "frankie": [8, 16]},
+  "tempo": {"facil": 180, "medio": 140, "dificil": 125, "hardcore": 115},
+  "carro": {"col": 153, "chao": 16, "cor": "#a83a3a", "perto": 84, "_perto": "px do meio do carro em que ele continua pegando"},
+  "ligar": {"facil": 20, "medio": 26, "dificil": 32, "hardcore": 38},
+  "_ondas": "cada onda comeca quando o jogador passa da coluna ou quando da o tempo, o que vier primeiro. bandos: quantos bandos (o tamanho de cada um e da dificuldade). cada: segundos entre um bando e outro. tipos: variantes no lugar dos primeiros comuns do bando.",
+  "ondas": [
+    {"col": 70, "tempo": 45, "cada": 9, "bandos": {"facil": 1, "medio": 1, "dificil": 1, "hardcore": 2}, "tipos": {"hardcore": ["corredor"]}},
+    {"col": 131, "tempo": 85, "cada": 9, "bandos": {"facil": 1, "medio": 2, "dificil": 2, "hardcore": 2}, "tipos": {"medio": ["corredor"], "dificil": ["corredor"], "hardcore": ["corredor", "vomitador"]}},
+    {"carro": true, "cada": 9, "bandos": {"facil": 2, "medio": 2, "dificil": 2, "hardcore": 3}, "tipos": {"medio": ["normal", "corredor"], "dificil": ["corredor", "vomitador"], "hardcore": ["corredor", "sapador"]}}
+  ],
+  "_soltos": "ja estao no mapa, de costas ou vagando. de: a partir de qual dificuldade (0 facil a 3 hardcore)",
+  "soltos": [
+    {"col": 33, "olha": 1}, {"col": 48, "olha": -1}, {"col": 52, "olha": 1, "de": 1}, {"col": 87, "olha": 1}, {"col": 99, "olha": -1}, {"col": 105, "olha": 1, "de": 2},
+    {"col": 96, "olha": -1, "tipo": "vomitador", "de": 2}, {"col": 119, "olha": 1}, {"col": 141, "olha": -1, "de": 1}, {"col": 157, "olha": -1, "de": 1}
+  ],
+  "_itens": "ate: ultima dificuldade em que aparece (0 a 3; sem isso, em todas). Em cima das pedras fica o que vale o desvio.",
+  "itens": [
+    {"id": "m_mun1", "nome": "Munição", "tipo": "municao", "col": 30, "chao": 16},
+    {"id": "m_cur1", "nome": "Curativo", "tipo": "curativo", "col": 58, "chao": 16},
+    {"id": "m_mun2", "nome": "Munição", "tipo": "municao", "col": 44, "chao": 8, "ate": 2},
+    {"id": "m_mun3", "nome": "Munição", "tipo": "municao", "col": 78, "chao": 16, "ate": 1},
+    {"id": "m_rev", "nome": "Revólver", "arma": "revolver", "col": 89, "chao": 10, "ate": 1},
+    {"id": "m_mun4", "nome": "Munição", "tipo": "municao", "col": 103, "chao": 9},
+    {"id": "m_cur2", "nome": "Curativo", "tipo": "curativo", "col": 95, "chao": 6, "ate": 1},
+    {"id": "m_mun5", "nome": "Munição", "tipo": "municao", "col": 117, "chao": 15, "ate": 1},
+    {"id": "m_alc", "nome": "Álcool", "tipo": "alcool", "col": 121, "chao": 15},
+    {"id": "m_mun6", "nome": "Munição", "tipo": "municao", "col": 144, "chao": 13}
+  ]
+}

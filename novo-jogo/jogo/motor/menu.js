@@ -290,9 +290,11 @@ function fecharInicio() {
   for (const l of Object.values(loopsMenu)) if (l) { try { const a = audioCtx.currentTime; l.ganho.gain.setTargetAtTime(0, a, 0.35); l.fonte.stop(a + 1.6); } catch (e) {} }
   loopsMenu = {};
 }
+let praMissao = false;   // a mesma pagina de dificuldade serve pra historia e pra missao
 function paginaDificuldade() {
   const chance = SV.infeccao.chance;
-  for (const d of DIFICULDADES) el('chance_' + d).textContent = 'infecção ' + Math.round(chance[d] * 100) + '%';
+  el('difSobre').textContent = praMissao ? 'chegue no carro antes de escurecer' : 'chance de uma mordida infectar';
+  for (const d of DIFICULDADES) { const [a, b] = ZD.dificuldades[d].bando; el('chance_' + d).textContent = praMissao ? 'bando de ' + (a === b ? a : a + ' a ' + b) : 'infecção ' + Math.round(chance[d] * 100) + '%'; }
   paginaInicio('pgDificuldade');
 }
 // jogando a historia, "Pular cena" segue pra proxima; no fim volta pro menu
@@ -305,11 +307,11 @@ function pularCena() {
   if (i >= 0 && i + 1 < ORDEM_HISTORIA.length) comecarCena(ORDEM_HISTORIA[i + 1]); else abrirInicio();
 }
 function comecarHistoria(d) {
-  naHistoria = true; mudarDificuldade(d); fecharInicio();
+  sairMissao(); naHistoria = true; mudarDificuldade(d); fecharInicio();
   if (cena.ativa) sairDaCena(false);
   comecarCena(CENA_INICIO);
 }
-function comecarTeste() { naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
+function comecarTeste() { sairMissao(); naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
 
 function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); if (saindo) return; if (noMenu) som('botao'); fn(); }); }
 clique('btJogar', () => paginaInicio('pgPersonagem'));
@@ -318,11 +320,12 @@ clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
 clique('btCheiaInicio', () => el('btCheia').click());
 clique('btSomInicio', () => { el('btSom').click(); el('btSomInicio').textContent = el('btSom').textContent; });
-for (const id of ['persLm', 'colLm']) clique(id, paginaDificuldade);
-for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => sairCom(() => comecarHistoria(d)));
+for (const id of ['persLm', 'colLm']) clique(id, () => { praMissao = false; paginaDificuldade(); });
+clique('btMissao', () => { praMissao = true; paginaDificuldade(); });
+for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => sairCom(() => (praMissao ? comecarMissao : comecarHistoria)(d)));
 for (const id of ['voltarPers', 'voltarCred', 'voltarOpc']) clique(id, () => paginaInicio('pgMenu'));
-clique('voltarDif', () => paginaInicio('pgPersonagem'));
-clique('btInicio', () => { if (cena.ativa) sairDaCena(false); abrirInicio(); });
+clique('voltarDif', () => paginaInicio(praMissao ? 'pgMenu' : 'pgPersonagem'));
+clique('btInicio', () => { if (cena.ativa) sairDaCena(false); sairMissao(); abrirInicio(); });
 // toques de brincadeira na cena: um personagem da um pulinho, o cafe solta mais vapor, a janela relampeja
 inicioTela.addEventListener('pointerdown', ev => {
   if (!mm || !noMenu || entra > 0) return;

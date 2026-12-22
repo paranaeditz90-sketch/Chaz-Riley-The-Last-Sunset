@@ -50,6 +50,20 @@ function fimBote(z) {
   if (z.estado !== 'morto') { z.estado = 'atordoado'; z.atordoado = 0.8; z.tGolpe = BT.espera; z.olha = -B.lado; }
   if (dicaLutaEl && !lutaAtiva()) dicaLutaEl.classList.remove('on');
 }
+// derrubado e com outro chegando: um amigo perto (o mesmo descanso do agarrao, sistemas/zumbis.js) corre e tira o corredor
+function socorroNoBote(B, e, dt) {
+  if (!B.ajuda) {
+    const f = pers.find(p => p !== e && podeAjudar(p) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < DIF().ajudaAlcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
+    if (!f || B.tGrupo < AJUDA.reage) return false;
+    B.ajuda = { quem: f }; f.ajudaEm = tempo + DIF().ajudaDescanso; som('esforco_' + vozBicho(f), { quem: f.id });
+  }
+  const f = B.ajuda.quem, dx = centro(e) - centro(f);
+  if (!podeAjudar(f)) { B.ajuda = null; return false; }
+  f.olha = Math.sign(dx) || f.olha;
+  if (Math.abs(dx) > 40) { f.vx = f.olha * AJUDA.vel; return false; }
+  f.vx = 0; f.ajudando = tempo + 0.45; evento('amigo_ajudou', { quem: f.id, salvou: e.id });
+  return true;
+}
 // um toque de Pular ou Atirar quando esta preso. true = o toque foi usado aqui
 function apertarBote() {
   const e = pers[atual], z = e.pego; if (!z || !z.salta) return false;
@@ -109,6 +123,7 @@ function passoBote(dt) {
       }
       if (!grupo) { B.tGrupo = 0; B.mordeu = 0; continue; }   // sozinho ele nao morde: a pessoa se solta
       B.tGrupo = (B.tGrupo || 0) + dt;
+      if (socorroNoBote(B, e, dt)) { soltarBote(z, true); continue; }
       if (B.mordeu < BT.mordidas.length && B.tGrupo >= BT.mordidas[B.mordeu]) {
         B.mordeu++; z.boca = 0.3;
         machucar(e, 'mordida', -B.lado, { parte: B.mordeu === 1 ? 'ombro' : 'pescoco', naoMata: true, semAcao: true });

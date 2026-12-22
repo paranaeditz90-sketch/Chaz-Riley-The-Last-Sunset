@@ -72,7 +72,7 @@ function golpeMachado(z, j, dir, borda) {
   j.vx = dir * 90;
   som('acerta_machado');
   if (s && s.agarrado) soltarAgarrao(j, false);
-  if (f && f.parte === 'braco' && s && s.morto <= 0 && !s.semBraco && Math.random() < M.arrancaBraco) {
+  if (f && f.parte === 'braco' && s && s.morto <= 0 && !s.semBraco && Math.random() < M.arrancaBraco * DIF().braco) {
     arrancarBraco_pers(j, dir);   // como na mordida por tras: sem o braco, sangra ate morrer
     feridaEterna(s, 'machado');
   }

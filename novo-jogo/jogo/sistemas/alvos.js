@@ -40,6 +40,7 @@ function passoAlvos(dt) {
 }
 
 function desenharAlvos(cx, cy) {
+  if (missaoAtiva()) return;
   // placa de linha de tiro
   const lx = PLACA_TIRO.col * T - cx, ly = PLACA_TIRO.chao * T - cy;
   px(ctx, lx + 6, ly - 14, 2, 14, '#5a3b25'); px(ctx, lx, ly - 20, 14, 8, '#8d6545'); px(ctx, lx, ly - 20, 14, 1, '#a57a55'); px(ctx, lx + 2, ly - 17, 10, 2, '#f3ead8');

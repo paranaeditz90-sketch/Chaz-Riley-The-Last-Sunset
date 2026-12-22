@@ -8,8 +8,9 @@ const PEGAR = {
   mao: [[38, 50], [40, 54], [40, 53], [40, 49], [40, 42]],   // onde fica a mao em cada quadro (x, y no quadro de 52x64, olhando pra direita)
   alcance: 16          // distancia maxima da mao ate o item, em px
 };
-const itens = (DADOS.fase.itens || []).map(it => ({ id: it.id, nome: it.nome, arma: it.arma || null, tipo: it.tipo || (it.id.startsWith('refri') ? 'refri' : null), x0: it.col * T + T / 2, x: it.col * T + T / 2,
-  chao: it.chao * T, volta: it.volta || 0, noChao: true, tVolta: 0, pegos: 0 }));
+const novoItem = it => ({ id: it.id, nome: it.nome, arma: it.arma || null, tipo: it.tipo || (it.id.startsWith('refri') ? 'refri' : null), x0: it.col * T + T / 2, x: it.col * T + T / 2,
+  chao: it.chao * T, volta: it.volta || 0, noChao: true, tVolta: 0, pegos: 0 });
+const itens = (DADOS.fase.itens || []).map(novoItem);
 const inventario = {};   // id do personagem -> lista de { id, nome, t }
 let itemPerto = null;
 

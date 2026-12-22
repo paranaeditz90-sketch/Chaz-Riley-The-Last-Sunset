@@ -139,6 +139,7 @@ function spritePers(e) {
 }
 
 let mostrarCaixas = false;
+const CEU_DIA = [[-9999, '#8dbcdc'], [-40, '#9ec7e2'], [60, '#b0d2e8'], [140, '#c3dcec'], [200, '#d4e6ef']];
 
 function desenhar() {
   if (cenaAtiva()) { desenharCena(); return; }   // cena com roteiro desenha o lugar dela
@@ -149,7 +150,7 @@ function desenhar() {
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   ctx.imageSmoothingEnabled = false;
   // ceu em faixas
-  const faixas = [[-9999, '#8dbcdc'], [-40, '#9ec7e2'], [60, '#b0d2e8'], [140, '#c3dcec'], [200, '#d4e6ef']];
+  const faixas = ceuDaMissao() || CEU_DIA;   // na missao o ceu escurece com o relogio (sistemas/missao.js)
   // so se pinta o que vai aparecer: o ceu para onde o morro de longe fica cheio, o morro de longe para onde o de
   // perto cobre, e tudo para no chao (antes eram umas 3 telas pintadas e escondidas todo quadro)
   const yChao = CHAO_BAIXO * T - cy;
@@ -189,13 +190,15 @@ function desenhar() {
   desenharNpcs(cx, cy);
   desenharMoveis(cx, cy);
   desenharItens(cx, cy);
+  desenharCarroMissao(cx, cy);
   desenharZumbis(cx, cy);
   // personagens (npc primeiro)
   const ordem = pers.map((p, i) => i).sort((a, b) => (a === atual) - (b === atual));
   for (const i of ordem) {
     const e = pers[i];
-    if (i === atual) desenharAndy(cx, cy);   // pequeno: na frente dos parados, atras de quem se joga
+    if (i === atual && !grupoNoCarro()) desenharAndy(cx, cy);   // pequeno: na frente dos parados, atras de quem se joga
     if (e.virou) continue;   // agora e um zumbi (sistemas/sobrevivencia.js)
+    if (grupoNoCarro()) continue;
     if (e.pego) continue;   // no chao com o corredor em cima (sistemas/bote.js)
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
     const [nome, q, dy, tipo] = poseInventario(e) || spritePers(e);   // comendo / mexendo na mochila (sistemas/inventario.js)
@@ -229,6 +232,8 @@ function desenhar() {
     const s = q.s ? (q.s > 1 && q.vida < 0.15 ? 1 : q.s) : (q.vida > 0.25 ? 2 : 1);
     px(ctx, fino(q.x - cx), fino(q.y - cy), s, s, q.cor || (q.vida > 0.2 ? '#e6dac6' : '#cbbca4'));
   }
+  desenharEscuro(cx, cy);        // a noite chegando (sistemas/missao.js)
+  desenharChegando(cx, cy);      // olhos no escuro, ! da investida e de que lado vem (sistemas/bando.js)
   desenharAvisos(cx, cy);   // texto curto em cima da cabeca
   balaoConversa(cx, cy);
   desenharDor();

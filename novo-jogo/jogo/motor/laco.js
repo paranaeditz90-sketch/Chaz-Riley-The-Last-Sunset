@@ -5,17 +5,20 @@ function atualizar(dt) {
   recalcEntrada();
   tempo += dt;
   if (cenaAtiva()) { passoCena(dt); passoFala(dt); return; }   // cena com roteiro: a fase fica parada
+  if (missaoParada()) return;   // tela de fim da missao (sistemas/missao.js)
   if (passoDor(dt)) return;   // pausa de impacto quando o personagem leva um golpe (sistemas/dor.js)
   pers.forEach((p, i) => { if (!p.virou) passoPers(p, dt, i === atual); });
   passoNpcs(dt);
   passoItens(dt);
   passoArma(dt);
+  passoMunicao();
   passoAlvos(dt);
   passoBote(dt);
   passoZumbis(dt);
   passoFerimento(dt);
   passoMorte(dt);
   passoSobrevivencia(dt);
+  passoMissao(dt);
   passoSofrer(dt);
   passoAndy(dt);
   passoZoomBriga();
@@ -35,6 +38,7 @@ function atualizar(dt) {
   alvoCamera(j, dt, false);
   listaVisiveis = verificarVistos();
   uiBotoes();
+  uiPerigo();   // o que esta pra matar, em poucas palavras (sistemas/bando.js)
 }
 
 function trocar() {
@@ -108,4 +112,5 @@ window.jogo.acoes = { iniciarAcao, pousou, poseAcao, quadroAcao, alturaAbaixo, a
 window.jogo.segurar = { empunhar, OMBROS };   // arma na pata: corpo sem braco e os bracos (sistemas/arma.js), pra teste
 window.jogo.corpo = { campoDe, ancoraFerida, projetarLinha, pontoLinha, quadroFerido, quadrosFeridos, nivelDor, sofrendo, fazerCareta, caraDeDor, curvarDeDor, ritmoRecarga, posFerida };   // feridas no corpo e a dor em toda acao, pra teste
 window.jogo.hud = { sinaisHud, danosDe, pintarEstrago, HUD_ALVOS, humorHud, iconeEstado, cicatrizesHud };   // a interface machucada (motor/hud_ferido.js), pra teste
+Object.assign(window.jogo, { missao, comecarMissao, sairMissao, estadoMissao, diretor, chamarBando, contarMunicao, pegarMunicao, DIF, fazerRuido, solido });   // missao, bandos e municao contada
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

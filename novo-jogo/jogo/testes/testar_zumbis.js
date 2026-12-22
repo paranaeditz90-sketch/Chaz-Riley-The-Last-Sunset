@@ -48,7 +48,7 @@ setTimeout(()=>{
  const limpar=()=>{P.forEach(q=>{q.ajudaEm=1e9;});   /* sem amigo socorrendo: aqui se testa o Chaz sozinho */ J.zumbis.length=0; delete J.saude[c.id]; J.dor.pausa=0; solt(); por(c,50); c.olha=1; step(5);};
  limpar();
  // ---- ve e persegue ----
- let z=novo(54,-1); step(70); ok(z.estado==='perseguindo' && z.vx<0,'zumbi ve o Chaz na frente e vai atras');
+ let z=novo(54,-1); step(60); ok((z.estado==='perseguindo' && z.vx<0 || z.estado==='armando') && z.olha<0,'zumbi ve o Chaz na frente e vai atras');
  // ---- agarrao: parado = agarra ----
  let agarrou=false; step(600,()=>{ if(J.saude.chaz&&J.saude.chaz.agarrado) agarrou=true; });
  ok(agarrou,'Chaz parado: zumbi agarra (estilo GnB)');

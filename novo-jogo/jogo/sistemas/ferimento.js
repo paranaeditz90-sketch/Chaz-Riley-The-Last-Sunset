@@ -20,7 +20,9 @@ function machucar(e, tipo, dir, opts) {
   const s = saudeDe(e), d = ZD.dano[tipo];
   if (!d || s.morto > 0) return null;
   const parte = opts.parte || sorteia(d.partes);
-  const dano = Math.round(d.dano * (opts.mult || 1) * (ZD.dano.multParte[parte] || 1));
+  const doJogo = tipo === 'pancada' || tipo === 'chumbo_amigo';   // queda e parceiro nao mudam com a dificuldade
+  let dano = Math.round(d.dano * (opts.mult || 1) * (doJogo ? 1 : DIF().dano) * (ZD.dano.multParte[parte] || 1));
+  if (!doJogo && s.vida >= ZD.dano.golpeFatal) dano = Math.min(dano, Math.floor(s.vida - ZD.dano.sobraVida));   // ninguem cai de uma vez, sem aviso
   s.vida = Math.max(opts.naoMata ? 1 : 0, s.vida - dano); s.tSemDano = 0;
   const f = { parte, tipo, t: 0, cura: d.cura, curativo: false, dps: d.sangra[0], ate: d.sangra[1] === null ? 1e9 : d.sangra[1], ox: Math.round(Math.random() * 3 - 1), oy: Math.round(Math.random() * 3 - 1) };
   s.feridas.push(f); s.ultimo = { tipo, parte };   // pro cartao de morte (motor/morte.js)

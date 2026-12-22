@@ -138,3 +138,25 @@ body:not(.emCena) .sarou::after{content:"";position:absolute;inset:0;border:12px
 .hudLeve .bafo{animation:none!important}
 @media (prefers-reduced-motion:reduce){.tremor,.ic-mal,#hudFace,.pulso,.bafo{animation:none!important}.nv2>.pulso,.nv3>.pulso{opacity:.7}}
 @media (hover:hover) and (pointer:fine){#controles{opacity:.8}}
+/* ---------- missao: objetivo e relogio no alto, aviso de perigo e a tela de fim ---------- */
+#missaoHud{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);display:none;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;pointer-events:none;z-index:2;font-family:var(--letra);color:var(--creme);text-shadow:var(--contorno)}
+body.emMissao:not(.emCena) #missaoHud{display:grid}
+#missaoRelogio{position:relative;width:120px;height:6px;border:2px solid #1a0e2a;background:linear-gradient(90deg,#8dbcdc,#f0a070 55%,#5a3a78 80%,#17132f)}
+#missaoSol{position:absolute;left:0;top:-5px;width:12px;height:12px;margin-left:-6px;background:#ffe2a0;border:2px solid #1a0e2a;box-sizing:border-box}
+#missaoTempo{font:400 20px/16px var(--letra)}
+#missaoTempo.pouco{color:#ff6470}
+#missaoObjetivo{grid-column:1/-1;text-align:center;font:400 19px/20px var(--letra);white-space:nowrap}
+#perigo{position:fixed;left:50%;top:21%;transform:translateX(-50%);display:none;z-index:3;pointer-events:none;font:400 26px/24px var(--letra);color:#ff8a80;text-shadow:var(--contorno);white-space:nowrap}
+#perigo.on{display:block}
+body.emCena #perigo{display:none}
+#fimMissao{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,8,24,.86);z-index:7;font-family:var(--letra);color:var(--creme);text-align:center}
+#fimMissao.on{display:flex}
+#fimMissao .cx{display:flex;flex-direction:column;align-items:center;gap:10px}
+#fimMissaoTitulo{font:400 46px/40px var(--letra);color:#ffc274;text-shadow:var(--contorno)}
+#fimMissao.perdeu #fimMissaoTitulo{color:#ff6470}
+#fimMissao p{margin:0;font-size:23px;line-height:22px}
+#fimMissaoConta{color:#cbbfe0}
+#fimMissao .grade{justify-content:center;margin-top:8px}
+#fimMissao .bt{min-width:170px;min-height:52px;font-size:23px}
+body.emMissao #btZumbi,body.emMissao #btEmocao,body.emMissao #btEstado{display:none}
+body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,body.fimDeMissao #perigo{display:none!important}

@@ -7,6 +7,7 @@ const npcs = DADOS.fase.npcs.map(n => Object.assign({ id: n.id, nome: n.nome, ti
 
 // quem esta perto pra conversar
 function alvosConversa() {
+  if (missaoAtiva()) return [];   // na missao ninguem para pra conversar
   const lista = npcs.map(n => ({ id: n.id, nome: n.nome, conversa: n.conversa, x: n.x, y: n.y, w: n.w, h: n.h }));
   // conversa "companheiro" so com a dupla de quem esta jogando (Chaz <-> Rilley); quem nao tem dupla nao puxa conversa
   const outro = parceiro();
