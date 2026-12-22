@@ -151,17 +151,11 @@ function quadroAcao(e) {
   if (a.tipo === 'abrir' && d.pegar) return [d.pegar, a.t < 0.2 ? 0 : a.t < 0.45 ? 1 : 2, 1, 'pegar'];
   return null;
 }
-// qual quadro da luta. 0-1 empurrando, 2-4 perdendo, 5 chute, 7-8 agarrado por tras, 9 mordido.
-// Segue o balanco do par (sistemas/zumbis.js): o corpo nunca para; a pose muda duas vezes em cada ida ou volta.
+// qual quadro da luta. De frente: o ciclo continuo (10 a 19). Por tras: 7-8. Acabou de ser mordido: 9. (0 a 6: poses soltas)
 function quadroLuta(g) {
   if (g.zumbis.some(z => z.morde > 0)) return 9;
   if (g.zumbis.some(z => z.porTras)) return g.t % 0.8 < 0.5 ? 7 : 8;   // debate pra tras e solta a cotovelada
-  const k = 1 - (g.tLuta || 0) / (g.dFase || 1);   // quanto da ida ou da volta ja passou (0 a 1)
-  if (g.empurrando) {
-    if (g.ciclo % 4 === 0 && k > 0.35) return 5;   // de vez em quando, um chute
-    return k < 0.5 ? 0 : 1;
-  }
-  return k < 0.45 ? 2 : g.ciclo % 2 ? 3 : 4;
+  return 10 + (g.quadro || 0);
 }
 const temQuadroSemBraco = folha => imgs[folha] && imgs[folha].width >= LQ * 12;
 // vento na queda, estrelinhas de tonto, gota de suor na beirada

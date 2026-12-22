@@ -195,8 +195,7 @@ function desenhar() {
     const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
     if (afunda) { ctx.save(); ctx.beginPath(); ctx.rect(dx - 20, ddy - 20, QL + 40, 20 + 63); ctx.clip(); ctx.translate(0, afunda); }
     if (i === atual) { if (tipo === 'queda') desenharArmaCaida(e, cx, cy); else if (!largo) desenharArmaCostas(e, dx, ddy); }   // arma nas costas (atras) ou no chao (sistemas/arma.js)
-    const bob = tipo === 'luta' && saude[e.id] && saude[e.id].agarrado ? saude[e.id].agarrado.bob || 0 : 0;
-    desenharCorpo(e, img, q, dx, ddy - bob, V, tipo);   // com o sangue dele (sistemas/sangue.js)
+    desenharCorpo(e, img, q, dx, ddy, V, tipo);   // com o sangue dele (sistemas/sangue.js)
     if (i === atual && !largo) desenharArmaNoCorpo(e, dx, ddy);   // coldre, bandoleira
     desenharItemNaMao(e, dx, ddy);
     if (afunda) ctx.restore();

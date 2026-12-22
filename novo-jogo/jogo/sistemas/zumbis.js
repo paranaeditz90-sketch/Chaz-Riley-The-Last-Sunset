@@ -266,17 +266,14 @@ function passoAgarrao(dt) {
     }
     for (const z of g.zumbis) if (z.bote > 0) { z.bote -= dt; if (z.bote <= 0) morderAgarrado(e, z); }
     if (!s.agarrado) continue;   // morreu na mordida
-    // cabo de guerra em ritmo irregular: empurra (vai pra tras, braco esticado no peito do zumbi) / e puxado (vai pro zumbi)
-    g.tLuta = (g.tLuta || 0) - dt;
-    if (g.tLuta <= 0) {
-      g.empurrando = !g.empurrando;
-      g.tLuta = g.dFase = g.empurrando ? AG.faseEmpurra : AG.faseCede; g.ciclo = (g.ciclo || 0) + (g.empurrando ? 1 : 0);   // ritmo fixo: da pra ver o esforco
-      if (g.empurrando) {   // cada empurrao: tranco na camera, suor voando e baba do zumbi
+    // a luta roda o ciclo desenhado (10 quadros, copiado do gif do LM); empurrando = o trecho em que a pata sobe na cara do zumbi
+    const q = Math.floor(g.t * AG.cicloQps) % 10, empurra = q >= 2 && q <= 6, comecou = empurra && !g.empurrando;
+    g.quadro = q; g.empurrando = empurra;
+    if (comecou) {   // cada investida: tranco na camera, suor voando e baba do zumbi
         dorGolpe(0, false, 0.15);
         const lado = g.zumbis[0].lado || e.olha;
         for (let i = 0; i < 4; i++) parts.push({ x: centro(e) - lado * 4 + (Math.random() - 0.5) * 10, y: e.y + e.h - 46 + Math.random() * 8, vx: -lado * (25 + Math.random() * 55), vy: -45 - Math.random() * 40, vida: 0.3 + Math.random() * 0.2, cor: '#bfe8ff', s: 1 });
         for (let i = 0; i < 2; i++) parts.push({ x: centro(e) + lado * 12, y: e.y + e.h - 30 + Math.random() * 6, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 30, vida: 0.25, cor: '#8a1015', s: 1 });
-      }
     }
     g.tVoz = (g.tVoz === undefined ? 0.25 : g.tVoz) - dt;   // rosnado de esforco
     if (g.tVoz <= 0) { g.tVoz = 0.8 + Math.random() * 0.6; som('esforco_' + ((DADOS.personagens.vozDor || {})[e.id] || 'cachorro'), { quem: e.id }); }
@@ -286,13 +283,9 @@ function passoAgarrao(dt) {
     if (g.t >= g.dur) soltarAgarrao(e, true);
   }
 }
-// os dois balancam juntos, como um corpo so, sem parar: vai pra cima do zumbi quando empurra, volta quando cede.
-// (medido no gif do LM: quase nenhum quadro parado, um vai-e-vem por segundo, mais um tremor de forca)
+// os dois balancam juntos, pouco (o desenho do ciclo ja se move uns 5 px), mais um tremor de forca
 function balancoDoPar(g, zdir) {
-  const k = 1 - Math.max(0, g.tLuta) / (g.dFase || 1);
-  const vai = -Math.cos(Math.PI * Math.min(1, k)) * (g.empurrando ? 1 : -1);
-  g.bob = Math.sin(Math.PI * Math.min(1, k)) > 0.6 ? 1 : 0;   // sobe 1 px no meio do esforco
-  return zdir * (vai * AG.balancoLuta + Math.sin(g.t * 34) * AG.tremorLuta);
+  return zdir * (-Math.cos(Math.PI * 2 * (g.t * AG.cicloQps) / 10) * AG.balancoLuta + Math.sin(g.t * 34) * AG.tremorLuta);
 }
 // empurrou sozinho (fim da luta): os zumbis caem pra tras e ficam tontos
 function soltarAgarrao(e, empurrou) {
@@ -503,7 +496,6 @@ function poseZumbi(z) {
     } else {
       const k = z.lunge;   // investe no pescoco quando o personagem cede, volta quando e empurrado
       p.inc = Math.round(-2 + 4 * k); p.cabX = -2 + 7 * k; p.cabY = 4 * k; p.bracoY = 0; p.bracoX = 5 - p.inc;   // maos sempre no ombro
-      p.desce = -((g && g.bob) || 0);
       if (z.morde > 0) { p.cabX = 6; p.cabY = 6; p.inc = 3; p.bracoX = 2; }
     }
     return p;
