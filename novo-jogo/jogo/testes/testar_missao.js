@@ -51,7 +51,8 @@ setTimeout(()=>{
  seg(5); J.desenhar(); if(J.cenaAtiva()) J.sairDaCena(true); seg(0.3);
  const placar=+process.argv[3]||0;
  if(process.argv[2]==='robo'){ for(const d of (process.argv[4]||'facil,medio,dificil,hardcore').split(',')){ let g=0; const por={}, l=[]; for(let n=1;n<=placar;n++){ const r=partida(d,n); if(r.ganhou) g++; else por[r.texto]=(por[r.texto]||0)+1; l.push(r); if(process.argv[5]) console.log(JSON.stringify([n,r.ganhou,Math.round(meio(P[J.atual])/16),r.t,+r.motor.toFixed(1),r.mortos,r.balas,J.ARMA.nome,evs().slice(-12).filter(e=>!/atirou|tiro_|viu|aviso|passo/.test(e.tipo)).map(e=>e.tipo+(e.tipo==='ferido'?':'+e.quem+e.tipo:'')).join(' ')])); } const med=k=>Math.round(l.reduce((s,r)=>s+r[k],0)/l.length); console.log(d,'ganhou',g+'/'+placar,'t',med('t'),'mortos',med('mortos'),'maxZ',Math.max(...l.map(r=>r.maxZ)),JSON.stringify(por)); } return; }
- const c=P[0];
+ const c=P[0]; J.ligarCompanheiros(false);   // a cabeca dos companheiros tem teste proprio (testar_grupo.js)
+ 
 
  // ---- fase de teste continua livre ----
  ok(A.reserva===null,'fase de teste: municao infinita');
@@ -88,6 +89,7 @@ setTimeout(()=>{
  for(let i=0;i<6;i++) J.desenhar();
  J.sairMissao(); ok(!M.ativa&&A.reserva===null&&J.maos.tem.join()===antes.tem&&J.itens.length===antes.itens&&J.npcs.length===antes.npcs&&J.alvos.length===antes.alvos&&J.zumbis.length===9,'sair devolve a fase de teste como estava');
  // ---- o robo ganha e perde ----
+ J.ligarCompanheiros(true);
  let ganhou=null; for(let n=1;n<=12&&!ganhou;n++){ const r=partida('medio',n); if(r.ganhou) ganhou=Object.assign(r,{n}); }
  ok(ganhou,'da pra ganhar no medio, so com os botoes: '+JSON.stringify(ganhou)); ok(ganhou&&M.ondas.every(o=>o.veio),'e as tres ondas vieram');
  semente(5); J.comecarMissao('medio'); seg(J.DADOS.missao.tempo.medio+8); ok(M.fim&&!M.fim.ganhou,'parado, perde: '+(M.fim&&M.fim.titulo+' / '+M.fim.texto));

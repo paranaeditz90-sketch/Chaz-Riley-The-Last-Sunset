@@ -41,7 +41,8 @@ setTimeout(()=>{
  const z0=J.zumbis[0], x0=z0.x; step(1200); ok(J.zumbis.some(z=>Math.abs(z.x-x0)>1),'zumbis vagam pela area');
 
  // cenario controlado: um zumbi so, do lado do Chaz
- J.ligarZumbis(false); ok(J.zumbis.length===0,'desligar tira os zumbis (pros testes de fisica)');
+ J.ligarZumbis(false); J.ligarCompanheiros(false);   // a cabeca dos companheiros tem teste proprio (testar_grupo.js)
+  ok(J.zumbis.length===0,'desligar tira os zumbis (pros testes de fisica)');
  const c=P[0];
  const por=(e,col)=>{e.x=col*16+8-e.w/2; e.y=16*16-e.h; e.vx=e.vy=0; e.noChao=false;};
  const novo=(col,olha,id)=>{const z=J.novoZumbi({id:id||'t',col,chao:16,cabeca:0,olha,area:[col-3,col+3]}); z.bracos.frente=z.bracos.tras=3; J.zumbis.push(z); return z;};
@@ -186,7 +187,7 @@ setTimeout(()=>{
  J.comecarCena('elevador'); const nz=J.zumbis.length; step(200); ok(J.zumbis.length===nz,'na cena os zumbis nao rodam'); J.sairDaCena(true);
  // ---- 90 s aleatorio com zumbis ----
  J.ligarZumbis(true); limpar(); J.zumbis.length=0; step(120*13);
- let ruim=null, mortes=0; const rnd=Math.random;
+ J.ligarCompanheiros(true); let ruim=null, mortes=0; const rnd=Math.random;
  for(let i=0;i<120*90 && !ruim;i++){
   if(i%90===0){ E.dirT=rnd()<0.5; E.esqT=!E.dirT&&rnd()<0.4; E.puloT=rnd()<0.2; E.correrT=rnd()<0.3; }
   if(i%200===0) J.atirar();
@@ -196,6 +197,7 @@ setTimeout(()=>{
   for(const q of J.zumbis) if(!isFinite(q.x)||!isFinite(q.y)) ruim='NaN em zumbi '+q.id;
   if(i%120===0){ const e=est(); mortes+=e.eventos.filter(x=>x.tipo==='morreu').length; J.desenhar(); }
  }
+ J.ligarCompanheiros(false);
  ok(!ruim,'90 s aleatorio com zumbis sem NaN '+(ruim||''));
  // ---- o amigo socorre ----
  { const AG=J.DADOS.zumbis.agarrao, chance=AG.chanceArrancar; AG.chanceArrancar=0;   // braco arrancado solta a vitima e e sorteio: aqui se testa a ajuda

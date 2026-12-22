@@ -147,7 +147,8 @@ function passoCompanheiro(p, lugar, dt) {
   if (p !== pers[atual]) seguirJogador(p, lugar, dt);
 }
 function passoCompanheiros(dt) {
-  if (!companheiroAge() || dialogo.ativo) return;
+  if (!companheiroAge()) { for (const p of pers) p.ia = null; return; }
+  if (dialogo.ativo) return;
   const j = pers[atual]; j.ia = null;
   const outros = pers.filter(p => p !== j && !p.virou && !(saude[p.id] && saude[p.id].morto > 0)).sort((a, b) => distancia(a, j) - distancia(b, j));
   outros.forEach((p, lugar) => { comoSe(p, () => passoArmaDe(dt)); passoCompanheiro(p, lugar, dt); });
