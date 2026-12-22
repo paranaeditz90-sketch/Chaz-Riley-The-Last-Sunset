@@ -18,7 +18,8 @@ ARQUIVOS = [
     'sistemas/dialogo.js',
     'sistemas/npcs.js',
     'sistemas/itens.js',
-    'sistemas/inventario.js',   # a mochila do grupo: 3 espacos sem ela, 10 com
+    'sistemas/grupo.js',        # a mochila, as armas e a municao de CADA um, e a regra do fogo amigo
+    'sistemas/inventario.js',   # a mochila: 3 espacos sem ela, 10 com
     'sistemas/rostos.js',
     'sistemas/armas_arte.js',  # o pixel art de cada arma e o giro
     'sistemas/municao.js',     # municao contada (missao e historia); na fase de teste e infinita
@@ -69,6 +70,7 @@ ARQUIVOS = [
     'sistemas/efeitos.js',     # o que se ve nos inimigos: acerto, aviso, marca da variante
     'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
     'sistemas/sobrevivencia.js',  # folego, curativo, infeccao escondida, virar zumbi e as poses de quem nao ta bem
+    'sistemas/companheiros.js',  # a cabeca de quem voce nao esta controlando: segue, luta, se trata, divide
     'sistemas/andy.js',          # o primo do Chaz, atras dele na fase de teste
     'sistemas/dor.js',
     'sistemas/chefe_corpo.js',   # o corpo do rato do esgoto (pecas da arte do LM)
@@ -249,6 +251,7 @@ def main():
         'arquivosSom': arquivos_som,
         'zumbis': zumbis,
         'missao': dados('missao.json'),
+        'companheiros': dados('companheiros.json'),
         'cut8b': cutscene8b(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'capitulos': dados('capitulos.json')['capitulos'],

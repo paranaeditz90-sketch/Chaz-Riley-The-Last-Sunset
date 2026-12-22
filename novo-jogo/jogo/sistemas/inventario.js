@@ -1,6 +1,6 @@
-// MOCHILA: o que o grupo carrega (pedido do LM): 3 espacos sem mochila, 10 com ela.
+// MOCHILA: o que cada um carrega (pedido do LM): 3 espacos sem mochila, 10 com ela.
 // Armas ocupam um espaco cada (maos.tem, sistemas/arma.js); cada tipo de coisa usavel ocupa um espaco e empilha.
-// Por enquanto e uma mochila so pro grupo, como as armas ja eram.
+// Cada personagem tem a sua (sistemas/grupo.js); mochila e maos sao sempre as de quem esta sendo controlado.
 
 const MOCHILA_ITENS = {
   curativo: { nome: 'Curativo', max: 5 },
@@ -8,15 +8,14 @@ const MOCHILA_ITENS = {
   comida: { nome: 'Lata de comida', max: 4 },
   refri: { nome: 'Refri', max: 4 }
 };
-const mochila = { tem: false, itens: { curativo: 2 } };   // escopeta + curativo: sobra um espaco; alcool e coisa pra achar
 
 const mochilaEspacos = () => mochila.tem ? 10 : 3;
 const mochilaUsados = () => maos.tem.length + Object.keys(mochila.itens).filter(k => mochila.itens[k] > 0).length;
-function mochilaConta(e, id) { return mochila.itens[id] || 0; }
+function mochilaConta(e, id) { return kitDe(e).mochila.itens[id] || 0; }
 function mochilaGasta(e, id, n) {
   n = n || 1;
   if (mochilaConta(e, id) < n) return false;
-  mochila.itens[id] -= n; return true;
+  kitDe(e).mochila.itens[id] -= n; return true;
 }
 // cabe? (id de coisa usavel, ou de arma com ehArma)
 function mochilaCabe(id, ehArma) {
@@ -98,6 +97,20 @@ function largarDaMochila(id, ehArma) {
   return true;
 }
 
+// dar pro companheiro que esta do lado. oQue: 'coisa', 'arma' ou 'municao' (a da arma id)
+function darDaMochila(id, oQue) {
+  const j = pers[atual], q = amigoPerto(); if (!q || cenaAtiva() || dialogo.ativo) return false;
+  if (oQue === 'municao') {
+    if (!comoSe(q, armaDaCaixa)) { avisar(q.nome + ' não tem arma de fogo'); return false; }
+    const n = passarMunicao(j, q, id); avisar(n ? q.nome + ': +' + n + ' de munição' : 'Sem munição de reserva pra dar'); return n > 0;
+  }
+  if (oQue === 'arma' && maos.tem.length < 2) { avisar('Não dá pra ficar sem arma nenhuma'); return false; }
+  if (oQue === 'arma' && kitDe(q).maos.tem.includes(id)) { avisar(q.nome + ' já tem'); return false; }
+  const foi = oQue === 'arma' ? passarArma(j, q, id) : passarCoisa(j, q, id);
+  avisar(foi ? q.nome + ': +1 ' + (oQue === 'arma' ? nomeCurto(id) : MOCHILA_ITENS[id].nome) : q.nome + ' não tem espaço');
+  return foi;
+}
+
 // ---------- comendo e mexendo na mochila ----------
 const COMER = 1.5;   // segundos
 let mochilaAberta = false;
@@ -113,7 +126,7 @@ function passoInventario(dt) {
 function poseInventario(e) {
   const d = DEF_PERS[e.id]; if (!d.pegar || e.pegando || presoPorZumbi(e) || (e.acao && e.acao.trava)) return null;
   if (e.comendo) return [d.pegar, 4, 1, 'pegar'];
-  if (mochilaAberta && e === pers[atual] && e.noChao) return [d.pegar, 2, 1, 'pegar'];
+  if (mochilaAberta && e === quemJoga() && e.noChao) return [d.pegar, 2, 1, 'pegar'];
   return null;
 }
 function desenharInventarioNoCorpo(e, dx, ddy, jogando) {
@@ -122,7 +135,7 @@ function desenharInventarioNoCorpo(e, dx, ddy, jogando) {
     pintarIcone(ctx, e.comendo.id, x, y);
   }
   if (!jogando) return;
-  if (mochilaAberta && e.noChao && !presoPorZumbi(e)) {   // a mochila aberta no chao, na frente
+  if (mochilaAberta && e === quemJoga() && e.noChao && !presoPorZumbi(e)) {   // a mochila aberta no chao, na frente
     const x = Math.round(dx + QL / 2 + e.olha * 18) - 6, y = Math.round(ddy + 63) - 12;
     pintarIcone(ctx, 'mochila', x, y); px(ctx, x + 3, y + 2, 6, 2, '#1b120d');
   } else if (mochila.tem && !presoPorZumbi(e)) desenharMochila(dx, ddy, e.olha);   // nas costas (sistemas/cenarios.js)

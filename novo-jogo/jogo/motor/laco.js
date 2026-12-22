@@ -2,7 +2,7 @@
 // Tambem expoe window.jogo (pra testes e pra IA).
 
 function atualizar(dt) {
-  recalcEntrada();
+  recalcEntrada(); conferirKit();
   tempo += dt;
   if (cenaAtiva()) { passoCena(dt); passoFala(dt); return; }   // cena com roteiro: a fase fica parada
   if (missaoParada() || chefeParado()) return;   // tela de fim da missao (sistemas/missao.js)
@@ -10,6 +10,7 @@ function atualizar(dt) {
   pers.forEach((p, i) => { if (!p.virou) passoPers(p, dt, i === atual); });
   passoNpcs(dt);
   passoItens(dt);
+  passoCompanheiros(dt);   // quem voce nao controla (sistemas/companheiros.js)
   passoArma(dt);
   passoMunicao();
   passoAlvos(dt);
@@ -29,7 +30,7 @@ function atualizar(dt) {
   // npc olha pro jogador quando esta perto
   const j = pers[atual];
   pers.forEach((p, i) => {
-    if (i === atual || p.anim !== 'parado' || (dialogo.ativo && dialogo.com === p.id)) return;
+    if (i === atual || p.anim !== 'parado' || olhandoAlvo(p) || (dialogo.ativo && dialogo.com === p.id)) return;
     const d = (j.x + j.w / 2) - (p.x + p.w / 2);
     if (Math.abs(d) < 200 && Math.abs(d) > 6) p.olha = Math.sign(d);
   });
@@ -46,7 +47,7 @@ function atualizar(dt) {
 function trocar() {
   if (dialogo.ativo || cenaAtiva()) return;
   const prox = proximoJogavel(); if (prox < 0) return;   // quem virou zumbi fica de fora
-  atual = prox;
+  atual = prox; conferirKit(); pers[atual].ia = null;   // a mochila e a arma passam a ser as dele (sistemas/grupo.js)
   ent.pedido = false;
   evento('trocou_personagem', { agora: pers[atual].nome });
   delete naTelaAntes[pers[atual].id];
@@ -98,15 +99,19 @@ for (const k in SPRITES) {
   imgs[k] = im;
 }
 
+porKits('fase');   // o que cada um carrega no comeco (dados/companheiros.json)
+
 // acesso pra testes e pra IA
 window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, montarEstado, desenhar, recalcEntrada,
-  DIALOGOS, FALANTES, npcs, alvos, ARMA, ARMAS, arma, maos, ruidos, chumbos, equipar, proximaArma, equiparPosicao, darArma, golpear, quebrarArma, flags, conversas, escolhasFeitas,
+  DIALOGOS, FALANTES, npcs, alvos, ARMAS, ruidos, chumbos, equipar, proximaArma, equiparPosicao, darArma, golpear, quebrarArma, flags, conversas, escolhasFeitas,
   interagir, avancarFala, escolher, atirarNaLuta, apertarOkAlerta, tocarNoMundo, atirar, comecarRecarga, iniciarConversa, som, estadoSom,
   get dialogo() { return dialogo; }, get pertoDe() { return pertoDe; },
   itens, inventario, pegarItem, get itemPerto() { return itemPerto; }, mudarEmocao, emocaoDe, proximaEmocao, bocaDe, spritePers, ROSTOS,
   comecarCena, sairDaCena, historia, fazerAcaoCena, estadoCena, separarRubricas, cenaAtiva, orientarConversa, get cena() { return cena; },
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
-Object.assign(window.jogo, { andy, mochila, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
+Object.defineProperties(window.jogo, { ARMA: { get: () => ARMA }, arma: { get: () => arma }, maos: { get: () => maos }, mochila: { get: () => mochila } });   // de quem esta sendo controlado
+Object.assign(window.jogo, { kits, kitDe, comoSe, sanidade, mudarSanidade, ficouLouco, amigoPerto, darDaMochila, passarMunicao, ligarCompanheiros, estadoCompanheiros, demoraAmigo, balasEm });   // o grupo
+Object.assign(window.jogo, { andy, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
 Object.defineProperties(window.jogo, Object.getOwnPropertyDescriptors(apiSobrevivencia()));   // folego, curativo, infeccao (sistemas/sobrevivencia.js)
 window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste

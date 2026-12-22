@@ -4,13 +4,16 @@ let municaoContada = false;
 const MUNICAO = DADOS.armas.municao || {};
 const quantaMunicao = (id, qual) => Math.max(1, Math.round(((MUNICAO[id] || {})[qual] || 6) * DIF().municao));
 function reservaInicial(id) { return municaoContada && ARMAS[id].tipo === 'fogo' ? quantaMunicao(id, 'reserva') : null; }
-// liga ou desliga pra todas as armas do grupo; ligando, cada uma recebe a reserva do comeco
+// liga ou desliga pra todas as armas de todo mundo; ligando, cada uma recebe a reserva do comeco
 function contarMunicao(liga) {
   municaoContada = !!liga;
-  for (const id in guardadas) guardadas[id].reserva = reservaInicial(id);
-  if (arma.id) arma.reserva = reservaInicial(arma.id);
+  for (const q in kits) {
+    const k = kits[q];
+    for (const id in k.guardadas) k.guardadas[id].reserva = reservaInicial(id);
+    if (k.arma.id) k.arma.reserva = reservaInicial(k.arma.id);
+  }
 }
-// a caixa serve pra arma da mao; se a da mao e de golpe, pra primeira de fogo do grupo
+// a caixa serve pra arma da mao; se a da mao e de golpe, pra primeira de fogo que ele tem
 function armaDaCaixa() { return ARMA.tipo === 'fogo' ? arma.id : maos.tem.find(id => ARMAS[id].tipo === 'fogo') || null; }
 function pegarMunicao() {
   const id = armaDaCaixa(); if (!id) return false;

@@ -60,7 +60,7 @@ function uiInterface(dt) {
     }
     if (corpoEl && corpoEl.classList.contains('aberto')) pintarCorpo();
   }
-  const chave = arma.id + '|' + mochila.tem + '|' + maos.tem.join() + '|' + JSON.stringify(mochila.itens);
+  const am = mochilaAberta ? amigoPerto() : null, chave = e.id + (am ? am.id : '') + '|' + (mochilaAberta && arma.reserva) + '|' + arma.id + '|' + mochila.tem + '|' + maos.tem.join() + '|' + JSON.stringify(mochila.itens);
   if (chave !== chaveAtalhos) { chaveAtalhos = chave; pintarAtalhos(); if (mochilaEl && mochilaEl.classList.contains('aberto')) pintarMochila(); }
 }
 
@@ -91,20 +91,29 @@ function abrirMochila() {
 }
 function pintarMochila() {
   const grade = el('mochilaGrade'); if (!grade) return;
-  const lista = mochilaEspacosLista();
-  el('mochilaTitulo').textContent = (mochila.tem ? 'Mochila' : 'Bolsos') + '  ' + mochilaUsados() + '/' + mochilaEspacos();
+  const lista = mochilaEspacosLista(), e = pers[atual], q = amigoPerto();
+  el('mochilaTitulo').textContent = e.nome + ' · ' + (mochila.tem ? 'Mochila' : 'Bolsos') + '  ' + mochilaUsados() + '/' + mochilaEspacos();
   grade.innerHTML = '';
   lista.forEach((s, i) => grade.appendChild(botaoEspaco(s, () => { escolhido = i; pintarMochila(); }, i === escolhido ? 'sel' : '')));
   const s = lista[escolhido];
   el('mochilaNome').textContent = s ? s.nome + (s.arma ? (s.naMao ? ' (na pata)' : '') : ' ×' + s.qtd) : mochila.tem ? 'Vazio' : 'Sem mochila só cabem 3 coisas';
   el('mochilaUsar').textContent = s && s.arma ? 'Equipar' : 'Usar';
   el('mochilaUsar').disabled = !s; el('mochilaLargar').disabled = !s;
+  // dar pro companheiro do lado; a municao so aparece quando ela e contada
+  const dar = el('mochilaDar'), bala = el('mochilaDarMunicao');
+  dar.style.display = q ? '' : 'none'; dar.disabled = !s; if (q) dar.textContent = 'Dar pra ' + q.nome;
+  bala.style.display = q && municaoContada && s && s.arma && ARMAS[s.id].tipo === 'fogo' ? '' : 'none';
 }
 function acaoMochila(largar) {
   const s = mochilaEspacosLista()[escolhido]; if (!s) return;
   if (largar) largarDaMochila(s.id, s.arma);
   else { fecharPaineis(); usarDaMochila(s.id, s.arma); return; }
   pintarMochila();
+}
+
+function acaoDar(municao) {
+  const s = mochilaEspacosLista()[escolhido]; if (!s) return;
+  darDaMochila(s.id, municao ? 'municao' : s.arma ? 'arma' : 'coisa'); pintarMochila();
 }
 
 // ---------- o avaliador do corpo ----------
@@ -150,6 +159,8 @@ ligar('btMochila', () => { if (mochilaEl.classList.contains('aberto')) fecharPai
 ligar('btCorpo', () => { if (corpoEl.classList.contains('aberto')) fecharPaineis(); else abrirCorpo(); });
 ligar('mochilaUsar', () => acaoMochila(false));
 ligar('mochilaLargar', () => acaoMochila(true));
+ligar('mochilaDar', () => acaoDar(false));
+ligar('mochilaDarMunicao', () => acaoDar(true));
 ligar('corpoCurar', fazerCurativo);
 ligar('curativo', fazerCurativo);
 for (const id of ['mochilaFechar', 'corpoFechar', 'menuFechar']) ligar(id, fecharPaineis);

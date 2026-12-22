@@ -1,0 +1,35 @@
+{
+  "_sobre": "O grupo: o que cada um carrega (kits), como divide as coisas e como os companheiros (quem voce nao esta controlando) agem sozinhos. Codigo: sistemas/grupo.js (mochila de cada um) e sistemas/companheiros.js (a cabeca deles). Distancias em px (1 bloco = 16), tempos em s.",
+  "_kits": "fase = fase de teste (municao infinita); missao = municao contada. armas: a primeira comeca na pata; sem mochila cabem 3 coisas, com ela 10. curativos: numero, ou null = o da dificuldade (dados/zumbis.json). reserva: vezes a municao de reserva normal da arma.",
+  "kits": {
+    "fase": {
+      "chaz": {"armas": ["escopeta"], "mochila": false, "curativos": 2},
+      "rilley": {"armas": ["pistola", "faca"], "mochila": false, "curativos": 1},
+      "frankie": {"armas": ["taco"], "mochila": false, "curativos": 2},
+      "lm": {"armas": ["escopeta", "facao"], "mochila": false, "curativos": 1}
+    },
+    "missao": {
+      "chaz": {"armas": ["escopeta", "taco"], "mochila": true, "curativos": null},
+      "rilley": {"armas": ["pistola", "faca"], "mochila": true, "curativos": 1, "reserva": 0.5},
+      "frankie": {"armas": ["taco"], "mochila": true, "curativos": 1},
+      "lm": {"armas": ["escopeta", "facao"], "mochila": true, "curativos": 1, "reserva": 0.5}
+    }
+  },
+  "_dar": "alcance: distancia pra dar algo a um amigo. parteDaCaixa: quanto de uma caixa de municao passa de cada vez (a municao vale pra arma de quem recebe, como a caixa do chao).",
+  "dar": {"alcance": 44, "parteDaCaixa": 0.5},
+  "_ia": "pensa: de quanto em quanto tempo decide | ve: ate onde enxerga infectado | coleira: ate onde se afasta de quem voce controla pra lutar | corpoAte: mais perto que isso serve arma de golpe | tiroAte: tiro mais longo que tenta | seguro: sem infectado mais perto que isso da pra se tratar | largaCurativo: chegou mais perto que isso, para o curativo e sai | folga e fila: distancia de quem voce controla e entre um e outro | espaco: mais junto que isso, um deles da um passo | folegoMin: abaixo disso para de golpear.",
+  "ia": {"pensa": 0.2, "ve": 230, "coleira": 210, "corpoAte": 70, "tiroAte": 210, "seguro": 95, "largaCurativo": 42, "folga": 26, "fila": 26, "espaco": 20, "folegoMin": 25, "correr": 178, "andar": 108},
+  "_entrega": "quando quem voce controla esta sem nada, um companheiro com sobra traz. guarda: quantas partes de caixa ele nunca entrega | descanso: tempo ate poder entregar de novo.",
+  "entrega": {"guarda": 1, "descanso": 12},
+  "_ritmo": "vezes a pausa entre um ataque e outro, por dificuldade.",
+  "ritmo": {"facil": 1, "medio": 1.3, "dificil": 1.6, "hardcore": 1.9},
+  "_amizade": "pontos de 0 a 10 (dados/cena5.json, comeca em 5). Abaixo de normal, cada ponto que falta soma atraso ao tempo de reagir, atacar e socorrer. curativo / municao: amizade minima pra dividir.",
+  "amizade": {"normal": 5, "atraso": 0.3, "curativo": 2, "municao": 4},
+  "_temperamentos": "reage: tempo ate agir contra um alvo novo | pausa: entre um ataque e outro | perto: com arma de fogo, recua se chegarem mais perto que isso | recua: com menos vida que isso (ou sangrando) sai da luta pra se tratar | tiroCom: a partir de quantos infectados gasta bala (menos que isso, vai no golpe) | desvio: graus a mais na mira.",
+  "temperamentos": {
+    "chaz": {"reage": 0.6, "pausa": 0.9, "perto": 60, "recua": 50, "tiroCom": 2, "desvio": 3},
+    "rilley": {"reage": 0.35, "pausa": 0.75, "perto": 70, "recua": 35, "tiroCom": 1, "desvio": 1.5},
+    "frankie": {"reage": 0.8, "pausa": 0.8, "perto": 80, "recua": 60, "tiroCom": 3, "desvio": 4},
+    "lm": {"reage": 0.3, "pausa": 0.7, "perto": 48, "recua": 30, "tiroCom": 2, "desvio": 2}
+  }
+}

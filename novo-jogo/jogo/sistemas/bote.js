@@ -53,9 +53,9 @@ function fimBote(z) {
 // derrubado e com outro chegando: um amigo perto (o mesmo descanso do agarrao, sistemas/zumbis.js) corre e tira o corredor
 function socorroNoBote(B, e, dt) {
   if (!B.ajuda) {
-    const f = pers.find(p => p !== e && podeAjudar(p) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < DIF().ajudaAlcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
-    if (!f || B.tGrupo < AJUDA.reage) return false;
-    B.ajuda = { quem: f }; f.ajudaEm = tempo + DIF().ajudaDescanso; som('esforco_' + vozBicho(f), { quem: f.id });
+    const f = pers.find(p => p !== e && podeAjudar(p) && B.tGrupo >= AJUDA.reage * demoraAmigo(p, e) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < DIF().ajudaAlcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
+    if (!f) return false;
+    B.ajuda = { quem: f }; f.ajudaEm = tempo + DIF().ajudaDescanso * demoraAmigo(f, e); som('esforco_' + vozBicho(f), { quem: f.id });
   }
   const f = B.ajuda.quem, dx = centro(e) - centro(f);
   if (!podeAjudar(f)) { B.ajuda = null; return false; }
