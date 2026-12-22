@@ -43,12 +43,56 @@ function bocaDe(id, retrato) {
   return CICLO_BOCA[Math.floor(dialogo.mostrado / 4) % CICLO_BOCA.length];
 }
 
+// olhos vivos (folhas {id}_olhar: 0 fechado, 1 pra tras, 2 baixo, 3 cima). Parado, olha em volta, e de olho no zumbi
+// que esta nas costas. Susto (apanhar, zumbi que aparece perto, se soltar, cara de susto do roteiro): pisca duas vezes.
+const olhos = {};
+function estadoOlhos(id) {
+  const d = donoEmocao(id); if (!d) return null;
+  const o = olhos[id] || (olhos[id] = { em: 'neutro', piscas: [], cara: 0, descanso: 0, vida: null, perto: false, preso: false, atras: false,
+    olhar: null, ateOlhar: 0, proxOlhar: tempo + 2 + Math.random() * 6, proxPisca: tempo + 2 + Math.random() * 4 });
+  // depois das duas piscadas ainda confere as costas por um instante
+  const duasVezes = de => { o.piscas = [[de, de + 0.08], [de + 0.18, de + 0.26]]; o.olhar = 1; o.ateOlhar = de + 0.76; o.proxOlhar = de + 3; };
+  const em = d.emocao || 'neutro';
+  if ((o.em === 'assustado' || o.em === 'surpreso') && em !== o.em) duasVezes(tempo + 0.15);
+  o.em = em;
+  if (!cenaAtiva() && d.w) {   // so na fase (na cena quem manda e a emocao do roteiro)
+    const s = saude[id], vida = s ? s.vida : 100, agarrado = !!(s && s.agarrado);   // quem nunca se machucou ainda nao tem ficha
+    const cx = d.x + d.w / 2, z = zumbis.find(q => q.estado !== 'morto' && Math.abs(q.x + q.w / 2 - cx) < 100 && Math.abs(q.y + q.h - d.y - d.h) < 32);
+    const susto = (o.vida !== null && vida < o.vida - 3) || (!!z && !o.perto && tempo > o.descanso);
+    o.vida = vida; o.perto = !!z; o.atras = !!z && Math.sign(z.x + z.w / 2 - cx) !== Math.sign(d.olha);
+    if (susto) { o.descanso = tempo + 6; o.cara = tempo + 0.7; duasVezes(tempo + 0.75); }
+    if (o.preso && !agarrado) duasVezes(tempo + 0.3);
+    o.preso = agarrado;
+  }
+  return o;
+}
+function quadroOlhos(o, tipo) {
+  if (!o) return -1;
+  if (o.piscas.some(([a, b]) => tempo >= a && tempo < b)) return 0;
+  if (tipo !== 'parado') {   // o parado ja pisca no proprio desenho
+    if (tempo >= o.proxPisca) { o.piscas = [[tempo, tempo + 0.1]]; o.proxPisca = tempo + 2.5 + Math.random() * 3.5; }
+    return -1;
+  }
+  if (o.olhar !== null && tempo < o.ateOlhar) return o.olhar;
+  o.olhar = null;
+  if (o.atras && o.proxOlhar > tempo + 2) o.proxOlhar = tempo + 0.4;
+  if (tempo >= o.proxOlhar && !dialogo.ativo) {
+    o.olhar = o.atras ? 1 : 1 + Math.floor(Math.random() * 3); o.ateOlhar = tempo + 0.7 + Math.random() * 0.6;
+    o.proxOlhar = o.ateOlhar + (o.atras ? 1.2 : 4) + Math.random() * 4;
+    return o.olhar;
+  }
+  return -1;
+}
+
 // desenha a cara por cima do quadro do corpo. x, y = onde o quadro do corpo foi desenhado na tela
 function desenharRosto(c, id, tipo, q, x, y, olha) {
   const R = ROSTOS.personagens[id]; if (!R) return;
-  const em = emocaoDe(id), boca = bocaDe(id) || bocaAgarrao(id) || bocaAcao(id);   // boca na luta do agarrao (sistemas/zumbis.js)
-  if (em === 'neutro' && !boca) return;
+  const o = estadoOlhos(id);
+  const em = emocaoDe(id) === 'neutro' && o && o.cara > tempo ? 'assustado' : emocaoDe(id);   // o susto passa na cara por um instante
+  const boca = bocaDe(id) || bocaAgarrao(id) || bocaAcao(id);   // boca na luta do agarrao (sistemas/zumbis.js)
   const off = (R.quadros[tipo] || [])[q]; if (!off) return;
+  const olho = em === 'neutro' && !off[2] ? quadroOlhos(o, tipo) : -1;
+  if (em === 'neutro' && !boca && olho < 0) return;
   const img = olha < 0 ? espelho[R.folha] : imgs[R.folha]; if (!img) return;
   const ox = olha < 0 ? -off[0] : off[0], oy = off[1];
   if (em !== 'neutro') {
@@ -60,6 +104,8 @@ function desenharRosto(c, id, tipo, q, x, y, olha) {
     c.drawImage(img, col * QL, 0, QL, QA, x + ox, y + oy, QL, QA);
   }
   if (boca) c.drawImage(img, (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL, 0, QL, QA, x + ox, y + oy, QL, QA);
+  const folhaOlho = olho >= 0 && (olha < 0 ? espelho : imgs)[id + 'Olhar'];
+  if (folhaOlho) c.drawImage(folhaOlho, olho * QL, 0, QL, QA, x + ox, y + oy, QL, QA);
 }
 // a mesma cara no retrato da caixa de fala (recorte da cabeca do parado quadro 0)
 function desenharRostoRetrato(c, id, sx, sy, w, h, dx) {

@@ -101,6 +101,8 @@ def main():
             if im.height != qa or im.width % ql: sys.exit('tamanho errado (quadros de %dx%d): %s' % (ql, qa, a))
             pers['sprites'][nome] = 'assets/sprites/' + os.path.basename(a)
             caixa = im.getbbox(); pes_pose[nome] = max(0, 63 - caixa[3]) if caixa else 0
+    for quem in ('chaz', 'rilley', 'frankie', 'lm'):   # olhos vivos (sistemas/rostos.js)
+        if os.path.exists(os.path.join(pasta_spr, quem + '_olhar.png')): pers['sprites'][quem + 'Olhar'] = 'assets/sprites/' + quem + '_olhar.png'
     # menu inicial (motor/menu.js): os quatro sentados olhando pro ceu, quadros de 80 px
     for quem in ('chaz', 'rilley', 'frankie', 'lm'):
         a = os.path.join(pasta_spr, quem + '_estrelas.png')
@@ -124,6 +126,7 @@ def main():
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
         if nome.startswith('andy'): numero3[nome] = [None] * (Image.open(a).width // ql); continue   # sem "3": o focinho creme enganava a busca
+        if nome.endswith('Olhar'): numero3[nome] = [None] * (Image.open(a).width // ql); continue
         if nome.endswith('Estrelas'): numero3[nome] = caixas_do_3(a, 80, qa); continue
         if nome.endswith('BoteFrente'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # so o braco
         if nome.endswith('BoteGolpe'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue

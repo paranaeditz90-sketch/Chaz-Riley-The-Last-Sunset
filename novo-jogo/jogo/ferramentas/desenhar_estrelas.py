@@ -11,6 +11,8 @@ do olho (iris_acima) e a cabeca inclina bem pouco, com faixas de colunas inteira
 corta olho nem boca). A piscada e a do quadro 13 do parado; o LM nao tem piscada na folha, entao a dele e desenhada aqui.
 Tronco, bracos e pernas sentados sao desenhados aqui, com as cores do sprite. Olhares: 6 = pra frente (os olhos exatos do parado), 7 = pra tras, 8 = pro fogo embaixo, 9 = bem pro alto. So a iris muda de
 lugar dentro do branco do olho (IRIS_EM); no 8 a cabeca perde um degrau da inclinacao e no 9 ganha um (1 px).
+Tambem faz <id>_olhar.png (olhos no jogo): 4 quadros de 52x64 transparentes, so com os pixels do olho que mudam em cima do quadro
+0 do parado, sem inclinar: 0 fechado, 1 pra tras, 2 pra baixo, 3 pra cima.
 --confere desfaz a inclinacao e compara a cabeca
 com o original, pixel a pixel.
 """
@@ -333,6 +335,19 @@ def quadro(nome, f):
     return Image.fromarray(T.t, 'RGBA')
 
 
+def olhar(nome):
+    """camadas pra colar em cima do quadro 0 do parado (como as de <id>_rostos.png)."""
+    base = cabeca_reta(nome, olhar=False)
+    # pra cima: na Frankie a iris do quadro 9 quase some, entao vale a do quadro 0 (1 px mais alta)
+    alvos = [cabeca_reta(nome, pisca=True), cabeca_reta(nome, f=7), cabeca_reta(nome, f=8), cabeca_reta(nome, f=0 if nome == 'frankie' else 9)]
+    s = np.zeros((64, 52 * 4, 4), np.uint8)
+    for k, c in enumerate(alvos):
+        m = (c != base).any(-1)
+        assert (c[m][:, 3] == 255).all()
+        s[:, k * 52:k * 52 + 52][m] = c[m]
+    return Image.fromarray(s, 'RGBA')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=SPR); ap.add_argument('--contato'); ap.add_argument('--confere', action='store_true')
@@ -343,6 +358,7 @@ def main():
         s = Image.new('RGBA', (L * N, A))
         for f in range(N): s.paste(quadro(nome, f), (f * L, 0))
         s.save(os.path.join(a.out, nome + '_estrelas.png'), optimize=True); folhas[nome] = s
+    for nome in IDS: olhar(nome).save(os.path.join(a.out, nome + '_olhar.png'), optimize=True)
     if a.contato:
         c = Image.new('RGBA', (52 + L * N, A * 4), (92, 104, 116, 255))
         for j, nome in enumerate(IDS):
