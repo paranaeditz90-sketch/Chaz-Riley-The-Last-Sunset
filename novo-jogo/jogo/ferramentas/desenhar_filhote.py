@@ -7,6 +7,13 @@ Quadros de 52x64 virados pra direita, pe na linha 61 (a mesma dos adultos parado
   filhote_parado.png 16 quadros: respira e pisca        filhote_andar.png  8 quadros
   filhote_correr.png  8 quadros, bracos pro alto        filhote_extra.png  4: assustado, chorando, sentado, dormindo
 Tudo e desenhado aqui: cada parte e uma mascara com contorno de 1 px; o rosto e pixel a pixel (tabelas OLHOS e BOCAS).
+
+Regras copiadas das folhas dos adultos, pra ele ser do mesmo mundo:
+  cor chapada, sem borda de sombra; o que esta do lado de longe usa o tom escuro da mesma cor
+  olho = caixa de contorno, branco a esquerda e iris encostada na direita, iris em dois tons, sem brilho
+  a orelha nasce do cranio (sem risco no alto); pe = bloco de cantos redondos; creme e contorno sao os da Frankie
+E pra ele nao mudar de um quadro pro outro: cabeca, orelhas (comprimento fixo), moletom (12 px, mesma largura) e pes sao
+sempre as mesmas pecas em posicao inteira. confere() compara as cabecas de todos os quadros e para se alguma for diferente.
 """
 import argparse
 import math
@@ -20,8 +27,8 @@ SPR = os.path.join(AQUI, '..', 'assets', 'sprites')
 W, H, CHAO = 52, 64, 61
 
 COR = {
-    'K': (26, 15, 22), 'W': (252, 246, 238), 'D': (60, 33, 38), 'B': (118, 72, 58), 'L': (255, 255, 255),
-    'c': (246, 235, 214), 's': (218, 199, 176),          # pelo e sombra
+    'K': (18, 3, 15), 'W': (250, 240, 230), 'D': (58, 17, 24), 'B': (92, 42, 44),
+    'c': (239, 232, 215), 's': (216, 204, 190),          # pelo e sombra
     'a': (205, 139, 82), 'e': (168, 105, 62),            # caramelo e sombra
     't': (104, 151, 141), 'u': (74, 114, 110), 'v': (140, 181, 168),  # moletom, sombra, claro
     'm': (132, 48, 56), 'p': (222, 128, 124),            # boca, lingua
@@ -86,19 +93,21 @@ class Tela:
                     self.px(x + i, y + j, ch)
 
 
-# ------------------------------------------------------------------ rosto: (olho de perto 8x8, olho de longe 6x8)
+# ------------------------------------------------------------------ rosto: (olho de perto 9x9, olho de longe 6x9)
+V9, V6 = '.' * 9, '.' * 6
 OLHOS = {
-    'aberto': (['.KKKKKK.', 'KWWDDDDK', 'KWDLLDDK', 'KWDLLDDK', 'KWDDDDDK', 'KWDDDDDK', 'KWWBBBDK', '.WWBBBW.'],
-               ['.KKKK.', 'KWDDDK', 'KDLLDK', 'KDLLDK', 'KDDDDK', 'KDDDDK', 'KWBBDK', '.WBBW.']),
-    'meio': (['........', '........', '........', 'KKKKKKKK', 'KWDDDDDK', 'KWDDDDDK', 'KWWBBBDK', '.WWBBBW.'],
-             ['......', '......', '......', 'KKKKKK', 'KDDDDK', 'KDDDDK', 'KWBBDK', '.WBBW.']),
-    'fechado': (['........'] * 5 + ['K......K', '.KKKKKK.', '........'], ['......'] * 5 + ['K....K', '.KKKK.', '......']),
-    'susto': (['.KKKKKK.', 'KWWWWWWK', 'KWWWWWWK', 'KWWWDDWK', 'KWWWDDWK', 'KWWWWWWK', 'KWWWWWWK', '.KKKKKK.'],
-              ['.KKKK.', 'KWWWWK', 'KWWWWK', 'KWWDDK', 'KWWDDK', 'KWWWWK', 'KWWWWK', '.KKKK.']),
-    'choro': (['........'] * 3 + ['..KKKK..', '.K....K.', 'K......K', '.QTTTQ..', '.QTTTQ..'],
-              ['......'] * 3 + ['.KKKK.', 'K....K', '......', '.QTTQ.', '.QTTQ.']),
-    'baixo': (['........', '........', '.KKKKKK.', 'KKKKKKKK', 'KWWWDDDK', 'KWWDDDDK', 'KWWDDDDK', '.WWDDDW.'],
-              ['......', '......', '.KKKK.', 'KKKKKK', 'KWWDDK', 'KWDDDK', 'KWDDDK', '.WDDW.']),
+    'aberto': (['.KKKKKKK.'] + ['KWWDDDDDK'] * 3 + ['KWWBBBBBK'] * 3 + ['.KWWBBBK.', '..KKKKK..'],
+               ['.KKKK.'] + ['KWDDDK'] * 3 + ['KWBBBK'] * 3 + ['KWWBBK', '.KKKK.']),
+    'meio': ([V9] * 3 + ['KKKKKKKKK', 'KWWDDDDDK', 'KWWBBBBBK', 'KWWBBBBBK', '.KWWBBBK.', '..KKKKK..'],
+             [V6] * 3 + ['KKKKKK', 'KWDDDK', 'KWBBBK', 'KWBBBK', 'KWWBBK', '.KKKK.']),
+    'fechado': ([V9] * 6 + ['K.......K', '.KKKKKKK.', V9], [V6] * 6 + ['K....K', '.KKKK.', V6]),
+    'susto': (['.KKKKKKK.', 'KWWWWWWWK', 'KWWWWWWWK', 'KWWWWDDWK', 'KWWWWBBWK', 'KWWWWWWWK', 'KWWWWWWWK', '.KWWWWWK.',
+               '..KKKKK..'],
+              ['.KKKK.', 'KWWWWK', 'KWWWWK', 'KWWDDK', 'KWWBBK', 'KWWWWK', 'KWWWWK', 'KWWWWK', '.KKKK.']),
+    'choro': ([V9] * 4 + ['..KKKKK..', '.K.....K.', 'K.......K', '..QTTTQ..', '..QTTTQ..'],
+              [V6] * 4 + ['.KKKK.', 'K....K', V6, '.QTTQ.', '.QTTQ.']),
+    'baixo': ([V9] * 2 + ['.KKKKKKK.', 'KKKKKKKKK', 'KWWWWWWWK', 'KWWDDDDDK', 'KWWBBBBBK', '.KWBBBBK.', '..KKKKK..'],
+              [V6] * 2 + ['.KKKK.', 'KKKKKK', 'KWWWWK', 'KWDDDK', 'KWBBBK', 'KWBBBK', '.KKKK.']),
 }
 BOCAS = {
     'neutra': ['.....', '..K..', 'KK...'],
@@ -120,43 +129,45 @@ def orelha(raiz, comp, larg, ang):
 def cabeca(t, x, y, olho='aberto', boca='neutra', testa='calma', o1=8, o2=-8):
     """x,y = centro do cranio (parado: 28, 31)"""
     ix, iy = int(round(x)), int(round(y))
-    t.parte(orelha((ix + 13, iy - 4.5), 6.5, 3.6, o2), 'a', 'e', (-1, -1))   # orelha de longe, mais curta
+    t.parte(orelha((ix + 13, iy - 4.5), 6.5, 3.6, o2), 'e')     # orelha de longe, mais curta
     cr = elipse(ix, iy, 13.4, 10.6, 2.5) | elipse(ix + 1, iy + 4, 13.3, 6.9, 2.3)
-    t.parte(cr, 'c', 's', (0, -1))
-    manch = elipse(ix - 4, iy - .5, 5.9, 6.9, 2.3) & cr                       # a mancha do olho de perto
+    t.parte(cr, 'c')
+    manch = elipse(ix - 4.5, iy - .5, 6.6, 7.3, 2.3) & cr                       # a mancha do olho de perto
     t.pinta(manch, 'a')
     # tufinho no alto
     t.mapa(ix - 1, iy - 13, ['.KK.KK.', 'KccKccK.', '.KcccccK', '..ccccc.'])
     perto, longe = OLHOS[olho]
-    t.mapa(ix - 7, iy - 3, perto)
-    t.mapa(ix + 6, iy - 3, longe)
+    t.mapa(ix - 8, iy - 4, perto)
+    t.mapa(ix + 6, iy - 4, longe)
     if olho == 'fechado' and boca == 'dorme':
         pass
     elif testa == 'calma':
-        t.mapa(ix - 4, iy - 5, ['ee'])
-        t.mapa(ix + 7, iy - 5, ['ss'])
+        t.mapa(ix - 4, iy - 6, ['ee'])
+        t.mapa(ix + 8, iy - 6, ['ss'])
     else:                                                                     # de dentro pra cima: preocupado
-        t.mapa(ix - 5, iy - 6, ['...ee', '.ee..'])
-        t.mapa(ix + 6, iy - 6, ['ee...', '..ee.'])
+        t.mapa(ix - 6, iy - 7, ['...ee', '.ee..'])
+        t.mapa(ix + 7, iy - 7, ['ss...', '..ss.'])
     t.mapa(ix + 2, iy + 3, ['KKK', 'KKK'])                                    # focinho
     t.mapa(ix + 1, iy + 5, BOCAS[boca])
     m = orelha((ix - 11, iy - 6), 10, 4, o1)
-    t.parte(m, 'a', 'e', (1, -1))
+    t.parte(m, 'a')
+    t.pinta(cresce(m) & ~m & cr & (YY < iy - 6), 'a')                         # nasce do cranio, sem risco no alto
+    t.cabecas, t.cranio = (ix, iy), cr
 
 
 def pe(t, x, y, longe=False, ergue=0.0, quadril=None):
-    """x = meio do pe; y = linha do contorno de baixo; ergue inclina a ponta"""
-    c, s = ('s', None) if longe else ('c', 's')
-    m = elipse(x + .5, y - 3, 3.9, 2.4, 2.8) if abs(ergue) < .1 else \
-        capsula((x - 1.6 * math.cos(ergue), y - 3 - 1.6 * math.sin(ergue)),
-                (x + 1.9 * math.cos(ergue), y - 3 + 1.9 * math.sin(ergue)), 2.2)
+    """x = meio do pe; y = linha do contorno de baixo; ergue levanta o calcanhar. Sempre o mesmo bloco"""
+    x, y = round(x) + .5, round(y) - 3
+    c, s = math.cos(ergue), math.sin(ergue)
+    u, v = (XX - x) * c + (YY - y) * s, -(XX - x) * s + (YY - y) * c
+    m = (np.abs(u) / 4.1) ** 2.6 + (np.abs(v) / 2.6) ** 2.6 <= 1
     if quadril:
-        m = m | capsula(quadril, (x - .4, y - 4), 2.3, 2.0)
-    t.parte(m, c, s, (0, -1))
+        m = m | capsula(quadril, (x - .4, y - 1), 2.3, 2.0)
+    t.parte(m, 's' if longe else 'c')
 
 
 def braco(t, ombro, mao, cotovelo=None, longe=False):
-    c, s = ('u', None) if longe else ('t', 'u')
+    c = 'u' if longe else 't'
     ini = cotovelo or ombro
     dx, dy = mao[0] - ini[0], mao[1] - ini[1]
     n = math.hypot(dx, dy) or 1
@@ -164,7 +175,7 @@ def braco(t, ombro, mao, cotovelo=None, longe=False):
     m = capsula(ini, mao, 2.3, 2.7)                                           # a manga alarga no punho
     if cotovelo:
         m = m | capsula(ombro, cotovelo, 2.3)
-    t.parte(m, c, s, (1, -1))
+    t.parte(m, c)
     if not longe:                                                            # risco do punho dobrado
         f = m & (np.abs((XX - mao[0]) * dx / n + (YY - mao[1]) * dy / n + .3) < .5)
         t.pinta(f, 'v')
@@ -181,7 +192,7 @@ def tronco(t, topo, base, meia=6.6):
     t.parte(elipse(x0 - 4.5, y0 + 1.2, 4.6, 3.2), 'u')                       # capuz amassado nas costas
     m = poli([(x0 - 4.6, y0 - .5), (x0 + 4.8, y0 - .5), (x1 + meia, y1 - 3.5), (x1 + meia - .3, y1 + .5),
               (x1 - meia + .3, y1 + .5), (x1 - meia, y1 - 3.5)])
-    t.parte(m, 't', 'u', (1, 0))
+    t.parte(m, 't')
     t.pinta(m & (YY > y1 - .8), 'u')                                          # barra
     fx, fy = int(round(x0 + 2)), int(round(y0 + 1))
     for d, l in ((0, 3), (3, 2)):                                             # cordoes
@@ -201,7 +212,7 @@ def parado(i):
     braco(t, (33, 46 + d), (35.2, 51.5 + d), longe=True)
     pe(t, 24, 61, True, quadril=(25, 55))
     pe(t, 30, 61, quadril=(30, 55))
-    tronco(t, (28, 43 + d), (28, 55), 6.6 + .4 * d)
+    tronco(t, (28, 43 + d), (28, 55))
     braco(t, (23.3, 46 + d), (22, 50.3 + d))
     cabeca(t, 28, 31 + d, olho, o1=8 + 5 * at, o2=-8 - 6 * at)
     return t
@@ -228,7 +239,7 @@ def andar(i):
     braco(t, (32.5, 46 + d), (33.5 + 4 * c, 51.3 + d - abs(c)), longe=True)
     pe(t, 27 + xl, 61 - hl, True, .5 * (hl > 1 and xl < 0), (27, 55))
     pe(t, 28 + xp, 61 - hp, False, .5 * (hp > 1 and xp < 0), (28.5, 55))
-    tronco(t, (28.5, 43 + d), (28, 55 + min(d, 0)))
+    tronco(t, (29, 43 + d), (28, 55 + d))
     braco(t, (24, 46 + d), (23.6 - 4.2 * c, 51.6 + d - abs(c)))
     cabeca(t, 29, 31 + d, o1=10 + 9 * at, o2=-8 - 8 * at)
     return t
@@ -253,9 +264,9 @@ def correr(i):
     braco(t, o2, m2, longe=True)
     pe(t, 26 + xl, 61 - max(hl, ar), True, .9 * (hl > 1 and xl < 1), (26.5, 54 + d))
     pe(t, 27 + xp, 61 - max(hp, ar), False, .9 * (hp > 1 and xp < 1), (28, 54 + d))
-    tronco(t, (30, 43 + d), (27, 54 + d))
+    tronco(t, (30, 43 + d), (27, 55 + d))
     m1 = mao((o1[0] - 7.5, o1[1] - 2.5), math.pi)
-    cabeca(t, 31, 31 + d, boca='ofego', o1=42 + 16 * at, o2=22 + 14 * at)
+    cabeca(t, 31, 31 + d, boca='ofego', o1=32 + 12 * at, o2=-8 - 8 * at)
     braco(t, o1, m1)
     return t
 
@@ -265,10 +276,10 @@ def assustado():
     rabo(t, 21, 56, -50)                                                      # rabo entre as pernas
     pe(t, 25, 61, True, quadril=(26, 56))
     pe(t, 30, 61, quadril=(29.5, 56))
-    tronco(t, (28, 45), (28, 56), 6.2)
+    tronco(t, (28, 44), (28, 56))
     braco(t, (33.5, 48), (26, 48.8), (34.5, 50.5), longe=True)
     braco(t, (22.8, 48), (30.5, 52.4), (22.3, 52.4))
-    cabeca(t, 28, 33, 'susto', 'susto', 'medo', o1=-4, o2=6)
+    cabeca(t, 28, 32, 'susto', 'susto', 'medo', o1=-4, o2=6)
     return t
 
 
@@ -278,7 +289,7 @@ def chorando():
     braco(t, (33, 46), (35, 52), longe=True)
     pe(t, 24, 61, True, quadril=(25, 55))
     pe(t, 30, 61, quadril=(30, 55))
-    tronco(t, (28, 44), (28, 55))
+    tronco(t, (28, 44), (28, 56))
     braco(t, (23.3, 47), (22.2, 51.3))
     cabeca(t, 28, 32, 'choro', 'choro', 'medo', o1=2, o2=-2)
     for x, l in ((23, 5), (36, 5)):                                           # o rastro das lagrimas na bochecha
@@ -291,19 +302,19 @@ def sentado():
     rabo(t, 19, 58, 10)
     braco(t, (33, 51), (35.5, 55.5), longe=True)
     t.parte(capsula((29, 57.5), (36, 58), 2) | elipse(38, 56.2, 2.4, 3.6), 's')
-    tronco(t, (27, 48), (26.5, 58.8), 6.8)
-    t.parte(capsula((27, 58.4), (32, 58.4), 2.2) | elipse(34, 57, 2.6, 3.9), 'c', 's', (0, -1))
+    tronco(t, (27, 47), (27, 59))
+    t.parte(capsula((27, 58.4), (32, 58.4), 2.2) | elipse(34, 57, 2.6, 3.9), 'c')
     braco(t, (22.5, 51), (27.5, 55), (21.8, 54.5))
-    cabeca(t, 28, 36, 'baixo', 'triste', 'medo', o1=4, o2=-4)
+    cabeca(t, 28, 35, 'baixo', 'triste', 'medo', o1=4, o2=-4)
     return t
 
 
 def dormindo():
     t = Tela()
     corpo = elipse(17.5, 51.5, 13.5, 9.4, 2.4)
-    t.parte(corpo, 't', 'u', (0, -1))
+    t.parte(corpo, 't')
     t.parte(elipse(24, 45, 6, 3.4), 'u')
-    t.parte(elipse(13, 58, 5, 2.4, 2.5), 'c', 's', (0, -1))                 # pata de tras recolhida
+    t.parte(elipse(13, 58, 5, 2.4, 2.5), 'c')                 # pata de tras recolhida
     t.parte(capsula((4, 55), (6.5, 58.5), 1.7), 'a')
     cabeca(t, 33, 49, 'fechado', 'dorme', o1=16, o2=-6)
     return t
@@ -313,6 +324,26 @@ FOLHAS = {
     'parado': [parado(i) for i in range(16)], 'andar': [andar(i) for i in range(8)],
     'correr': [correr(i) for i in range(8)], 'extra': [assustado(), chorando(), sentado(), dormindo()],
 }
+
+
+def confere():
+    """cranio, mancha e focinho de todo quadro tem que ser iguais, pixel a pixel, aos do parado 0.
+    Fora da conta: a caixa dos olhos, a da boca, as lagrimas e onde a orelha balanca (coluna -6 pra tras)."""
+    def pega(t):
+        ix, iy = t.cabecas
+        corte = np.s_[iy - 13:iy + 12, ix - 5:ix + 14]
+        return t.a[corte], t.cranio[corte]
+    base, dentro = pega(FOLHAS['parado'][0])
+    fixo = dentro.copy()
+    fixo[6:18, :7] = fixo[6:18, 11:17] = False                                # olhos e sobrancelhas
+    fixo[18:23, 5:12] = False                                                 # boca
+    for nome, qs in FOLHAS.items():
+        for i, q in enumerate(qs):
+            a, d = pega(q)
+            lagrima = (a[..., :3] == COR['T']).all(2) | (a[..., :3] == COR['Q']).all(2)
+            dif = int(((a != base).any(2) & fixo & ~lagrima).sum() + (d != dentro).sum())
+            assert dif == 0, 'cabeca diferente em %s %d: %d px' % (nome, i, dif)
+    print('cabeca igual nos', sum(map(len, FOLHAS.values())), 'quadros;', int(fixo.sum()), 'px conferidos em cada')
 
 
 def previas(pasta, folhas):
@@ -340,6 +371,7 @@ def main():
     ap.add_argument('--out', default=SPR)
     ap.add_argument('--contato')
     o = ap.parse_args()
+    confere()
     folhas = {}
     for nome, qs in FOLHAS.items():
         folhas[nome] = Image.fromarray(np.concatenate([q.a for q in qs], axis=1), 'RGBA')
