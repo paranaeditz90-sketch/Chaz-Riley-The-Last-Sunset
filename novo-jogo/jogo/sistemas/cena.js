@@ -496,7 +496,7 @@ function estadoCena() {
 }
 
 // ---------- botoes da cena ----------
-document.getElementById('btPularCena').addEventListener('click', ev => { ev.preventDefault(); sairDaCena(true); });
+document.getElementById('btPularCena').addEventListener('click', ev => { ev.preventDefault(); pularCena(); });
 document.getElementById('btIrFase').addEventListener('click', ev => { ev.preventDefault(); sairDaCena(false); });
 const CENA_INICIO = CENAS.abrirAoIniciar && CENAS[CENAS.abrirAoIniciar] ? CENAS.abrirAoIniciar : Object.keys(CENAS).find(k => CENAS[k] && CENAS[k].passos);
 document.getElementById('btRever').addEventListener('click', ev => { ev.preventDefault(); sairDaCena(false); comecarCena(CENA_INICIO); });

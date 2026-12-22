@@ -39,10 +39,14 @@ function uiInterface(dt) {
   if (tAviso > 0) { tAviso -= dt; if (tAviso <= 0 && toastEl) toastEl.classList.remove('on'); }
   if (!hudNome || cenaAtiva()) return;
   const e = pers[atual], C = resumoCorpo(e);
-  const fo = Math.round(100 * Math.max(0, C.folego) / 100), k = [e.id, e.emocao, fo, C.folegoMax, C.semAr, C.resumo, C.curando === null ? '' : Math.round(C.curando * 20), mochila.itens.curativo].join('|');
+  const vi = Math.ceil(Math.max(0, saude[e.id] ? saude[e.id].vida : 100)), fo = Math.round(100 * Math.max(0, C.folego) / 100), k = [vi, presoPorZumbi(e) || !!e.pego, e.id, e.emocao, fo, C.folegoMax, C.semAr, C.resumo, C.curando === null ? '' : Math.round(C.curando * 20), mochila.itens.curativo].join('|');
   if (k !== chaveHud) {
     chaveHud = k;
     hudNome.textContent = e.nome;
+    const barraVida = el('hudVida'), mal = vi < 40 || C.feridas.some(f => f.sangrando);
+    if (barraVida) { barraVida.style.width = vi + '%'; barraVida.classList.toggle('pouca', vi < 40); }
+    const linha = el('hudFolegoLinha'); if (linha) linha.style.visibility = fo >= 100 && !C.semAr ? 'hidden' : '';   // o folego so aparece quando gasta
+    const cartao = el('btCorpo'); if (cartao) cartao.classList.toggle('perigo', mal);
     hudEstado.textContent = C.curando !== null && C.curando !== undefined ? 'Fazendo curativo ' + Math.round(C.curando * 100) + '%' : C.resumo;
     hudEstado.classList.toggle('mal', C.resumo !== 'Bem');
     if (hudFolego) { hudFolego.style.width = fo + '%'; hudFolego.classList.toggle('vazio', !!C.semAr || fo < 25); }
@@ -53,7 +57,7 @@ function uiInterface(dt) {
     }
     // botao de curativo: aparece quando ha ferida
     if (btCurativo) {
-      const ferido = C.feridas.some(f => !f.curativo), n = mochila.itens.curativo || 0;
+      const ferido = !presoPorZumbi(e) && !e.pego && C.feridas.some(f => !f.curativo), n = mochila.itens.curativo || 0;
       btCurativo.classList.toggle('on', ferido); btCurativo.classList.toggle('vazio', n === 0);
       el('curativoN').textContent = n ? '×' + n : 'acabou';
     }

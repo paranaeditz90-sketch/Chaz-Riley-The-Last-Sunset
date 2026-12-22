@@ -53,6 +53,7 @@ ARQUIVOS = [
     'sistemas/bote.js',       # o bote do corredor (salta, derruba, fica por cima)
     'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
     'sistemas/sobrevivencia.js',  # folego, curativo, infeccao escondida, virar zumbi e as poses de quem nao ta bem
+    'sistemas/andy.js',          # o primo do Chaz, atras dele na fase de teste
     'sistemas/dor.js',
     'motor/laco.js',
 ]
@@ -103,6 +104,9 @@ def main():
     for quem in ('chaz', 'rilley', 'frankie', 'lm'):
         a = os.path.join(pasta_spr, quem + '_estrelas.png')
         if os.path.exists(a): pers['sprites'][quem + 'Estrelas'] = 'assets/sprites/' + quem + '_estrelas.png'
+    for pose in ('parado', 'andar', 'correr', 'extra'):   # Andy (sistemas/andy.js)
+        a = os.path.join(pasta_spr, 'andy_' + pose + '.png')
+        if os.path.exists(a): pers['sprites']['andy' + pose.capitalize()] = 'assets/sprites/andy_' + pose + '.png'
     # Cena 2 (dados/cena2.json): cenas, falantes, NPC caramelo e sons novos entram junto dos da Cena 1
     cena2 = dados('cena2.json')
     cena3 = dados('cena3.json')   # Cena 3 (Parte 3 do roteiro): mesma estrutura da cena2.json
@@ -118,6 +122,7 @@ def main():
         a = caminho(arq)
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
+        if nome.startswith('andy'): numero3[nome] = [None] * (Image.open(a).width // ql); continue   # sem "3": o focinho creme enganava a busca
         if nome.endswith('Estrelas'): numero3[nome] = caixas_do_3(a, 80, qa); continue
         if nome.endswith('BoteFrente'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # so o braco
         if nome.endswith('BoteGolpe'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue

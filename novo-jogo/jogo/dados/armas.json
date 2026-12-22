@@ -116,7 +116,7 @@
       "som": {"golpe": "golpe", "acerta": "acerta_pregos", "sacar": "sacar_corpo"}
     },
     "pe_de_cabra": {
-      "nome": "pe de cabra", "tipo": "corpo", "visual": "pe_de_cabra", "guardada": "costas",
+      "nome": "pé de cabra", "tipo": "corpo", "visual": "pe_de_cabra", "guardada": "costas",
       "alcance": 22, "dano": 6, "cadencia": 0.5, "golpeTempo": 0.12,
       "empurra": 70, "atordoa": 0.4, "cabeca": 0.3, "braco": 0.15,
       "durabilidade": 150, "ruido": 80, "avanco": 40, "atinge": 2,

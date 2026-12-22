@@ -60,21 +60,19 @@ CABECA = """
 """.strip('\n').split('\n')
 
 # rosto: (coluna, linha, desenho) em cima da cabeca; '.' deixa o que esta embaixo
-OLHO_P = ["..KKKK.", ".KDDDDK", ".KDRRDK", "KWDDDDK", "KWWDDDK", ".KKKKK."]
-OLHO_L = ["..KKK", ".KDDD", ".KDRD", "KWDDD", "KWWDD", ".KKKK"]
-MEIO_P = [".......", ".......", ".......", "KKKKKKK", "KWWDDDK", ".KKKKK."]
-MEIO_L = [".....", ".....", ".....", "KKKKK", "KWWDD", ".KKKK"]
+OLHO_P = [".......", "..KKK..", ".KDDDK.", "KWDRDDK", "WWDDDDK", ".xxxxx."]      # meia palpebra do quadrinho, branco do lado
+OLHO_L = [".....", "..KK.", ".KDDD", "KWDRD", "WWDDD", ".xxxx"]
+MEIO_P = [".......", ".......", ".......", ".KKKKK.", "WWDDDDK", ".xxxxx."]
+MEIO_L = [".....", ".....", ".....", ".KKKK", "WWDDD", ".xxxx"]
 FECHA_P = [".......", ".......", ".......", ".......", "K.....K", ".KKKKK."]
 FECHA_L = [".....", ".....", ".....", ".....", "K....", ".KKKK"]
 RI_P = [".......", ".......", ".......", "..KKK..", ".K...K.", "K.....K"]
 RI_L = [".....", ".....", ".....", "..KK.", ".K..K", "K...."]
-SUSTO_P = [".KKKKK.", "KWWWWWK", "KWWDDWK", "KWWDDWK", "KWWWWWK", ".KKKKK."]
-SUSTO_L = [".KKKK", "KWWWW", "KWWDD", "KWWDD", "KWWWW", ".KKKK"]
-CONT_P = ["..KKKK.", ".KDDDDK", "KWDWRDK", "KWDRDDK", "KWDDDDK", ".KKKKK."]
-CONT_L = ["..KKK", ".KDDD", "KWDWR", "KWDDD", "KWDDD", ".KKKK"]
+SUSTO_P = ["..KKK..", ".DDDDD.", "DDWDDDD", "DDDDDDD", "WDDDRRD", "WWDRRD.", "..xxx.."]    # a mesma familia, mais aberto e com um brilho
+SUSTO_L = ["..KK.", ".DDDD", "DDWDD", "DDDDD", "WDDRR", "WWDRR", "..xxx"]
 NARIZ = ["nnn", ".n."]
 BOCAS = {
-    'v': (19, 20, [".K.", "K.K"]),
+    'v': (19, 20, [".K.", "x.x"]),
     'sorri': (18, 19, ["K..K..K", ".KK.KK."]),
     'aberta': (18, 20, [".KKKK.", "KWmmWK", "KmppmK", ".KKKK."]),
     'treme': (18, 20, [".K.K.", "K.K.K"]),
@@ -131,8 +129,8 @@ def carimba(g, x, y, linhas):
 
 def cabeca(g, x, y, olhos=(OLHO_P, OLHO_L), boca='v', lagrima=0):
     carimba(g, x, y, CABECA)
-    carimba(g, x + 11, y + 12, olhos[0])
-    carimba(g, x + 23, y + 12, olhos[1])
+    carimba(g, x + 11, y + 18 - len(olhos[0]), olhos[0])
+    carimba(g, x + 23, y + 18 - len(olhos[1]), olhos[1])
     carimba(g, x + 19, y + 17, NARIZ)
     for bx, by, d in BIGODE:
         carimba(g, x + bx, y + by, d)
@@ -290,7 +288,7 @@ def extra(i):
         cabeca(g, 16, 37, (FECHA_P, FECHA_L), 'nada')
     else:               # contente, patas no queixo
         sentado(g)
-        cabeca(g, CAB_X, 25, (CONT_P, CONT_L), 'sorri')
+        cabeca(g, CAB_X, 25, boca='sorri')
         patas(g, 18, 47)
     return g
 

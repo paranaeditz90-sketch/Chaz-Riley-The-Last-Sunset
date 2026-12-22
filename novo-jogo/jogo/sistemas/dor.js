@@ -95,9 +95,9 @@ function desenharDor() {
     const k = Math.min(1, (ZD.dano.renasceEm - s.morto) / 1.2);
     ctx.globalAlpha = 0.75 * k; px(ctx, 0, 0, W, H, '#140204'); ctx.globalAlpha = k;
     ctx.fillStyle = '#d23a3a'; ctx.font = '700 14px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const msg = s.causa === 'devorado' ? 'DEVORADO' : s.causa === 'sangrou' ? 'SANGROU ATE MORRER' : 'MORREU';
+    const msg = s.causa === 'devorado' ? 'DEVORADO' : s.causa === 'sangrou' ? 'SANGROU ATÉ MORRER' : 'MORREU';
     ctx.fillText(msg, W / 2, H / 2 - 6);
-    ctx.fillStyle = '#c9b8a8'; ctx.font = '400 8px system-ui,sans-serif'; ctx.fillText(j.nome + ' volta no comeco', W / 2, H / 2 + 10);
+    ctx.fillStyle = '#c9b8a8'; ctx.font = '400 8px system-ui,sans-serif'; ctx.fillText(j.nome + ' volta no começo', W / 2, H / 2 + 10);
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
   }
 }

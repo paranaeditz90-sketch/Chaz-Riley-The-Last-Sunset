@@ -317,6 +317,11 @@ function soltarAgarrao(e, empurrou) {
 }
 
 // empurrao fora do agarrao (botao Falar vira Empurrar quando tem zumbi colado): deixa tonto
+// zumbi em cima, agarrando ou o personagem caido: nada de pegar item, abrir ou conversar
+function emPerigo() {
+  const j = pers[atual];
+  return presoPorZumbi(j) || !!j.pego || zumbis.some(z => z.estado !== 'morto' && Math.abs(centro(z) - centro(j)) - (z.w + j.w) / 2 < 30 && Math.abs((z.y + z.h) - (j.y + j.h)) < 20);
+}
 function zumbiColado() {
   const j = pers[atual];
   let melhor = null, md = 18;

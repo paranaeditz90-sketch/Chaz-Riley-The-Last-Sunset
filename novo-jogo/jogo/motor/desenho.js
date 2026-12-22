@@ -194,6 +194,7 @@ function desenhar() {
   const ordem = pers.map((p, i) => i).sort((a, b) => (a === atual) - (b === atual));
   for (const i of ordem) {
     const e = pers[i];
+    if (i === atual) desenharAndy(cx, cy);   // pequeno: na frente dos parados, atras de quem se joga
     if (e.virou) continue;   // agora e um zumbi (sistemas/sobrevivencia.js)
     if (e.pego) continue;   // no chao com o corredor em cima (sistemas/bote.js)
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;

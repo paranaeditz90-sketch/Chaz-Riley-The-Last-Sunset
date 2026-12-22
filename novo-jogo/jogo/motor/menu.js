@@ -298,12 +298,21 @@ function paginaDificuldade() {
   for (const d of ['facil', 'medio', 'dificil', 'hardcore']) el('chance_' + d).textContent = 'infecção por mordida: ' + Math.round(chance[d] * 100) + '%';
   paginaInicio('pgDificuldade');
 }
+// jogando a historia, "Pular cena" segue pra proxima; no fim volta pro menu
+const ORDEM_HISTORIA = ['elevador', 'rua', 'apartamento3', 'corredor4', 'apartamento5', 'apartamento6'];
+let naHistoria = false;
+function pularCena() {
+  const i = ORDEM_HISTORIA.indexOf(cena.id);
+  sairDaCena(true);
+  if (!naHistoria) return;
+  if (i >= 0 && i + 1 < ORDEM_HISTORIA.length) comecarCena(ORDEM_HISTORIA[i + 1]); else abrirInicio();
+}
 function comecarHistoria(d) {
-  mudarDificuldade(d); fecharInicio();
+  naHistoria = true; mudarDificuldade(d); fecharInicio();
   if (cena.ativa) sairDaCena(false);
   comecarCena(CENA_INICIO);
 }
-function comecarTeste() { fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
+function comecarTeste() { naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
 
 function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); fn(); }); }
 clique('btJogar', paginaPersonagem);

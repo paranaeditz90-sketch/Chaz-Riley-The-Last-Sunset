@@ -76,7 +76,7 @@
     {"id": "arma_pistola", "nome": "Pistola", "arma": "pistola", "col": 29, "chao": 16, "volta": 4},
     {"id": "arma_fuzil", "nome": "Fuzil", "arma": "fuzil", "col": 31, "chao": 16, "volta": 4},
     {"id": "arma_taco", "nome": "Taco", "arma": "taco", "col": 33, "chao": 16, "volta": 4},
-    {"id": "arma_pe_de_cabra", "nome": "Pe de cabra", "arma": "pe_de_cabra", "col": 35, "chao": 16, "volta": 4},
+    {"id": "arma_pe_de_cabra", "nome": "Pé de cabra", "arma": "pe_de_cabra", "col": 35, "chao": 16, "volta": 4},
     {"id": "arma_frigideira", "nome": "Frigideira", "arma": "frigideira", "col": 36, "chao": 16, "volta": 4},
     {"id": "arma_machado", "nome": "Machado", "arma": "machado", "col": 5, "chao": 16, "volta": 4},
     {"id": "arma_marreta", "nome": "Marreta", "arma": "marreta", "col": 8, "chao": 16, "volta": 4},

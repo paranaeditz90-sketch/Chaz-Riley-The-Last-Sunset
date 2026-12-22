@@ -198,5 +198,5 @@ setTimeout(()=>{
  }
  ok(!ruim,'90 s aleatorio com zumbis sem NaN '+(ruim||''));
  console.log('   aleatorio: corpos no chao '+J.corpos.length+', gotas '+J.gotas.length+', zumbis em pe '+J.zumbis.length);
- console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK');
+ console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exitCode=errs.length?1:0;
 },50);

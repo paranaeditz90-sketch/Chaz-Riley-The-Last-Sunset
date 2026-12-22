@@ -85,13 +85,15 @@ btTrocarArma.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!c
 let ultimoBotoes = '';
 function uiBotoes() {
   uiInterface(1 / 60);
-  const zc = !dialogo.ativo && !cenaAtiva() && zumbiColado();   // zumbi colado: o botao vira Empurrar
-  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + (movelPerto ? movelPerto.id : '') + '|' + arma.id + '|' + arma.cartuchos + '|' + arma.reserva + '|' + arma.recarregando + '|' + maos.tem.length + '|' + !!zc;
+  const perigo = !dialogo.ativo && !cenaAtiva() && emPerigo(), caido = presoPorZumbi(pers[atual]) || !!pers[atual].pego;
+  const zc = perigo && !caido && zumbiColado();   // zumbi colado: o botao vira Empurrar
+  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + (movelPerto ? movelPerto.id : '') + '|' + arma.id + '|' + arma.cartuchos + '|' + arma.reserva + '|' + arma.recarregando + '|' + maos.tem.length + '|' + !!zc + '|' + perigo;
   if (chave === ultimoBotoes) return; ultimoBotoes = chave;
   if (zc) { btFalar.textContent = 'Empurrar'; btFalar.classList.add('on'); }
+  else if (perigo) btFalar.classList.remove('on');
   else if (itemPerto) { btFalar.textContent = 'Pegar ' + itemPerto.nome; btFalar.classList.add('on'); }
   else if (movelPerto && !pertoDe) { btFalar.textContent = 'Abrir ' + movelPerto.nome; btFalar.classList.add('on'); }
-  else if (pertoDe && !dialogo.ativo) { btFalar.textContent = pertoDe.id === 'radio' ? 'Usar radio' : 'Falar com ' + pertoDe.nome; btFalar.classList.add('on'); }
+  else if (pertoDe && !dialogo.ativo) { btFalar.textContent = pertoDe.id === 'radio' ? 'Usar rádio' : 'Falar com ' + pertoDe.nome; btFalar.classList.add('on'); }
   else btFalar.classList.remove('on');
   rotuloAtirarEl.textContent = ARMA.tipo === 'corpo' ? 'Golpear' : 'Atirar';
   municaoEl.textContent = textoMunicao();

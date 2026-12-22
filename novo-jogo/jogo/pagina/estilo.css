@@ -208,3 +208,15 @@ body.emCena #relacao{display:flex}
 body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,body.noMenu #avisoSom,body.noMenu #fala,body.noMenu #fimCena{display:none!important}
 /* tela baixa (deitado, ou em pe com o jogo girado): os paineis sobem pra caber */
 @media (max-height:500px), (orientation:portrait) and (max-width:500px){.painel{top:8px;max-height:calc(100% - 16px);gap:8px;z-index:6}}
+/* barras com nome: vida sempre, folego quando gasta */
+.barra{display:flex;align-items:center;gap:5px}
+.barra em{font:700 9px ui-monospace,monospace;text-transform:uppercase;width:38px;opacity:.8}
+.barra .folego{width:84px}
+.folego i.vida{background:#7fd06a}.folego i.vida.pouca{background:#ff4a3d}
+#btCorpo.perigo{animation:perigo 1s ease-in-out infinite}
+@keyframes perigo{50%{box-shadow:inset 0 2px 0 #9a4a3a,0 0 0 3px #ff5a48,0 0 16px 4px rgba(255,60,40,.55)}}
+/* mochila e corpo encostam na esquerda: o personagem continua a vista no meio */
+#mochilaPainel,#corpoPainel{left:8px;right:auto;margin:0;width:min(330px,44%);box-sizing:border-box}
+#mochilaGrade{grid-template-columns:repeat(5,44px);gap:8px}
+#mochilaGrade .espaco{width:44px;height:44px}
+.espaco.sel:not(.namao){box-shadow:0 0 0 2px #7ad0ff,0 4px 0 2px rgba(0,0,0,.45)}

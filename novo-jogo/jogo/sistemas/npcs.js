@@ -28,6 +28,7 @@ function interagir() {
   if (dialogo.ativo) { avancarFala(); return; }
   if (pers[atual].pegando) return;
   if (empurrarZumbi()) return;   // zumbi colado: o botao vira Empurrar (sistemas/zumbis.js)
+  if (emPerigo()) return;   // no meio do aperto nao se pega item sem querer
   if (itemPerto) { pegarItem(itemPerto); return; }
   if (movelPerto && !pertoDe) { abrirMovel(movelPerto); return; }   // armario do lado: abre (sistemas/acoes.js)   // item no chao do lado: pega (sistemas/itens.js)
   if (!pertoDe) return;

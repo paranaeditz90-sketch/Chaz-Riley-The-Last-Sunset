@@ -318,6 +318,18 @@ setTimeout(()=>{
   ok(['rua','mercado','bloco','apartamento2','apartamento3'].every(id=>J.DADOS.cenas[id] && !(J.DADOS.cenas[id].atores||{}).frankie),'Frankie tambem fora da Cena 2 e da Parte 3');
  }
 
+ // ---- Andy: vai atras do Chaz, senta e dorme quando parado ----
+ J.ligarZumbis(false); J.atual=0; solt(); reset(65,16); step(120*3);
+ const x0=P[0].x;
+ const a=J.andy, dist=()=>Math.abs(a.x-(P[0].x+P[0].w/2));
+ ok(a.x!==null && dist()<=34, 'andy fica perto do Chaz ('+Math.round(dist())+' px)');
+ E.dirT=true; step(120); const correndo=a.anim; step(60); solt(); step(240);
+ ok(P[0].x-x0>40, 'o Chaz andou ('+Math.round(P[0].x-x0)+' px)');
+ ok((correndo==='andar'||correndo==='correr') && dist()<=34, 'andy anda atras e para perto ('+correndo+', '+Math.round(dist())+' px)');
+ ok(a.x < P[0].x+P[0].w/2, 'andy fica do lado de tras');
+ step(120*8); ok(a.anim==='sentado', 'andy senta quando fica parado ('+a.anim+')');
+ step(120*16); ok(a.anim==='dormindo', 'e depois dorme ('+a.anim+')');
+
  // ---- 120 s aleatorio ----
  J.ligarZumbis(true);   // no aleatorio os zumbis voltam
  let ruim=null; const M=J.mapa;
@@ -330,5 +342,5 @@ setTimeout(()=>{
   if(k%60===0){J.desenhar();JSON.stringify(J.montarEstado());} if(ruim) break; }
  ok(!ruim,'120 s aleatorios (andando, atirando, conversando) sem NaN nem entrar em bloco '+(ruim||''));
  const ef=est(); console.log('   escolhas no aleatorio:', JSON.stringify(ef.escolhas.resumo), 'tiros:', JSON.stringify(ef.tiros.total));
- console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK');
+ console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exitCode=errs.length?1:0;
 },20);
