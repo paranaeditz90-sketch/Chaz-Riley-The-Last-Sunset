@@ -59,6 +59,11 @@ Botões: "Tentar novamente" | "..." (sair do jogo)
 - Cenas 7 e 8 aprovadas pra construir (planos/roteiro_cenas_7_8.md).
 - O jogo é +18; aviso de classificação indicativa no estilo brasileiro na abertura, dizendo o que o jogo tem.
 
+## Confiança baixa vira hostilidade (LM, 22/12)
+"Nessa cena (no do original), Hank fica mais puto com Connor com o passar do tempo (com confiança baixa, hostilidade.)"
+Quando a confiança de um amigo no jogador está baixa (ex.: o LM não puxou o Chaz na 8B), ele fica hostil, e cada vez mais
+com o passar do tempo. As falas ainda precisam ser escritas e aprovadas.
+
 ## Roteiro
 O rascunho das cenas 7 a 14B é escrito pelo Claude do chat, no documento "The Last Sunset: da garagem até a gasolina"
 (https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8). As falas novas dele ainda precisam do OK do LM antes de ir pro jogo.
