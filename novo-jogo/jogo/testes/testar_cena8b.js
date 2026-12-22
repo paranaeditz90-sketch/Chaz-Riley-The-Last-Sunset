@@ -1,5 +1,6 @@
 // Testes da Cena 8B (o frentista) no jogo montado. Uso: node testes/testar_cena8b.js
-// Aqui a cutscene nao desenha (o simulador nao tem imagem): o teste entrega o resultado dela. A cutscene em si e conferida no navegador.
+// Aqui a cutscene nao desenha (o simulador nao tem imagem): o teste entrega o resultado dela. A chegada, a corrida e a cutscene
+// (sistemas/cutscene8b.js) sao conferidas no navegador; aqui so o texto e a ligacao com a historia.
 const fs=require('fs'),vm=require('vm');
 const html=fs.readFileSync(require('path').join(__dirname,'..','saida','jogo.html'),'utf8');
 const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -24,37 +25,39 @@ setTimeout(()=>{
  const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
  const C=J.DADOS.cenas, D=C.telhado8b, md=fs.readFileSync(require('path').join(__dirname,'..','..','planos','roteiro_cena_8b.md'),'utf8');
  const modulo=fs.readFileSync(require('path').join(__dirname,'..','sistemas','cutscene8b.js'),'utf8');
- ok(D.passos.filter(p=>p.fala).every(p=>md.includes(': '+p.texto)),'falas da chegada iguais ao roteiro guardado');
+ ok(D.passos.map(p=>p.acao).join()==='montar8b,cutscene8b,seguir8b','a cena e montar, cutscene e seguir');
+ { const falas=[['Frankie','Tinha mais um aqui.'],['LM','EI! LADRÃO!'],['Frentista','LADRÃO É TU! EU TRABALHO AQUI!'],['Chaz','PUTA MERDA!']], em=falas.map(([q,t])=>q==='Chaz'?modulo.indexOf("async function abertura"):modulo.indexOf("fala('"+q+"','"+t+"')"));
+   ok(em.every(i=>i>0)&&em[1]>em[0]&&em[2]>em[1]&&falas.every(([q,t])=>md.includes(q+': '+t)),'falas da chegada iguais ao roteiro guardado, na ordem'); }
+ ok(/await chegada\(\);await correr\(\);await abertura\(1\)/.test(modulo),'chegada, corrida e a abertura aprovada, sem corte no meio');
+ { const ev=modulo.slice(modulo.indexOf('const EVENTOS=['),modulo.indexOf('const arco='));
+   ok((ev.match(/tipo:'rota'/g)||[]).length===2&&(ev.match(/nome:'/g)||[]).length===6,'a corrida tem 2 escolhas de caminho e 6 avisos');
+   ok(/E\.fz=Math\.max\([^;]*,E\.z\+6\)/.test(modulo),'o frentista fica sempre pelo menos 6 na frente do LM'); }
  ok(['PUTA MERDA!','Desculpa! Desculpa, mano!','Tu veio.','É pro gerador. Meu pai respira por aparelho.','Teu amigo. Vai. VAI!','Achei que tu vinha.','Tava todo mundo olhando.'].every(t=>modulo.includes(t)&&md.includes(t)),'falas da cutscene: as do arquivo que o LM aprovou');
  ok(!/morreu|Math\.random\(\)\*100<|Chance de aguentar/.test(modulo),'sem morte, sem sorteio e sem "chance de aguentar" na cutscene (LM, 22/12)');
  ok(!J.DADOS.cut8b?false:['fr','briga','frEmp','chPend','lmBack','lmBackRun','pDentro','pLongo','zumbi'].every(n=>J.DADOS.cut8b[n]),'as folhas da cutscene vao no jogo montado');
  ok(C.fotoTurma8.passos.some(p=>p.para==='telhado8b')&&C.foto8.passos.some(p=>p.para==='telhado8b')&&![...C.foto8.passos,...C.fotoTurma8.passos].some(p=>p.para==='sitio6'),'a Cena 8 segue pro frentista pelos dois lados');
- // o robo: corre, pula no cano e no vao; na cutscene entrega o resultado
+ // o robo: na cutscene entrega o resultado
  function jogar(op){
   J.sairDaCena(false); J.historia.mortos.length=0; J.historia.foto=op.foto||'guardar'; J.historia.galoes=2;
   J.comecarCena('telhado8b');
-  const R={cenas:[],falas:[],cutscene:0,tempoCorrida:0,escorregou:0,chazNoSitio:null};
+  const R={cenas:[],falas:[],cutscene:0,chazNoSitio:null};
   for(let k=0;k<120*240;k++){
    const c=J.cena; if(!c.ativa||c.fim) break;
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
-   const d=J.dialogo, T=c.c8b||{}, joga=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel';
+   const d=J.dialogo, T=c.c8b||{};
    if(d.ativo&&d.mostrado>=d.texto.length&&k%40===0){ R.falas.push(d.texto); J.avancarFala(); }
-   let dir=0;
-   if(T.jog&&joga){ dir=1; R.tempoCorrida+=dt; R.escorregou=T.jog.fora; const perto=a=>a.some(o=>o-T.jog.x>8&&o-T.jog.x<28); if(perto(op.semPulo&&!T.jog.fora?[480,880]:[330,480,620,880])) J.fazerAcaoCena(); }
    if(T.naCutscene){ R.cutscene++; if(R.cutscene===60) J.terminarCutscene8b(op.r); }
    if(c.id==='sitio6'){ if(R.chazNoSitio===null){ R.chazNoSitio=!c.atores.chaz.oculto; const rel=JSON.stringify(J.montarEstado().cena.relacoes); const m=rel.match(/"chaz[^"]*lm[^"]*":\D*(\d+)|"lm[^"]*chaz[^"]*":\D*(\d+)/); R.am=m?+(m[1]||m[2]):null; R.rel=rel; } if(c.falando&&c.falando.quem==='chaz') R.chazFalou=true; }
-   E.dirT=dir>0; E.esqT=false;
    if(k%30===0) J.desenhar();
    J.atualizar(dt);
   }
-  E.dirT=false; R.fim=J.cena.fim; R.h=JSON.parse(JSON.stringify(J.historia)); return R;
+  R.fim=J.cena.fim; R.h=JSON.parse(JSON.stringify(J.historia)); return R;
  }
  const vaiAteSitio=(R,n)=>ok(R.cenas.includes('sitio6')&&R.fim&&R.cutscene>0,n+': passa pela cutscene e vai ate o sitio ('+R.cenas.join(' > ')+')');
  let R=jogar({r:{escolha:'puxar'}});
  vaiAteSitio(R,'puxar');
  ok(R.h.mortos.length===0&&R.h.galoes===1&&R.h.frentista==='puxou'&&R.chazNoSitio===true&&R.chazFalou,'puxar: um galao a menos, o Chaz esta no sitio');
  ok(R.am===6,'puxar: a confianca sobe ('+R.am+', '+R.rel+')');
- ok(R.tempoCorrida>8&&R.tempoCorrida<22,'a perseguicao dura '+R.tempoCorrida.toFixed(1)+' s');
  R=jogar({r:{escolha:'atras',toma:true}});
  vaiAteSitio(R,'ir atras e tomar');
  ok(R.h.mortos.length===0&&R.h.frentista==='tomou'&&R.h.galoes===2&&R.chazNoSitio===true&&R.am===2,'ir atras e tomar: o galao volta, o Chaz vive e a confianca cai muito ('+R.am+')');
@@ -63,9 +66,8 @@ setTimeout(()=>{
  R=jogar({r:{escolha:'tempo'}});
  vaiAteSitio(R,'tempo zerado');
  ok(R.h.mortos.length===0&&R.h.frentista==='travou'&&R.h.galoes===1&&R.chazNoSitio===true&&R.am===2,'sem escolher: o Chaz sobe sozinho, perde o galao e a confianca ('+R.am+')');
- R=jogar({r:{escolha:'puxar'},foto:'jogar',semPulo:true});
+ R=jogar({r:{escolha:'puxar'},foto:'jogar'});
  ok(R.cenas.join()==='telhado8b,fotoChao8,sitio6','quem jogou a foto fora ve ela no fim ('+R.cenas.join(' > ')+')');
- ok(R.escorregou>=1&&R.fim,'errar o pulo do vao so atrasa: escorregou '+R.escorregou+' vez(es) e terminou');
  // o sitio sem quem morreu continua funcionando (pra quando uma cena matar alguem)
  J.sairDaCena(false); J.historia.mortos.push('chaz'); J.comecarCena('sitio6'); { let falou=false; for(let k=0;k<120*200&&J.cena.ativa&&!J.cena.fim;k++){ const d=J.dialogo; if(d.ativo&&d.mostrado>=d.texto.length&&k%40===0) J.avancarFala(); if(J.cena.falando&&J.cena.falando.quem==='chaz') falou=true; J.atualizar(dt); } ok(J.cena.atores.chaz.oculto&&!falou,'com o Chaz morto, o sitio nao mostra nem deixa ele falar'); }
  J.historia.mortos.length=0;

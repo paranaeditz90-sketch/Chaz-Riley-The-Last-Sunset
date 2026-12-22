@@ -54,8 +54,8 @@ ARQUIVOS = [
     'sistemas/cena5.js',      # Cena 5: escolhas, alerta no celular, porta arrombada e a luta (usa cena2 a cena4)
     'sistemas/cena6.js',      # Cena 6: barricada, duto, machado e a fogueira (usa cena2 e cena5)
     'sistemas/cena7.js',      # Cenas 7 e 8: a avenida, a ambulancia, o posto e a foto (usa cena2, cena5 e cena6)
-    'sistemas/cutscene8b.js',   # a cutscene da 8B aprovada pelo LM (renderizador proprio, desenhos dele)
-    'sistemas/cena8b.js',     # Cena 8B: o frentista no telhado (perseguicao, planos em perspectiva e escolha com relogio)
+    'sistemas/cutscene8b.js',   # a cutscene da 8B aprovada pelo LM, com a chegada e a corrida antes (renderizador proprio, desenhos dele)
+    'sistemas/cena8b.js',     # Cena 8B: liga a cutscene na historia (quem cai, galoes, confianca)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
