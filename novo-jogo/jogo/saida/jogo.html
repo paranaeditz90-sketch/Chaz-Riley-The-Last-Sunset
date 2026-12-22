@@ -3583,12 +3583,26 @@ function quadroCiclo(t) {
   return 0;
 }
 
+// cada um no seu tempo: respira e pisca, e de vez em quando para e olha em volta, as vezes piscando na virada.
+// Quadros 6 a 9 da folha: frente (pros amigos), atras, o fogo e o alto do ceu.
+const olhares = {};
+function quadroDoAmigo(quem, t, atraso) {
+  const o = olhares[quem] || (olhares[quem] = { q: null, fim: 0, pisca: 0, prox: t + 1 + Math.random() * 4 });
+  if (o.q !== null && t >= o.fim) { o.q = null; o.prox = t + 2.5 + Math.random() * 4.5; o.pisca = t + 0.12; }
+  else if (o.q === null && t >= o.prox) {
+    const r = Math.random(); o.q = r < 0.4 ? 6 : r < 0.6 ? 7 : r < 0.75 ? 8 : 9;
+    o.fim = t + 0.9 + Math.random() * 1.6; o.pisca = Math.random() < 0.5 ? t + 0.12 : 0;
+  }
+  if (t < o.pisca) return 4;
+  return o.q !== null ? o.q : quadroCiclo(t + atraso);
+}
+
 // ---------- medidas: um pixel de arte = "esc" pixels do aparelho, sempre inteiro ----------
 let artePronta = null;   // o que nao depende do tamanho da tela
 function prepararArte() {
   if (artePronta) return artePronta;
   const luz = {}, de = {};
-  for (const [q, dx, , esq] of RODA) if (imgs[q + 'Estrelas']) luz[q] = iluminar((esq ? espelho : imgs)[q + 'Estrelas'], 80, 6, dx < 0 ? 1 : -1, 0, 0.75);
+  for (const [q, dx, , esq] of RODA) if (imgs[q + 'Estrelas']) luz[q] = iluminar((esq ? espelho : imgs)[q + 'Estrelas'], 80, imgs[q + 'Estrelas'].width / 80, dx < 0 ? 1 : -1, 0, 0.75);
   for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, q === 'lm' ? 0 : 0.3, q === 'lm' ? 0.55 : 0.1);
   return artePronta = { luz, de, logo: pintarLogo(), fita: pintarFita() };
 }
@@ -3681,7 +3695,8 @@ function cenaFogueira(g, t, dt) {
     const f = A.luz[quem]; if (!f) continue;
     const X = Math.round(cx + dx * perto), Y = chao + 9 + dy, p = pulinho[quem] || 0, sobe = p > 0 ? Math.round(Math.sin(p / 0.32 * Math.PI) * 6) : 0;
     elipsePx(g, X, Y, 27, 2, 'rgba(8,8,28,.5)');
-    g.drawImage(f, quadroCiclo(t + atraso) * 80, 0, 80, 64, X - 40, Y - 62 - sobe, 80, 64);
+    const qa = quadroDoAmigo(quem, t, atraso);
+    g.drawImage(f, (qa * 80 < f.width ? qa : 0) * 80, 0, 80, 64, X - 40, Y - 62 - sobe, 80, 64);
   }
   passoFogo(fogoGrande, dt, 1.25);
   if (faiscas.length < 14 && Math.random() < dt * 7) faiscas.push({ x: cx + (Math.random() - 0.5) * 12, y: base - 20, vx: (Math.random() - 0.5) * 8, vy: -12 - Math.random() * 18, vida: 1 });
