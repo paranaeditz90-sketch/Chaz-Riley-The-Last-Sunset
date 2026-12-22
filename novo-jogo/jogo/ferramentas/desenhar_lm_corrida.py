@@ -59,31 +59,36 @@ XE, XD = 9.5, 49.5
 sobe = [costas((XE, 32), (XD, 18), 'esq'), costas((XE, 25), (XD, 24), 'junto', 2), costas((XE, 18), (XD, 32), 'dir'), costas((XE, 24), (XD, 25), 'junto', 2)]
 borda = [costas((XE, y), (XD, y), 'junto') for y in range(19, 48, 4)]   # a mao fica parada na beirada e o corpo sobe
 # ---------- de lado, deslizando de pe na frente ----------
-def cabeca_lado(i):                          # a cabeca com a orelha no vento, de lmRun
-    im = quadro(C8, 'lmRun', 52, i); return im
-def lado(fcab, cx, cy, ombro, quadril, longe, perto, braco, orelha=0, rabo_=None):
-    cv = Image.new('RGBA', (80, 64))
-    if rabo_: membro(cv, rabo_, [2.6, 2.6, 1.4], lado=0)
-    membro(cv, longe, [3.6] * (len(longe) - 1) + [3.4], SOMBRA)
-    membro(cv, braco, [3, 2.8, 3], SOMBRA)
-    membro(cv, [ombro, quadril], [6.4, 6.6], lado=0)
-    membro(cv, perto, [4, 3.8, 3.6][:len(perto)], lado=0)
-    cola(cv, fcab, cx, cy); return cv
+def lado(fcab, cx, cy, ombro, quadril, perna, perna_longe, braco, rabo_, peito=None, frente=None):
+    """um quadro de lado: rabo, perna e braco de la, tronco, braco e perna de ca, cabeca e, por ultimo, o que passa na frente dela"""
+    cv = Image.new('RGBA', (88, 64)); D = 6; anda = lambda pts: pts and [(x + D, y) for x, y in pts]   # folga pra orelha no vento
+    rabo_, perna_longe, frente, perna, braco = map(anda, (rabo_, perna_longe, frente, perna, braco)); ombro, quadril = anda([ombro, quadril])
+    membro(cv, rabo_, [2.4, 2.6, 1.4], lado=0)
+    membro(cv, perna_longe, [3.4] * len(perna_longe), SOMBRA)
+    if frente: membro(cv, frente, [2.8, 2.8, 2.8][:len(frente)], SOMBRA)
+    membro(cv, [ombro, quadril], [5.6, 6], lado=0)
+    membro(cv, perna, [4, 3.6, 3.4, 3][:len(perna)], lado=0)
+    if peito:
+        for (x, y), c in TRES.items(): cv.putpixel((peito[0] + D + x, peito[1] + y), c)
+    cola(cv, fcab, cx + D, cy)
+    membro(cv, braco, [2.8, 2.6, 2.9], lado=0)
+    for (x, y), k in ((perna[-1], 1), (braco[-1], -1)):   # os dedos
+        for j in (-1, 1): cv.putpixel((round(x) + k * 2, round(y) + j), TRACO)
+    return cv
+_t = quadro(SPR, 'lm_parado', 52, 0).crop((31, 38, 36, 43)); TRES = {(x, y): _t.getpixel((x, y)) for y in range(5) for x in range(5) if _t.getpixel((x, y))[0] > 120}   # o 3 do peito
 if __name__ == '__main__':
     import sys
     r2, r1 = quadro(C8, 'lmRun', 52, 2), quadro(C8, 'lmRun', 52, 1)
-    c2 = recorta(r2, [(0, 2), (48, 2), (48, 34), (44, 36), (16, 36), (12, 30), (0, 27)])
-    c1 = recorta(r1, [(0, 2), (48, 2), (48, 33), (42, 34), (18, 34), (14, 30), (0, 30)])
+    c2 = recorta(r2, [(0, 2), (48, 2), (48, 34), (44, 36), (16, 36), (12, 32), (0, 33)])
+    c1 = recorta(r1, [(0, 2), (48, 2), (48, 33), (42, 34), (18, 34), (13, 33), (0, 34)])
+    # de pe na frente, sentado num quadril: pernas esticadas pra onde ele vai, tronco deitado pra tras, uma pata arrastando no chao
     desliza = [
-        lado(c1, 9, 6, (37, 42), (39, 50), [(40, 52), (50, 53), (60, 58)], [(38, 52), (32, 56), (42, 58)], [(34, 42), (24, 46), (18, 50)], rabo_=[(33, 50), (24, 52), (17, 46)]),
-        lado(c2, 0, 20, (33, 49), (43, 54), [(45, 55), (58, 56), (70, 57)], [(45, 53), (54, 47), (61, 56)], [(28, 50), (18, 55), (10, 58)], rabo_=[(36, 56), (26, 58), (17, 53)]),
-        lado(c1, 0, 21, (33, 49), (43, 54), [(45, 55), (58, 55), (71, 56)], [(45, 53), (54, 46), (62, 55)], [(28, 50), (18, 55), (9, 58)], rabo_=[(36, 56), (26, 58), (16, 51)]),
-        lado(c2, 0, 19, (33, 48), (43, 54), [(45, 55), (58, 56), (70, 56)], [(45, 53), (53, 47), (60, 57)], [(28, 50), (19, 55), (11, 58)], rabo_=[(36, 56), (25, 57), (17, 50)]),
-        quadro(SPR, 'lm_tombo', 80, 5)]
-    tres = quadro(SPR, 'lm_parado', 52, 0).crop((31, 38, 36, 43)); q = tres.load()   # o 3 do peito
-    for y in range(5):
-        for x in range(5):
-            if q[x, y][0] > 120: desliza[0].putpixel((39 + x, 42 + y), q[x, y])
+        lado(c1, 3, 5, (33, 42), (39, 50), [(41, 52), (52, 54), (62, 57), (64, 53)], [(37, 52), (33, 57), (43, 58)], [(29, 43), (22, 49), (15, 54)], [(34, 50), (24, 52), (17, 46)], (35, 41)),
+        lado(c2, -4, 10, (32, 48), (46, 54), [(47, 55), (59, 57), (70, 57), (73, 52)], [(47, 52), (58, 50), (67, 50), (70, 45)], [(26, 49), (18, 55), (10, 58)], [(40, 57), (28, 59), (20, 57)], (39, 47), [(40, 48), (49, 44), (54, 39)]),
+        lado(c1, -4, 11, (32, 48), (46, 54), [(47, 55), (59, 57), (71, 57), (74, 52)], [(47, 52), (58, 49), (68, 49), (71, 44)], [(26, 49), (17, 55), (9, 58)], [(40, 57), (28, 59), (19, 56)], (39, 47), [(40, 48), (49, 43), (54, 38)]),
+        lado(c2, -4, 9, (32, 47), (46, 54), [(47, 55), (59, 57), (70, 57), (73, 52)], [(47, 52), (58, 50), (67, 51), (70, 46)], [(26, 48), (18, 54), (11, 58)], [(40, 57), (28, 59), (20, 57)], (39, 46), [(40, 47), (49, 44), (55, 40)]),
+        Image.new('RGBA', (88, 64))]
+    desliza[4].paste(quadro(SPR, 'lm_tombo', 80, 5), (4, 0))
     def grava(nome, fs):
         o = Image.new('RGBA', (sum(f.width for f in fs), fs[0].height)); x = 0
         for f in fs: o.paste(f, (x, 0)); x += f.width

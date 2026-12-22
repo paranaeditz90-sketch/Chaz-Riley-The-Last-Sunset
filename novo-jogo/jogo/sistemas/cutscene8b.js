@@ -219,36 +219,67 @@ async function atras(){let pp=0;
  await sozinho('Achei que tu vinha.');
  return ['Ele subiu sozinho','A confiança do Chaz em ti caiu muito.'+galao(toma)]}
 async function sozinho(f){let d=0;await plano(4.2,(k,t)=>{escuro=1-cl(t*2);olha(mix(1.4,1.9,k),1.1,mix(4,4.7,k),.05,-.03);poe('chSit',t>1.5?1:0,MX,0,8.1,1.75);if(!d&&t>1.3){d=1;fala('Chaz',f)}})}
-/* ---------- DEPOIS DE CADA FINAL: Rilley chega correndo, sem folego (pedido do LM, 22/12/2026) ----------
-   >>> FALAS AQUI <<< O texto e do roteirista e precisa do ok do LM: por enquanto fica vazio e a cena roda muda.
-   Cada fala: ['Rilley' | 'Chaz' | 'LM', 'texto', segundos]. Tocam na ordem, depois que Rilley para; a camera vai pra quem fala. */
+/* ---------- DEPOIS DE CADA FINAL: Rilley chega correndo, sem folego (pedido e falas aprovados pelo LM, 22/12/2026) ----------
+   Cada item: [quem, texto, segundos, gesto]. Texto vazio e so um momento em cena. antes = antes de Rilley aparecer. */
 const FALAS_RILLEY={
- puxar:[],   // o LM puxou o Chaz
- atras:[],   // o LM foi atras do frentista e o Chaz subiu sozinho
- tempo:[],   // ninguem escolheu e o Chaz subiu sozinho
-};
+ puxar:{antes:[['Chaz','Se não fosse eu, tu tinha pego ele.'],['LM','É. Vai empurrar o carro.',0,'praChaz']],
+  depois:[['Rilley','Eu ouvi... o grito.',1.8,'arfa'],['Rilley','',.8,'arfa'],['Rilley','Cadê o galão?',1.6,'arfa'],['Chaz','',.6,'boca'],['LM','Escorregou da minha mão.'],['pata','',1.4],['LM','',1.1,'calado'],['Rilley','...Tá. Desce, que tá enchendo lá embaixo.']]},
+ tomou:{antes:[],
+  depois:[['Rilley','Pegou!',1.6,'feliz'],['Chaz','Quantos litros?'],['LM','Vinte.',0,'praChaz'],['Chaz','Tá barato.'],['todos','',2.8,'levanta'],['Rilley','',1.7,'murcha']]},
+ deixou:{antes:[],
+  depois:[['Rilley','Cadê o galão?',1.7,'arfa'],['LM','Deixei com ele. É pro pai dele.'],['Chaz','Então tu me largou por nada.'],['Rilley','Largou onde?'],['todos','',1.5],['beirada','',2]]},
+ tempo:{antes:[['LM','Eu travei, mano.',0,'praChaz'],['Chaz','Eu vi.']],
+  depois:[['Rilley','O que aconteceu?',1.8,'arfa'],['Chaz','Pergunta pro LM. Ele viu tudo.'],['todos','',2.8,'desce']]}};
+// so quando o LM chegou machucado e tarde (MUITO avisos perdidos ou mais): entra antes de tudo
+const FALAS_FERIDO={puxar:[['Chaz','Tu tá pior que eu, mano.'],['LM','Eu caí em tudo. Tudo.',0,'praChaz']],outro:[['LM','Eu tô todo arrebentado, mano.',0,'praChaz'],['Chaz','Eu tava pendurado.']]};
+// caras: os desenhos parados do jogo com a boca e a emocao das folhas de rosto dele. O Chaz sentado e o da cutscene, com boca e a pata ralada
+function caras(pega,tela){const monta=(nome,id,lista)=>{const c=tela(52*lista.length,64),x=c.getContext('2d'),R=ROSTOS.personagens[id];lista.forEach(([em,boca],i)=>{x.drawImage(imgs[id+'Parado'],0,0,52,64,i*52,0,52,64);if(em)x.drawImage(imgs[R.folha],ROSTOS.emocoes.indexOf(em)*104,0,52,64,i*52,0,52,64);if(boca)x.drawImage(imgs[R.folha],(ROSTOS.emocoes.length*2+boca-1)*52,0,52,64,i*52,0,52,64)});pega(nome,c,52)};
+ const L=[[0,0],[0,1],[0,2]];monta('lmPara','lm',L);monta('chPara','chaz',L);monta('rilPara','rilley',[...L,['feliz',0],['feliz',2],['triste',0]]);
+ const s=A.chSit,d=new Uint8ClampedArray(240*64*4),cor=(x,y,c)=>{const i=(y*240+x)*4;d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
+ for(let q=0;q<3;q++)for(let y=0;y<64;y++)for(let x=0;x<80;x++){const i=(y*s.w+Math.min(q,1)*80+x)*4,j=(y*240+q*80+x)*4;for(let k=0;k<4;k++)d[j+k]=s.d[i+k]}
+ for(let x=0;x<4;x++)for(let y=0;y<3;y++)if(!(y===2&&(x===0||x===3)))cor(160+49+x,37+y,y===2?[196,84,120]:[24,12,34]);
+ for(const q of[1,2])for(const[x,y]of[[49,44],[50,45],[51,46],[49,47],[52,44],[53,45]])cor(q*80+x,y,(x+y)%3?[190,40,52]:[120,22,36]);
+ A.chSenta={d,w:240,h:64,fw:80,n:3}}
 // folego de gato: pares curtos e agudos de ar, sem voz de gente
 const arfa=f=>{sopro(.07,.2*f,3000,4300);setTimeout(()=>sopro(.1,.26*f,3800,1900),105)};
 async function rilleyChega(fim){
  artesDoJogo();fala('','');trem=0;rol=0;velAlvo=corAlvo=1;
- const puxou=fim==='puxar',LX=puxou?1.35:.75,LQ=puxou?7.9:7.5,CX=puxou?2.6:MX,PARA=-1.15,RQ=7.55,CH=1.15;let pp=-1,ar=0,cansaco=1,chegaLM=1;
- // vira: 0 = ainda um pro outro, 1 = olhando pra Rilley
- const turma=(t,vira)=>{poe('chSit',vira?1:0,CX,0,8.1,1.75,{flip:vira||puxou});const v=chegaLM<1?mix(-2.6,LX,1-(1-chegaLM)**1.5):LX;chegaLM<1?poe(lmCorre(),t*11,v,0,LQ,1.75,{}):poe('lmIdle',T*(machucado>=MUITO?5:3),LX,0,LQ,1.856,{flip:vira,vento:.3})};
- const parou=t=>{poe('rilleyCansado',t*5.5*cansaco,PARA,-.05,RQ,1.75,{luz:1.15});if(t>ar){ar=t+.3+.1*(1-cansaco);arfa(cansaco)}
-  // o bafo no frio da chuva
-  for(let i=0;i<3;i++){const v=(t*1.6+i/3)%1,p=proj(PARA+.5+v*.5,.68+v*.25,RQ-.1);lista.push([p[2]-.3,()=>{const r=F*(.05+v*.1)/p[2],a=.5*(1-v)*cansaco;for(let y=p[1]-r|0;y<=p[1]+r;y++)for(let x=p[0]-r|0;x<=p[0]+r;x++){const d=((x-p[0])**2+(y-p[1])**2)/(r*r);if(d<1&&x>=0&&x<W&&y>=0&&y<H){const i=y*W+x;R[i]=mix(R[i],.75,a*(1-d*.6));G[i]=mix(G[i],.8,a*(1-d*.6));B[i]=mix(B[i],.95,a*(1-d*.6))}}}])}};
- // 1: continua do quadro em que o Chaz falou. Passos na agua, os dois viram, Rilley entra pela esquerda e para
- await plano(3,(k,t)=>{const c=sm((t-.25)/1.7);escuro=puxou?1-cl(t*2.5):0;olha(mix(1.9,.62,c),mix(1.1,1.02,c),mix(4.7,3.2,c),mix(.05,0,c),mix(-.03,-.02,c));
-  chegaLM=puxou?1:cl(t/.85);   // se nao puxou, o LM so chega perto agora
-  turma(t,t>.95);const u=cl((t-.55)/CH),x=mix(-9,PARA,1-(1-u)**1.7),q=t*15|0;if(t>.15&&u<1&&(q>>2)!==pp){pp=q>>2;passo()}
-  if(u<1)poe('rilleyCorrer',t*15,x,0,RQ,1.75,{luz:1.15});else parou(t-.55-CH)});
- // 2: perto, sem folego
- chegaLM=1; ar=0;const perto=(k,t)=>{olha(mix(-.75,-.9,sm(k)),mix(.86,.8,k),mix(5.0,5.25,sm(k)),-.05,.02);turma(t,1);parou(t)};
- await plano(2.3,perto);
- // 3: os dois olhando
- const dupla=(k,t)=>{olha(mix((LX+CX)/2-.35,(LX+CX)/2-.2,k),.95,mix(4.6,4.75,k),.02,-.01);turma(t,1);parou(t)};
- ar=0;await plano(1.6,dupla);
- cansaco=.6;for(const[quem,texto,seg]of FALAS_RILLEY[fim]||[]){ar=0;fala(quem,texto);await plano(seg||Math.max(1.6,texto.length*.07),quem==='Rilley'?perto:dupla)}}
+ const roteiro=FALAS_RILLEY[fim],puxou=fim==='puxar',antes=[...(machucado>=MUITO?FALAS_FERIDO[puxou?'puxar':'outro']:[]),...roteiro.antes];
+ const LX=puxou?1.35:.75,LQ=puxou?7.9:7.5,CX=puxou?2.6:MX,PARA=-1.15,RQ=7.55,CH=1.15;let pp=-1,ar=0,chegaLM=puxou?1:0,chegou=0;
+ // quem esta em cena. fala: quem mexe a boca; g: o gesto do momento
+ const boca=(t,q)=>q?1+(t*9|0)%2:0;
+ const turma=(t,quem='',g='')=>{
+  const sai=g==='levanta'||g==='desce',s=sai?cl((t-1.35)/1.4):0,olhaR=chegou||g==='olha',lmVira=olhaR&&g!=='praChaz'&&!sai;
+  if(sai&&t>.75){if(s<1||g!=='desce')poe(s>0?'chAnda':'chPara',s>0?t*10:0,CX+s*4.2,-.03,8,1.75,{flip:0})}
+  else poe('chSenta',quem==='Chaz'||g==='boca'?boca(t,1)===1?2:1:chegou||g?1:0,CX,0,8.1,1.75,{flip:puxou||olhaR});
+  const correndo=chegaLM<1,x=correndo?mix(-2.6,LX,1-(1-chegaLM)**1.5):LX;
+  if(correndo)poe(lmCorre(),t*11,x,0,LQ,1.75,{});
+  else if(g==='levanta'&&t<1.5)poe('lmReach',t>.25?1:0,LX+.35,0,LQ,1.75,{});   // estende a pata; o Chaz nao pega
+  else if(g==='calado')poe('lmFace',t>.55?1:0,x,0,LQ,1.856,{flip:1,vento:.3});
+  else poe('lmPara',boca(t,quem==='LM'),x,0,LQ,1.856,{flip:lmVira,vento:.3});
+  if(fim==='tomou')poe('lata',0,x+(lmVira?-.5:.5)*(g==='levanta'&&t<1.5?-1.2:1),correndo?.12+Math.abs(Math.sin(t*11))*.06:0,LQ-.05,16*PXU,{luz:1.3,flip:1});
+  if(chegou){const cansado=g==='arfa'||chegou<2;
+   if(cansado){poe('rilleyCansado',t*5.5,PARA,-.05,RQ,1.75,{luz:1.15});if(t>ar){ar=t+.32;arfa(quem==='Rilley'?.5:.9)}bafo(t)}
+   else poe('rilPara',g==='feliz'?3+(t*8|0)%2:g==='murcha'?t<.45?3:t<.9?0:5:boca(t,quem==='Rilley'),PARA,-.04,RQ,1.75,{luz:1.15})}};
+ const bafo=t=>{for(let i=0;i<3;i++){const v=(t*1.6+i/3)%1,p=proj(PARA+.5+v*.5,.68+v*.25,RQ-.1);lista.push([p[2]-.3,()=>{const r=F*(.05+v*.1)/p[2],a=.5*(1-v);for(let y=p[1]-r|0;y<=p[1]+r;y++)for(let x=p[0]-r|0;x<=p[0]+r;x++){const d=((x-p[0])**2+(y-p[1])**2)/(r*r);if(d<1&&x>=0&&x<W&&y>=0&&y<H){const i=y*W+x;R[i]=mix(R[i],.75,a*(1-d*.6));G[i]=mix(G[i],.8,a*(1-d*.6));B[i]=mix(B[i],.95,a*(1-d*.6))}}}])}};   // o bafo no frio da chuva
+ // a camera vai pra quem fala
+ const CAM={Rilley:k=>olha(mix(-.75,-.88,k),mix(.86,.82,k),mix(5,5.2,k),-.05,.02),LM:k=>olha(LX+mix(.16,.08,k),1,LQ-mix(3,2.85,k),0,0),
+  Chaz:k=>olha(CX-mix(.3,.2,k),.78,8.1-mix(3.2,3.05,k),.02,0),todos:k=>olha(mix(.62,.75,k),1.02,mix(3.2,3.35,k),0,-.02),
+  pata:k=>olha(CX-.3,mix(.62,.55,k),8.1-mix(1.75,1.6,k),0,-.06),beirada:k=>olha(mix(.6,1.6,k),mix(1.6,2.1,k),mix(7.7,8.9,k),.1,mix(-.4,-1.18,sm(k*1.5)))};
+ const toca=async L=>{for(const[quem,texto,seg,g]of L){ar=0;if(quem==='Rilley'&&g!=='arfa')chegou=2;fala(texto?quem:'',texto);if(g==='boca')nota(210,.06,.06);
+   await plano(seg||Math.max(1.6,.8+texto.length*.058),(k,t)=>{CAM[quem](sm(k));if(quem==='beirada')mortos(.3);else turma(t,texto&&g!=='feliz'?quem:'',g)})}fala('','')};
+ if(antes.length){   // os dois sozinhos primeiro
+  const c={...cam};await plano(puxou?.7:1.3,(k,t)=>{const q=sm(k),x=(LX+CX)/2-.1;escuro=puxou?1-cl(t*2.5):0;if(puxou)olha(x,.98,4.5+k*.1,0,-.02);else olha(mix(c.x,x,q),mix(c.y,.98,q),mix(c.z,4.4,q),mix(c.yaw,0,q),-.02);chegaLM=puxou?1:cl(t/.95);turma(t)});
+  chegaLM=1;escuro=0;await toca(antes)}
+ // Rilley: passos na agua, os dois viram, entra pela esquerda e para
+ {const c={...cam},ja=chegaLM>=1;if(antes.length){c.x=(LX+CX)/2;c.y=1;c.z=4.5;c.yaw=0;c.pit=-.02}
+  await plano(2.7,(k,t)=>{const q=sm((t-.2)/1.5);olha(mix(c.x,.62,q),mix(c.y,1.02,q),mix(c.z,3.2,q),mix(c.yaw,0,q),mix(c.pit,-.02,q));
+   if(!ja)chegaLM=cl(t/.85);const u=cl((t-.55)/CH),n=t*15|0;chegou=t>.95?1:0;const tem=u>=1;
+   if(tem)turma(t-.55-CH);else{chegou=0;turma(t,'',t>.95?'olha':'');if(t>.15&&(n>>2)!==pp){pp=n>>2;passo()}poe('rilleyCorrer',t*15,mix(-9,PARA,1-(1-u)**1.7),0,RQ,1.75,{luz:1.15})}});
+  chegaLM=chegou=1}
+ ar=0;await plano(1.5,(k,t)=>{CAM.Rilley(sm(k));turma(t,'','arfa')});
+ await toca(roteiro.depois);
+ fala('','')}
 const galao=q=>q===0?' O galão é de vocês.':' O galão ficou com o frentista.';
 async function parado(){fala('Frentista','AJUDA ELE, PORRA!');corAlvo=.6;
  await plano(1.2,(k,t)=>{escolhaQ(1,t,.1);lista.length=0;poe('lmBack',0,0,.2,LMZ,1.62,{vento:.3,luz:1.05});poe('fr',8,-2.75,0,8.05,1.856);pata(.1)});
@@ -260,7 +291,7 @@ async function parado(){fala('Frentista','AJUDA ELE, PORRA!');corAlvo=.6;
  return ['Ele subiu sozinho','Ninguém escolheu. A confiança do Chaz em ti caiu muito, e o frentista fugiu com o galão.']}
 async function joga(op){rodada++;const r=rodada;som();ac?.resume?.();await carrega;$('m').hidden=true;$('q').replaceChildren();fala('','');['a','b','ch',...FLU].forEach(i=>$(i).hidden=true);corrida=noPatio=false;escuro=0;trem=0;rol=0;cena2d=null;vel=velAlvo=1;cor=corAlvo=1;
  res={};marcaLM(0);dor=0;try{if(op.desde==='abertura')await abertura();else{if(op.desde!=='corrida')await chegada();await correr();await abertura(1)}const d=await decisao();res.machucado=machucado;res.escolha=d==='a'?'atras':d==='b'?'puxar':'tempo';const f=await(d==='a'?atras:d==='b'?puxar:parado)();
-  await rilleyChega(res.escolha);
+  await rilleyChega(res.escolha==='atras'?res.toma?'tomou':'deixou':res.escolha);
   fala('','');cena2d=null;{const e=quadro;await plano(.5,k=>{e&&e();escuro=Math.max(escuro,k*.72)})}fim(...f)}catch(e){if(e!=='fim')throw e}}
 let res={};
 function fim(t,p){$('m').hidden=false;$('m').querySelector('h1').textContent=t;$('m').querySelector('p').textContent=p;const b=document.createElement('button');b.textContent='Continuar';b.onclick=()=>{parar();aoFim(res)};$('m').querySelector('div').replaceChildren(b)}
@@ -285,7 +316,7 @@ const EVENTOS=[
  {tipo:'rota',a:-149.4,ops:[['DIRETO, MAS','ARRISCADO',-1.2],['CONTORNAR,','MAIS LENTO',5]],em:-137},
  {tipo:'pulo',nome:'PULA!',rota:0,a:-139.5,b:-136.1,z0:-138.4,z1:-137.4,topo:1.03,H:1.4,abre:3.6,em:[1.9,1.5,-138.2]},
  {tipo:'vao',nome:'PULA!',a:-118.3,b:-113.9,H:1.2,abre:3.6,em:[.8,.5,-114.4]},
- {tipo:'baixo',nome:'ABAIXA!',a:-98.8,b:-95,abre:3.8,em:[.6,1.3,-97]},
+ {tipo:'baixo',nome:'ABAIXA!',a:-98.8,b:-95,abre:3.8,em:[.6,1.5,-97]},
  {tipo:'vao',agarra:1,a:-84.3,b:-80.1,H:1.25},
  {tipo:'rota',a:-66.5,ops:[['PULAR, MAIS','ARRISCADO',-1],['PELA TÁBUA,','MAIS LENTO',5]],em:-52},
  {tipo:'vao',nome:'PULA!',rota:1,a:-52.4,b:-43.4,H:2,abre:3.8,grande:1,em:[1,1.6,-46.5]},
@@ -294,7 +325,7 @@ const EVENTOS=[
  {tipo:'vao',nome:'PULA!',a:-5.6,b:.12,H:1.25,abre:3.9,fim:1,em:[.86,2.75,-.55]}];
 const arco=(e,z,H=e.H)=>{const u=cl((z-e.a)/(e.b-e.a));return mix(chaoEm(e.a),chaoEm(e.b),u)+4*H*u*(1-u)};
 // altura de quem faz o caminho sem errar (frentista e Chaz); no cano o frentista passa por cima
-const rota=(z,ch)=>{for(const e of EVENTOS)if(z>e.a&&z<e.b&&(e.tipo==='vao'||!ch))return{y:arco(e,z,e.H||1.9),voa:1};return{y:chaoEm(z),voa:0}};
+const rota=(z,ch)=>{for(const e of EVENTOS)if(z>e.a&&z<e.b&&(e.tipo==='vao'||!ch))return{y:arco(e,z,e.H||2),voa:1};return{y:chaoEm(z),voa:0}};
 const lmX=z=>{let x=mix(mix(.75+.45*Math.sin(z*.13),.86,sm((z+20)/12)),.3,sm((z+1.2)/1.6));if(!E)return x;
  if(E.rotas[0])x=mix(x,4.6,sm((z+147)/5.5)*(1-sm((z+134)/8)));if(E.rotas[1])x=mix(x,PONTE.x,sm((z+62.5)/8)*(1-sm((z+43)/8)));return x};
 const frX=z=>{const x=.6+1.7*Math.sin(z*.17+.8),j=(c,l)=>sm(2-Math.abs(z-c)/l);return mix(mix(x,.75,j(-107,3)),.86,j(-.5,2.5))};   // no varal e no letreiro ele passa pelo meio
@@ -362,7 +393,7 @@ function cidade(){
  if(perto(-114.4,-84)){   // 2: roupa no varal e o cano atravessado
   varal(b,-109,[[-4.2,-2.6,[.62,.64,.76],1.5],[-2.3,-.7,[.6,.3,.3],1.2],[-.4,1.9,[.74,.75,.84],1.75,1],[2.3,3.3,[.3,.42,.6],1],[3.6,5.2,[.7,.66,.52],1.6]]);
   varal(b,-105.6,[[-4,-2,[.72,.7,.62],1.7],[-1.6,-.5,[.34,.5,.44],1.1],[2,4.2,[.68,.7,.8],1.7],[4.4,5.4,[.62,.34,.3],1.1]]);
-  for(const x of[LX0+.3,LX1-.5])bloco(x,b,-97.1,x+.2,b+1.5,-96.9,FERRO);bloco(LX0+.2,b+1.2,-97.2,LX1-.2,b+1.5,-96.86,[.7,.42,.28]);for(const x of[-3,.1,3.1])bloco(x,b+1.17,-97.25,x+.16,b+1.54,-96.8,[.42,.27,.22]);
+  for(const x of[LX0+.3,LX1-.5])bloco(x,b,-97.1,x+.2,b+1.65,-96.9,FERRO);bloco(LX0+.2,b+1.36,-97.2,LX1-.2,b+1.65,-96.86,[.7,.42,.28]);for(const x of[-3,.1,3.1])bloco(x,b+1.33,-97.25,x+.16,b+1.69,-96.8,[.42,.27,.22]);
   caixaAr(3.8,b,-92);caixaAr(-4.3,b,-90,1.7,1,1.4)}
  if(perto(-80.6,-43)){   // 3: o outdoor, e a tabua por cima do vao
   outdoor(-4.6,c,-68);tanque(3.7,c,-74);caixaAr(-4.3,c,-77.5,1.7,1);caixaAr(-3.9,c,-59.5,1.6,.8);
@@ -391,7 +422,7 @@ let machucado=0,dor=0;
 const lmCorre=()=>machucado>=MUITO&&A.lmManca?'lmManca':'lmRun';
 function vermelho(){const p=machucado>1?(.1+.05*machucado)*(.7+.3*Math.sin(T*(4+machucado*.5)))*(E.modo==='pouso'?1-cl(E.t/.34):1):0;for(let y=BAR,i=BAR*W;y<H-BAR;y++){const v=(y/H-.5)*1.25;for(let x=0;x<W;x++,i++){const u=x/W-.5,e=(u*u+v*v)*2.4,k=cl(dor*(.2+e)+p*e*1.5,0,.66);R[i]=mix(R[i],.62,k);G[i]*=1-k;B[i]*=1-k*.9}}}
 // arranhoes em cima dos desenhos dele: so pinta pelo, nunca olho nem contorno. n = quantos erros
-const LADO=['lmRun','lmManca','lmTombo','lmFace','lmReach','lmIdle','lmDesliza'],COSTAS=['lmBackRun','lmBack','lmBorda'];
+const LADO=['lmPara','lmRun','lmManca','lmTombo','lmFace','lmReach','lmIdle','lmDesliza'],COSTAS=['lmBackRun','lmBack','lmBorda'];
 const ARRANHAO={lado:[[[-13,10],[-13,11],[-14,12],[-14,13],[-13,14]],[[-32,21],[-31,22],[-30,23],[-29,24],[-31,20]],[[-9,8],[-10,9],[-9,10],[-9,11],[-10,12],[-24,41],[-23,42],[-22,43],[-23,43]]],
  costas:[[[-13,22],[-14,23],[-14,24],[-13,25]],[[3,12],[4,13],[5,14],[5,15],[4,14]],[[-4,34],[-3,35],[-2,36],[-1,37],[0,38],[-3,36],[13,25],[13,26],[14,27]]]};
 function marcaLM(n){machucado=n;for(const f of[...LADO,...COSTAS]){const a=A[f];if(!a)continue;a.limpo=a.limpo||a.d;if(!n){a.d=a.limpo;continue}const d=a.d=a.limpo.slice(),cs=COSTAS.includes(f),L=ARRANHAO[cs?'costas':'lado'];
@@ -425,7 +456,7 @@ const TOMADAS=[
  {ate:-128.5,cam:t=>{const k=sm(t/1.4);atrasDele(mix(4.4,3.6,k),mix(2.2,1.45,k),mix(.75,1.15,k),mix(-.2,-.09,k))}},
  {ate:-112.6,beco:-116.2,postes:1,cam:t=>{olha(-6.5,E.cy+1.35,E.z+.7+E.puxa,Math.PI/2-.33,-.14);rol=.02}},
  {ate:-102.8,cam:t=>{atrasDele(3.5,1.3,1.1-.4*sm(t/1.2),-.05)}},
- {ate:-93.6,semFrentista:1,cam:t=>{olha(-1.3+t*.16,.42,-91.4,Math.PI-.2,.085);rol=-.05}},
+ {ate:-94.3,semFrentista:1,cam:t=>{olha(-1+t*.12,.5,-92.6,Math.PI-.24,.06);rol=-.05}},
  {ate:-80.4,luzBeco:-82.3,semChaz:1,semFrentista:1,comeca:-88,cam:t=>{olha(-3.2+t*.2,-5.6,-82.5,Math.PI/2,.86);rol=.1-t*.06;for(const[x,z,q]of[[-1.5,-83.5,0],[-1.4,-81.6,4],[.3,-82.7,0]])lista.push([proj(x,GY+.8,z)[2],()=>boneco('zumbi',q+(T*4|0)%4,x,GY+Math.abs(Math.sin(T*3+q+x))*.2,z,1.75,{flip:z>-82,luz:.8})])}},
  {ate:-59.6,cam:t=>{const k=sm(t/1.3);atrasDele(mix(4.4,3.7,k),mix(1.9,1.4,k),mix(.5,1.15,k),mix(-.02,-.07,k))}},
  {ate:-42.9,beco:-48,postes:1,cam:t=>{
@@ -480,7 +511,7 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
       else{E.subiu=0;E.modo=e.tipo==='pulo'&&falhou?'bateu':falhou||e.agarra?'curto':'voo';passo();sopro(.4,.4,400,1100)}}}}
    else if(E.modo==='voo'){const v=E.e;E.z+=VEL*(v.grande?1.05:1)*d;if(v.grande){velAlvo=E.z>v.a+1&&E.z<v.b-2.2?.42:1;if(!E.trovoou&&E.z>v.a+2.2){E.trovoou=1;trovao()}}
     if(E.z>=v.b){velAlvo=1;E.modo=v.fim?'pouso':'corre';E.t=0;E.z=v.b;E.y=chaoEm(v.b);bum();passo();trem=2.2}else E.y=arco(v,E.z)}
-   else if(E.modo==='desliza'){E.z+=VEL*d;E.y=chaoEm(E.z);trem=.8;if(E.z>=E.e.b)E.modo='corre'}
+   else if(E.modo==='desliza'){velAlvo=.5;E.z+=VEL*d;E.y=chaoEm(E.z);trem=.8;if(E.z>=E.e.b){velAlvo=1;E.modo='corre'}}   // o deslize dura o bastante pra se ver
    else if(E.modo==='bate'){E.z=Math.min(-97.6,E.z+VEL*.8*d);E.y=chaoEm(E.z);if(E.z>=-97.6){E.modo='caiu';E.t=0;custa();nota(900,.2,.16,'triangle',500)}}   // de cabeca no cano
    else if(E.modo==='caiu'){E.z+=(-98.1-E.z)*Math.min(1,d*6);trem*=.93;if(E.t>1.05){E.modo='rasteja';E.t=0}}
    else if(E.modo==='rasteja'){E.z+=2.9*d;if(E.z>=-95.7){E.modo='corre';E.v=2}}
@@ -527,7 +558,8 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
  }});
 /* ---------- a chegada: o patio, a fila de galoes, o barulho la em cima ---------- */
 function artesDoJogo(){if(A.carro)return;plantas();const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},pega=(n,cv,fw)=>{const c=tela(cv.width,cv.height),x=c.getContext('2d');x.drawImage(cv,0,0);A[n]={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,fw:fw||c.width,n:fw?c.width/fw|0:1}};
- pega('frankie',imgs.frankieParado,52);pega('rilley',imgs.rilleyParado,52);for(const n of['Correr','Cansado'])pega('rilley'+n,imgs['rilley'+n],52);pega('lmManca',imgs.lmManca,52);pega('lmTombo',imgs.lmTombo,80);
+ pega('frankie',imgs.frankieParado,52);pega('rilley',imgs.rilleyParado,52);for(const n of['Correr','Cansado'])pega('rilley'+n,imgs['rilley'+n],52);pega('chAnda',imgs.chazAndar,52);
+ caras(pega,tela);pega('lmManca',imgs.lmManca,52);pega('lmTombo',imgs.lmTombo,80);
  // o carro e o galao sao os do jogo (sistemas/veiculos.js e cena7.js)
  const m=modeloDoCarro(COR_CARRO),M=CARROS[m],a=arteCarro(m,COR_CARRO),c=tela(a.w,a.ay+1),l=tela(14,16),q=c.getContext('2d'),o=arteRoda(M.r,'carro');q.drawImage(a.cv,0,0);for(const rx of M.rodas){const x=a.ax+rx,y=a.ay-M.r;q.drawImage(o.pneu.cv,x-M.r,y-M.r);q.drawImage(o.tira,0,0,o.da,o.da,x-o.aro,y-o.aro,o.da,o.da)}desenharGalao(6,16,true,l.getContext('2d'));pega('carro',c);pega('lata',l)}
 const PXU=1.75/64,CARRO={x:9.3,z:15.4},LATAS=[7.9,7.3,6.7,6.1,4.9],SECO=5.5,LZ=17;

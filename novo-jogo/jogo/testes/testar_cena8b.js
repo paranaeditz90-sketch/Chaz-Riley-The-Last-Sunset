@@ -35,7 +35,10 @@ setTimeout(()=>{
    ok(['lmSobe','lmBorda','lmPata','lmDesliza'].every(n=>J.DADOS.cut8b[n])&&!/ponho\('lmPega'/.test(modulo),'escada, beirada e deslize tem desenho proprio, sem o braco comprido');
    ok(/E\.fz=Math\.max\([^;]*,E\.z\+6\)/.test(modulo),'o frentista fica sempre pelo menos 6 na frente do LM'); }
  ok(['PUTA MERDA!','Desculpa! Desculpa, mano!','Tu veio.','É pro gerador. Meu pai respira por aparelho.','Teu amigo. Vai. VAI!','Achei que tu vinha.','Tava todo mundo olhando.'].every(t=>modulo.includes(t)&&md.includes(t)),'falas da cutscene: as do arquivo que o LM aprovou');
- ok(/await rilleyChega\(res\.escolha\)/.test(modulo)&&/const FALAS_RILLEY=\{\s*puxar:\[[^]*?atras:\[[^]*?tempo:\[/.test(modulo),'depois de cada final Rilley chega, com lugar marcado pras falas dos tres finais');
+ { const corte=modulo.slice(modulo.indexOf('const FALAS_RILLEY='),modulo.indexOf('function caras(')), F=vm.runInNewContext(corte.replace(/const /g,'var ')+';({r:FALAS_RILLEY,f:FALAS_FERIDO})');
+   const lista=k=>[...F.r[k].antes,...F.r[k].depois].filter(l=>l[1]), todas=[...Object.keys(F.r).flatMap(lista),...F.f.puxar,...F.f.outro];
+   ok(Object.keys(F.r).join()==='puxar,tomou,deixou,tempo'&&todas.length===22,'depois de cada um dos quatro finais Rilley chega ('+todas.length+' falas)');
+   const fora=todas.filter(([q,t])=>!md.includes(t)); ok(!fora.length,'falas de depois do final iguais ao roteiro guardado '+fora.map(f=>f[1]).join(' | ')); }
  ok(!/morreu|Math\.random\(\)\*100<|Chance de aguentar/.test(modulo),'sem morte, sem sorteio e sem "chance de aguentar" na cutscene (LM, 22/12)');
  ok(!J.DADOS.cut8b?false:['fr','briga','frEmp','chPend','lmBack','lmBackRun','pDentro','pLongo','zumbi'].every(n=>J.DADOS.cut8b[n]),'as folhas da cutscene vao no jogo montado');
  ok(C.fotoTurma8.passos.some(p=>p.para==='telhado8b')&&C.foto8.passos.some(p=>p.para==='telhado8b')&&![...C.foto8.passos,...C.fotoTurma8.passos].some(p=>p.para==='sitio6'),'a Cena 8 segue pro frentista pelos dois lados');

@@ -39,10 +39,51 @@ Chaz: Achei que tu vinha.
 Frentista: AJUDA ELE, PORRA!
 Chaz: Tava todo mundo olhando.
 
-## Depois de cada final: Rilley chega (pedido do LM, 22/12)
-"Era o após dessa cutscene em específico. Ex: Rilley aparecendo ofegante em seguida após Chaz falar a frase dele".
-Rilley entra correndo pelo telhado, para sem fôlego, e o LM e o Chaz viram. Hoje roda sem fala: o texto é do roteirista e precisa
-do ok do LM. As falas entram em `FALAS_RILLEY` (`sistemas/cutscene8b.js`), uma lista pra cada final: puxar, atras e tempo.
+## Depois de cada final: Rilley chega (falas aprovadas pelo LM, 22/12)
+"Era o após dessa cutscene em específico. Ex: Rilley aparecendo ofegante em seguida após Chaz falar a frase dele". No código:
+`FALAS_RILLEY` e `FALAS_FERIDO` (`sistemas/cutscene8b.js`). [antes] = antes de Rilley aparecer.
+
+### Puxou o Chaz
+[antes] Chaz: Se não fosse eu, tu tinha pego ele.
+[antes] LM: É. Vai empurrar o carro.
+*Rilley aparece, sem fôlego.*
+Rilley: Eu ouvi... o grito. *pega ar* Cadê o galão?
+*O Chaz abre a boca pra contar.*
+LM: Escorregou da minha mão.
+*Rilley olha pra pata ralada do Chaz, depois pro LM. Não pergunta.*
+Rilley: ...Tá. Desce, que tá enchendo lá embaixo.
+
+### Foi atrás e tomou o galão
+*O LM volta com o galão. O Chaz sentado, olhando a pata. Rilley aparece, sem fôlego, e vê o galão.*
+Rilley: Pegou!
+Chaz: Quantos litros?
+LM: Vinte.
+Chaz: Tá barato.
+*O Chaz levanta sem pegar a pata do LM. Rilley para de sorrir.*
+
+### Foi atrás e deixou com ele
+*O LM volta de mãos vazias. Rilley aparece, sem fôlego.*
+Rilley: Cadê o galão?
+LM: Deixei com ele. É pro pai dele.
+Chaz: Então tu me largou por nada.
+Rilley: Largou onde?
+*Ninguém responde. Rilley olha pra beirada.*
+
+### Travou (tempo zerado)
+[antes] LM: Eu travei, mano.
+[antes] Chaz: Eu vi.
+*Rilley aparece, sem fôlego.*
+Rilley: O que aconteceu?
+Chaz: Pergunta pro LM. Ele viu tudo.
+*O Chaz desce primeiro.*
+
+### Se o LM chegou machucado (3 erros ou mais), logo no começo
+Puxou:
+Chaz: Tu tá pior que eu, mano.
+LM: Eu caí em tudo. Tudo.
+Nos outros:
+LM: Eu tô todo arrebentado, mano.
+Chaz: Eu tava pendurado.
 
 ## Regras
 - Fica pendurado o par do jogador (hoje sempre o Chaz, porque só o LM é escolhível).
