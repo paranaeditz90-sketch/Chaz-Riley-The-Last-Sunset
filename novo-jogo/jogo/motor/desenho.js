@@ -195,22 +195,24 @@ function desenhar() {
     const e = pers[i];
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
     const [nome, q, dy, tipo] = spritePers(e);
-    const img = e.olha < 0 ? espelho[nome] : imgs[nome];
     const dx = fino(e.x + e.w / 2 - cx) - QL / 2;
     const ddy = fino(e.y + e.h - cy) - 63 + dy;
     const largo = tipo === 'queda' || tipo === 'luta';
     const caido = !largo && tombarMorto(e, dx, ddy);
     const V = largo ? null : poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
+    const H = i === atual && !largo ? empunhar(e, nome, q, dy, tipo, dx, ddy, V) : null;   // arma na pata: corpo sem braco + o braco segurando (sistemas/arma.js)
+    const folha = H ? H.folha : nome, img = e.olha < 0 ? espelho[folha] : imgs[folha];
     const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
     if (afunda) { ctx.save(); ctx.beginPath(); ctx.rect(dx - 20, ddy - 20, QL + 40, 20 + 63); ctx.clip(); ctx.translate(0, afunda); }
     if (i === atual) { if (tipo === 'queda') desenharArmaCaida(e, cx, cy); else if (!largo) desenharArmaCostas(e, dx, ddy); }   // arma nas costas (atras) ou no chao (sistemas/arma.js)
+    if (H) desenharSeguradaTras(ctx, H);
     desenharCorpo(e, img, q, dx, ddy, V, tipo);   // com o sangue dele (sistemas/sangue.js)
     if (i === atual && !largo) desenharArmaNoCorpo(e, dx, ddy);   // coldre, bandoleira
+    if (H) desenharSeguradaFrente(ctx, H);
     desenharItemNaMao(e, dx, ddy);
     if (afunda) ctx.restore();
     if (caido) ctx.restore();
     desenharEfeitosAcao(e, dx, ddy);
-    if (i === atual && !largo && !(e.acao && e.acao.trava)) desenharArma(e, cx, cy);
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(fino(e.x - cx) + 0.5, fino(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
   }
   desenharMaosZumbis(cx, cy);   // mao do zumbi por cima de quem ele agarrou

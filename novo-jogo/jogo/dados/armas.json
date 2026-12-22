@@ -42,7 +42,7 @@
       "recarga": "porCartucho", "recargaPorCartucho": 0.4, "recargaAnim": "cartucho", "porta": [15, 5], "reserva": null,
       "dano": {"perto": 2, "longe": 1, "pertoPx": 80},
       "recuoChao": 150, "recuoAr": 90, "ruido": 260, "boca": [20, 22], "alturaTiro": 25, "clarao": 2, "capsula": "vermelha",
-      "pose": {"x": 5, "solta": 12, "correndo": -8, "duas": true},
+      "pose": {"x": 3, "solta": 12, "correndo": -8, "duas": true},
       "som": {"tiro": "tiro", "bomba": "bomba", "recarga": "recarga", "sacar": "sacar_longa"}
     },
     "pistola": {
@@ -51,7 +51,7 @@
       "recarga": "pente", "recargaTotal": 2.1, "recargaAnim": "pente", "porta": [1, 9], "reserva": null,
       "dano": {"perto": 4, "longe": 3, "pertoPx": 120},
       "recuoChao": 40, "recuoAr": 25, "ruido": 220, "boca": [15, 22], "alturaTiro": 26, "clarao": 1, "capsula": "latao",
-      "pose": {"x": 11, "solta": 14, "correndo": 32, "duas": false},
+      "pose": {"x": 9, "solta": 14, "correndo": 28, "duas": false},
       "som": {"tiro": "tiro_pistola", "recarga": "recarga_pente", "sacar": "sacar_curta"}
     },
     "revolver": {
@@ -60,7 +60,7 @@
       "recarga": "porCartucho", "recargaPorCartucho": 0.34, "recargaAnim": "cartucho", "porta": [6, 4], "reserva": null,
       "dano": {"perto": 8, "longe": 6, "pertoPx": 130},
       "recuoChao": 85, "recuoAr": 55, "ruido": 290, "boca": [16, 23], "alturaTiro": 26, "clarao": 2, "capsula": "latao",
-      "pose": {"x": 11, "solta": 14, "correndo": 32, "duas": false},
+      "pose": {"x": 9, "solta": 14, "correndo": 28, "duas": false},
       "som": {"tiro": "tiro_revolver", "recarga": "recarga_revolver", "sacar": "sacar_curta"}
     },
     "submetralhadora": {
@@ -78,7 +78,7 @@
       "recarga": "pente", "recargaTotal": 2.4, "recargaAnim": "pente", "porta": [20, 9], "reserva": null,
       "dano": {"perto": 9, "longe": 8, "pertoPx": 200},
       "recuoChao": 90, "recuoAr": 60, "ruido": 340, "boca": [30, 23], "alturaTiro": 26, "clarao": 2, "capsula": "latao",
-      "pose": {"x": 5, "solta": 12, "correndo": -8, "duas": true},
+      "pose": {"x": 3, "solta": 12, "correndo": -8, "duas": true},
       "som": {"tiro": "tiro_fuzil", "recarga": "recarga_pente", "sacar": "sacar_longa"}
     },
     "serrada": {
@@ -87,7 +87,7 @@
       "recarga": "pente", "recargaTotal": 1.8, "recargaAnim": "quebra", "porta": [13, 3], "reserva": null,
       "dano": {"perto": 2, "longe": 1, "pertoPx": 70},
       "recuoChao": 240, "recuoAr": 170, "ruido": 320, "boca": [18, 21], "alturaTiro": 25, "clarao": 3, "capsula": "vermelha",
-      "pose": {"x": 7, "solta": 25, "correndo": 30, "duas": true},
+      "pose": {"x": 5, "solta": 25, "correndo": 30, "duas": true},
       "som": {"tiro": "tiro_serrada", "recarga": "recarga_serrada", "sacar": "sacar_longa"}
     },
     "besta": {
@@ -104,7 +104,7 @@
       "alcance": 24, "dano": 5, "cadencia": 0.6, "golpeTempo": 0.14,
       "empurra": 90, "atordoa": 0.55, "cabeca": 0.25, "braco": 0.15,
       "durabilidade": 80, "ruido": 70, "avanco": 40, "atinge": 2,
-      "estilo": "golpe", "pose": {"x": 8, "alt": 18, "solta": 35, "correndo": 15, "duas": false},
+      "estilo": "golpe", "pose": {"x": 6, "alt": 18, "solta": 35, "correndo": 15, "duas": false},
       "som": {"golpe": "golpe", "acerta": "golpe_acerta", "sacar": "sacar_corpo"}
     },
     "taco_pregos": {
@@ -112,7 +112,7 @@
       "alcance": 24, "dano": 7, "cadencia": 0.65, "golpeTempo": 0.15,
       "empurra": 80, "atordoa": 0.5, "cabeca": 0.3, "braco": 0.2,
       "durabilidade": 55, "ruido": 70, "avanco": 40, "atinge": 2,
-      "estilo": "golpe", "pose": {"x": 8, "alt": 18, "solta": 35, "correndo": 15, "duas": false},
+      "estilo": "golpe", "pose": {"x": 6, "alt": 18, "solta": 35, "correndo": 15, "duas": false},
       "som": {"golpe": "golpe", "acerta": "acerta_pregos", "sacar": "sacar_corpo"}
     },
     "pe_de_cabra": {
@@ -120,7 +120,7 @@
       "alcance": 22, "dano": 6, "cadencia": 0.5, "golpeTempo": 0.12,
       "empurra": 70, "atordoa": 0.4, "cabeca": 0.3, "braco": 0.15,
       "durabilidade": 150, "ruido": 80, "avanco": 40, "atinge": 2,
-      "estilo": "golpe", "pose": {"x": 8, "alt": 18, "solta": 35, "correndo": 15, "duas": false},
+      "estilo": "golpe", "pose": {"x": 6, "alt": 18, "solta": 35, "correndo": 15, "duas": false},
       "som": {"golpe": "golpe", "acerta": "acerta_ferro", "sacar": "sacar_corpo"}
     },
     "machado": {
@@ -128,7 +128,7 @@
       "alcance": 25, "dano": 10, "cadencia": 0.85, "golpeTempo": 0.21,
       "empurra": 90, "atordoa": 0.6, "cabeca": 0.35, "braco": 0.3,
       "durabilidade": 100, "ruido": 85, "avanco": 40, "atinge": 2,
-      "estilo": "pesado", "pose": {"x": 8, "alt": 18, "solta": 33, "correndo": 15, "duas": true},
+      "estilo": "pesado", "pose": {"x": 5, "alt": 18, "solta": 33, "correndo": 15, "duas": true},
       "som": {"golpe": "golpe_pesado", "acerta": "acerta_machado", "sacar": "sacar_corpo"}
     },
     "facao": {
@@ -136,7 +136,7 @@
       "alcance": 22, "dano": 5, "cadencia": 0.42, "golpeTempo": 0.11,
       "empurra": 40, "atordoa": 0.25, "cabeca": 0.35, "braco": 0.45,
       "durabilidade": 90, "ruido": 40, "avanco": 45, "atinge": 2,
-      "estilo": "golpe", "pose": {"x": 8, "alt": 18, "solta": 25, "correndo": 10, "duas": false},
+      "estilo": "golpe", "pose": {"x": 6, "alt": 18, "solta": 25, "correndo": 10, "duas": false},
       "som": {"golpe": "golpe_lamina", "acerta": "acerta_lamina", "sacar": "sacar_lamina"}
     },
     "marreta": {
@@ -144,7 +144,7 @@
       "alcance": 24, "dano": 10, "cadencia": 1.2, "golpeTempo": 0.3,
       "empurra": 210, "atordoa": 1.3, "cabeca": 0.3, "braco": 0.15,
       "durabilidade": 200, "ruido": 150, "avanco": 25, "atinge": 3,
-      "estilo": "pesado", "pose": {"x": 7, "alt": 19, "solta": 36, "correndo": 20, "duas": true},
+      "estilo": "pesado", "pose": {"x": 5, "alt": 19, "solta": 36, "correndo": 20, "duas": true},
       "som": {"golpe": "golpe_pesado", "acerta": "acerta_marreta", "sacar": "sacar_corpo"}
     },
     "frigideira": {
@@ -152,7 +152,7 @@
       "alcance": 18, "dano": 2, "cadencia": 0.55, "golpeTempo": 0.13,
       "empurra": 60, "atordoa": 0.9, "cabeca": 0.2, "braco": 0.1,
       "durabilidade": 120, "ruido": 120, "avanco": 30, "atinge": 1,
-      "estilo": "golpe", "pose": {"x": 8, "alt": 18, "solta": 28, "correndo": 12, "duas": false},
+      "estilo": "golpe", "pose": {"x": 6, "alt": 18, "solta": 28, "correndo": 12, "duas": false},
       "som": {"golpe": "golpe", "acerta": "golpe_metal", "sacar": "sacar_corpo"}
     },
     "faca": {
@@ -160,14 +160,14 @@
       "alcance": 14, "dano": 3, "cadencia": 0.32, "golpeTempo": 0.08,
       "empurra": 20, "atordoa": 0.15, "cabeca": 0.45, "braco": 0.2,
       "durabilidade": 60, "ruido": 25, "avanco": 55, "atinge": 1,
-      "estilo": "estocada", "pose": {"x": 9, "alt": 18, "solta": 15, "correndo": 30, "duas": false},
+      "estilo": "estocada", "pose": {"x": 7, "alt": 18, "solta": 15, "correndo": 30, "duas": false},
       "som": {"golpe": "golpe_leve", "acerta": "acerta_lamina", "sacar": "sacar_lamina"}
     }
   },
   "maos": {
     "chaz":    {"cor": "#2830da", "sombra": "#1a1c96", "contorno": "#0e0a22", "ajuste": [0, 0]},
     "rilley":  {"cor": "#7c1424", "sombra": "#560c1c", "contorno": "#1c060c", "ajuste": [0, 0]},
-    "frankie": {"cor": "#efe8d7", "sombra": "#d8ccbe", "contorno": "#12030f", "ajuste": [-1, -3]},
+    "frankie": {"cor": "#efe8d7", "sombra": "#d8ccbe", "contorno": "#12030f", "ajuste": [0, 0]},
     "lm":      {"cor": "#38272f", "sombra": "#251a20", "contorno": "#100a15", "ajuste": [0, -1]}
   }
 }

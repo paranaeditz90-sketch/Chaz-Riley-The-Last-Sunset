@@ -103,7 +103,7 @@ function comporFatiado(cv, fonte, q, olha, V) {
   g.drawImage(fonte, q * QL, 0, QL, H1, P + V.cabX, P + H2 - (hT + E) - H1 + (V.cabY + E), QL, H1);   // cabeca: mola
   if (c.cauda && (V.rabo[0] || V.rabo[1])) {   // rabo: a ponta se mexe 1 px
     const [x0, x1, y0, y1, modo] = c.cauda, a = olha < 0 ? QL - 1 - x1 : x0, b = olha < 0 ? QL - 1 - x0 : x1, w = b - a + 1, h = y1 - y0 + 1;
-    g.clearRect(P + a, P + y0, w, h);
+    g.clearRect(P + a + V.tron, P + y0, w, h);   // o rabo ja foi desenhado junto com o tronco: apaga onde ele caiu
     if (modo === 'h') {   // rabo em pe (a Rilley): a ponta, que e a parte de cima, balanca pro lado
       const ponta = Math.max(1, Math.round(h * 0.5));
       g.drawImage(fonte, q * QL + a, y0 + ponta, w, h - ponta, P + a + V.tron, P + y0 + ponta, w, h - ponta);

@@ -335,11 +335,11 @@ function deslocCorpo(e) {
   return [Math.round(v.inc * 0.5 + v.lurch), -Math.round(v.est)];
 }
 const misturarArma = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
-// golpe: levanta pra tras, desce rapido, fica baixa um instante e volta
+// golpe: puxa pra tras por baixo ate o ombro, passa por cima, desce rapido, fica baixa um instante e volta
 const GOLPES = {   // [angulo, x, alt] de cada momento
-  golpe: { prepara: [-118, 0, 23], bate: [12, 13, 20], fim: [48, 12, 16] },
-  pesado: { prepara: [-128, -2, 24], bate: [28, 13, 18], fim: [52, 12, 15] },
-  estocada: { prepara: [0, 1, 20], bate: [0, 17, 21], fim: [6, 14, 20] },
+  golpe: { prepara: [-182, -2, 21], bate: [12, 10, 20], fim: [48, 9, 16] },
+  pesado: { prepara: [-182, -2, 21], bate: [28, 8, 18], fim: [52, 7, 15] },
+  estocada: { prepara: [0, 0, 19], bate: [0, 13, 21], fim: [6, 11, 20] },
 };
 function poseGolpe() {
   const p = ARMA.pose || {}, K = GOLPES[ARMA.estilo] || GOLPES.golpe, parado = [arma.angulo, p.x || 8, p.alt || 18];
@@ -347,25 +347,32 @@ function poseGolpe() {
   const g = arma.golpe;
   if (!g) return { m: arma.golpeFim > 0 ? mix(parado, K.fim, arma.golpeFim / 0.14) : parado, rastro: null };
   const t1 = ARMA.golpeTempo * 0.65, t2 = ARMA.golpeTempo + 0.02, t = g.t;
-  if (t < t1) return { m: mix([p.solta || 0, p.x || 8, p.alt || 18], K.prepara, Math.sin(t / t1 * Math.PI / 2)), rastro: null };
+  const puxa = K.prepara[0] < -90 ? [K.prepara[0] + 360, K.prepara[1], K.prepara[2]] : K.prepara;
+  if (t < t1) return { m: mix([p.solta || 0, p.x || 8, p.alt || 18], puxa, Math.sin(t / t1 * Math.PI / 2)), rastro: null };
   if (t < t2) { const m = mix(K.prepara, K.bate, (t - t1) / (t2 - t1)); return { m, rastro: { de: K.prepara[0], ate: m[0], a: 0.75 } }; }
   const k = (t - t2) / 0.1;
   return { m: mix(K.bate, K.fim, k), rastro: t < t2 + 0.06 ? { de: misturarArma(K.prepara[0], K.bate[0], k + 0.3), ate: K.bate[0], a: 0.6 * (1 - (t - t2) / 0.06) } : null };
 }
 
-// ---------- patas e bracos (por cima do sprite, nas cores de cada um) ----------
+// ---------- patas e bracos ----------
+// O personagem segura com o BRACO DELE: o corpo troca pra folha sem braco (nome + Arma1 / Arma2) e o braco vai do ombro
+// ate o cabo (imagemBraco, sistemas/armas_arte.js). Ordem: braco de longe, corpo, arma, dedos de longe, braco de perto.
 const COR_PATA_PADRAO = { cor: '#b9a48c', sombra: '#8f7c66', contorno: '#1b1310' };
 function coresPata(quem) { return MAOS_ARMA[quem] || COR_PATA_PADRAO; }
-function bracoArma(c, x0, y0, x1, y1, cor, contorno) {
+// ombros em cada quadro (coluna, linha do quadro de 52x64): [perto x, perto y, longe x, longe y]. O corpo dos tres e o mesmo.
+const OMBRO_PARADO = [21, 39, 32, 39];
+const OMBROS = {
+  andar: [[21, 40, 32, 40], [22, 41, 33, 41], [23, 40, 33, 40], OMBRO_PARADO, [23, 40, 33, 41], [23, 41, 33, 42], [23, 40, 33, 40], [23, 39, 33, 39]],
+  correr: [[22, 40, 32, 40], [24, 39, 33, 40], [24, 38, 34, 38], [24, 39, 34, 39], [24, 40, 33, 40], [22, 40, 33, 40], [22, 39, 33, 39], [22, 38, 33, 38]],
+  pulo: [[21, 42, 32, 42], [24, 38, 34, 38], [24, 38, 34, 38], [22, 41, 32, 41], [21, 41, 32, 41]],
+};
+const OMBRO_DE = { lm: [23, 41, 36, 41] };
+function folhaComArma(nome, duas) { const n = nome + (duas ? 'Arma2' : 'Arma1'); return imgs[n] ? n : null; }
+function bracoArma(c, x0, y0, x1, y1, cor, contorno) {   // tira grossa (o couro do coldre e da bainha)
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
   const ponto = i => [x0 + Math.round((x1 - x0) * i / n), y0 + Math.round((y1 - y0) * i / n)];
   for (let i = 0; i <= n; i++) { const [x, y] = ponto(i); px(c, x - 2, y - 1, 5, 3, contorno); px(c, x - 1, y - 2, 3, 5, contorno); }
   for (let i = 0; i <= n; i++) { const [x, y] = ponto(i); px(c, x - 1, y - 1, 3, 3, cor); }
-}
-function pataArma(c, x, y, C, f) {
-  px(c, x - 2, y - 2, 4, 6, C.contorno); px(c, x - 3, y - 1, 6, 4, C.contorno);
-  px(c, x - 2, y - 1, 4, 4, C.cor); px(c, x - 2, y + 2, 4, 1, C.sombra);
-  px(c, f > 0 ? x + 1 : x - 2, y, 1, 2, C.sombra);   // o risco dos dedos
 }
 // cartucho (ou bala) na ponta dos dedos, pente, virote
 function desenharMunicaoNaMao(c, x, y, tipo, f) {
@@ -394,43 +401,70 @@ function desenharRastro(c, hx, hy, raio, f, R) {
   }
 }
 
-// desenha a arma "id" segurada por "quem": (cx, pes) = meio e pe do personagem na tela; P = { ang, x, alt, ...extras }
-// f = pra onde o personagem olha; P.img = pra onde a arma aponta (so difere sacando das costas)
-function desenharSegurada(c, id, quem, cx, pes, f, P) {
-  const A = ARTE_ARMAS[id], D = ARMAS[id], C = coresPata(quem), aj = C.ajuste || [0, 0], img = P.img || f;
+// calcula onde vai cada coisa da arma "id" segurada por "quem": (cx, pes) = meio e pe do personagem na tela;
+// P = { ang, x, alt, ...extras }; f = pra onde ele olha; P.img = pra onde a arma aponta (so difere sacando das costas)
+// O = { perto: [x, y], longe: [x, y] (ombros na tela), semPerto (braco arrancado: segura com o de longe) }
+const PEITO = 7;   // mao de longe ate aqui (px pra frente do meio) passa na frente do peito; mais longe, o ombro fica atras do corpo
+function montarSegurada(id, quem, cx, pes, f, P, O) {
+  const A = ARTE_ARMAS[ARMAS[id].visual], D = ARMAS[id], C = coresPata(quem), aj = C.ajuste || [0, 0], img = P.img || f;
   const X = v => cx + Math.round(v - cx), Y = v => pes + Math.round(v - pes);
-  const hx = X(cx + f * (P.x + aj[0])), hy = Y(pes - (P.alt + aj[1]));
-  const ombro = [cx + f * 3, pes - (22 + aj[1])], ombroLonge = [cx + f * 1, pes - (23 + aj[1])];
-  const ponto = q => { const d = pontoArte(id, q, P.ang, img); return [hx + d[0], hy + d[1]]; };
-  const duas = P.mao2 !== undefined ? P.mao2 !== null : !!(D.pose || {}).duas;
-  const m2 = !duas ? null : P.mao2 ? [X(P.mao2[0]), Y(P.mao2[1])] : ponto(A.apoio);
-  if (m2) bracoArma(c, ombroLonge[0], ombroLonge[1], m2[0], m2[1] + 1, C.sombra, C.contorno);
-  if (P.rastro && D.estilo !== 'estocada') desenharRastro(c, hx, hy, A.ponta - A.cabo[0], img, P.rastro);
-  if (P.rastro && D.estilo === 'estocada') for (let i = 0; i < 3; i++) px(c, img > 0 ? hx - 8 - i : hx - 1 + i, hy - 4 + i * 4, 9, 1, 'rgba(255,255,255,' + (P.rastro.a * 0.8).toFixed(2) + ')');
-  bracoArma(c, ombro[0], ombro[1], hx, hy + 1, C.cor, C.contorno);
-  desenharArte(c, D.visual, hx, hy, img, P.ang, P.partes);
-  if (m2) pataArma(c, m2[0], m2[1] + 1, C, f);
-  pataArma(c, hx, hy + 1, C, f);
-  if (P.na2) desenharMunicaoNaMao(c, m2 ? m2[0] : hx, m2 ? m2[1] : hy, P.na2, f);
-  if (P.caindo) desenharMunicaoNaMao(c, X(P.caindo[0]), Y(P.caindo[1]), 'pente', f);
-  if (P.clarao && D.clarao) { const b = ponto(A.boca); desenharClarao(c, b[0], b[1], img, D.clarao); }
+  const h = [X(cx + f * (P.x + aj[0])), Y(pes - (P.alt + aj[1]))];
+  const ponto = q => { const d = pontoArte(D.visual, q, P.ang, img); return [h[0] + d[0], h[1] + d[1]]; };
+  const duas = !O.semPerto && (P.mao2 !== undefined ? P.mao2 !== null : !!(D.pose || {}).duas);
+  let m2 = !duas ? null : P.mao2 ? [X(P.mao2[0]), Y(P.mao2[1])] : ponto(A.apoio);
+  // arma levantada (ou saindo das costas): o que sobe do queixo passa atras da cabeca; puxada pra tras do lado do corpo, fica inteira na frente
+  const praTras = P.ang > 105 || P.ang < -150, nuca = (D.tipo === 'corpo' || !!P.sacando) && (P.ang < -30 || praTras);
+  if (m2 && nuca && !P.sacando) m2 = [h[0] + f * 4, Math.max(h[1] + 1, O.perto[1] + 2)];   // puxando o golpe: as duas patas juntas no cabo
+  const k2 = P.pega2 === undefined ? 1 : P.pega2;   // sacando: a mao de longe sai do lado do corpo e vem pegar a arma
+  if (m2 && k2 < 1) { const r = [O.longe[0] + f * 2, O.longe[1] + 6]; m2 = [Math.round(misturarArma(r[0], m2[0], k2)), Math.round(misturarArma(r[1], m2[1], k2))]; }
+  // braco nao estica que nem elastico: esticando muito, o ombro vai junto (ate 3 px)
+  const perto = O.perto.slice(), longe = O.longe.slice();
+  const avanca = (s, m) => { const falta = Math.hypot(m[0] - s[0], m[1] - s[1]) - 12; if (falta > 0) s[0] += Math.sign(m[0] - s[0]) * Math.min(3, Math.round(falta / 2)); };
+  avanca(perto, h); if (O.semPerto) avanca(longe, h); else if (m2) avanca(longe, m2);
+  return { id, quem, D, A, C, P, f, img, h, m2, perto, longe, semPerto: !!O.semPerto, k2, pega: !!m2 && k2 >= 1 && !nuca && (!P.mao2 || !!P.telha), cx,
+    nuca, praTras: nuca && praTras, queixo: O.perto[1] - 4, ponto };
+}
+const maoDeLonge = H => H.semPerto ? H.h : H.m2;
+const longeAtras = H => { const m = maoDeLonge(H); return !!m && (m[0] - H.cx) * H.f > PEITO; };
+function armaDaSegurada(c, H) { desenharArte(c, H.D.visual, H.h[0], H.h[1], H.img, H.P.ang, H.P.partes); }
+// antes do corpo: o braco de longe (o ombro some atras do tronco) e a arma levantada atras da cabeca
+function desenharSeguradaTras(c, H) {
+  if (H.soBraco) return;
+  const { P, D, A, h, img } = H;   // o rastro do golpe passa por tras da cabeca
+  if (P.rastro && D.estilo !== 'estocada') desenharRastro(c, h[0], h[1], A.ponta - A.cabo[0], img, P.rastro);
+  if (P.rastro && D.estilo === 'estocada') for (let i = 0; i < 3; i++) px(c, img > 0 ? h[0] - 8 - i : h[0] - 1 + i, h[1] - 4 + i * 4, 9, 1, 'rgba(255,255,255,' + (P.rastro.a * 0.8).toFixed(2) + ')');
+  if (H.nuca && !H.praTras) armaDaSegurada(c, H);
+  if (longeAtras(H)) desenharBraco(c, H.quem, H.C, true, H.longe, maoDeLonge(H), H.f);
+}
+// depois do corpo
+function desenharSeguradaFrente(c, H) {
+  const { P, D, A, C, f, img, h, m2 } = H;
+  if (!H.soBraco) {
+    if (maoDeLonge(H) && !longeAtras(H)) desenharBraco(c, H.quem, C, true, H.longe, maoDeLonge(H), f);
+    if (H.nuca && !H.praTras) { c.save(); c.beginPath(); c.rect(h[0] - 60, H.queixo, 120, 80); c.clip(); armaDaSegurada(c, H); c.restore(); }   // o que passa do queixo fica atras da cabeca
+    else armaDaSegurada(c, H);
+    const d = H.pega ? m2 : H.semPerto ? h : null;
+    if (d) { px(c, d[0] - 2, d[1], 5, 4, C.contorno); for (let i = -1; i <= 1; i++) px(c, d[0] + i, d[1] + 1, 1, 2, i ? C.sombra : C.cor); }   // os dedos de longe fechando por cima
+    if (P.na2) desenharMunicaoNaMao(c, m2 ? m2[0] : h[0], m2 ? m2[1] : h[1], P.na2, f);
+    if (P.caindo) desenharMunicaoNaMao(c, Math.round(P.caindo[0] - H.cx) + H.cx, P.caindo[1], 'pente', f);
+  }
+  if (!H.semPerto) desenharBraco(c, H.quem, C, false, H.perto, h, f);
+  if (P.clarao && D.clarao && !H.soBraco) { const b = H.ponto(A.boca); desenharClarao(c, b[0], b[1], img, D.clarao); }
 }
 
 // a pose de agora (arma na mao do personagem jogado)
 function poseArma(e, cx, pes) {
   const p = ARMA.pose || {}, f = e.olha, A = ARTE_ARMAS[ARMA.visual];
-  let balanco = 0;
-  if (e.anim === 'andar' || e.anim === 'correr') balanco = [0, 1, 0, -1][(e.quadro || 0) % 4];
   if (ARMA.tipo === 'corpo') {
     const G = poseGolpe();
-    return { ang: G.m[0], x: G.m[1], alt: G.m[2] - (arma.golpe ? 0 : balanco), rastro: G.rastro };
+    return { ang: G.m[0], x: G.m[1], alt: G.m[2], rastro: G.rastro };
   }
   // fogo: a altura da mao sai da altura do tiro (o cano fica onde a bala nasce)
-  const P = { ang: arma.angulo, x: p.x || 6, alt: ARMA.boca[1] + (A.boca[1] - A.cabo[1]) - (arma.mira > 0 ? 0 : balanco), partes: null, clarao: arma.clarao > 0 };
+  const P = { ang: arma.angulo, x: p.x || 6, alt: ARMA.boca[1] + (A.boca[1] - A.cabo[1]), partes: null, clarao: arma.clarao > 0 };
   if (arma.mira > 0 && arma.espera > ARMA.cadencia - 0.08) { const coice = ARMA.clarao || 0; P.x -= coice; P.ang = -coice * (p.duas ? 2 : 7); }   // coice
   const ciclo = 1 - Math.max(0, arma.espera) / ARMA.cadencia;   // 0 logo depois do tiro, 1 pronta
   if (ARMA.som && ARMA.som.bomba && arma.espera > 0 && ciclo > 0.4 && ciclo < 0.7) {   // bombeando: a telha vai pra tras e a mao junto
-    P.partes = { bomba: [-4, 0] }; const d = pontoArte(ARMA.visual, [A.apoio[0] - 4, A.apoio[1]], P.ang, f);
+    P.telha = true; P.partes = { bomba: [-4, 0] }; const d = pontoArte(ARMA.visual, [A.apoio[0] - 4, A.apoio[1]], P.ang, f);
     P.mao2 = [cx + f * (P.x + (coresPata(e.id).ajuste || [0])[0]) + d[0], pes - (P.alt + (coresPata(e.id).ajuste || [0, 0])[1]) + d[1]];
   }
   if (ARMA.recargaAnim === 'besta') P.partes = arma.cartuchos > 0 ? null : { cordaArmada: false, cordaSolta: true, virote: false };
@@ -439,7 +473,7 @@ function poseArma(e, cx, pes) {
   const total = ARMA.recarga === 'pente' ? ARMA.recargaTotal : ARMA.recargaPorCartucho, k = Math.max(0, Math.min(1, 1 - arma.tRecarga / total));
   const aj = coresPata(e.id).ajuste || [0, 0], hx = cx + f * (P.x + aj[0]), hy = pes - (P.alt + aj[1]);
   const porta = (() => { const d = pontoArte(ARMA.visual, ARMA.porta || A.apoio, P.ang, f); return [hx + d[0], hy + d[1]]; })();
-  const cinto = [cx + f * 1, pes - 9 - aj[1]];   // de onde sai a municao
+  const cinto = [cx + f * 4, pes - 12 - aj[1]];   // de onde sai a municao
   const ir = (a, b, t) => [misturarArma(a[0], b[0], t), misturarArma(a[1], b[1], t)];
   if (ARMA.recargaAnim === 'cartucho') {
     P.mao2 = k < 0.7 ? ir(cinto, porta, k / 0.7) : ir(porta, cinto, (k - 0.7) / 0.6);
@@ -476,20 +510,34 @@ function desenharArmaPeca(c, id, mx, my, f, op) {
 // atores das cenas (sistemas/cena2.js e cena5.js): a escopeta nas maos deles
 function desenharArmaNoAtor(c, id, quem, cx, pes, f, op) {
   op = op || {};
-  const A = ARTE_ARMAS[id], D = ARMAS[id];
-  desenharSegurada(c, id, quem, cx - f * (op.coice || 0), pes, f, { ang: op.ang || 0, x: (D.pose || {}).x || 6, alt: D.boca[1] + (A.boca[1] - A.cabo[1]),
-    partes: op.bombeou === false ? { bomba: [-4, 0] } : null, mao2: undefined, clarao: !!op.clarao });
+  const D = ARMAS[id], A = ARTE_ARMAS[D.visual], W = OMBRO_DE[quem] || OMBRO_PARADO, at = cenaAtiva() && cena.atores[quem], v = at && at.viv;
+  const tron = v ? Math.round(v.inc * 0.5 + v.lurch) : 0, est = v ? Math.round(v.est) : 0;   // o ombro acompanha a respiracao
+  const O = { perto: [cx + f * (W[0] - 26) + tron, pes - 63 + W[1] - est], longe: [cx + f * (W[2] - 26) + tron, pes - 63 + W[3] - est] };
+  desenharSeguradaFrente(c, montarSegurada(id, quem, cx - f * (op.coice || 0), pes, f, { ang: op.ang || 0, x: (D.pose || {}).x || 6, alt: D.boca[1] + (A.boca[1] - A.cabo[1]),
+    partes: op.bombeou === false ? { bomba: [-4, 0] } : null, mao2: undefined, clarao: !!op.clarao }, O));
 }
-// a arma na pata (ou saindo do lugar onde estava guardada). Guardada de vez: ver desenharArmaCostas / desenharArmaNoCorpo.
-function desenharArma(e, cx, cy) {
-  if (!ARMA.visual || patasOcupadas(e) || arma.fora <= 0) return;
-  if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) return;
-  if (guardaDaArma().vira && ARMA.guardada !== 'bainha' && suaveArma(arma.fora) < ATRAS) return;   // ainda atras do corpo
-  const [ox, oy] = deslocCorpo(e);
-  const x = finoArma(e.x + e.w / 2 - cx) + ox, pes = finoArma(e.y + e.h - cy) + oy;
+// A arma na pata neste quadro (ou saindo do lugar onde estava guardada): null se esta guardada de vez ou as patas estao ocupadas.
+// nome, q, tipo = quadro do sprite; (dx, ddy) = canto dele na tela; V = movimento das fatias (sistemas/movimento.js).
+// Devolve o que desenharSeguradaTras / desenharSeguradaFrente precisam e .folha = a folha sem braco pro corpo usar.
+function empunhar(e, nome, q, dy, tipo, dx, ddy, V) {
+  if (!ARMA.visual || patasOcupadas(e) || arma.fora <= 0) return null;
+  const f = e.olha, W = (OMBROS[tipo] || [])[q] || OMBRO_PARADO, s = saude[e.id], semPerto = !!(s && s.semBraco);
+  const col = x => dx + (f > 0 ? x : QL - 1 - x) + (V ? V.tron : 0), lin = y => ddy + y - (V ? V.est : 0);
+  const O = { perto: [col(W[0]), lin(W[1])], longe: [col(W[2]), lin(W[3])], semPerto };
+  // a arma sobe, desce e vai pra frente junto com o corpo; atirando ela fica firme na altura de onde a bala sai
+  const firme = arma.mira > 0 || !!arma.golpe, base = ddy + 63 - dy;
+  const x = dx + QL / 2 + (V ? V.tron : 0) + (firme ? 0 : f * Math.round((W[0] - 21) / 2)), pes = base + (firme ? 0 : W[1] + dy - 40 - (V ? V.est : 0));
   let P = poseArma(e, x, pes);
-  if (arma.fora < 1) { const Q = entreGuardaEPata(P, arma.fora, e.olha); P = Object.assign(Q, { mao2: arma.fora > 0.85 ? P.mao2 : null }); }
-  desenharSegurada(ctx, arma.id, e.id, x, pes, e.olha, P);
+  const atras = guardaDaArma().vira && ARMA.guardada !== 'bainha' && suaveArma(arma.fora) < ATRAS;   // a arma ainda esta atras do corpo (desenharArmaCostas): so a pata indo buscar
+  if (arma.fora < 1) {
+    const Q = entreGuardaEPata(P, arma.fora, f), duas = P.mao2 !== undefined ? P.mao2 !== null : !!(ARMA.pose || {}).duas;
+    Q.sacando = true;
+    P = duas && arma.fora > 0.4 ? Object.assign(Q, { mao2: P.mao2, pega2: suaveArma((arma.fora - 0.4) / 0.6) }) : Object.assign(Q, { mao2: null });
+  }
+  const H = montarSegurada(arma.id, e.id, x, pes, f, P, O);
+  H.soBraco = atras;
+  H.folha = folhaComArma(nome, !!H.m2 || semPerto) || nome;
+  return H;
 }
 // guardada no corpo: chamadas por motor/desenho.js no meio do desenho do personagem (dx, ddy = canto do quadro dele),
 // entao ela acompanha quando ele agacha ou cai. desenharArmaCostas vem ANTES do sprite, desenharArmaNoCorpo depois.
@@ -510,10 +558,6 @@ function desenharArmaNoCorpo(e, dx, ddy) {
   if (!cintura) {
     // a bandoleira cruzando o peito
     if (suaveArma(k) < ATRAS) for (let i = 0; i <= 10; i++) { const x = cx + f * (4 - i) - 1, y = pes - aj[1] - 23 + i; px(ctx, x, y - 1, 2, 1, '#160f18'); px(ctx, x, y, 2, 1, '#6b4128'); px(ctx, x, y + 1, 2, 1, '#160f18'); }
-    if (k > 0 && suaveArma(k) < ATRAS) {   // a pata indo buscar
-      const s = suaveArma(k) / ATRAS, x = cx + Math.round(f * (G.x + aj[0] + (1 - s) * 5)), y = pes - Math.round(G.alt + aj[1] + 2);
-      bracoArma(ctx, cx + f * 3, pes - 22 - aj[1], x, y, C.cor, C.contorno); pataArma(ctx, x, y, C, f);
-    }
     return;
   }
   if (k > 0) return;   // saindo do coldre: desenharArma cuida

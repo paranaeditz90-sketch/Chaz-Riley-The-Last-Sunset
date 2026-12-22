@@ -164,6 +164,22 @@ setTimeout(()=>{
  J.atirar(); seg(0.3); ok(z.estado==='vagando','golpe de faca (barulho 25 px) nao atrai zumbi a 200 px ('+z.estado+')');
  ok(J.ruidos.length>0&&J.ruidos[J.ruidos.length-1].origem==='golpe','o barulho do golpe fica registrado pro estado da IA');
 
+ // ---- segurar: corpo sem braco e o braco do ombro ate a arma ----
+ limpar(); J.zumbis.length=0;
+ {
+  const longe=[]; let folhas=0;
+  for(const q of P){ c.olha=1;
+   for(const id of ordem){ J.darArma(id); J.arma.fora=1; J.arma.mostrar=9; J.arma.golpe=null; J.arma.recarregando=false; J.arma.angulo=(J.ARMA.pose||{}).solta||0;
+    for(const olha of [1,-1]) for(const [tipo,n] of [['parado',16],['andar',8],['correr',8],['pulo',5]]) for(let k=0;k<n;k++){
+     q.olha=olha; const nome=q.id+tipo[0].toUpperCase()+tipo.slice(1), H=J.segurar.empunhar(q,nome,k,1,tipo,100,100,null);
+     if(!H||!J.mov.imgs[H.folha]||H.folha!==nome+(H.m2?'Arma2':'Arma1')) folhas++;
+     else { const d=Math.hypot(H.h[0]-H.perto[0],H.h[1]-H.perto[1]), d2=H.m2?Math.hypot(H.m2[0]-H.longe[0],H.m2[1]-H.longe[1]):0; if(d>16||d2>16) longe.push(q.id+' '+id+' '+tipo+k+' '+d.toFixed(0)+'/'+d2.toFixed(0)); }
+    } } q.olha=1; }
+  ok(folhas===0,'com a arma na pata o corpo usa a folha sem braco, em todo quadro de todo personagem');
+  ok(longe.length===0,'o cabo e a segunda mao ficam no alcance do braco'+(longe.length?' ('+longe.length+': '+longe.slice(0,6).join(', ')+')':''));
+  J.arma.fora=0; ok(J.segurar.empunhar(c,'chazParado',0,1,'parado',100,100,null)===null,'arma guardada: corpo normal, com os dois bracos');
+ }
+
  // ---- pegar do chao ----
  limpar(); J.zumbis.length=0;
  const itemPistola=J.itens.find(i=>i.arma==='pistola'); ok(!!itemPistola,'tem a pistola no chao da fase de teste');

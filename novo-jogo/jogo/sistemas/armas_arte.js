@@ -209,7 +209,7 @@ const ARTE_ARMAS = {
     pecas: {},
   },
   machado: {
-    cabo: [4, 4], apoio: [11, 4], ponta: 27,
+    cabo: [4, 4], apoio: [12, 4], ponta: 27,
     base: [
       '.......................k.....',
       '......................rrr....',
@@ -240,7 +240,7 @@ const ARTE_ARMAS = {
     pecas: {},
   },
   marreta: {
-    cabo: [4, 6], apoio: [13, 6], ponta: 28,
+    cabo: [4, 6], apoio: [12, 6], ponta: 28,
     base: [
       '......................hhhhhhh',
       '.....................hlllllllm',
@@ -375,4 +375,54 @@ function pontoArte(id, ponto, graus, f) {
 function desenharArteDeitada(c, id, mx, chao) {
   const img = imagemArma(id, 0, 1, null);
   c.drawImage(img.cv, Math.round(mx - img.w / 2), Math.round(chao - img.h + 1));
+}
+
+// ---------- bracos: do ombro ate a arma ----------
+// Com a arma na pata o corpo usa uma folha SEM braco (ferramentas/desenhar_sem_braco.py) e o braco e montado aqui, no
+// jeito do sprite: gordinho, cor chapada, contorno de 1 px e a pata na ponta. Cada posicao (mao em relacao ao ombro)
+// e montada uma vez so e fica guardada.
+const BRACO = {
+  perto: { osso: 6, ombro: 3.1, cotovelo: 2.7, punho: 2.5, pata: 3.3 },
+  longe: { osso: 6, ombro: 2.6, cotovelo: 2.4, punho: 2.2, pata: 2.9 },
+};
+const cacheBraco = new Map();
+// mx, my = mao em relacao ao ombro (olhando pra direita)
+function imagemBraco(quem, C, longe, mx, my, f) {
+  const chave = quem + (longe ? 'L' : 'P') + f + ',' + mx + ',' + my;
+  let img = cacheBraco.get(chave);
+  if (img) return img;
+  const B = longe ? BRACO.longe : BRACO.perto, d = Math.hypot(mx, my) || 0.01;
+  // cotovelo: dobra pra baixo quando a mao esta perto; esticado, so uma barriguinha
+  const dobra = d < B.osso * 2 ? Math.min(4.5, Math.sqrt(B.osso * B.osso - d * d / 4)) : 0.6;
+  const nx = -my / d, ny = mx / d, lado = ny > 0 || (ny === 0 && nx < 0) ? 1 : -1;
+  const ex = mx / 2 + nx * lado * dobra, ey = my / 2 + ny * lado * dobra;
+  const ossos = [[0, 0, ex, ey, B.ombro, B.cotovelo], [ex, ey, mx, my, B.cotovelo, B.punho]];
+  const dentro = (x, y) => {
+    if (Math.hypot(x - mx, (y - my) * 1.08) <= B.pata) return true;
+    for (const [ax, ay, bx, by, ra, rb] of ossos) {
+      const vx = bx - ax, vy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1)));
+      if (Math.hypot(x - ax - vx * k, y - ay - vy * k) <= ra + (rb - ra) * k) return true;
+    }
+    return false;
+  };
+  const x0 = Math.floor(Math.min(0, ex, mx)) - 5, y0 = Math.floor(Math.min(0, ey, my)) - 5, w = Math.ceil(Math.max(0, ex, mx)) + 6 - x0, h = Math.ceil(Math.max(0, ey, my)) + 6 - y0;
+  const cv = novoCanvas(w, h), g = cv.getContext('2d'), por = (x, y, cor) => { g.fillStyle = cor; g.fillRect(f > 0 ? x - x0 : w - 1 - (x - x0), y - y0, 1, 1); };
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+    if (dentro(x, y)) por(x, y, longe ? C.sombra : C.cor);
+    else if (dentro(x + 1, y) || dentro(x - 1, y) || dentro(x, y + 1) || dentro(x, y - 1)) {
+      // no ombro nao tem linha entre o braco e o tronco: e o mesmo pelo
+      if (longe ? x <= 0 && Math.hypot(x, y) < 4.5 : x >= -1 && Math.hypot(x, y) < 4.6 && Math.hypot(x - mx, y - my) > B.pata + 1.2) continue;
+      por(x, y, C.contorno);
+    }
+  }
+  if (!longe) { por(mx - 1, my + 1, C.sombra); por(mx - 1, my + 2, C.sombra); por(mx + 1, my + 1, C.sombra); por(mx + 1, my + 2, C.sombra); }   // dedos fechados
+  img = { cv, ox: f > 0 ? x0 : -(x0 + w - 1), oy: y0 };
+  if (cacheBraco.size > 900) cacheBraco.clear();
+  cacheBraco.set(chave, img);
+  return img;
+}
+// braco do ombro O ate a mao M (pontos na tela)
+function desenharBraco(c, quem, C, longe, O, M, f) {
+  const img = imagemBraco(quem, C, longe, Math.round((M[0] - O[0]) * f), Math.round(M[1] - O[1]), f);
+  c.drawImage(img.cv, O[0] + img.ox, O[1] + img.oy);
 }

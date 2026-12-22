@@ -136,6 +136,7 @@ function desenharAtor(a, sx, pes) {
   else if (a.anim === 'correr' && d.correr) { nome = d.correr; q = a.quadro % (d.quadrosCorrer || 8); dyAnim = 0; tipo = 'correr'; }
   else if ((a.anim === 'andar' || a.anim === 'correr') && !d.desliza) { nome = d.andar; q = a.quadro % (d.quadrosAndar || 8); dyAnim = 0; tipo = 'andar'; }
   else { nome = d.parado; q = (Math.floor(a.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado; dyAnim = 1; tipo = 'parado'; }
+  if (a.arma && !a.sentado) nome = folhaComArma(nome, true) || nome;   // segurando a arma: corpo sem os bracos, eles vao ate ela (sistemas/arma.js)
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
   const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / (a.puloSeg || 0.22)) * Math.PI) * (a.puloAlt || 3)) : 0;   // pulinho do grito (3 px) ou pulo de brincadeira (puloAlt)
   const dx = fino(sx) - QL / 2 + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);

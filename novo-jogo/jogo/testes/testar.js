@@ -231,7 +231,7 @@ setTimeout(()=>{
   reset(50,16); solt(); step(60); c.olha=1;
   const fonte=(a)=>a[0]&&a[0]._s;
   gravando=true; desenhos.length=0; J.desenhar(); gravando=false;
-  const corpo=desenhos.find(a=>fonte(a)===D.imagens.chazParado), cara=desenhos.find(a=>fonte(a)===D.imagens.chazRostos);
+  const corpo=desenhos.find(a=>[D.imagens.chazParado,D.imagens.chazParadoArma1,D.imagens.chazParadoArma2].includes(fonte(a))), cara=desenhos.find(a=>fonte(a)===D.imagens.chazRostos);
   const qP=Math.round(corpo[1]/52), off=R.personagens.chaz.quadros.parado[qP];
   ok(corpo && cara && cara[1]===0 && cara[5]===corpo[5]+off[0] && cara[6]===corpo[6]+off[1],'cara feliz desenhada por cima do Chaz no lugar da cabeca (quadro '+qP+')');
   // quadro de piscar: com emocao triste usa a coluna com o olho original (feliz nao)
