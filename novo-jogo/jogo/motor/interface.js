@@ -2,7 +2,7 @@
 // o avaliador do corpo. Os icones em pixel ficam em sistemas/inventario.js; o folego e as feridas em sistemas/sobrevivencia.js.
 
 const el = id => document.getElementById(id);
-const hudFace = el('hudFace'), hudNome = el('hudNome'), hudFolego = el('hudFolego'), hudEstado = el('hudEstado'), atalhosEl = el('atalhos');
+const hudNome = el('hudNome'), hudFolego = el('hudFolego'), hudEstado = el('hudEstado'), atalhosEl = el('atalhos');
 const menuEl = el('menu'), mochilaEl = el('mochilaPainel'), corpoEl = el('corpoPainel'), btCurativo = el('curativo'), toastEl = el('toast');
 
 // cada canvas com data-ic vira um icone
@@ -34,27 +34,24 @@ function resumoCorpo(e) {
     resumo: s && s.morto > 0 ? 'Morto' : fer.length ? 'Ferido' : 'Bem', feridas: fer.map(f => ({ parte: f.parte, tipo: f.tipo, sangrando: f.t < f.ate, curativo: !!f.curativo })) };
 }
 
-let chaveHud = '', chaveAtalhos = '', tHud = 0;
+let iconeAtual = '', chaveHud = '', chaveAtalhos = '', tHud = 0;
 function uiInterface(dt) {
   if (tAviso > 0) { tAviso -= dt; if (tAviso <= 0 && toastEl) toastEl.classList.remove('on'); }
   if (!hudNome || cenaAtiva()) return;
   const e = pers[atual], C = resumoCorpo(e);
-  const vi = Math.ceil(Math.max(0, saude[e.id] ? saude[e.id].vida : 100)), fo = Math.round(100 * Math.max(0, C.folego) / 100), k = [vi, presoPorZumbi(e) || !!e.pego, e.id, e.emocao, fo, C.folegoMax, C.semAr, C.resumo, C.curando === null ? '' : Math.round(C.curando * 20), mochila.itens.curativo].join('|');
+  uiHud(e);   // a interface se machuca junto (motor/hud_ferido.js)
+  const vi = Math.ceil(Math.max(0, saude[e.id] ? saude[e.id].vida : 100)), fo = Math.min(100, Math.round(100 * Math.max(0, C.folego) / Math.max(1, C.folegoMax))), k = [vi, presoPorZumbi(e) || !!e.pego, e.id, fo, C.semAr, C.resumo, C.curando === null ? '' : Math.round(C.curando * 20), mochila.itens.curativo].join('|');
   if (k !== chaveHud) {
     chaveHud = k;
     hudNome.textContent = e.nome;
-    const barraVida = el('hudVida'), mal = vi < 40 || C.feridas.some(f => f.sangrando);
+    const barraVida = el('hudVida');
     if (barraVida) { barraVida.style.width = vi + '%'; barraVida.classList.toggle('pouca', vi < 40); }
     const linha = el('hudFolegoLinha'); if (linha) linha.style.visibility = fo >= 100 && !C.semAr ? 'hidden' : '';   // o folego so aparece quando gasta
-    const cartao = el('btCorpo'); if (cartao) cartao.classList.toggle('perigo', mal);
-    hudEstado.textContent = C.curando !== null && C.curando !== undefined ? 'Fazendo curativo ' + Math.round(C.curando * 100) + '%' : C.resumo;
-    hudEstado.classList.toggle('mal', C.resumo !== 'Bem');
+    hudEstado.textContent = C.curando !== null && C.curando !== undefined ? 'Enfaixando ' + Math.round(C.curando * 100) + '%' : fraseCurta(C.resumo);
+    const ic = iconeEstado(C), cvIc = el('hudIcone');
+    if (cvIc && ic !== iconeAtual) { iconeAtual = ic; pintarIconeHud(cvIc, ic); }
+    hudEstado.className = 'e-' + ic;
     if (hudFolego) { hudFolego.style.width = fo + '%'; hudFolego.classList.toggle('vazio', !!C.semAr || fo < 25); }
-    if (hudFace) {   // a cabeca do sprite de quem esta sendo jogado
-      const img = imgs[DEF_PERS[e.id].parado], g = hudFace.getContext('2d');
-      hudFace.width = 40; hudFace.height = 36; g.imageSmoothingEnabled = false; g.clearRect(0, 0, 40, 36);
-      if (img) g.drawImage(img, 10, 10, 40, 36, 0, 0, 40, 36);
-    }
     // botao de curativo: aparece quando ha ferida
     if (btCurativo) {
       const ferido = !presoPorZumbi(e) && !e.pego && C.feridas.some(f => !f.curativo), n = mochila.itens.curativo || 0;
@@ -78,7 +75,7 @@ function botaoEspaco(s, aoTocar, classe) {
   const b = document.createElement('button'); b.className = 'espaco ' + (classe || '') + (s && s.naMao ? ' namao' : '') + (s ? '' : ' livre');
   if (s) {
     const cv = document.createElement('canvas'); iconeDaCoisa(cv, s.id, s.arma); b.appendChild(cv);
-    if (!s.arma) { const q = document.createElement('small'); q.textContent = s.qtd; b.appendChild(q); }
+    if (!s.arma) { const q = document.createElement('small'); q.className = 'selo'; q.textContent = s.qtd; b.appendChild(q); }
     b.title = s.nome;
   }
   b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); aoTocar(); });

@@ -30,6 +30,8 @@ ARQUIVOS = [
     'motor/desenho.js',
     'motor/tela.js',
     'motor/controles.js',
+    'motor/hud_arte.js',      # a arte da interface: placas, icones, rachadura, sangue, faixa
+    'motor/hud_ferido.js',    # a interface se machuca junto com o personagem
     'motor/interface.js',   # cartao do personagem, atalhos, menu, mochila aberta e o corpo
     'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
@@ -218,7 +220,7 @@ def main():
 
     pagina = ler('pagina', 'pagina.html')
     pagina = pagina.split('\n', 1)[1]   # tira o comentario da primeira linha
-    estilo = ler('pagina', 'estilo.css').split('\n', 1)[1].rstrip('\n')
+    estilo = ler('pagina', 'estilo.css').split('\n', 1)[1].rstrip('\n') + '\n' + ler('pagina', 'hud.css').split('\n', 1)[1].rstrip('\n')
     assert pagina.count('/*ESTILO*/') == 1 and pagina.count('/*CODIGO*/') == 1
     fonte = base64.b64encode(open(caminho('assets', 'fonte', 'jersey10.woff'), 'rb').read()).decode()   # letra do menu
     estilo = estilo.replace('/*FONTE_MENU*/', 'data:font/woff;base64,' + fonte)
