@@ -17,6 +17,15 @@
   "final": {"vidaAte": 45, "batidas": 3},
   "arremesso": {"dano": 2, "vx": 250, "vy": 190},
   "vapor": {"valvulas": [{"col": 65, "bico": 73}, {"col": 98, "bico": 90}], "dano": {"facil": 60, "medio": 52, "dificil": 51, "hardcore": 46}, "largo": 78, "dura": 1.5, "espera": {"facil": 8, "medio": 10, "dificil": 12, "hardcore": 13}, "queimaVoce": 26, "tonto": 2.3},
+  "_esperto": "so quem tem numeros aqui (hardcore). finta: braco caido e boca fechada = mentira; braco no alto = agarrao de verdade; demora = espera a mais, sorteada. bote: agachado, depois passa rente ao chao: pular. agua: abaixo de 'abaixo' da vida mergulha; bolhas paradas = onde vai sair, com 'aviso' de antecedencia. vapor: queimado uma vez, foge do chiado se estiver solto. come: cura essa parte da vida, larga se levar 'larga' de dano",
+  "esperto": {"hardcore": {
+    "finalAte": 45, "raivaVel": 0.1, "raivaPressa": 0.85,
+    "finta": {"chance": 0.42, "dura": [0.4, 0.75], "depois": [1.2, 2.6], "demora": [0, 0.8]},
+    "bote": {"cada": [4, 6.5], "de": 100, "ate": 320, "prepara": 0.56, "prepara2": 0.46, "chance2": 0.75, "vel": 520, "anda": 320, "altura": 28, "mult": 3.2, "empurra": 210, "para": 0.5},
+    "agua": {"abaixo": 0.5, "cada": [13, 18], "nada": [1.3, 2.4], "aviso": 1.0, "largo": 60, "mult": 3.2},
+    "vapor": {"reage": 0.08, "vel": 390, "folga": 14},
+    "come": {"parte": 0.24, "dura": 6, "larga": 26}
+  }},
   "tentativas": {"dificil": 3},
   "suprimentos": {"facil": 3, "medio": 2, "dificil": 2, "hardcore": 1}
 }

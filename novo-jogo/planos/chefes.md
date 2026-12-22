@@ -22,6 +22,20 @@ LM topou em 22/12/2026. Primeiro chefe: o rato do esgoto. Montar na fase de test
 
 **Feito em 22/12/2026:** a luta está na fase de teste (menu, Chefe: rato) e o jogo agora salva (`jogo/motor/salvar.js`): a tentativa é gravada quando a luta começa, a morte do hardcore quando o finalizador começa. Falta testar do jeito que o LM abre no celular. Números em `jogo/dados/chefe_rato.json`, capítulos em `jogo/dados/capitulos.json`.
 
+## Hardcore (22/12/2026: o LM achou fácil, "logo de primeira o jogador entende")
+
+Só no hardcore (`"esperto"` em `jogo/dados/chefe_rato.json`, código em `jogo/sistemas/chefe_esperto.js`). Aviso só no corpo e no cenário, nada escrito:
+
+| O que ele faz | Como se percebe | Como se escapa |
+|---|---|---|
+| Finge que vai agarrar | de pé com o braço caído e a boca fechada (de verdade: braço no alto, boca aberta) | não correr à toa: logo depois vem o bote |
+| Demora mais de pé | só inclina pra trás no fim | esperar o corpo inclinar |
+| Bote de quatro | barriga no chão, balança, bate os dentes | pular por cima (correr não basta) |
+| Segundo bote, abaixo da metade da vida | igual, mais curto | pular de novo |
+| Mergulha no canal, abaixo da metade | sombra na água; bolhas e respingos onde vai sair | sair de cima ou pular na hora |
+| Foge do vapor depois da primeira queimadura | chia e pula pra fora da faixa | abrir a válvula com ele de pé, agachado ou no meio do bote |
+| Come quem morreu, se cura e fica mais rápido | olho vermelho | atirar ou bater nele comendo: larga |
+
 ## Arte
 
 A referência que o LM trouxe da outra IA (22/12) está em `chefe_rato_referencia.jpg`: de quatro, de pé e a cabeça. Os recortes no tamanho do jogo estão em `jogo/assets/chefes/` (refazer com `python3 -I jogo/ferramentas/recortar_rato.py planos/chefe_rato_referencia.jpg`, rodando numa pasta de rascunho). Não desenhar outro bicho no lugar: animar estes.

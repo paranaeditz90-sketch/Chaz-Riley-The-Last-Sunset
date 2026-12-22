@@ -25,7 +25,7 @@ function mostrarMorte(e, causa) {
   const meu = e === pers[atual], [frase, dica] = contarMorte(e, causa);
   el('morteNome').textContent = e.nome + ' morreu';
   el('morteCausa').textContent = frase;
-  el('morteDica').textContent = meu ? dica : '';
+  el('morteDica').textContent = meu && !(chefeAtivo() && esperto()) ? dica : '';   // hardcore contra chefe: sem conselho
   const c = el('morteFace'), g = c.getContext('2d'), img = imgs[e.id + 'Dor'] || imgs[DEF_PERS[e.id].parado];
   g.imageSmoothingEnabled = false; g.clearRect(0, 0, 52, 64);
   if (img) g.drawImage(img, 0, 0, 52, 64, 0, 0, 52, 64);

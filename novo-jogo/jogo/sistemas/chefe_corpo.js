@@ -8,10 +8,16 @@ const rcCorpo = novoCanvas(RC.w, RC.h), rcFrente = novoCanvas(RC.w, RC.h), rcTmp
 const gCorpo = rcCorpo.getContext('2d'), gFrente = rcFrente.getContext('2d'), gTmp = rcTmp.getContext('2d'), gRabo = rcRabo.getContext('2d'), gRabo2 = rcRabo2.getContext('2d');
 const grau = Math.PI / 180;
 
+const bolinha = (x, y) => [[x - 3, y - 2, 7, 5, '#c8201c'], [x - 2, y - 3, 5, 7, '#c8201c'], [x - 1, y - 1, 3, 3, '#ff8a5a']], babou = (x, y) => [[x, y, 6, 2, '#a8161c'], [x + 3, y + 2, 7, 3, '#8a1015'], [x - 4, y + 3, 5, 2, '#a8161c'], [x + 8, y - 1, 3, 4, '#6e0b10']];
+let olhoVermelho = false, bocaSuja = false;   // ja comeu alguem: o olho fica vermelho; comendo de quatro: a boca suja
+const OLHO_RATO = { q_cabeca: bolinha(163, 38), p_cabeca: bolinha(125, 29), p_boca: bolinha(58, 25) }, BOCA_RATO = { q_cabeca: babou(172, 60), p_boca: babou(66, 47) };
 // peca girada em volta de (px, py), nas coordenadas do recorte original
 function pecaRato(g, nome, ox, oy, px_, py_, ang, dx, dy) {
   const im = ARTE_RATO[nome]; if (!im) return;
-  g.save(); g.translate(Math.round(ox + px_ + (dx || 0)), Math.round(oy + py_ + (dy || 0))); if (ang) g.rotate(ang * grau); g.drawImage(im, -px_, -py_); g.restore();
+  g.save(); g.translate(Math.round(ox + px_ + (dx || 0)), Math.round(oy + py_ + (dy || 0))); if (ang) g.rotate(ang * grau); g.drawImage(im, -px_, -py_);
+  if (olhoVermelho && OLHO_RATO[nome]) for (const [x, y, l, a, cor] of OLHO_RATO[nome]) { g.fillStyle = cor; g.fillRect(x - px_, y - py_, l, a); }
+  if (bocaSuja && BOCA_RATO[nome]) for (const [x, y, l, a, cor] of BOCA_RATO[nome]) { g.fillStyle = cor; g.fillRect(x - px_, y - py_, l, a); }
+  g.restore();
 }
 // o rabo ondula por colunas (a ponta) e por linhas (a curva): so escorrega pixel, nao abre buraco
 function raboRato(g, nome, ox, oy, t, forca, corte, base) {
@@ -91,6 +97,7 @@ function montarPe(p) {
 function montarRato(p) {
   gCorpo.imageSmoothingEnabled = gFrente.imageSmoothingEnabled = gTmp.imageSmoothingEnabled = gRabo.imageSmoothingEnabled = gRabo2.imageSmoothingEnabled = false;
   gCorpo.clearRect(0, 0, RC.w, RC.h); gFrente.clearRect(0, 0, RC.w, RC.h);
+  olhoVermelho = !!p.olhoVermelho; bocaSuja = !!p.sangueNaBoca && p.forma === 'quatro';
   const mao = p.forma === 'pe' ? montarPe(p) : montarQuatro(p);
   if (p.tinta) { gCorpo.save(); gCorpo.globalCompositeOperation = 'source-atop'; gCorpo.globalAlpha = p.tinta[1]; gCorpo.fillStyle = p.tinta[0]; gCorpo.fillRect(0, 0, RC.w, RC.h); gCorpo.restore(); }
   return mao;
