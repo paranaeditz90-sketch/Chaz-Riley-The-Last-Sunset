@@ -52,7 +52,9 @@ ARQUIVOS = [
     'sistemas/cena6.js',      # Cena 6: barricada, duto, machado e a fogueira (usa cena2 e cena5)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
-    'sistemas/sangue.js',     # sangue pintado no proprio corpo, braco arrancado
+    'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
+    'sistemas/sangue.js',     # sangue e curativo pintados no proprio corpo, braco arrancado
+    'sistemas/sofrer.js',     # a dor que continua em toda acao: careta, corpo curvado, tremor, recarga sofrida
     'sistemas/zumbis.js',
     'sistemas/bote.js',       # o bote do corredor (salta, derruba, fica por cima)
     'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
@@ -106,6 +108,7 @@ def main():
             caixa = im.getbbox(); pes_pose[nome] = max(0, 63 - caixa[3]) if caixa else 0
     for quem in ('chaz', 'rilley', 'frankie', 'lm'):   # olhos vivos (sistemas/rostos.js)
         if os.path.exists(os.path.join(pasta_spr, quem + '_olhar.png')): pers['sprites'][quem + 'Olhar'] = 'assets/sprites/' + quem + '_olhar.png'
+        if os.path.exists(os.path.join(pasta_spr, quem + '_careta.png')): pers['sprites'][quem + 'Careta'] = 'assets/sprites/' + quem + '_careta.png'   # caretas de dor (sistemas/sofrer.js)
     # menu inicial (motor/menu.js): os quatro sentados olhando pro ceu, quadros de 80 px
     for quem in ('chaz', 'rilley', 'frankie', 'lm'):
         a = os.path.join(pasta_spr, quem + '_estrelas.png')
@@ -129,7 +132,7 @@ def main():
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
         if nome.startswith('andy'): numero3[nome] = [None] * (Image.open(a).width // ql); continue   # sem "3": o focinho creme enganava a busca
-        if nome.endswith('Olhar'): numero3[nome] = [None] * (Image.open(a).width // ql); continue
+        if nome.endswith(('Olhar', 'Careta')): numero3[nome] = [None] * (Image.open(a).width // ql); continue
         if nome.endswith('Estrelas'): numero3[nome] = caixas_do_3(a, 80, qa); continue
         if nome.endswith('BoteFrente'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # so o braco
         if nome.endswith('BoteGolpe'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue
@@ -210,6 +213,7 @@ def main():
         'cenas': cenas,
         'relacoes': cena5.get('relacoes', {}),
         'rostos': dados('rostos.json'),
+        'corpoMapa': dados('corpo_mapa.json'),   # onde fica cada parte do corpo em cada quadro (ferramentas/mapear_corpo.py)
         'sons': sons,
         'arquivosSom': arquivos_som,
         'zumbis': zumbis,

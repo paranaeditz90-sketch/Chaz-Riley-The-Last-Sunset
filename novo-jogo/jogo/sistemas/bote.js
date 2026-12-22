@@ -156,6 +156,7 @@ function desenharBotes(cx, cy) {
     const e = pers.find(q => q.id === B.vit); if (!e) continue;
     const [qv, qc] = quadrosBote(B);
     const folhas = f => (B.lado < 0 ? espelho : imgs)[f];   // desenhado pra quem vem da direita
+    const poeCorpo = (nome, q) => { if (q === null || !imgs[nome]) return; const [img, i] = folhaDoCorpo(e, nome, q, B.lado < 0 ? -1 : 1); poe(img, i, centro(e), e.y + e.h); };   // com as feridas dele (sistemas/sangue.js)
     const poe = (img, q, x, y) => { if (img && q !== null) ctx.drawImage(img, q * LQ, 0, LQ, QA, fino(x - cx) - LQ / 2, fino(y - cy) - 62, LQ, QA); };
     const letra = z.cabeca % 2 ? 'B' : '', zFolha = 'zumbiCorredorBote' + letra, zVoo = 'zumbiCorredorArremesso' + letra;
     if (B.fase === 'salto') {   // no ar: arco de onde arrancou ate a pessoa
@@ -171,15 +172,15 @@ function desenharBotes(cx, cy) {
     }
     sombraPe(fino(centro(e) - cx), fino(e.y + e.h - cy), 44, 0.3);
     if (B.fase === 'golpe') {
-      const sentado = B.t >= BT.golpeSenta, pessoa = () => poe(folhas(e.id + (sentado ? 'Bote' : 'BoteGolpe')), sentado ? 8 : qv, centro(e), e.y + e.h);
+      const sentado = B.t >= BT.golpeSenta, pessoa = () => poeCorpo(e.id + (sentado ? 'Bote' : 'BoteGolpe'), sentado ? 8 : qv);
       if (B.t < BT.golpeAcerta) { pessoa(); poe(folhas(zFolha), 4, centro(e), e.y + e.h); }
       else if (B.t < BT.golpeSolta) { poe(folhas(zVoo), 0, centro(e), e.y + e.h); pessoa(); }   // no contato a pessoa vai POR CIMA: senao a cabeca dele esconde o punho e o pe
       else { poe(folhas(zVoo), 1, centro(z), z.y + z.h); pessoa(); }
       continue;
     }
-    poe(folhas(e.id + 'Bote'), qv, centro(e), e.y + e.h);
+    poeCorpo(e.id + 'Bote', qv);
     poe(folhas(zFolha), qc, centro(e), e.y + e.h);
-    poe(folhas(e.id + 'BoteFrente'), qv, centro(e), e.y + e.h);   // o braco empurrando o focinho dele
+    poeCorpo(e.id + 'BoteFrente', qv);   // o braco empurrando o focinho dele
     if (B.fase === 'preso' && e === pers[atual]) {   // forca pra soltar
       const x = fino(centro(e) - cx) - 17, y = fino(e.y + e.h - cy) - 62;
       px(ctx, x, y, 34, 5, '#1b1310'); px(ctx, x + 1, y + 1, Math.round(32 * Math.min(1, B.toques / BT.toques)), 3, '#f0c040');

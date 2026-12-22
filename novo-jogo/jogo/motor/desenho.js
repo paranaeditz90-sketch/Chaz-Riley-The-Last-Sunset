@@ -203,14 +203,14 @@ function desenhar() {
     const ddy = fino(e.y + e.h - cy) - 63 + dy;
     const largo = tipo === 'queda' || tipo === 'luta';
     const caido = !largo && tombarMorto(e, dx, ddy);
-    const V = largo ? null : poseAcao(e) || vivoPers(e, tipo);   // movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
+    const V = largo ? null : curvarDeDor(e, poseAcao(e) || vivoPers(e, tipo), tipo, q);   // com dor fica curvado (sistemas/sofrer.js); movimento natural em cima do quadro (sistemas/movimento.js); null = quadro puro
     const H = i === atual && !largo ? empunhar(e, nome, q, dy, tipo, dx, ddy, V) : null;   // arma na pata: corpo sem braco + o braco segurando (sistemas/arma.js)
-    const folha = H ? H.folha : nome, img = e.olha < 0 ? espelho[folha] : imgs[folha];
+    const folha = H ? H.folha : nome; e.quadroAgora = [folha, q, dy, V];   // de onde pinga o sangue (posFerida)
     const afunda = (V && V.afunda) || 0;   // ajoelhando / derrubado: desce e corta no chao
     if (afunda) { ctx.save(); ctx.beginPath(); ctx.rect(dx - 20, ddy - 20, QL + 40, 20 + 63); ctx.clip(); ctx.translate(0, afunda); }
     if (i === atual) { if (tipo === 'queda') desenharArmaCaida(e, cx, cy); else if (!largo) desenharArmaCostas(e, dx, ddy); }   // arma nas costas (atras) ou no chao (sistemas/arma.js)
     if (H) desenharSeguradaTras(ctx, H);
-    desenharCorpo(e, img, q, dx, ddy, V, tipo);   // com o sangue dele (sistemas/sangue.js)
+    desenharCorpo(e, folha, q, dx, ddy, V, tipo);   // com o sangue dele (sistemas/sangue.js)
     if (i === atual && !largo) desenharArmaNoCorpo(e, dx, ddy);   // coldre, bandoleira
     if (H) desenharSeguradaFrente(ctx, H);
     desenharItemNaMao(e, dx, ddy);
