@@ -4,7 +4,7 @@
 
 const btCena6 = document.getElementById('btCena6');
 if (btCena6) btCena6.addEventListener('click', ev => { ev.preventDefault(); comecarCena('apartamento6'); });
-const historia = { balas: null };   // o que uma cena deixa pra outra: quantas balas sobraram na escopeta no fim da luta da Cena 5
+const historia = { balas: null, foto: null, galoes: null };   // foto (guardar, mostrar, jogar) e galoes que sobraram: Cena 8, usados no Ato 2. balas: o que uma cena deixa pra outra: quantas balas sobraram na escopeta no fim da luta da Cena 5
 const NUM_BALAS = ['nenhuma', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'];
 function textoDaHistoria(t) { return t.indexOf('{balas}') < 0 ? t : t.replace('{balas}', NUM_BALAS[Math.max(0, Math.min(6, historia.balas === null ? 1 : historia.balas))]); }
 
@@ -491,12 +491,18 @@ function desenharGaragem6() {
     luzPonto(Math.round(x) + 60, chaoY - 14, 60, '#ffe9a8', 4, 0.6);
     luzAplicar(0.5); return;
   }
-  // o carro aberto de lado: fundo de dentro, bancos, gente, porta por cima
+  carroAberto6(meio, chaoY, C);
+  luzAplicar(0.5);
+  cena.luzDoLugar = 'dentro do carro, na garagem escura';
+}
+// o carro aberto de lado: fundo de dentro, bancos, gente, porta por cima (tambem nas Cenas 7 e 8). atras = o que vai entre os bancos e as pessoas
+function carroAberto6(meio, chaoY, C, atras, giro) {
   const r = (x, y, w, h, cor) => px(ctx, meio + x, chaoY - y, w, h, cor);
   r(-100, 92, 200, 64, '#17151c');
   for (const x of [-72, -34, 12, 50]) { r(x - 6, 60, 12, 34, '#3a3540'); r(x - 4, 66, 8, 7, '#46404c'); }
   const cad = imgs.cadeirinha; if (cad) ctx.drawImage(cad, meio - 96, chaoY - 72);
   cena.vidaOrigem = { ox: meio, chaoY };
+  if (atras) atras();
   for (const a of atoresEmOrdem()) desenharAtor(a, meio + a.x, chaoY);
   // volante, painel com o radio
   r(86, 52, 3, 20, '#2a2830'); r(82, 56, 10, 3, '#14121a'); r(92, 48, 12, 16, '#2a2830'); r(94, 45, 8, 5, C.radio ? (Math.floor(cena.t * 6) % 2 ? '#70ffb0' : '#30c880') : '#1a2a22');
@@ -505,7 +511,7 @@ function desenharGaragem6() {
   r(-100, 98, 190, 7, '#a8382e'); r(-100, 98, 190, 2, '#d8604e'); r(-102, 92, 7, 58, '#8a2c24'); r(-6, 92, 5, 58, '#8a2c24');
   for (let i = 0; i < 30; i++) r(88 + Math.round(i * 0.7), 92 - i * 2, 6, 2, '#8a2c24');
   r(106, 26, 6, 7, '#fff2b0');
-  for (const x of [-72, 68]) { const cx = meio + x, cy = chaoY - 10; for (let y = -10; y <= 10; y++) { const w = Math.round(Math.sqrt(100 - y * y)); px(ctx, cx - w, cy + y, w * 2, 1, '#121016'); } px(ctx, cx - 4, cy - 4, 8, 8, '#8a8e98'); px(ctx, cx - 1, cy - 1, 2, 2, '#3a3c44'); }
+  for (const x of [-72, 68]) { const cx = meio + x, cy = chaoY - 10; for (let y = -10; y <= 10; y++) { const w = Math.round(Math.sqrt(100 - y * y)); px(ctx, cx - w, cy + y, w * 2, 1, '#121016'); } px(ctx, cx - 4, cy - 4, 8, 8, '#8a8e98'); px(ctx, cx - 1, cy - 1, 2, 2, '#3a3c44'); if (giro !== undefined) px(ctx, cx - 1 + Math.round(Math.cos(giro) * 6), cy - 1 + Math.round(Math.sin(giro) * 6), 2, 2, '#5a5c66'); }
   if (C.radio) {
     ctx.fillStyle = '#e8ffe8'; ctx.font = '700 11px system-ui,sans-serif';
     for (let i = 0; i < 4; i++) { const k = (C.radio.t * 0.9 + i * 0.25) % 1; ctx.globalAlpha = 1 - k; ctx.fillText(i % 2 ? '\u266a' : '\u266b', meio + 88 - i * 6 - k * 14, chaoY - 66 - k * 30); }
@@ -513,8 +519,6 @@ function desenharGaragem6() {
   }
   luzPonto(meio - 20, chaoY - 72, 130, '#d8c8b0', 5, 0.7);
   if (C.radio) luzPonto(meio + 92, chaoY - 46, 40, '#60ffa0', 3, 1);
-  luzAplicar(0.5);
-  cena.luzDoLugar = 'dentro do carro, na garagem escura';
 }
 function desenharSitio6() {
   const C = c6(), W = vistaL, H = vistaA;
@@ -538,6 +542,7 @@ function desenharSitio6() {
   for (const x of [38, 50]) r(x, 62, 2, 62, '#8a6238'); for (let y = 8; y < 62; y += 8) r(38, y, 14, 2, '#a87a48');
   // o balde
   r(62, 12, 12, 12, '#7a828c'); r(61, 13, 14, 2, '#a8b0ba'); r(63, 16, 10, 1, '#5a626c');
+  for (let i = 0; i < (historia.galoes || 0); i++) desenharGalao(ox + 82 + i * 13, chaoY - 1, true);   // a gasolina que sobrou do posto (Cena 8)
   // banco e tabua da mandioca
   const fr = cena.atores.frankie;
   if (fr) r(fr.x - 12, 11, 24, 11, '#6a4a2e');

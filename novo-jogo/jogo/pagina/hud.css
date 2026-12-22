@@ -71,9 +71,9 @@
 .redondo.on>.placa,.redondo.on>.tremor>.placa,#direcional div.on>.placa{filter:brightness(1.35)}
 #curativo.on>.placa{filter:none}
 #correr.on::after{content:"";position:absolute;inset:0;border:12px solid transparent;border-image:var(--m-ligado) 24/12px stretch;image-rendering:pixelated;pointer-events:none}
-#falar{position:absolute;right:0;bottom:calc(100% + 14px);pointer-events:auto;touch-action:manipulation;box-sizing:border-box;min-height:46px;min-width:148px;border:12px solid transparent;border-image:var(--m-creme) 24 fill/12px stretch;background:none;color:#241236;font:400 22px/20px var(--letra);padding:0 8px;white-space:nowrap;display:none;image-rendering:pixelated}
-#falar::after{content:"";position:absolute;left:6px;bottom:-25px;width:22px;height:16px;background:var(--m-rabo) 0 0/100% 100% no-repeat;image-rendering:pixelated}
-#falar.on{display:block}
+#falar,#acaoCena{position:absolute;right:0;bottom:calc(100% + 14px);pointer-events:auto;touch-action:manipulation;box-sizing:border-box;min-height:46px;min-width:148px;border:12px solid transparent;border-image:var(--m-creme) 24 fill/12px stretch;background:none;color:#241236;font:400 22px/20px var(--letra);padding:0 8px;white-space:nowrap;display:none;image-rendering:pixelated}
+#falar::after,#acaoCena::after{content:"";position:absolute;left:6px;bottom:-25px;width:22px;height:16px;background:var(--m-rabo) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+#falar.on,body.emCena.cenaJogavel #acaoCena.on{display:block}
 #trocarArma{display:none}
 /* ---------- paineis: menu, mochila, corpo ---------- */
 .painel{position:fixed;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top));max-width:440px;box-sizing:border-box;margin:0 auto;display:none;flex-direction:column;gap:10px;background:none;color:var(--lilas);border:12px solid transparent;border-image:var(--m-painel) 24 fill/12px stretch;padding:4px 6px;z-index:5;max-height:calc(100% - 80px);overflow:auto;font-family:var(--letra);image-rendering:pixelated}
@@ -160,3 +160,8 @@ body.emCena #perigo{display:none}
 #fimMissao .bt{min-width:170px;min-height:52px;font-size:23px}
 body.emMissao #btZumbi,body.emMissao #btEmocao,body.emMissao #btEstado{display:none}
 body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,body.fimDeMissao #perigo{display:none!important}
+/* tela estreita (celular): o relogio e o objetivo descem pra baixo da barra de cima, senao ficam atras dos botoes */
+@media (max-width:1100px){
+  #missaoHud{top:calc(84px + env(safe-area-inset-top))}
+  body.emMissao #perigo{top:calc(126px + env(safe-area-inset-top))}
+}

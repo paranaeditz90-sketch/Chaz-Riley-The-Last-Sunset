@@ -53,6 +53,7 @@ setTimeout(()=>{
   for(let k=0;k<120*400;k++){
    const c=J.cena; if(!c.ativa||c.fim) break;
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
+   if(c.id==='carro7'){ J.comecarCena('sitio6',true); continue; }   // as Cenas 7 e 8 tem o teste delas (testar_cena7.js)
    const d=J.dialogo;
    if(d.escolha){ if(d.t>0.6) J.escolher(escolha); }
    else if(d.ativo&&d.mostrado>=d.texto.length&&k%50===0){ R.falas.push(d.texto); J.avancarFala(); }
@@ -67,7 +68,7 @@ setTimeout(()=>{
   R.fim=J.cena.fim; R.texto=J.cena.fimTexto; R.id=J.cena.id; R.L=J.cena.luta; return R;
  }
  const F=jogar(1);
- ok(JSON.stringify(F.cenas)===JSON.stringify(['apartamento6','escada6','garagem6','sitio6']),'fugir: passa pelos quatro lugares ('+F.cenas.join(' > ')+')');
+ ok(JSON.stringify(F.cenas.slice(0,4))===JSON.stringify(['apartamento6','escada6','garagem6','carro7'])&&F.cenas[F.cenas.length-1]==='sitio6','fugir: passa pela Cena 7 e, depois dela, o sitio ('+F.cenas.join(' > ')+')');
  ok(F.tiro&&F.radio,'o tiro na escada e o radio do carro acontecem');
  ok(F.telhado,'no sitio a Rilley sobe e senta no telhado');
  ok(F.fim&&F.id==='sitio6'&&F.texto==='continua...','fugir termina no sitio ('+F.id+': '+F.texto+')');
