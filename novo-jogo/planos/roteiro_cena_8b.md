@@ -14,7 +14,11 @@ O LM achou a parte antes da cutscene "bem paia" e pediu a corrida BEM mais cinem
 é tudo no mesmo renderizador da cutscene, sem corte: pátio (os galões em fila, falta um), o frentista correndo na cobertura, a
 escada, a corrida, e o pulo final cai no primeiro quadro da abertura aprovada.
 - O LM corre sozinho; quem joga só responde ao anel que fecha em cima do obstáculo (toque em qualquer lugar, espaço ou setas).
-- O frentista nunca é alcançado. Errar faz tropeçar ou ficar pendurado e subir; ninguém morre e nada recomeça.
+- O frentista nunca é alcançado; ninguém morre e nada recomeça.
+- Não tocar (ideia do LM, 22/12: "O LM até pula, mas começa a se machucar muito e se atrasa demais"): ele bate no obstáculo ou
+  na beirada, a tela pisca vermelho, fica com arranhões, ofega, manca do 2º erro em diante, e o frentista abre distância. Soma e
+  não passa. Com 3 erros ou mais (`MUITO`) a escolha final tem 4 segundos em vez de 6 (`LIM_TARDE`). Fica em `historia.machucado`.
+- Desenhos novos do LM (pedido dele): escada, beirada e deslize, montados das folhas dele por `ferramentas/desenhar_lm_corrida.py`.
 - Duas escolhas de caminho com relógio: DIRETO, MAS ARRISCADO / CONTORNAR, MAIS LENTO e PULAR, MAIS ARRISCADO / PELA TÁBUA, MAIS
   LENTO. As duas servem; sem escolher, vai pela primeira.
 - Cada telhado tem uma cara: máquinas de ar, varal, outdoor, horta com milho, e o letreiro do POSTO no fim.
@@ -35,9 +39,14 @@ Chaz: Achei que tu vinha.
 Frentista: AJUDA ELE, PORRA!
 Chaz: Tava todo mundo olhando.
 
+## Depois de cada final: Rilley chega (pedido do LM, 22/12)
+"Era o após dessa cutscene em específico. Ex: Rilley aparecendo ofegante em seguida após Chaz falar a frase dele".
+Rilley entra correndo pelo telhado, para sem fôlego, e o LM e o Chaz viram. Hoje roda sem fala: o texto é do roteirista e precisa
+do ok do LM. As falas entram em `FALAS_RILLEY` (`sistemas/cutscene8b.js`), uma lista pra cada final: puxar, atras e tempo.
+
 ## Regras
 - Fica pendurado o par do jogador (hoje sempre o Chaz, porque só o LM é escolhível).
-- Escolha com 6 segundos; aparece só o tempo (LM, 22/12: "Troca por apenas tempo de decisão").
+- Escolha com 6 segundos (4 se o LM chegou machucado demais); aparece só o tempo (LM, 22/12: "Troca por apenas tempo de decisão").
 - Ninguém morre aqui (LM, 22/12: "Deixa como fixo ele subir sozinho, só que perde muita confiança").
 - Puxar: confiança +1. Ir atrás ou deixar o tempo acabar: ele sobe sozinho, confiança -3 (o 3 é sugestão do Claude do chat;
   o tempo zerado valer igual é leitura dele, e o LM viu a mensagem que dizia isso).

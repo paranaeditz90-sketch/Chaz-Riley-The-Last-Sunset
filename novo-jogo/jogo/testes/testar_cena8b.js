@@ -31,8 +31,11 @@ setTimeout(()=>{
  ok(/await chegada\(\);await correr\(\);await abertura\(1\)/.test(modulo),'chegada, corrida e a abertura aprovada, sem corte no meio');
  { const ev=modulo.slice(modulo.indexOf('const EVENTOS=['),modulo.indexOf('const arco='));
    ok((ev.match(/tipo:'rota'/g)||[]).length===2&&(ev.match(/nome:'/g)||[]).length===6,'a corrida tem 2 escolhas de caminho e 6 avisos');
+   ok(/const LIM=6,LIM_TARDE=4,MUITO=3;/.test(modulo)&&/machucado>=MUITO\?LIM_TARDE:LIM/.test(modulo),'com 3 avisos perdidos ou mais, a escolha tem 4 segundos em vez de 6');
+   ok(['lmSobe','lmBorda','lmPata','lmDesliza'].every(n=>J.DADOS.cut8b[n])&&!/ponho\('lmPega'/.test(modulo),'escada, beirada e deslize tem desenho proprio, sem o braco comprido');
    ok(/E\.fz=Math\.max\([^;]*,E\.z\+6\)/.test(modulo),'o frentista fica sempre pelo menos 6 na frente do LM'); }
  ok(['PUTA MERDA!','Desculpa! Desculpa, mano!','Tu veio.','É pro gerador. Meu pai respira por aparelho.','Teu amigo. Vai. VAI!','Achei que tu vinha.','Tava todo mundo olhando.'].every(t=>modulo.includes(t)&&md.includes(t)),'falas da cutscene: as do arquivo que o LM aprovou');
+ ok(/await rilleyChega\(res\.escolha\)/.test(modulo)&&/const FALAS_RILLEY=\{\s*puxar:\[[^]*?atras:\[[^]*?tempo:\[/.test(modulo),'depois de cada final Rilley chega, com lugar marcado pras falas dos tres finais');
  ok(!/morreu|Math\.random\(\)\*100<|Chance de aguentar/.test(modulo),'sem morte, sem sorteio e sem "chance de aguentar" na cutscene (LM, 22/12)');
  ok(!J.DADOS.cut8b?false:['fr','briga','frEmp','chPend','lmBack','lmBackRun','pDentro','pLongo','zumbi'].every(n=>J.DADOS.cut8b[n]),'as folhas da cutscene vao no jogo montado');
  ok(C.fotoTurma8.passos.some(p=>p.para==='telhado8b')&&C.foto8.passos.some(p=>p.para==='telhado8b')&&![...C.foto8.passos,...C.fotoTurma8.passos].some(p=>p.para==='sitio6'),'a Cena 8 segue pro frentista pelos dois lados');
@@ -55,6 +58,7 @@ setTimeout(()=>{
  }
  const vaiAteSitio=(R,n)=>ok(R.cenas.includes('sitio6')&&R.fim&&R.cutscene>0,n+': passa pela cutscene e vai ate o sitio ('+R.cenas.join(' > ')+')');
  let R=jogar({r:{escolha:'puxar'}});
+ ok(R.h.machucado===0,'sem errar, o LM chega inteiro');
  vaiAteSitio(R,'puxar');
  ok(R.h.mortos.length===0&&R.h.galoes===1&&R.h.frentista==='puxou'&&R.chazNoSitio===true&&R.chazFalou,'puxar: um galao a menos, o Chaz esta no sitio');
  ok(R.am===6,'puxar: a confianca sobe ('+R.am+', '+R.rel+')');
@@ -63,7 +67,8 @@ setTimeout(()=>{
  ok(R.h.mortos.length===0&&R.h.frentista==='tomou'&&R.h.galoes===2&&R.chazNoSitio===true&&R.am===2,'ir atras e tomar: o galao volta, o Chaz vive e a confianca cai muito ('+R.am+')');
  R=jogar({r:{escolha:'atras',toma:false}});
  ok(R.h.mortos.length===0&&R.h.frentista==='deixou'&&R.h.galoes===1&&R.am===2,'ir atras e deixar: galao fica com o frentista, confianca '+R.am);
- R=jogar({r:{escolha:'tempo'}});
+ R=jogar({r:{escolha:'tempo',machucado:4}});
+ ok(R.h.machucado===4,'os erros da corrida ficam na historia (machucado '+R.h.machucado+')');
  vaiAteSitio(R,'tempo zerado');
  ok(R.h.mortos.length===0&&R.h.frentista==='travou'&&R.h.galoes===1&&R.chazNoSitio===true&&R.am===2,'sem escolher: o Chaz sobe sozinho, perde o galao e a confianca ('+R.am+')');
  R=jogar({r:{escolha:'puxar'},foto:'jogar'});

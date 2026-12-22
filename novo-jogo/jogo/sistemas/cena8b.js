@@ -22,7 +22,7 @@ function quemCai8b(quem) {
 function acaoCena8b(p) {
   const a = p.acao, C = c8b();
   if (a === 'montar8b') {
-    historia.frentista = null;
+    historia.frentista = null; historia.machucado = 0;
     C.quem = historia.quem || 'lm'; C.cai = quemCai8b(C.quem);
     proximoPasso(); return true;
   }
@@ -43,12 +43,13 @@ function acaoCena8b(p) {
   }
   return false;
 }
-// r: {escolha: 'atras' | 'puxar' | 'tempo', toma (se foi atras: ficou com o galao)}. Ninguem morre aqui (LM, 22/12): sem ajuda o
+// r: {escolha: 'atras' | 'puxar' | 'tempo', toma (se foi atras: ficou com o galao), machucado (avisos perdidos na corrida)}. Ninguem morre aqui (LM, 22/12): sem ajuda o
 // amigo sempre sobe sozinho, e a confianca dele cai muito
 const PERDE_CONFIANCA8B = 3;   // o LM disse "muita"; 3 dos 10 pontos foi a sugestao do Claude do chat
 function terminarCutscene8b(r) {
   const C = cena.c8b; if (!C || !C.naCutscene || !r) return;
   C.naCutscene = false;
+  historia.machucado = r.machucado || 0;
   const perde = () => { if (historia.galoes !== null) historia.galoes = Math.max(0, historia.galoes - 1); };
   if (r.escolha === 'puxar') { historia.frentista = 'puxou'; perde(); }
   else if (r.escolha === 'atras') { historia.frentista = r.toma ? 'tomou' : 'deixou'; if (!r.toma) perde(); }

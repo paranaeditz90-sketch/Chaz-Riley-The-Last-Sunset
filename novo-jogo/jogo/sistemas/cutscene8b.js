@@ -118,6 +118,7 @@ function pinta(){
  // chuva
  if(chuva)for(const p of gotas){const v=p[2]*(3+13*vel);p[1]+=v;p[0]-=v*.18;if(p[1]>H){p[1]=-10;p[0]=Math.random()*(W+50)}if(p[0]<0)p[0]+=W;const n=2+p[2]*15*vel|0;for(let k=0;k<n;k++){const y=p[1]-k|0,x=p[0]+k*.18|0;if(y>=0&&y<H&&x>=0&&x<W){const i=y*W+x,a=.16+.2*p[2];R[i]+=a*.55;G[i]+=a*.62;B[i]+=a*.8}}}
  if(cena2d)cena2d();
+ if(corrida&&(dor>.02||machucado>1))vermelho();
  const D=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],qz=26,claro=(1-escuro)*1.12,rc=Math.cos(rol),rs=Math.sin(rol),rz=1/(1+Math.abs(rol)*.62);
  for(let y=0,i=0;y<H;y++){const vy=(y/H-.5),bar=y<BAR||y>=H-BAR;for(let x=0;x<W;x++,i++){if(bar){out[i]=0xff000000;continue}
   let j=i;if(rol){const X=(x-W/2)*rz,Y=(y-H/2)*rz;const u=X*rc+Y*rs+W/2|0,w=Y*rc-X*rs+H/2|0;j=cl(w,0,H-1)*W+cl(u,0,W-1)}
@@ -137,8 +138,8 @@ function nota(f,d,v=.2,t='square',f2=f){if(!ac)return;const o=ac.createOscillato
 function sopro(d,v,f1,f2){if(!ac)return;const s=ac.createBufferSource(),k=ac.createGain(),q=ac.createBiquadFilter(),n=ac.currentTime;s.buffer=som.b;q.type='bandpass';q.frequency.setValueAtTime(f1,n);q.frequency.exponentialRampToValueAtTime(f2,n+d);k.gain.setValueAtTime(v,n);k.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(q).connect(k).connect(mestre);s.start(n,Math.random());s.stop(n+d)}
 const passo=()=>sopro(.07,.35,500,180),bum=()=>{nota(75,.22,.6,'sine',34)},trovao=()=>{luz=1;sopro(1.8,.7,220,50)};
 /* ---------- roteiro ---------- */
-const COR={LM:'#c9a4d6',Chaz:'#7f8cff',Frentista:'#ffcf4a',Frankie:'#ff9166'};
-function fala(q,t){$('leg').innerHTML=q?`<b style="color:${COR[q]}">${q}:</b>${t}`:t||'';if(q)for(let i=0;i<Math.min(7,t.length/4);i++)setTimeout(()=>nota({LM:120,Chaz:210,Frentista:290,Frankie:240}[q]*(1+Math.random()*.2),.05,.06),i*70)}
+const COR={LM:'#c9a4d6',Chaz:'#7f8cff',Frentista:'#ffcf4a',Frankie:'#ff9166',Rilley:'#e0566a'};
+function fala(q,t){$('leg').innerHTML=q?`<b style="color:${COR[q]}">${q}:</b>${t}`:t||'';if(q)for(let i=0;i<Math.min(7,t.length/4);i++)setTimeout(()=>nota({LM:120,Chaz:210,Frentista:290,Frankie:240,Rilley:340}[q]*(1+Math.random()*.2),.05,.06),i*70)}
 let passoFn=null,rodada=0;
 // roda um plano por "dur" segundos de relogio real; fn(k de 0 a 1, t)
 const plano=(dur,fn)=>new Promise((ok,nao)=>{const r=rodada;let t=0;passoFn=dt=>{if(r!==rodada){passoFn=null;return nao('fim')}t+=dt;const k=cl(t/dur);quadro=()=>fn(k,t);if(k>=1){passoFn=null;ok()}}});
@@ -178,7 +179,7 @@ async function abertura(emenda){   // emenda: vem direto da corrida, sem abrir d
   olha(MX+.25+Math.sin(t*2)*.03,.66+y,10.75,Math.PI+mix(.2,.36,sm(k)),mix(.03,0,k));
   for(const[x,d]of[[MX+.42,0],[MX-.42,.03]])poe('pLongo',0,x,HM+.02+Math.sin(T*23+d*90)*.003,RZ+.03,1.4375,{topo:4,frente:.25,luz:1.1});
   const f=cl((t-.4)/1.1);poe('fr',t<.4?8:(t*17|0)%8,mix(.7,-1.1,f*f),0,8.05,1.856,{flip:t<.4});
-  poe('lmRun',corre(t),mix(.6,.05,sm(k)),0,mix(3.2,LMZ,sm(k)),1.75)});
+  poe(lmCorre(),corre(t,lmCorre()==='lmManca'?8:13),mix(.6,.05,sm(k)),0,mix(3.2,LMZ,sm(k)),1.75)});
  // PLANO 3: o rosto do LM, de baixo. Olha pro frentista, depois pro Chaz
  rol=0;fala('','');
  await plano(1.7,(k,t)=>{olha(mix(-.14,-.05,k),1.02,mix(6.55,6.38,k),Math.PI,.13);const p=t>.95&&t<1.03;
@@ -188,15 +189,15 @@ function escolhaQ(k,t,cai=0,borda=0){rol=0;olha(Math.sin(t*.5)*.03,1.3,mix(2.8,2
  poe('lmBack',0,0,.2+Math.sin(t*2)*.012,LMZ,1.62,{vento:.3,luz:1.05});
  poe('fr',(t*3.4|0)%8,mix(-2.3,-2.75,k),0,8.05,1.856,{flip:1,luz:1.2,borda});pata(cai,{luz:1.35,borda})}
 let clique=null;
-const LIM=6;
+const LIM=6,LIM_TARDE=4,MUITO=3;   // segundos pra escolher; com MUITO erros ou mais na corrida o LM chega tarde e sobra LIM_TARDE
 async function decisao(){
  fala('','');velAlvo=.07;corAlvo=.3;sopro(.8,.5,1500,120);if(filtro)filtro.frequency.linearRampToValueAtTime(420,ac.currentTime+.6);
  await plano(.85,(k,t)=>escolhaQ(0,t));
- let r=null,ult=9,bat=0;clique=q=>{r=q};$('pc').textContent=LIM;$('a').hidden=$('b').hidden=$('ch').hidden=false;const an=[...$('s').querySelectorAll('.r')];
+ let r=null,ult=9,bat=0;clique=q=>{r=q};const lim=machucado>=MUITO?LIM_TARDE:LIM;$('pc').textContent=lim;$('a').hidden=$('b').hidden=$('ch').hidden=false;const an=[...$('s').querySelectorAll('.r')];
  const rr=rodada;let t=0;
- await new Promise((ok,nao)=>{passoFn=dt=>{if(rr!==rodada){passoFn=null;return nao('fim')}t+=dt;const k=cl(t/LIM);$('pc').textContent=Math.max(1,Math.ceil(LIM-t));
+ await new Promise((ok,nao)=>{passoFn=dt=>{if(rr!==rodada){passoFn=null;return nao('fim')}t+=dt;const k=cl(t/lim);$('pc').textContent=Math.max(1,Math.ceil(lim-t));
    an.forEach(a=>{a.setAttribute('stroke-dashoffset',Math.round(k*48)/48*100);a.setAttribute('stroke',k>.66?'#ff4a3d':'#ffd23e')});
-   const s=Math.ceil(LIM-t);if(s<ult){ult=s;nota(s<3?880:620,.05,.12)}bat-=dt;if(bat<0){bat=mix(.95,.38,k);bum();setTimeout(bum,130);escuro=.12}escuro*=.9;
+   const s=Math.ceil(lim-t);if(s<ult){ult=s;nota(s<3?880:620,.05,.12)}bat-=dt;if(bat<0){bat=mix(.95,.38,k);bum();setTimeout(bum,130);escuro=.12}escuro*=.9;
    quadro=()=>escolhaQ(k,t+.85,k*.1,cl(t*3)*(.75+.25*Math.sin(t*6)));if(r||k>=1){passoFn=null;ok()}}});
  clique=null;escuro=0;$('a').hidden=$('b').hidden=$('ch').hidden=true;velAlvo=1;corAlvo=1;if(filtro)filtro.frequency.linearRampToValueAtTime(5200,ac.currentTime+.3);return r}
 const pergunta=ops=>new Promise((ok,nao)=>{const r=rodada;$('q').replaceChildren(...ops.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{$('q').replaceChildren();nota(500,.08,.15);passoFn=null;ok(i)};return b}));const p=quadro;let t=0;passoFn=dt=>{if(r!==rodada){passoFn=null;$('q').replaceChildren();return nao('fim')}t+=dt}});
@@ -209,7 +210,7 @@ async function puxar(){
  await plano(3.2,(k,t)=>{olha(mix(-8.6,-10,k),1.2,4.3,-.1,-.03);poe('fr',t<1.6?8:(corre(t,16)|0)%8,t<1.6?-10.4:mix(-10.4,-15.2,(t-1.6)/1.6),0,8.05,1.856,{flip:t>=1.6})});
  return ['O Chaz tá vivo','A confiança do Chaz em ti subiu. O sítio vai ter um galão a menos.']}
 async function atras(){let pp=0;
- fala('','');await plano(2,(k,t)=>{if((t*7|0)!==pp){pp=t*7|0;passo()}trem=.7;const b=sm(k);olha(mix(0,-10.6,b),mix(1.3,1.25,k),mix(2.94,3.6,b),mix(0,-.18,Math.sin(b*3.1)),mix(-.03,-.04,b));poe('lmRun',corre(t),mix(0,-10.9,b),0,mix(LMZ,7.2,b),1.75,{flip:1});poe('fr',(corre(t,18)|0)%8,mix(-2.75,-13.6,b),0,8.05,1.856,{flip:1})});
+ fala('','');await plano(2,(k,t)=>{if((t*7|0)!==pp){pp=t*7|0;passo()}trem=.7;const b=sm(k);olha(mix(0,-10.6,b),mix(1.3,1.25,k),mix(2.94,3.6,b),mix(0,-.18,Math.sin(b*3.1)),mix(-.03,-.04,b));poe(lmCorre(),corre(t),mix(0,-10.9,b),0,mix(LMZ,7.2,b),1.75,{flip:1});poe('fr',(corre(t,18)|0)%8,mix(-2.75,-13.6,b),0,8.05,1.856,{flip:1})});
  trem=0;fala('Frentista','É pro gerador. Meu pai respira por aparelho.');
  const enc=(k,t)=>{olha(-12.4,1.1,4.2,0,-.03);poe('fr',8,-13.6+Math.sin(T*40)*.015,0,8.05,1.856);poe('lmIdle',T*3,-11.4,0,7.9,1.856,{flip:1,vento:.3})};
  await plano(2.6,enc);const toma=await pergunta(['Tomar o galão','Deixar com ele']);res.toma=toma===0;
@@ -218,6 +219,36 @@ async function atras(){let pp=0;
  await sozinho('Achei que tu vinha.');
  return ['Ele subiu sozinho','A confiança do Chaz em ti caiu muito.'+galao(toma)]}
 async function sozinho(f){let d=0;await plano(4.2,(k,t)=>{escuro=1-cl(t*2);olha(mix(1.4,1.9,k),1.1,mix(4,4.7,k),.05,-.03);poe('chSit',t>1.5?1:0,MX,0,8.1,1.75);if(!d&&t>1.3){d=1;fala('Chaz',f)}})}
+/* ---------- DEPOIS DE CADA FINAL: Rilley chega correndo, sem folego (pedido do LM, 22/12/2026) ----------
+   >>> FALAS AQUI <<< O texto e do roteirista e precisa do ok do LM: por enquanto fica vazio e a cena roda muda.
+   Cada fala: ['Rilley' | 'Chaz' | 'LM', 'texto', segundos]. Tocam na ordem, depois que Rilley para; a camera vai pra quem fala. */
+const FALAS_RILLEY={
+ puxar:[],   // o LM puxou o Chaz
+ atras:[],   // o LM foi atras do frentista e o Chaz subiu sozinho
+ tempo:[],   // ninguem escolheu e o Chaz subiu sozinho
+};
+// folego de gato: pares curtos e agudos de ar, sem voz de gente
+const arfa=f=>{sopro(.07,.2*f,3000,4300);setTimeout(()=>sopro(.1,.26*f,3800,1900),105)};
+async function rilleyChega(fim){
+ artesDoJogo();fala('','');trem=0;rol=0;velAlvo=corAlvo=1;
+ const puxou=fim==='puxar',LX=puxou?1.35:.75,LQ=puxou?7.9:7.5,CX=puxou?2.6:MX,PARA=-1.15,RQ=7.55,CH=1.15;let pp=-1,ar=0,cansaco=1,chegaLM=1;
+ // vira: 0 = ainda um pro outro, 1 = olhando pra Rilley
+ const turma=(t,vira)=>{poe('chSit',vira?1:0,CX,0,8.1,1.75,{flip:vira||puxou});const v=chegaLM<1?mix(-2.6,LX,1-(1-chegaLM)**1.5):LX;chegaLM<1?poe(lmCorre(),t*11,v,0,LQ,1.75,{}):poe('lmIdle',T*(machucado>=MUITO?5:3),LX,0,LQ,1.856,{flip:vira,vento:.3})};
+ const parou=t=>{poe('rilleyCansado',t*5.5*cansaco,PARA,-.05,RQ,1.75,{luz:1.15});if(t>ar){ar=t+.3+.1*(1-cansaco);arfa(cansaco)}
+  // o bafo no frio da chuva
+  for(let i=0;i<3;i++){const v=(t*1.6+i/3)%1,p=proj(PARA+.5+v*.5,.68+v*.25,RQ-.1);lista.push([p[2]-.3,()=>{const r=F*(.05+v*.1)/p[2],a=.5*(1-v)*cansaco;for(let y=p[1]-r|0;y<=p[1]+r;y++)for(let x=p[0]-r|0;x<=p[0]+r;x++){const d=((x-p[0])**2+(y-p[1])**2)/(r*r);if(d<1&&x>=0&&x<W&&y>=0&&y<H){const i=y*W+x;R[i]=mix(R[i],.75,a*(1-d*.6));G[i]=mix(G[i],.8,a*(1-d*.6));B[i]=mix(B[i],.95,a*(1-d*.6))}}}])}};
+ // 1: continua do quadro em que o Chaz falou. Passos na agua, os dois viram, Rilley entra pela esquerda e para
+ await plano(3,(k,t)=>{const c=sm((t-.25)/1.7);escuro=puxou?1-cl(t*2.5):0;olha(mix(1.9,.62,c),mix(1.1,1.02,c),mix(4.7,3.2,c),mix(.05,0,c),mix(-.03,-.02,c));
+  chegaLM=puxou?1:cl(t/.85);   // se nao puxou, o LM so chega perto agora
+  turma(t,t>.95);const u=cl((t-.55)/CH),x=mix(-9,PARA,1-(1-u)**1.7),q=t*15|0;if(t>.15&&u<1&&(q>>2)!==pp){pp=q>>2;passo()}
+  if(u<1)poe('rilleyCorrer',t*15,x,0,RQ,1.75,{luz:1.15});else parou(t-.55-CH)});
+ // 2: perto, sem folego
+ chegaLM=1; ar=0;const perto=(k,t)=>{olha(mix(-.75,-.9,sm(k)),mix(.86,.8,k),mix(5.0,5.25,sm(k)),-.05,.02);turma(t,1);parou(t)};
+ await plano(2.3,perto);
+ // 3: os dois olhando
+ const dupla=(k,t)=>{olha(mix((LX+CX)/2-.35,(LX+CX)/2-.2,k),.95,mix(4.6,4.75,k),.02,-.01);turma(t,1);parou(t)};
+ ar=0;await plano(1.6,dupla);
+ cansaco=.6;for(const[quem,texto,seg]of FALAS_RILLEY[fim]||[]){ar=0;fala(quem,texto);await plano(seg||Math.max(1.6,texto.length*.07),quem==='Rilley'?perto:dupla)}}
 const galao=q=>q===0?' O galão é de vocês.':' O galão ficou com o frentista.';
 async function parado(){fala('Frentista','AJUDA ELE, PORRA!');corAlvo=.6;
  await plano(1.2,(k,t)=>{escolhaQ(1,t,.1);lista.length=0;poe('lmBack',0,0,.2,LMZ,1.62,{vento:.3,luz:1.05});poe('fr',8,-2.75,0,8.05,1.856);pata(.1)});
@@ -228,7 +259,8 @@ async function parado(){fala('Frentista','AJUDA ELE, PORRA!');corAlvo=.6;
  await sozinho('Tava todo mundo olhando.');
  return ['Ele subiu sozinho','Ninguém escolheu. A confiança do Chaz em ti caiu muito, e o frentista fugiu com o galão.']}
 async function joga(op){rodada++;const r=rodada;som();ac?.resume?.();await carrega;$('m').hidden=true;$('q').replaceChildren();fala('','');['a','b','ch',...FLU].forEach(i=>$(i).hidden=true);corrida=noPatio=false;escuro=0;trem=0;rol=0;cena2d=null;vel=velAlvo=1;cor=corAlvo=1;
- res={};try{if(op.desde==='abertura')await abertura();else{if(op.desde!=='corrida')await chegada();await correr();await abertura(1)}const d=await decisao();res.escolha=d==='a'?'atras':d==='b'?'puxar':'tempo';const f=await(d==='a'?atras:d==='b'?puxar:parado)();
+ res={};marcaLM(0);dor=0;try{if(op.desde==='abertura')await abertura();else{if(op.desde!=='corrida')await chegada();await correr();await abertura(1)}const d=await decisao();res.machucado=machucado;res.escolha=d==='a'?'atras':d==='b'?'puxar':'tempo';const f=await(d==='a'?atras:d==='b'?puxar:parado)();
+  await rilleyChega(res.escolha);
   fala('','');cena2d=null;{const e=quadro;await plano(.5,k=>{e&&e();escuro=Math.max(escuro,k*.72)})}fim(...f)}catch(e){if(e!=='fim')throw e}}
 let res={};
 function fim(t,p){$('m').hidden=false;$('m').querySelector('h1').textContent=t;$('m').querySelector('p').textContent=p;const b=document.createElement('button');b.textContent='Continuar';b.onclick=()=>{parar();aoFim(res)};$('m').querySelector('div').replaceChildren(b)}
@@ -251,21 +283,21 @@ const chaoEm=z=>{for(const[a,b,h]of TRECHOS)if(z>=a&&z<=b)return h;return z>0?0:
 /* o que tem no caminho, na ordem. a = onde sai do chao, b = onde pisa, abre = quanto antes o aviso aparece, em = onde ele flutua */
 const EVENTOS=[
  {tipo:'rota',a:-149.4,ops:[['DIRETO, MAS','ARRISCADO',-1.2],['CONTORNAR,','MAIS LENTO',5]],em:-137},
- {tipo:'pulo',nome:'PULA!',rota:0,a:-139.5,b:-136.1,H:1.4,abre:3.6,em:[1.9,1.5,-138.2]},
+ {tipo:'pulo',nome:'PULA!',rota:0,a:-139.5,b:-136.1,z0:-138.4,z1:-137.4,topo:1.03,H:1.4,abre:3.6,em:[1.9,1.5,-138.2]},
  {tipo:'vao',nome:'PULA!',a:-118.3,b:-113.9,H:1.2,abre:3.6,em:[.8,.5,-114.4]},
  {tipo:'baixo',nome:'ABAIXA!',a:-98.8,b:-95,abre:3.8,em:[.6,1.3,-97]},
  {tipo:'vao',agarra:1,a:-84.3,b:-80.1,H:1.25},
  {tipo:'rota',a:-66.5,ops:[['PULAR, MAIS','ARRISCADO',-1],['PELA TÁBUA,','MAIS LENTO',5]],em:-52},
  {tipo:'vao',nome:'PULA!',rota:1,a:-52.4,b:-43.4,H:2,abre:3.8,grande:1,em:[1,1.6,-46.5]},
- {tipo:'pulo',nome:'PULA!',a:-33.7,b:-30.5,H:1.2,abre:3.6,em:[.8,1.75,-32.3]},
+ {tipo:'pulo',nome:'PULA!',a:-33.7,b:-30.5,z0:-32.6,z1:-31.7,topo:.85,H:1.25,abre:3.6,em:[.8,1.75,-32.3]},
  {tipo:'vao',a:-24.7,b:-20.3,H:1.1},
  {tipo:'vao',nome:'PULA!',a:-5.6,b:.12,H:1.25,abre:3.9,fim:1,em:[.86,2.75,-.55]}];
 const arco=(e,z,H=e.H)=>{const u=cl((z-e.a)/(e.b-e.a));return mix(chaoEm(e.a),chaoEm(e.b),u)+4*H*u*(1-u)};
 // altura de quem faz o caminho sem errar (frentista e Chaz); no cano o frentista passa por cima
-const rota=(z,ch)=>{for(const e of EVENTOS)if(z>e.a&&z<e.b&&(e.tipo==='vao'||!ch))return{y:arco(e,z,e.H||1.6),voa:1};return{y:chaoEm(z),voa:0}};
+const rota=(z,ch)=>{for(const e of EVENTOS)if(z>e.a&&z<e.b&&(e.tipo==='vao'||!ch))return{y:arco(e,z,e.H||1.9),voa:1};return{y:chaoEm(z),voa:0}};
 const lmX=z=>{let x=mix(mix(.75+.45*Math.sin(z*.13),.86,sm((z+20)/12)),.3,sm((z+1.2)/1.6));if(!E)return x;
  if(E.rotas[0])x=mix(x,4.6,sm((z+147)/5.5)*(1-sm((z+134)/8)));if(E.rotas[1])x=mix(x,PONTE.x,sm((z+62.5)/8)*(1-sm((z+43)/8)));return x};
-const frX=z=>.6+1.7*Math.sin(z*.17+.8);
+const frX=z=>{const x=.6+1.7*Math.sin(z*.17+.8),j=(c,l)=>sm(2-Math.abs(z-c)/l);return mix(mix(x,.75,j(-107,3)),.86,j(-.5,2.5))};   // no varal e no letreiro ele passa pelo meio
 /* telhado da corrida: um raio por pixel, como no telhado do posto */
 let TN=0;
 function linhaTelhados(dy,zr){TN=0;if(dy>-1e-4)return;const{c,s}=C,u0=(.5-W/2)/F;
@@ -315,7 +347,7 @@ const poste=(x,h,z)=>{bloco(x-.05,h,z-.05,x+.05,h+2.5,z+.05,FERRO);bloco(x-.22,h
 const tanque=(x,h,z)=>{for(const[i,j]of[[0,0],[1.7,0],[0,1.7],[1.7,1.7]])bloco(x+i,h,z+j,x+i+.14,h+1.5,z+j+.14,FERRO);bloco(x-.1,h+1.5,z-.1,x+1.95,h+3.1,z+1.95,[.38,.42,.6]);bloco(x-.2,h+3.1,z-.2,x+2.05,h+3.25,z+2.05,[.26,.28,.4]);bloco(x-.12,h+2.1,z-.12,x+1.97,h+2.25,z+1.97,FERRO)};
 // varal: [x0,x1,cor,quanto cai]. O pano no meio do caminho levanta quando o LM passa
 const varal=(h,z,panos)=>{for(const x of[LX0+.4,LX1-.5])bloco(x,h,z,x+.1,h+2.35,z+.1,FERRO);chapa(1,z+.05,LX0+.4,LX1-.4,h+2.2,h+2.24,[.6,.62,.7],1);
- for(const[a,b,c,q,meio]of panos){let g=q;if(meio&&E){g=mix(q,.5,sm((E.z-z+1.1)/.9))}chapa(1,z,a,b,h+2.2-g,h+2.2,c,1,2)}};
+ for(const[a,b,c,q,meio]of panos){let g=q;if(meio&&E)g=mix(q,.4,Math.max(sm((E.z-z+1.1)/.9),sm(1.6-Math.abs(E.fz-z)/.9)));chapa(1,z,a,b,h+2.2-g,h+2.2,c,1,2)}};
 const outdoor=(x,h,z)=>{for(const i of[.3,2.9])bloco(x+i,h,z+.1,x+i+.14,h+1.4,z+.24,FERRO);bloco(x,h+1.3,z,x+3.3,h+3.5,z+.12,[.5,.47,.4]);if(cam.z<z){const w=z-.02,p=(a,b,c,d,k)=>chapa(1,w-.01*k[3],x+a,x+b,h+c,h+d,k,1,0,1);
   p(.1,3.2,1.4,3.4,[.5,.44,.33,0]);p(.1,3.2,2.95,3.4,[.55,.13,.1,1]);p(.1,3.2,1.4,1.55,[.6,.45,.12,1]);p(.45,1.15,1.75,2.55,[.58,.12,.1,1]);p(.6,.9,2.55,2.7,[.2,.12,.1,1]);p(1.45,2.9,2.4,2.55,[.2,.18,.2,1]);p(1.45,2.6,2.1,2.22,[.3,.27,.26,1]);p(1.45,2.75,1.82,1.94,[.3,.27,.26,1])}
  for(const i of[.7,2.4])bloco(x+i,h+3.62,z-.3,x+i+.25,h+3.7,z-.1,[1,.9,.62],0,1)};
@@ -330,12 +362,12 @@ function cidade(){
  if(perto(-114.4,-84)){   // 2: roupa no varal e o cano atravessado
   varal(b,-109,[[-4.2,-2.6,[.62,.64,.76],1.5],[-2.3,-.7,[.6,.3,.3],1.2],[-.4,1.9,[.74,.75,.84],1.75,1],[2.3,3.3,[.3,.42,.6],1],[3.6,5.2,[.7,.66,.52],1.6]]);
   varal(b,-105.6,[[-4,-2,[.72,.7,.62],1.7],[-1.6,-.5,[.34,.5,.44],1.1],[2,4.2,[.68,.7,.8],1.7],[4.4,5.4,[.62,.34,.3],1.1]]);
-  for(const x of[LX0+.3,LX1-.5])bloco(x,b,-97.1,x+.2,b+1.35,-96.9,FERRO);bloco(LX0+.2,b+1.02,-97.2,LX1-.2,b+1.34,-96.86,[.7,.42,.28]);for(const x of[-3,.1,3.1])bloco(x,b+.98,-97.25,x+.16,b+1.38,-96.8,[.42,.27,.22]);
+  for(const x of[LX0+.3,LX1-.5])bloco(x,b,-97.1,x+.2,b+1.5,-96.9,FERRO);bloco(LX0+.2,b+1.2,-97.2,LX1-.2,b+1.5,-96.86,[.7,.42,.28]);for(const x of[-3,.1,3.1])bloco(x,b+1.17,-97.25,x+.16,b+1.54,-96.8,[.42,.27,.22]);
   caixaAr(3.8,b,-92);caixaAr(-4.3,b,-90,1.7,1,1.4)}
  if(perto(-80.6,-43)){   // 3: o outdoor, e a tabua por cima do vao
   outdoor(-4.6,c,-68);tanque(3.7,c,-74);caixaAr(-4.3,c,-77.5,1.7,1);caixaAr(-3.9,c,-59.5,1.6,.8);
   bloco(PONTE.x-.42,PONTE.h-.1,PONTE.a-.5,PONTE.x+.42,PONTE.h,PONTE.b+.5,[.62,.46,.3]);for(let z=PONTE.a;z<PONTE.b;z+=1.4)bloco(PONTE.x-.44,PONTE.h,z,PONTE.x+.44,PONTE.h+.03,z+.12,[.4,.29,.2])}
- if(perto(-44,-24.4)){canteiro(-4.4,4.9,d,-32.6,.9);canteiro(-4.6,-2.6,d,-42.4,8);canteiro(4.1,5.7,d,-40,6.5)}   // 4: a horta de alguem
+ if(perto(-44,-24.4)){canteiro(-4.4,4.9,d,-32.6,.9);canteiro(-4.6,-2.6,d,-42.4,8);canteiro(4.1,5.7,d,-37.8,4.4)}   // 4: a horta de alguem
  if(perto(-20.8,-5.3)){caixaAr(-4.3,e,-14);caixaAr(3.8,e,-17,1.6,.9);bloco(4.6,e,-10.4,4.75,e+3,-10.25,FERRO);bloco(4,e+2.6,-10.35,5.4,e+2.7,-10.3,FERRO)}
  for(const z of[-149,-133,-121,-101,-73,-59,-38,-12])if(perto(z,z))caixaAr(8,chaoEm(z)-.3,z,1.4,.8,1);
  if(E&&!E.fechou&&TOMADAS[E.tom].postes&&E.modo!=='beirada')for(let z=Math.floor(cam.z/6)*6-6;z<cam.z+12;z+=6)bloco(-4.62,GY,z,-4.5,4.6,z+.12,[.09,.1,.15])}
@@ -352,19 +384,41 @@ const viraDe=(vx,vz)=>vx*C.c-vz*C.s<0;
 const ponho=(n,q,x,y,z,alt,o={},chao=chaoEm(z))=>{const p=proj(x,y,z);if(chao>GY&&p[2]>.4&&p[2]<40)lista.push([p[2]+60,()=>sombra(x,z,alt*.3*(1-.4*cl(y-chao)),chao)]);lista.push([p[2]-(o.frente||0),()=>boneco(n,q,x,y,z,alt,o)])};
 const HORDA=[[-3.6,.3],[-1.9,-.6],[-.4,.7],[1.2,-.2],[2.6,.5],[4.4,-.5],[6.4,.4],[8.3,-.3],[10.6,.6],[13,-.5],[15.5,.2]];
 function beco(z,l=1){HORDA.forEach(([x,d],i)=>{const X=x+Math.sin(T*.8+i*2)*.3,Q=z+d*l,p=proj(X,GY+.8,Q);if(p[2]>.3&&p[2]<45)lista.push([p[2],()=>boneco('zumbi',(i%2?4:0)+(T*4+i|0)%4,X,GY+Math.abs(Math.sin(T*3+i))*.12,Q,1.75,{flip:viraDe(E.x-X,E.z-Q),luz:1.2})])})}
-function chazLado(){if(!E.verChaz||C.c>.75)return;const r=rota(E.cz,1);ponho('chRun',r.voa?3:E.ph,10.6+Math.sin(E.cz*.2)*.5,r.y-.3,E.cz,1.75,{flip:viraDe(0,1),luz:1.25},r.voa?GY:r.y-.3)}   // de costas nao tem desenho dele: nesses angulos ele fica fora do quadro
+function chazLado(){if(!E.verChaz||C.c>.75||TOMADAS[E.tom].semChaz&&E.modo!=='beirada')return;const r=rota(E.cz,1);ponho('chRun',r.voa?3:E.ph,10.6+Math.sin(E.cz*.2)*.5,r.y-.3,E.cz,1.75,{flip:viraDe(0,1),luz:1.25},r.voa?GY:r.y-.3)}   // de costas nao tem desenho dele: nesses angulos ele fica fora do quadro
 function frentistaFoge(){if(TOMADAS[E.tom].semFrentista)return;const r=rota(E.fz),x=frX(E.fz),vx=(frX(E.fz+.1)-x)*10;ponho('fr',r.voa?4:E.fph,x,r.y,E.fz,1.856,{flip:viraDe(vx*3,1),luz:1.2},chaoEm(E.fz))}
-const PXG=1.5; // altura do braco esticado
-function eu(){const costas=C.c>.6,m=E.modo,ch=E.naPonte?PONTE.h:chaoEm(E.z);
+/* o LM machucado: cada aviso perdido conta e nao passa */
+let machucado=0,dor=0;
+const lmCorre=()=>machucado>=MUITO&&A.lmManca?'lmManca':'lmRun';
+function vermelho(){const p=machucado>1?(.1+.05*machucado)*(.7+.3*Math.sin(T*(4+machucado*.5)))*(E.modo==='pouso'?1-cl(E.t/.34):1):0;for(let y=BAR,i=BAR*W;y<H-BAR;y++){const v=(y/H-.5)*1.25;for(let x=0;x<W;x++,i++){const u=x/W-.5,e=(u*u+v*v)*2.4,k=cl(dor*(.2+e)+p*e*1.5,0,.66);R[i]=mix(R[i],.62,k);G[i]*=1-k;B[i]*=1-k*.9}}}
+// arranhoes em cima dos desenhos dele: so pinta pelo, nunca olho nem contorno. n = quantos erros
+const LADO=['lmRun','lmManca','lmTombo','lmFace','lmReach','lmIdle','lmDesliza'],COSTAS=['lmBackRun','lmBack','lmBorda'];
+const ARRANHAO={lado:[[[-13,10],[-13,11],[-14,12],[-14,13],[-13,14]],[[-32,21],[-31,22],[-30,23],[-29,24],[-31,20]],[[-9,8],[-10,9],[-9,10],[-9,11],[-10,12],[-24,41],[-23,42],[-22,43],[-23,43]]],
+ costas:[[[-13,22],[-14,23],[-14,24],[-13,25]],[[3,12],[4,13],[5,14],[5,15],[4,14]],[[-4,34],[-3,35],[-2,36],[-1,37],[0,38],[-3,36],[13,25],[13,26],[14,27]]]};
+function marcaLM(n){machucado=n;for(const f of[...LADO,...COSTAS]){const a=A[f];if(!a)continue;a.limpo=a.limpo||a.d;if(!n){a.d=a.limpo;continue}const d=a.d=a.limpo.slice(),cs=COSTAS.includes(f),L=ARRANHAO[cs?'costas':'lado'];
+ for(let q=0;q<a.n;q++){const o=(x,y)=>a.limpo[(y*a.w+q*a.fw+x)*4+3]>127,c0=cs?a.fw*.35|0:0,c1=cs?a.fw*.65|0:a.fw;let y0=0,xr=0,xl=a.fw;busca:for(;y0<a.h;y0++)for(let x=c0;x<c1;x++)if(o(x,y0))break busca;
+  for(let y=y0+10;y<Math.min(a.h,y0+20);y++)for(let x=cs?a.fw*.2|0:0;x<(cs?a.fw*.8:a.fw);x++)if(o(x,y)){xr=Math.max(xr,x);xl=Math.min(xl,x)}
+  const cx=cs?(xl+xr)>>1:xr+1;L.slice(0,n).forEach(m=>m.forEach(([dx,dy],i)=>{const x=cx+dx,y=y0+dy;if(x<0||x>=a.fw||y>=a.h)return;const k=(y*a.w+q*a.fw+x)*4,s=a.limpo[k]+a.limpo[k+1]+a.limpo[k+2];if(a.limpo[k+3]<128||s<70||s>190)return;const c=i%3===2?[112,20,34]:[176,34,46];d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2]}))}}}
+function apanha(f=1){dor=f;trem=6;bum();tocarSom('grito_dor_cachorro_grande',{volume:.8})}
+const PXC=1.97/72,ALTB=82*PXC,MAOS=[19,23,27,31,35,39,43,47];   // folhas de costas: mesmo tamanho de pixel; altura da mao em cada quadro de lmBorda
+const naBorda=(i,borda)=>borda-(72-MAOS[i])*PXC+.03;          // onde fica o pe da folha pra mao cair em cima da beirada
+function eu(){const costas=C.c>.6,m=E.modo,ch=E.naPonte?PONTE.h:chaoEm(E.z),manco=machucado>1&&(m==='corre'||m==='tropeca');
  if(m==='beirada'){const s=E.s,b=mix(0,Math.sin(T*3)*.04,1-s);
   if(!costas){   // de frente: as patas batem na borda e o rosto sobe
-   const u=sm(E.t/.5);ponho('lmFace',E.t<.22?4:E.t<.5?2:0,E.x+b,E.borda-1.55+u*.78,E.bz-.12,1.75,{vento:.4,luz:1.3},GY);for(const k of[-.52,.52])ponho('lmPega',0,E.x+k,E.borda-PXG+.17,E.bz+.07,PXG,{vira:1,luz:1.5},GY);return}
-  ponho('lmBackRun',s>.15&&s<.95?(E.t*7|0)%8:4,E.x+b,E.y,E.z,1.97,{frente:1.3*(1-s)},GY);
-  if(s<.7)for(const k of[-.36,.36])ponho('lmPega',0,E.x+k,E.borda-PXG+.1,E.bz+.02,PXG,{vira:1,luz:1.2,frente:1.2},GY);return}
- if(costas){const cai=m==='tropeca'?Math.sin(cl(E.t/.8)*Math.PI)*.5:m==='desliza'?.7:m==='pouso'?.16*Math.sin(cl(E.t/.3)*Math.PI):0;ponho('lmBackRun',m==='voo'||m==='curto'?6:E.ph,E.x,E.y-cai,E.z,1.97,{},ch);return}
- const f=viraDe(C.s*C.s<.3?.6:0,1);
- if(m==='tropeca'&&E.t<.62||m==='desliza')ponho('lmReach',m==='desliza'?1:0,E.x,E.y,E.z,1.75,{flip:f,luz:1.1},ch);
- else ponho('lmRun',m==='voo'||m==='curto'?2:E.ph,E.x,E.y,E.z,1.75,{flip:f,vento:.25,luz:1.1},ch)}
+   const u=sm(E.t/.5);ponho('lmFace',E.t<.22?4:E.t<.5?2:machucado>1?4:0,E.x+b,E.borda-1.55+u*.78,E.bz-.12,1.75,{vento:.4,luz:1.3},GY);for(const k of[-.54,.54])ponho('lmPata',0,E.x+k,E.borda-.05,E.bz+.1,9*PXC*.9,{luz:1.4},GY);return}
+  const f=E.e.fim?.3:1.3;
+  if(s<.72){const i=Math.min(7,s/.72*8|0);ponho('lmBorda',i,E.x+b*.5,naBorda(i,E.borda),E.bz-.08,ALTB,{frente:f},GY)}
+  else ponho('lmBackRun',(E.t*7|0)%8,E.x,E.y,E.z,1.97,{frente:f*(1-cl((s-.72)/.2))},GY);return}
+ if(TOMADAS[E.tom].semChaz){if(E.z>-84.4)ponho('lmRun',2,E.x,E.y,E.z,1.75,{flip:1,luz:1.2,frente:3},GY);return}   // do beco, ele so aparece no salto, sempre na frente das paredes
+ if(costas){const cai=m==='tropeca'?Math.sin(cl(E.t/E.tdur)*Math.PI)*.62:m==='bateu'&&E.subiu?.9:m==='pouso'?.16*Math.sin(cl(E.t/.3)*Math.PI):manco&&E.ph<4?.1:0;ponho('lmBackRun',m==='voo'||m==='curto'||m==='bateu'?6:E.ph,E.x+(manco?(E.ph<4?-.05:.03):0),E.y-cai,E.z,1.97,{},ch);return}
+ const f=viraDe(C.s*C.s<.3?.6:0,1),bota=(n,q)=>ponho(n,q,E.x,E.y,E.z,1.75,{flip:f,vento:n==='lmRun'?.25:0,luz:1.1},ch);
+ if(m==='desliza'){const p=(E.z-E.e.a)/(E.e.b-E.e.a);bota('lmDesliza',p<.12?0:p>.86?4:1+(E.t*11|0)%3)}
+ else if(m==='caiu')bota('lmTombo',E.t<.6?3:4);
+ else if(m==='rasteja')bota('lmReach',0);
+ else if(m==='bateu')bota('lmTombo',E.subiu?(E.z>E.e.z1?2:1):0);
+ else if(m==='tropeca')bota('lmTombo',E.t<E.tdur*.5?3:E.t<E.tdur*.8?4:5);
+ else if(m==='voo'||m==='curto')bota('lmRun',2);
+ else if(manco)bota('lmManca',E.dist*1.5|0);
+ else bota('lmRun',E.ph)}
 /* as tomadas da corrida: ate = z do LM em que corta. Cada uma so mexe na camera */
 const atrasDele=(d,alt,dx,pit)=>{olha(E.x+dx,E.cy+alt+Math.abs(Math.sin(E.dist*1.05))*.05,E.z-d,-.02,pit);rol=Math.sin(E.dist*.52)*.014};
 const TOMADAS=[
@@ -372,7 +426,7 @@ const TOMADAS=[
  {ate:-112.6,beco:-116.2,postes:1,cam:t=>{olha(-6.5,E.cy+1.35,E.z+.7+E.puxa,Math.PI/2-.33,-.14);rol=.02}},
  {ate:-102.8,cam:t=>{atrasDele(3.5,1.3,1.1-.4*sm(t/1.2),-.05)}},
  {ate:-93.6,semFrentista:1,cam:t=>{olha(-1.3+t*.16,.42,-91.4,Math.PI-.2,.085);rol=-.05}},
- {ate:-80.4,luzBeco:-82.3,cam:t=>{olha(-3.2+t*.2,-5.6,-82.5,Math.PI/2,.73);rol=.1-t*.06;for(const[x,z,q]of[[-1.1,-83.6,0],[-.9,-81.5,4],[.9,-82.7,0]])lista.push([proj(x,GY+.8,z)[2],()=>boneco('zumbi',q+(T*4|0)%4,x,GY+Math.abs(Math.sin(T*3+q+x))*.2,z,1.75,{flip:z>-82,luz:.8})])}},
+ {ate:-80.4,luzBeco:-82.3,semChaz:1,semFrentista:1,comeca:-88,cam:t=>{olha(-3.2+t*.2,-5.6,-82.5,Math.PI/2,.86);rol=.1-t*.06;for(const[x,z,q]of[[-1.5,-83.5,0],[-1.4,-81.6,4],[.3,-82.7,0]])lista.push([proj(x,GY+.8,z)[2],()=>boneco('zumbi',q+(T*4|0)%4,x,GY+Math.abs(Math.sin(T*3+q+x))*.2,z,1.75,{flip:z>-82,luz:.8})])}},
  {ate:-59.6,cam:t=>{const k=sm(t/1.3);atrasDele(mix(4.4,3.7,k),mix(1.9,1.4,k),mix(.5,1.15,k),mix(-.02,-.07,k))}},
  {ate:-42.9,beco:-48,postes:1,cam:t=>{
    if(E.rotas[1]){const k=sm((E.z+54)/3.5);if(E.z<-53.4)atrasDele(3.7,1.45,-.7,-.08);else{olha(PONTE.x-.9*k,E.cy+mix(2.6,3.9,k),E.z-mix(3.4,2.5,k),.12,mix(-.5,-.98,k));rol=.09*k}return}
@@ -386,7 +440,7 @@ const TOMADAS=[
 const agarrou=()=>poe('briga',(E.bf*8|0)%8,1.68+Math.sin(E.bf*6.283)*-.05,0,8.05,1.914,{});
 function semSaida(t){const k=t/2.5;olha(mix(3.1,1.9,sm(k)),mix(.75,1.15,k),mix(1.6,3.3,sm(k)),mix(-.16,-.05,k),mix(.05,-.02,k));rol=.02;
  const a=cl(t/.95),x=mix(-1.9,.92,a),z=mix(2.6,8.05,Math.pow(a,.8)),b=cl((t-.95)/.9);
- if(b<1){ponho('fr',a<1?t*14:8,x,0,z,1.856,{flip:t>1.25&&t<1.6,luz:1.2},0);if(b>0)ponho('chRun',t*15,mix(9.6,2.28,b),Math.sin(cl((b-.62)/.38)*Math.PI)*.35,mix(5.2,8.05,b),1.75,{flip:1,luz:1.2},0)}
+ if(b<1){ponho('fr',a<1?t*14:8,x,0,z,1.856,{flip:t>1.25&&t<1.6,luz:1.2},0);if(b>0)ponho('chRun',t*15,mix(9.6,2.28,b),Math.sin(cl((b-.62)/.38)*Math.PI)*.35,mix(5,8.05,sm((b-.55)/.45)),1.75,{flip:1,luz:1.2},0)}
  else{if(!E.pegou){E.pegou=1;E.bf=0;bum();sopro(.25,.7,900,250);trem=3}agarrou()}
  if(t>.95&&!E.trovoa){E.trovoa=1;trovao()}}
 /* aviso na tela: o anel da escolha aprovada, preso no obstaculo */
@@ -399,12 +453,14 @@ function abreAviso(e){E.aviso=e;E.ta=0;nota(620,.06,.12);sopro(.4,.3,1400,300);a
  aperta=()=>{E.aviso.ok=1;fechaAviso(1)}}
 const some=()=>{E.aviso=null;aperta=null;FLU.forEach(i=>$(i).hidden=true);abafa(5200,.2)};
 function fechaAviso(ok){const e=E.aviso;if(!e)return;some();fala('','');velAlvo=e.grande&&ok?.62:1;if(ok){E.acertos++;nota(760,.07,.16,'square',1140)}else{E.erros++;e.ok=-1;nota(170,.22,.16,'sawtooth',70)}}
+// o preco de cada aviso perdido: machuca, marca, e o frentista abre distancia de vez
+function custa(){marcaLM(E.erros);E.atraso+=2.4;E.bonus+=2.5;apanha()}
 function fechaRota(q){E.aviso.ok=1;some();velAlvo=1;corAlvo=1;E.rotas[E.rotas.length]=q;nota(500,.08,.15)}
 function poeAviso(){const e=E.aviso;if(!e)return;const lugar=(n,x,y,z,x0,x1)=>{const p=proj(x,y,z);$(n).style.left=cl(p[0]*2,x0,x1)+'px';$(n).style.top=cl(p[1]*2,132,390)+'px'};
  if(e.tipo==='rota'){const h=chaoEm(e.a)+1.9;lugar('r1',e.ops[0][2],h,e.em,190,300);lugar('r2',e.ops[1][2],h-.3,e.em,665,770)}else lugar('p',e.em[0],chaoEm(e.tipo==='vao'?e.b:e.a)+e.em[1],e.em[2],120,840)}
 raiz.addEventListener('pointerdown',e=>{if(!aperta)return;const r=e.target.closest&&e.target.closest('.rota');if(E.aviso.tipo==='rota'){if(r)aperta(r.id==='c8r1'?0:1)}else{e.preventDefault();aperta(-1)}});
 for(const[n,q]of[['r1',0],['r2',1]])$(n).onclick=()=>{if(aperta&&E.aviso.tipo==='rota')aperta(q)};   // leitor de tela e teclado
-function novaCorrida(){EVENTOS.forEach(e=>{e.ok=0});return{z:Z0+.6,y:.6,cy:.6,x:1,v:3,modo:'corre',t:0,s:0,dist:0,ph:0,fph:0,fz:Z0+10.5,cz:Z0+4,bonus:0,puxa:0,i:0,tom:0,tt:0,acertos:0,erros:0,rotas:[],aviso:null,ta:0,bf:0,pulso:0,seg:0,verChaz:true}}
+function novaCorrida(){EVENTOS.forEach(e=>{e.ok=0});return{z:Z0+.6,y:.6,cy:.6,x:1,v:3,modo:'corre',t:0,s:0,dist:0,ph:0,fph:0,fz:Z0+10.5,cz:Z0+4,bonus:0,atraso:0,tdur:1.1,folego:0,puxa:0,i:0,tom:0,tt:0,acertos:0,erros:0,rotas:[],aviso:null,ta:0,bf:0,pulso:0,seg:0,verChaz:true}}
 const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=true;noPatio=false;escuro=0;velAlvo=1;corAlvo=1;fala('','');E=novaCorrida();E.x=lmX(E.z);
  passoFn=dt=>{if(r!==rodada){passoFn=null;return nao('fim')}const d=dt*vel;E.t+=d;E.tt+=d;E.seg+=dt;
   let tm=TOMADAS[E.tom];
@@ -412,7 +468,7 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
   const e=EVENTOS[E.i];
   if(!tm.chega){
    if(E.modo==='corre'){const calmo=(E.rotas[0]&&E.z<-131)||(E.rotas[1]&&E.z>-62&&E.z<-42);E.naPonte=E.rotas[1]&&E.z>PONTE.a-.2&&E.z<PONTE.b+.1;
-    E.v+=((E.naPonte?4.3:calmo?5.8:VEL)-E.v)*Math.min(1,d*3.2);if(calmo)E.bonus+=d*1.9;E.z+=E.v*d;E.y=E.naPonte?PONTE.h:chaoEm(E.z);if(E.naPonte)becoZ=-48;
+    E.v+=((E.naPonte?4.3:calmo?5.8:VEL)*(1-.045*machucado)-E.v)*Math.min(1,d*3.2);if(calmo)E.bonus+=d*1.9;E.z+=E.v*d;E.y=E.naPonte?PONTE.h:chaoEm(E.z);if(E.naPonte)becoZ=-48;
     if(e){
      if(!E.aviso&&!e.ok&&(e.tipo==='rota'?E.z>=e.a:e.nome&&E.z>=e.a-e.abre))abreAviso(e);
      if(E.aviso){E.ta+=dt;const k=cl(E.ta/(e.tipo==='rota'?TROTA:TEMPO));
@@ -421,33 +477,38 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
      if(e.tipo==='rota'){if(e.ok)E.i++}
      else if(E.z>=e.a){E.t=0;E.i++;E.e=e;E.z=e.a;const falhou=e.ok<0;
       if(e.tipo==='baixo'){E.modo=falhou?'bate':'desliza';if(!falhou)sopro(.5,.5,900,300)}
-      else{E.modo=falhou||e.agarra?'curto':'voo';passo();sopro(.4,.4,400,1100)}}}}
+      else{E.subiu=0;E.modo=e.tipo==='pulo'&&falhou?'bateu':falhou||e.agarra?'curto':'voo';passo();sopro(.4,.4,400,1100)}}}}
    else if(E.modo==='voo'){const v=E.e;E.z+=VEL*(v.grande?1.05:1)*d;if(v.grande){velAlvo=E.z>v.a+1&&E.z<v.b-2.2?.42:1;if(!E.trovoou&&E.z>v.a+2.2){E.trovoou=1;trovao()}}
     if(E.z>=v.b){velAlvo=1;E.modo=v.fim?'pouso':'corre';E.t=0;E.z=v.b;E.y=chaoEm(v.b);bum();passo();trem=2.2}else E.y=arco(v,E.z)}
    else if(E.modo==='desliza'){E.z+=VEL*d;E.y=chaoEm(E.z);trem=.8;if(E.z>=E.e.b)E.modo='corre'}
-   else if(E.modo==='bate'){E.z+=VEL*.8*d;E.y=chaoEm(E.z);if(E.z>=E.e.a+1.1){E.modo='tropeca';E.t=0;E.v=1.6;E.bonus+=3.2;bum();nota(900,.2,.16,'triangle',500);trem=5}}
-   else if(E.modo==='curto'){const v=E.e;E.z+=VEL*d;
-    if(v.tipo==='pulo'){E.y=chaoEm(E.z)+3*cl((E.z-v.a)/2)*(1-cl((E.z-v.a)/2.6));if(E.z>=v.a+2.1){E.modo='tropeca';E.t=0;E.v=1.6;E.bonus+=3.2;bum();trem=5}}
-    else{const h=chaoEm(v.b),b=v.fim?-.06:TRECHOS.find(q=>q[0]>v.a)[0]-.08,u=cl((E.z-v.a)/(b-v.a));E.y=mix(chaoEm(v.a),h-1.95,u*u)+3*u*(1-u);if(u>=1){velAlvo=1;E.modo='beirada';E.t=0;E.s=0;E.z=E.bz=b;E.borda=h;E.y=h-1.95;if(!v.agarra)E.bonus+=4.5;bum();sopro(.12,.6,2400,500);trem=6;becoZ=b-1.6}}}
-   else if(E.modo==='tropeca'){E.v+=(3-E.v)*d*2;E.z+=E.v*d;E.y=chaoEm(E.z);trem*=.93;if(E.t>.8)E.modo='corre'}
-   else if(E.modo==='beirada'){if(E.e.agarra)E.t+=d*.35;E.s=sm((E.t-.85)/.8);trem*=.9;E.y=E.borda-1.95*(1-E.s);E.z=E.bz+.62*sm((E.s-.8)/.2);if(E.t>.8&&!E.forca){E.forca=1;nota(170,.3,.14,'triangle',300)}
+   else if(E.modo==='bate'){E.z=Math.min(-97.6,E.z+VEL*.8*d);E.y=chaoEm(E.z);if(E.z>=-97.6){E.modo='caiu';E.t=0;custa();nota(900,.2,.16,'triangle',500)}}   // de cabeca no cano
+   else if(E.modo==='caiu'){E.z+=(-98.1-E.z)*Math.min(1,d*6);trem*=.93;if(E.t>1.05){E.modo='rasteja';E.t=0}}
+   else if(E.modo==='rasteja'){E.z+=2.9*d;if(E.z>=-95.7){E.modo='corre';E.v=2}}
+   else if(E.modo==='bateu'){const v=E.e,h0=chaoEm(v.a),za=v.z0-.25,zb=v.z1+.25;E.z+=(E.z<za?VEL:E.z<zb?2.5:4.2)*d;   // bate no obstaculo, passa por cima de barriga e cai do outro lado
+    if(E.z<za)E.y=h0+v.topo*sm((E.z-v.a)/(za-v.a));else{if(!E.subiu){E.subiu=1;custa()}trem*=.95;const u=(E.z-zb)/.85;E.y=h0+v.topo*(u<0?1:1-u*u);if(u>=1){E.modo='tropeca';E.t=0;E.v=1.2;E.tdur=1.05+.1*machucado;E.y=h0;bum();dor=Math.max(dor,.7);trem=5}}}
+   else if(E.modo==='curto'){const v=E.e;if(v.agarra)velAlvo=.4;E.z+=VEL*d;const h=chaoEm(v.b),b=v.fim?-.06:TRECHOS.find(q=>q[0]>v.a)[0]-.08,u=cl((E.z-v.a)/(b-.95-v.a));E.y=mix(chaoEm(v.a),h-.7,u*u)+3*u*(1-u);
+    if(u>=1){velAlvo=1;E.modo='beirada';E.t=0;E.s=0;E.forca=0;E.z=E.bz=b;E.borda=h;E.y=h-1.4;if(!v.agarra)custa();bum();sopro(.12,.6,2400,500);trem=6;becoZ=b-1.6}}   // corta pra beirada antes de encostar na parede
+   else if(E.modo==='tropeca'){E.v+=(1.8-E.v)*d*2;E.z+=E.v*d;E.y=chaoEm(E.z);trem*=.93;if(E.t>E.tdur)E.modo='corre'}
+   else if(E.modo==='beirada'){E.t+=d*(E.e.agarra?.35:0)-d*.05*machucado;E.s=cl((E.t-.85)/.85);trem*=.9;{const k=sm((E.s-.72)/.18);E.y=E.borda-(72-47)*PXC*(1-k);E.z=E.bz+.62*sm((E.s-.88)/.12)}if(E.t>.8&&!E.forca){E.forca=1;nota(170,.3,.14,'triangle',300)}
     if(E.t>1.75){E.forca=0;E.y=E.borda;E.v=3.5;E.t=0;if(E.e.fim){E.modo='pouso';E.z=.5}else{E.modo='corre';E.z=E.bz+.62;while(TOMADAS[E.tom].ate<E.z+3){E.tom++;E.tt=0;E.novo=1}}}}
    else if(E.modo==='pouso')E.z+=(.5-E.z)*Math.min(1,d*9),E.y=0;
    E.x=lmX(E.z);if(E.modo==='beirada'&&E.e.fim)E.x=mix(.86,.3,E.s);
-   E.dist+=d*(E.naPonte?4.6:VEL)*(E.modo==='tropeca'?.55:1);E.ph=(E.dist*2.05|0)%8;
+   E.dist+=d*(E.naPonte?4.6:VEL)*(E.modo==='tropeca'?.4:1-.04*machucado);E.ph=(E.dist*2.05|0)%8;
    if(E.modo==='corre'||E.modo==='tropeca'){const p=E.dist*.52|0;if(p!==E.pp){E.pp=p;passo()}}
-   const v=E.e;E.cy+=((E.modo==='beirada'?E.borda:E.modo==='voo'||E.modo==='curto'?mix(chaoEm(v.a),chaoEm(v.b),cl((E.z-v.a)/(v.b-v.a)))+(E.y-E.cy)*.25:E.y)-E.cy)*Math.min(1,d*7);
+   const v=E.e;E.cy+=((E.modo==='beirada'?E.borda:E.modo==='voo'||E.modo==='curto'?mix(chaoEm(v.a),chaoEm(v.b),cl((E.z-v.a)/(v.b-v.a)))+(E.y-E.cy)*.25:E.modo==='bateu'?chaoEm(E.z)+.3:E.y)-E.cy)*Math.min(1,d*7);
    // o frentista guarda a distancia; o Chaz vai um pouco na frente do LM
-   E.bonus=Math.max(0,Math.min(6.5,E.bonus)-d*.9);E.fz=Math.max(E.fz+cl((E.z+8.4+E.bonus-E.fz)*1.3+VEL,2.5,11)*d,E.z+6);E.fph=(E.fz*1.9+400|0)%8;
-   E.cz+=cl((E.z+(E.modo==='beirada'?6:4.4)-E.cz)*1.5+VEL,3,10)*d;
+   E.bonus=Math.max(0,Math.min(6.5,E.bonus)-d*.9);E.fz=Math.max(Math.min(6,E.fz+cl((E.z+8.4+E.atraso+E.bonus-E.fz)*1.3+VEL,2.5,11)*d),E.z+6);E.fph=(E.fz*1.9+400|0)%8;
+   E.cz+=cl((E.z+(E.modo==='beirada'?6:4.4)+machucado*.7-E.cz)*1.5+VEL,3,10)*d;
    E.puxa+=((E.modo==='tropeca'?1:0)-E.puxa)*Math.min(1,d*3);
    if(E.modo==='corre'||E.modo==='voo')trem+=((E.naPonte?1.3:.7)-trem)*Math.min(1,d*5);
    E.pulso-=d;if(E.pulso<0){E.pulso=.27;E.np=(E.np||0)+1;nota(E.np%4===1?62:49,.13,.3,'sine',38);if(E.np%2)sopro(.04,.1,5200,3800)}   // batida
   }else trem*=.94;
+  dor*=Math.pow(.18,d);
+  if(machucado>1){E.folego-=d;if(E.folego<0){E.folego=1.5-.1*machucado;tocarSom('ofegar_cachorro_grande',{volume:.7+.1*machucado})}}   // o folego dele, com a gravacao do jogo
   E.bf+=d*1.55*(E.acerta||1);
   // corte de tomada
   if(tm.chega?E.tt>=tm.seg:E.z>=TOMADAS[E.tom].ate&&E.modo!=='beirada'&&E.modo!=='curto'){E.tom++;E.tt=0;E.novo=1}
-  tm=TOMADAS[E.tom];if(E.novo){E.novo=0;E.puxa=0;if(E.tom===5)trovao();
+  tm=TOMADAS[E.tom];if(E.novo){E.novo=0;if(tm.comeca){E.z=Math.max(E.z,tm.comeca);E.fz=Math.max(E.fz,E.z+8);E.cz=Math.max(E.cz,E.z+4)}E.puxa=0;if(E.tom===5)trovao();
    if(tm.chega){E.verChaz=false;sopro(.3,.4,300,900)}
    if(tm.fim){E.fechou=1;E.z=Math.max(E.z,-17.8);E.y=E.cy=chaoEm(E.z);E.x=lmX(E.z);E.modo='corre';E.v=VEL}}
   if(E.modo!=='beirada'&&(tm.beco||tm.luzBeco))becoZ=tm.beco||tm.luzBeco;
@@ -466,7 +527,7 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
  }});
 /* ---------- a chegada: o patio, a fila de galoes, o barulho la em cima ---------- */
 function artesDoJogo(){if(A.carro)return;plantas();const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},pega=(n,cv,fw)=>{const c=tela(cv.width,cv.height),x=c.getContext('2d');x.drawImage(cv,0,0);A[n]={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,fw:fw||c.width,n:fw?c.width/fw|0:1}};
- pega('frankie',imgs.frankieParado,52);pega('rilley',imgs.rilleyParado,52);
+ pega('frankie',imgs.frankieParado,52);pega('rilley',imgs.rilleyParado,52);for(const n of['Correr','Cansado'])pega('rilley'+n,imgs['rilley'+n],52);pega('lmManca',imgs.lmManca,52);pega('lmTombo',imgs.lmTombo,80);
  // o carro e o galao sao os do jogo (sistemas/veiculos.js e cena7.js)
  const m=modeloDoCarro(COR_CARRO),M=CARROS[m],a=arteCarro(m,COR_CARRO),c=tela(a.w,a.ay+1),l=tela(14,16),q=c.getContext('2d'),o=arteRoda(M.r,'carro');q.drawImage(a.cv,0,0);for(const rx of M.rodas){const x=a.ax+rx,y=a.ay-M.r;q.drawImage(o.pneu.cv,x-M.r,y-M.r);q.drawImage(o.tira,0,0,o.da,o.da,x-o.aro,y-o.aro,o.da,o.da)}desenharGalao(6,16,true,l.getContext('2d'));pega('carro',c);pega('lata',l)}
 const PXU=1.75/64,CARRO={x:9.3,z:15.4},LATAS=[7.9,7.3,6.7,6.1,4.9],SECO=5.5,LZ=17;
@@ -487,18 +548,19 @@ async function chegada(){
  await plano(2.5,(k,t)=>{const b=sm(t/.9);olha(mix(4.8,4.4,b),GY+mix(1.05,1.25,b),19.9,Math.PI,mix(.03,.36,b));rol=.02*b;patio(1)('lmBack',0,5.6,17.6,1.62,{vento:.2});if(t>.45&&!tr){tr=1;trovao()}
   poe('fr',t*14,mix(9.5,-1.5,cl((t-.35)/2.1)),HM,8.82,1.856,{flip:0,luz:1.5});if(t>1.15&&!g){g=1;fala('LM','EI! LADRÃO!')}});
  // 3: o LM, de baixo
- await plano(1.15,(k,t)=>{rol=-.04;olha(4.5,GY+.72,mix(14.7,14.95,k),.02,.16);patio(0)('lmFace',t<.75?((t*9|0)%2?3:2):1,4.6,16.9,1.75,{vento:.35,luz:1.3})});
+ await plano(1.15,(k,t)=>{rol=-.04;olha(4,GY+.72,mix(14,14.25,k),.02,.16);patio(0)('lmFace',t<.75?((t*9|0)%2?3:2):1,4.1,16.2,1.75,{vento:.35,luz:1.3})});
  // 4: ele para na beirada, responde e foge
  fala('Frentista','LADRÃO É TU! EU TRABALHO AQUI!');let h=0;
  await plano(2.7,(k,t)=>{rol=.03;const s=cl((t-2.05)/.65);olha(mix(-.5,-.2,k),.5,mix(4.6,4.9,k),0,.1);poe('fr',t<.35?t*14:s>0?t*17:8,t<.35?mix(1.3,.1,t/.35):mix(.1,-5.4,s*s),t>.35&&t<1.6?Math.abs(Math.sin(t*11))*.05:0,mix(8.2,6.4,s),1.856,{flip:t<.35||s>0,luz:1.3});if(s>0&&!h){h=1;sopro(.3,.5,400,1200)}});
  // 5: a escada. Ele sobe, o Chaz vai pelo predio do lado; a camera passa da beirada junto e ja vira a corrida
  fala('','');noPatio=false;corrida=true;becoZ=Z0-3;rol=0;E=novaCorrida();E.x=lmX(E.z);let pp=0;
- await plano(2.3,(k,t)=>{const y=mix(-3.6,.6,cl(t/1.9)),m=y*3+30|0;if(m!==pp){pp=m;nota(420+m%2*50,.04,.05,'triangle',300)}
-  const c=sm((t-1.1)/1.2);olha(mix(-.9,E.x+.75,c),mix(y+.5,2.8,c),mix(Z0-5.4,Z0-3.8,c),mix(.12,-.02,c),mix(.16,-.2,c));
-  const z=mix(Z0-.3,Z0+.6,sm((t-1.8)/.4)),s=t<1.9;
-  extra=()=>{for(const x of[-.35,.35])bloco(E.x+x-.05,GY,Z0-.12,E.x+x+.05,1.2,Z0-.04,[.6,.62,.72]);for(let q=GY;q<.6;q+=.42)bloco(E.x-.35,q,Z0-.1,E.x+.35,q+.07,Z0-.05,[.66,.68,.78])};
-  ponho('lmBackRun',s?(m%2)*4+1:0,E.x,Math.min(.6,y),z,1.97,{},GY);
-  if(s)for(const q of[0,1])ponho('lmPega',0,E.x+(q?.33:-.33),y+.75+(m+q)%2*.35,z+.02,1.4,{vira:1},GY);
+ await plano(2.5,(k,t)=>{const sobe=cl(t/1.45),y=mix(-4.3,-.95,sobe),m=(y+9)/.21|0;if(sobe<1&&m!==pp){pp=m;if(m&1)nota(420+m%4*25,.04,.05,'triangle',300)}
+  const c=sm((t-1.1)/1.3);olha(mix(-1,E.x+.75,c),mix(mix(-3.5,-.1,cl(t/1.5)),2.8,c),mix(Z0-5,Z0-3.8,c),mix(.2,-.02,c),mix(.07,-.2,c));
+  extra=()=>{for(const x of[-.6,.54])bloco(E.x+x,GY,Z0-.12,E.x+x+.06,1.25,Z0-.05,[.6,.62,.72]);for(let q=GY+.1;q<.55;q+=.42)bloco(E.x-.55,q,Z0-.11,E.x+.55,q+.07,Z0-.06,[.66,.68,.78])};
+  const s=cl((t-1.45)/.65);   // da escada pra beirada: a mesma puxada das outras beiradas
+  if(sobe<1)ponho('lmSobe',m%4,E.x,y,Z0-.25,ALTB,{frente:.6},GY);
+  else if(s<.8){const i=Math.min(7,s/.8*8|0);ponho('lmBorda',i,E.x,naBorda(i,.6),Z0-.2,ALTB,{frente:.6},GY)}
+  else{const q=sm((s-.8)/.2);ponho('lmBackRun',(t*9|0)%8,E.x,mix(-.08,.6,q),mix(Z0-.2,Z0+.6,sm((t-2)/.35)),1.97,{frente:.6*(1-q)},GY)}
   if(t<1.5)ponho('chRun',t*15,mix(2,10.5,t/1.5),GY,Z0-2.2,1.75,{luz:1.3},GY+.001);
   E.fz=Z0+8+cl(t-1.3)*2.5;E.fph=(t*14|0)%8;frentistaFoge()})}
 /* ---------- laco (liga e desliga com a cena do jogo) ---------- */
@@ -508,5 +570,5 @@ function laco(n){if(!ativo)return;const dt=Math.min(.05,(n-ant)/1000||0);ant=n;v
 function iniciar(op={}){parar();ativo=true;raiz.classList.add('on');fit();addEventListener('resize',fit);addEventListener('keydown',tecla);$('m').hidden=true;escuro=1;
  carrega.then(()=>{if(!ativo)return;ant=performance.now();quadroRaf=requestAnimationFrame(laco);joga(op)})}
 function parar(){ativo=false;rodada++;passoFn=null;clique=aperta=null;corrida=noPatio=false;cancelAnimationFrame(quadroRaf);removeEventListener('resize',fit);removeEventListener('keydown',tecla);calaSom();raiz.classList.remove('on');['a','b','ch','m',...FLU].forEach(i=>$(i).hidden=true);$('q').replaceChildren();fala('','')}
-return{iniciar,parar,get T(){return T},get ativo(){return ativo},get corrida(){return corrida&&E?{lm:E.z,frentista:E.fz,chaz:E.cz,acertos:E.acertos,erros:E.erros,rotas:E.rotas,modo:E.modo,tomada:E.tom,seg:E.seg,aviso:E.aviso?E.aviso.nome||'rota':null}:null}};
+return{iniciar,parar,get T(){return T},get ativo(){return ativo},get corrida(){return corrida&&E?{lm:E.z,frentista:E.fz,chaz:E.cz,acertos:E.acertos,erros:E.erros,atraso:+(E.fz-E.z).toFixed(1),rotas:E.rotas,modo:E.modo,tomada:E.tom,seg:E.seg,aviso:E.aviso?E.aviso.nome||'rota':null}:null}};
 }

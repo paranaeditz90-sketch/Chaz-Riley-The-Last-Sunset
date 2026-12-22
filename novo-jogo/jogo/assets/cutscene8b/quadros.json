@@ -15,5 +15,9 @@
  "chPend": 56,
  "pLongo": 48,
  "lmPega": 20,
- "chCai": 80
+ "chCai": 80,
+ "lmSobe": 68,
+ "lmBorda": 68,
+ "lmPata": 14,
+ "lmDesliza": 80
 }
