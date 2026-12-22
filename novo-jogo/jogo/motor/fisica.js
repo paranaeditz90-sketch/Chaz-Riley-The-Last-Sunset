@@ -65,7 +65,7 @@ function passoPers(e, dt, controlado) {
     e.vy = -V0 * Math.sqrt(multPulo(e)); e.coyote = 0; e.buffer = 0; e.tPulo = 0;
     evento('pulou', { x: Math.round(e.x + e.w / 2), blocoX: Math.floor((e.x + e.w / 2) / T) });
     poeira(e.x + e.w / 2, e.y + e.h, 4, 20);
-    if (controlado) som('pulo');
+    if (controlado) { som('pulo'); gastarFolego(e, FL.pulo); }   // sistemas/sobrevivencia.js
   }
 
   // gravidade

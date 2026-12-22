@@ -167,6 +167,7 @@ setTimeout(()=>{
  // ---- segurar: corpo sem braco e o braco do ombro ate a arma ----
  limpar(); J.zumbis.length=0;
  {
+  for(const q of P) delete J.saude[q.id];   // os tiros de antes pegaram no Rilley: ferida nao sara mais sozinha, e com dor a arma fica guardada
   const longe=[]; let folhas=0;
   for(const q of P){ c.olha=1;
    for(const id of ordem){ J.darArma(id); J.arma.fora=1; J.arma.mostrar=9; J.arma.golpe=null; J.arma.recarregando=false; J.arma.angulo=(J.ARMA.pose||{}).solta||0;

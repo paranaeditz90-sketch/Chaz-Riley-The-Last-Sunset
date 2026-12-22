@@ -96,6 +96,7 @@ function atirar() {
   if (dialogo.ativo || presoPorZumbi(pers[atual])) return;   // agarrado por zumbi ou morto: nao atira
   const sa = saude[pers[atual].id];
   if (sa && sa.semBraco && ARMA.guardada !== 'cintura' && ARMA.guardada !== 'bainha') return;   // um braco so: arma de duas maos nao sai
+  pararCurativo(pers[atual], 'atacou');
   if (ARMA.tipo === 'corpo') { golpear(); return; }
   const e = pers[atual];
   if (arma.espera > 0 || arma.recarregando && (ARMA.recarga === 'pente' || arma.cartuchos === 0)) return;
@@ -149,6 +150,7 @@ function golpear() {
   if (arma.espera > 0 || arma.golpe) return;
   arma.espera = ARMA.cadencia; arma.golpe = { t: 0, hit: false, dir: e.olha }; arma.mostrar = ARMA_NA_PATA; arma.ocioso = 0; arma.fora = Math.max(arma.fora, 0.7);
   e.vx += e.olha * (ARMA.avanco || 0);
+  gastarFolego(e, FL.golpe[ARMA.estilo] || FL.golpe.golpe);   // sistemas/sobrevivencia.js
   totalTiros.golpes++;
   somArma('golpe', 'golpe', { arma: arma.id });
   fazerRuido(e.x + e.w / 2, ARMA.ruido, 'golpe');
@@ -282,7 +284,7 @@ function fecharTiro(reg) {
 // ---------- na pata ou guardada ----------
 // maos ocupadas ou caido: a arma fica no corpo
 function patasOcupadas(e) {
-  if (!e || dialogo.ativo || e.pegando || (e.acao && e.acao.trava)) return true;
+  if (!e || dialogo.ativo || e.pegando || (e.acao && e.acao.trava) || guardaPraCuidar(e)) return true;   // curando, mancando, com dor ou exausto: guardada
   if (typeof poseAgarrao === 'function' && poseAgarrao(e)) return true;
   const s = typeof saude !== 'undefined' ? saude[e.id] : null;
   return !!(s && s.morto > 0);

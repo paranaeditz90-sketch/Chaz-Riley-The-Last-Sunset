@@ -40,7 +40,7 @@ function passoAcao(e, dt, controlado) {
   const a = e.acao;
   if (a) {
     a.t += dt;
-    if (ACOES[a.tipo].ocio && (e.anim !== 'parado' || ocupado(e))) e.acao = null;   // mexeu: para o cacoete
+    if (ACOES[a.tipo].ocio && (e.anim !== 'parado' || ocupado(e) || estadoPose(e))) e.acao = null;   // mexeu: para o cacoete
     else if (a.t >= ACOES[a.tipo].dur) { e.acao = null; if (a.tipo === 'abrir') terminouDeAbrir(a.movel); }
     else if (a.tipo === 'abrir') passoAbrir(a);
   }
@@ -49,7 +49,7 @@ function passoAcao(e, dt, controlado) {
   // na beirada de um lugar alto: olha pra baixo
   e.tBeira = e.noChao && e.anim === 'parado' && !e.acao && !ocupado(e) && alturaAbaixo(e) >= QUEDA.beira ? (e.tBeira || 0) + dt : 0;
   // parado ha muito tempo
-  if (e.anim === 'parado' && !e.acao && !e.tBeira && !ocupado(e) && !cenaAtiva()) {
+  if (e.anim === 'parado' && !e.acao && !e.tBeira && !ocupado(e) && !estadoPose(e) && !cenaAtiva()) {
     if (e.ocioAlvo === undefined) e.ocioAlvo = 7 + Math.random() * 6;
     e.tOcio = (e.tOcio || 0) + dt;
     if (e.tOcio > e.ocioAlvo) { iniciarAcao(e, sorteia(OCIOSAS), { dir: e.olha, ocio: true }); e.tOcio = 0; e.ocioAlvo = undefined; }
@@ -120,6 +120,7 @@ function poseAcao(e) {
     const lado = a.tipo === 'golpe' || a.tipo === 'mordida' || a.tipo === 'tiro' ? a.dir : e.olha;   // golpe: pro lado de onde nao veio
     return montarPose(e, { cabX: (p.cabX || 0) * lado, cabY: p.cabY, tron: (p.tron || 0) * lado, est: p.est, afunda: p.afunda });
   }
+  if (poseCorpo(e)) return null;   // folha propria de quem nao ta bem: quadro puro
   if (caindoFeio(e)) { const t = Math.floor(tempo * 16) % 2; return montarPose(e, { cabX: t ? 1 : -1, cabY: -1, est: 2 + t }); }
   if (e.tBeira > 0.4) return montarPose(e, { cabX: e.olha * 3, cabY: 3, tron: e.olha * (Math.sin(tempo * 3) > 0.3 ? 2 : 1) });
   // recarregando parado: abaixa a cabeca pra arma e da um tranco a cada cartucho
@@ -127,7 +128,7 @@ function poseAcao(e) {
     const tranco = Math.floor(tempo * 5) % 2;
     return montarPose(e, { cabX: e.olha * 2, cabY: 2 + tranco, est: tranco ? -1 : 0 });
   }
-  return null;
+  return poseSemFolha(e);   // sistemas/sobrevivencia.js
 }
 function caindoFeio(e) { return !e.noChao && e.vy > 0 && e.y - e.yTopo > QUEDA.forte; }
 // quadro do sprite que a acao pede (null = o normal)

@@ -21,8 +21,9 @@ function temSangue(e) {
 }
 
 function pintarFerida(b, e, f, x, y, lado) {
-  const nova = f.t < f.ate, cresce = Math.min(1, f.t / 4);
+  const nova = sangrandoF(f), cresce = Math.min(1, f.t / 4);
   const P = (dx, dy, w, h, cor) => b(x + (lado < 0 ? -dx - w + 1 : dx), y + dy, w, h, cor);   // dx "pra frente"
+  if (f.curativo) { pintarFaixa(P, f); return; }   // sistemas/sobrevivencia.js
   if (f.tipo === 'queimadura') { P(-2, -1, 5, 3, '#1c0f0a'); P(-1, -1, 2, 1, '#8a3a14'); P(1, 0, 1, 1, '#e07a22'); return; }
   if (f.tipo === 'atropelo') { P(-2, -1, 4, 3, '#4a1d5c'); return; }
   if (f.tipo === 'machado') { for (let i = -3; i <= 3; i++) { P(i, Math.round(i * 0.7) - 1, 2, 3, SG.borda); P(i, Math.round(i * 0.7), 1, 1, SG.vivo); } P(0, 2, 2, Math.min(9, 2 + Math.floor(f.t * 3)), SG.meio); return; }

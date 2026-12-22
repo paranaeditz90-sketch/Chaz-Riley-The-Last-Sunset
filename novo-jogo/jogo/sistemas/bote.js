@@ -1,5 +1,5 @@
 // BOTE DO CORREDOR (base: video do LM, Guts & Blackpowder): arranca e salta, os dois caem, ele fica por cima enquanto a
-// pessoa segura e se debate. Regra do LM: um zumbi sozinho nao morde. Depois de um instante (ou antes, apertando Pular ou
+// pessoa segura e se debate. Regra do LM: um zumbi sozinho nao morde (so quem esta sem folego ou com ferida aberta no braco leva UMA mordida). Depois de um instante (ou antes, apertando Pular ou
 // Atirar) a pessoa manda um socao ou um chute que joga o corredor longe. So se um SEGUNDO zumbi alcancar quem esta no chao
 // e que vem a mordida: ai da pra morrer, e o corredor come. Numeros em dados/zumbis.json "bote".
 // Quadros (80x64, ferramentas/): a pessoa em <id>_bote.png (0-1 caindo, 2-5 presa, 6 morta, 7-8 empurrando e sentando);
@@ -99,8 +99,15 @@ function passoBote(dt) {
         if (dicaLutaEl) { dicaLutaEl.textContent = grupo ? 'SOLTA! Vem mais um!' : 'Aperte Pular ou Atirar'; dicaLutaEl.classList.add('on'); }
         B.toques = Math.max(0, B.toques - BT.perdePorSegundo * dt);
       }
-      if (B.toques >= BT.toques) { soltarBote(z, false); continue; }
-      if (!grupo) { B.tGrupo = 0; B.mordeu = 0; if (B.t >= BT.preso) soltarBote(z, false); continue; }   // sozinho ele nao morde: a pessoa se solta
+      if (B.toques >= BT.toques || (!grupo && B.t >= BT.preso)) {
+        if (!B.falhou && fraco(e)) {   // sem forca: uma mordida antes do golpe (sistemas/sobrevivencia.js)
+          B.falhou = true; B.toques = 0; B.t = Math.min(B.t, BT.preso - AG.tentaDeNovo); z.boca = 0.3;
+          evento('empurrao_falhou', { quem: e.id }); avisarEm(e, e.semAr ? 'sem fôlego' : 'o braço não aguenta');
+          machucar(e, 'mordida', -B.lado, { parte: 'ombro', naoMata: true, semAcao: true });
+        } else soltarBote(z, false);
+        continue;
+      }
+      if (!grupo) { B.tGrupo = 0; B.mordeu = 0; continue; }   // sozinho ele nao morde: a pessoa se solta
       B.tGrupo = (B.tGrupo || 0) + dt;
       if (B.mordeu < BT.mordidas.length && B.tGrupo >= BT.mordidas[B.mordeu]) {
         B.mordeu++; z.boca = 0.3;

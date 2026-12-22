@@ -50,6 +50,7 @@ ARQUIVOS = [
     'sistemas/zumbis.js',
     'sistemas/bote.js',       # o bote do corredor (salta, derruba, fica por cima)
     'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
+    'sistemas/sobrevivencia.js',  # folego, curativo, infeccao escondida, virar zumbi e as poses de quem nao ta bem
     'sistemas/dor.js',
     'motor/laco.js',
 ]
@@ -86,6 +87,16 @@ def main():
     for f in sorted(os.listdir(pasta_spr)):
         if f in ('lm_duto.png', 'lm_tombo.png', 'lm_agacha.png') or (f.startswith('lm_') and f.endswith(('_arma1.png', '_arma2.png'))):
             pers['sprites'].setdefault('lm' + ''.join(p.capitalize() for p in f[3:-4].split('_')), 'assets/sprites/' + f)
+    # poses de "nao to bem" (sistemas/sobrevivencia.js): opcionais. chaz_manca.png vira chazManca; sem o arquivo o jogo usa as folhas normais
+    pes_pose = {}   # quanto desce a folha pro pe encostar no chao
+    for quem in ('chaz', 'rilley', 'frankie', 'lm'):
+        for pose in ('manca', 'dor', 'cansado', 'curativo'):
+            a = os.path.join(pasta_spr, quem + '_' + pose + '.png')
+            if not os.path.exists(a): continue
+            nome, im = quem + pose.capitalize(), Image.open(a).convert('RGBA')
+            if im.height != qa or im.width % ql: sys.exit('tamanho errado (quadros de %dx%d): %s' % (ql, qa, a))
+            pers['sprites'][nome] = 'assets/sprites/' + os.path.basename(a)
+            caixa = im.getbbox(); pes_pose[nome] = max(0, 63 - caixa[3]) if caixa else 0
     # Cena 2 (dados/cena2.json): cenas, falantes, NPC caramelo e sons novos entram junto dos da Cena 1
     cena2 = dados('cena2.json')
     cena3 = dados('cena3.json')   # Cena 3 (Parte 3 do roteiro): mesma estrutura da cena2.json
@@ -170,6 +181,7 @@ def main():
     D = {
         'imagens': imagens,
         'numero3': numero3,
+        'pesPose': pes_pose,
         'personagens': pers,
         'fisica': dados('fisica.json'),
         'fase': dados('fase_teste.json'),
