@@ -284,13 +284,6 @@ function aplicarZoom(X, pes) {
 }
 
 // ---------- coisas pequenas, desenhadas em pixel ----------
-function rodaPeq(cx, cy, r, giro) {
-  for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); px(ctx, cx - w, cy + dy, w * 2 + 1, 1, '#17130f'); }
-  const r2 = Math.max(1, r - 3);
-  for (let dy = -r2; dy <= r2; dy++) { const w = Math.round(Math.sqrt(r2 * r2 - dy * dy)); px(ctx, cx - w, cy + dy, w * 2 + 1, 1, '#6d737c'); }
-  px(ctx, cx + Math.round(Math.cos(giro) * (r2 - 1)), cy + Math.round(Math.sin(giro) * (r2 - 1)), 1, 1, '#2e3035');
-  px(ctx, cx, cy, 1, 1, '#3a3d42');
-}
 function desenharLataVermelha(x, y) {   // lata de refri generica (o roteiro diz coca-cola; sem logo ate o LM aprovar)
   px(ctx, x - 1, y - 7, 4, 7, '#2a0c0a');
   px(ctx, x, y - 6, 2, 5, '#d8382c'); px(ctx, x, y - 6, 1, 5, '#f27a68');
@@ -368,75 +361,54 @@ function ceuFaixasPaleta(pal, w, hz, altura) {
 const LOJAS_COR = ['#4a3a4e', '#3e3a54', '#54404a', '#3a4658', '#4e4458', '#44404c'];
 const LETREIRO_COR = ['#c8504a', '#3a8a6a', '#d8a830', '#4a6ac8', '#9a4ac0'];
 
+// as artes ficam em sistemas/veiculos.js; aqui entra o que se mexe (porta, rodas, giroflex) e a luz que elas jogam na rua
 function desenharOnibusRua(bx, by, t, B) {
-  const L = 170, top = by - 44, aberta = 1 - cena.porta.v;
-  ctx.globalAlpha = 0.35; px(ctx, bx - 4, by - 1, L + 8, 3, '#0c0814'); ctx.globalAlpha = 1;
-  px(ctx, bx, top, L, 36, '#d9a830'); px(ctx, bx, top, L, 2, '#f0c84a');
-  px(ctx, bx, by - 20, L, 5, '#b8462e'); px(ctx, bx, by - 20, L, 1, '#d8664a');
-  px(ctx, bx, by - 10, L, 4, '#5a4a3a');
-  px(ctx, bx, by - 9, L, 1, '#3a2e24');
-  // letreiro da linha (frente na esquerda) e para-brisa
-  px(ctx, bx + 4, top - 1, 24, 8, '#1a1614'); escreverPx(ctx, '17', bx + 6, top + 1, '#ffb347'); escreverPx(ctx, 'T', bx + 21, top + 1, '#ffb347');
-  px(ctx, bx, top + 9, 4, 22, '#2a2622'); px(ctx, bx + 1, top + 10, 2, 20, '#4a3a5a');
-  // janelas acesas por dentro (fim de tarde): motorista, passageiros
-  const vidro = (x, w, aceso) => {
-    px(ctx, x - 1, top + 7, w + 2, 15, '#2a2622'); px(ctx, x, top + 8, w, 13, aceso ? '#e8c27a' : '#2c3044');
-    if (aceso) px(ctx, x, top + 8, w, 3, '#f4d898');
-  };
-  vidro(bx + 8, 28, true);
-  px(ctx, bx + 14, top + 12, 7, 9, '#2a2622'); px(ctx, bx + 15, top + 10, 5, 4, '#3a2a22');   // motorista
-  for (let k = 0; k < 4; k++) {
-    const wx = bx + 80 + k * 21; vidro(wx, 17, true);
-    if (hash(k, 9, 74) < 0.7) { px(ctx, wx + 5, top + 14, 6, 7, '#2a2622'); px(ctx, wx + 6, top + 11, 4, 4, '#3a2a22'); }   // passageiro de costas
-  }
-  // porta dobravel: aberta mostra o degrau aceso
-  const pa = bx + 44, pw = 28, pt = top + 7, ph = by - 8 - pt;
-  px(ctx, pa - 1, pt - 1, pw + 2, ph + 2, '#2a2622');
-  px(ctx, pa, pt, pw, ph, aberta > 0.02 ? '#c2a874' : '#2a2622');
-  if (aberta > 0.02) { px(ctx, pa, pt, pw, 6, '#d8c490'); px(ctx, pa + 3, pt + 4, 2, ph - 4, '#c3c8ce'); px(ctx, pa, by - 12, pw, 2, '#5a5550'); px(ctx, pa, by - 12, pw, 1, '#e0c040'); }
-  const fw = Math.max(1, Math.round(pw / 2 * cena.porta.v));
-  for (const x1 of [pa, pa + pw - fw]) { px(ctx, x1, pt, fw, ph, '#2a2622'); if (fw > 5) px(ctx, x1 + 2, pt + 2, fw - 4, 14, '#4a5470'); }
-  // farol (esquerda) e lanterna (direita)
-  px(ctx, bx - 1, by - 14, 3, 4, '#fff3c0'); px(ctx, bx + L - 2, by - 14, 3, 4, B.estado === 'partindo' ? '#ff3a30' : '#a82a22');
-  // rodas
-  const giro = -B.x / 5;
-  rodaPeq(bx + 24, by - 7, 7, giro); rodaPeq(bx + 130, by - 7, 7, giro);
-  px(ctx, bx + 16, by - 15, 17, 2, '#8a6a1e'); px(ctx, bx + 122, by - 15, 17, 2, '#8a6a1e');
+  const O = ONIBUS_RUA, A = arteOnibus(O), aberta = 1 - cena.porta.v, anda = B.estado === 'partindo', [pa, pb] = O.porta;
+  const cy = by - O.chao, y = cy + (anda ? fino(Math.sin(t * 23) * 0.3 + Math.sin(t * 9) * 0.3) : 0);   // cy = piso de dentro
+  taparLuz(A, bx, y);
+  porArte(A, bx, y);
+  letreiroOnibus(O, bx, y);
+  portaOnibusV(bx + pa, y + O.ptTopo, pb - pa, y + O.saia - 1, cena.porta.v, true);
+  for (const rx of O.rodas) desenharRodaV(bx + rx, by - O.r, O.r, B.x / O.r, 'onibus');
+  // o salao aceso aparece nos vidros
+  const jh = O.jan[1] - O.jan[0];
+  for (const [x, w] of O.vidros) luzPintar(bx + x + 1, y + O.jan[0] + 1, w - 2, jh - 2, '#fff2d8');
+  luzPintar(bx + O.mot[0] + 1, y + O.jan[0] + 1, O.mot[1] - 3, jh - 2, '#f0dcc0');
   // luz: a porta aberta joga luz na calcada; o farol aceso quando anda
-  if (aberta > 0.02) luzPonto(pa + pw / 2, by + 6, 34 * aberta + 4, '#ffd890', 3, 0.5);
-  luzPonto(bx + 20, top + 15, 26, '#ffd890', 3, 0.7);
-  if (B.estado === 'partindo') { luzPonto(bx - 6, by - 12, 34, '#fff0b0', 3, 0.5); brilhoPonto(bx - 1, by - 12, 10, '#fff0b0', 0.35, 3); }
-  brilhoPonto(bx + L, by - 12, 8, '#ff3020', B.estado === 'partindo' ? 0.4 : 0.15, 3);
+  if (aberta > 0.02) {
+    luzPintar(bx + pa + 2, y + O.ptTopo + 1, pb - pa - 4, O.saia - O.ptTopo - 3, misturar('#a198bf', '#fff2d8', aberta));
+    luzPonto(bx + (pa + pb) / 2, by + 6, 34 * aberta + 4, '#ffd890', 3, 0.5);
+  }
+  const fy = y + 2, lx = bx + O.tras, ly = y + A.ly + 3;
+  luzPintar(bx + O.frente, y - 0, 6, 5, '#ffffff'); luzPintar(lx - 2, ly - 3, 4, 6, '#ffe0d8');
+  if (anda) { luzPonto(bx - 12, fy, 34, '#fff0b0', 3, 0.5); haloV(bx - 6, fy, 10, '#fff0b0', 0.5); fachoFarol(bx - 8, fy, -1, 44, '#fff0b0', 0.4); px(ctx, lx - 1, ly - 3, 3, 6, '#ff5a48'); }
+  haloV(lx, ly, 8, '#ff3020', anda ? 0.6 : 0.25);
+  if (anda) for (let k = 0; k < 4; k++) {   // fumaca do escapamento na arrancada
+    const v = (t * 1.6 + k / 4) % 1, r = 1 + Math.round(v * 3);
+    ctx.globalAlpha = (1 - v) * 0.4; discoPx(ctx, lx + 4 + v * 22, by - 5 - v * 8 - (k % 2) * 2, r, r, '#9a94ac'); ctx.globalAlpha = 1;
+  }
 }
 
-function desenharAmbulancia(bx, by, t) {
-  const L = 100, H = 36, top = by - H, fase = Math.floor(t * 9) % 2;
+function desenharAmbulancia(bx, by, t, giro) {
+  const T = by + AMB.topo, fase = Math.floor(t * 9) % 2, quica = fino(Math.sin(t * 31) * 0.4 + Math.sin(t * 13) * 0.4), y = by + quica;
   // rastro de velocidade (ela passa muito rapido): riscos atras, do lado direito
-  for (let k = 0; k < 6; k++) { ctx.globalAlpha = 0.28; px(ctx, bx + L + 6 + k * 9, top + 8 + k * 4, 26 + (k % 3) * 10, 1, '#d8d4ea'); }
-  ctx.globalAlpha = 1;
-  ctx.globalAlpha = 0.4; px(ctx, bx - 2, by - 1, L + 4, 3, '#0c0814'); ctx.globalAlpha = 1;
-  px(ctx, bx + 28, top, L - 28, H - 6, '#ecebe6'); px(ctx, bx + 28, top, L - 28, 2, '#ffffff');       // baú
-  px(ctx, bx, top + 10, 30, H - 16, '#e4e3de');                                                       // cabine
-  px(ctx, bx + 2, top + 6, 24, 5, '#e4e3de');
-  px(ctx, bx + 3, top + 8, 10, 8, '#4a5a7a'); px(ctx, bx + 3, top + 8, 10, 2, '#7a8ab0');             // para-brisa
-  px(ctx, bx + 15, top + 12, 11, 7, '#4a5a7a');                                                       // janela da porta
-  px(ctx, bx, by - 14, L, 4, '#9a98a0');                                                              // para-choques / saia
-  px(ctx, bx, top + 20, L, 4, '#d8302a');                                                             // faixa vermelha
-  px(ctx, bx + 54, top + 5, 12, 12, '#d8302a'); px(ctx, bx + 59, top + 7, 2, 8, '#ffffff'); px(ctx, bx + 56, top + 10, 8, 2, '#ffffff');   // cruz
-  px(ctx, bx + 28, top, 1, H - 6, '#b8b6b0');
-  // barra de luz no teto: esquerda vermelha, direita azul, piscando
-  px(ctx, bx + 10, top + 2, 18, 4, '#2a2a30');
-  px(ctx, bx + 11, top, 8, 3, fase ? '#ff4a3a' : '#7a1e1a'); px(ctx, bx + 19, top, 8, 3, fase ? '#1e2a7a' : '#5a8aff');
-  px(ctx, bx - 1, by - 22, 2, 4, '#fff3c0');                                                          // farol
-  px(ctx, bx + L - 1, by - 22, 2, 5, '#ff3a30');
-  const giro = -bx / 4;
-  rodaPeq(bx + 20, by - 7, 7, giro); rodaPeq(bx + 80, by - 7, 7, giro);
+  ctx.globalAlpha = 0.28; for (let k = 0; k < 7; k++) px(ctx, bx + AMB.x1 + 8 + k * 7 % 23, T + 8 + k * 8, 26 + (k * 5 % 4) * 12, 1, '#d8d4ea'); ctx.globalAlpha = 1;
+  taparLuz(arteAmbulancia(), bx, y);
+  porArte(arteAmbulancia(), bx, y);
+  for (const rx of AMB.rodas) desenharRodaV(bx + rx, by - AMB.r, AMB.r, giro, 'van');
+  // giroflex em cima da cabine: esquerda vermelha, direita azul, piscando
+  const gy = y + AMB.topo - 7;
+  px(ctx, bx + 12, gy, 25, 6, '#1b1622'); px(ctx, bx + 13, gy - 1, 23, 1, '#1b1622');
+  px(ctx, bx + 13, gy, 10, 5, fase ? '#ff4a3a' : '#7a1e1a'); px(ctx, bx + 26, gy, 10, 5, fase ? '#1e2a7a' : '#5a8aff');
+  px(ctx, bx + (fase ? 15 : 28), gy + 1, 6, 2, fase ? '#ffd0c0' : '#dbe8ff'); px(ctx, bx + 23, gy, 3, 5, '#d8d6e2');
   // as luzes vermelha e azul pintam tudo em volta, alternando (a borda dos personagens acompanha)
-  const cor = fase ? '#ff4a3a' : '#4a7aff', cx = bx + (fase ? 15 : 23);
-  luzPonto(cx, top + 2, 130, cor, 5, 0.75);
+  const cor = fase ? '#ff4a3a' : '#4a7aff', cx = bx + (fase ? 18 : 31);
+  luzPonto(cx, gy + 2, 130, cor, 5, 0.75);
   luzPonto(cx, by + 8, 70, cor, 3, 0.35);
-  brilhoPonto(cx, top + 2, 20, cor, 0.5, 3);
-  luzPonto(bx - 8, by - 20, 40, '#fff0b0', 3, 0.5);
+  luzPintar(bx + (fase ? 13 : 26), gy, 10, 5, '#ffffff');
+  brilhoPonto(cx, gy + 2, 20, cor, 0.5, 3);
+  luzPonto(bx - 32, by - 22, 40, '#fff0b0', 3, 0.5); luzPintar(bx - 22, y - 28, 8, 5, '#ffffff');
+  haloV(bx - 19, y - 25, 10, '#fff0b0', 0.55); fachoFarol(bx - 24, y - 25, -1, 60, '#fff0b0', 0.45);
 }
 
 function desenharRua() {
@@ -503,6 +475,15 @@ function desenharRua() {
   { const sx = X(esq);   // faixa de pedestres atravessando a rua
     for (let k = 0; k < 6; k++) { const x = sx + 2 + k * 9; if (x < vistaL && x + 5 > 0) px(ctx, x, estrada + 1, 5, meioFio - estrada - 2, '#cfcad8'); } }
   if (typeof vidaRua === 'function') vidaRua(estrada, meioFio);   // um carro passando (sistemas/vida.js)
+  // onibus (faixa de tras da rua) e ambulancia
+  if (B.estado !== 'foi') { const bx = X(B.x); if (bx + ONIBUS_RUA.frente < vistaL + 60 && bx + ONIBUS_RUA.tras > -20) desenharOnibusRua(bx, baseVia, t, B); }
+  const A = C.amb;
+  if (A && A.estado !== 'foi') { const ax = X(A.x); if (ax + AMB.x0 < vistaL + 70 && ax + AMB.x1 > -100) desenharAmbulancia(ax, baseVia - 1, cena.t, A.x / AMB.r); }
+  // calcada de perto (onde o pessoal anda): meio-fio, chao com juntas
+  px(ctx, 0, meioFio, vistaL, 3, '#8e8696'); px(ctx, 0, meioFio + 3, vistaL, 4, '#6a6270');
+  px(ctx, 0, meioFio + 7, vistaL, vistaA, '#7c7482');
+  for (let k = -(camX % 14 + 14) % 14; k < vistaL; k += 14) px(ctx, k, meioFio + 7, 1, vistaA, '#6e6674');
+  px(ctx, 0, meioFio + 21, vistaL, 1, '#6e6674');
   // poste de luz, pontos e coisas da calcada (ficam atras de quem anda)
   const baseCalc = oy + 104;
   for (let k = 0; ; k++) {
@@ -528,15 +509,6 @@ function desenharRua() {
     for (let k = 0; k < 3; k++) { px(ctx, bx, baseCalc - 25 + k * 4, 28, 3, '#7a5a3a'); px(ctx, bx, baseCalc - 25 + k * 4, 28, 1, '#9a7a52'); }
     px(ctx, bx, baseCalc - 13, 28, 3, '#6a4a2e'); px(ctx, bx, baseCalc - 13, 28, 1, '#8a6a42');
     px(ctx, bx + 3, baseCalc - 10, 2, 10, '#2a2020'); px(ctx, bx + 23, baseCalc - 10, 2, 10, '#2a2020'); }
-  // onibus (faixa de tras da rua) e ambulancia
-  if (B.estado !== 'foi') { const bx = X(B.x); if (bx < vistaL + 10 && bx + 170 > -10) desenharOnibusRua(bx, baseVia, t, B); }
-  const A = C.amb;
-  if (A && A.estado !== 'foi') { const ax = X(A.x); if (ax < vistaL + 20 && ax + 130 > -10) desenharAmbulancia(ax, baseVia - 1, cena.t); }
-  // calcada de perto (onde o pessoal anda): meio-fio, chao com juntas
-  px(ctx, 0, meioFio, vistaL, 3, '#8e8696'); px(ctx, 0, meioFio + 3, vistaL, 4, '#6a6270');
-  px(ctx, 0, meioFio + 7, vistaL, vistaA, '#7c7482');
-  for (let k = -(camX % 14 + 14) % 14; k < vistaL; k += 14) px(ctx, k, meioFio + 7, 1, vistaA, '#6e6674');
-  px(ctx, 0, meioFio + 21, vistaL, 1, '#6e6674');
   for (const a of atoresEmOrdem()) desenharAtor(a, X(a.x), pes);
   luzAplicar(0.55);
   aplicarZoom(X, pes);

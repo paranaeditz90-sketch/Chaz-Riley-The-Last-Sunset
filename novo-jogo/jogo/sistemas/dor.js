@@ -74,10 +74,6 @@ function desenharDor() {
   const W = vistaL, H = vistaA;
   if (s && s.morto <= 0 && s.vida < DOR.vidaVinheta) {
     const f = 1 - s.vida / DOR.vidaVinheta;
-    // cor lavada: um veu cinza por cima (o modo 'saturation' de antes obrigava o celular a reler a tela inteira todo quadro)
-    ctx.globalAlpha = Math.min(0.32, DOR.lavaCor * f * 0.35);
-    px(ctx, 0, 0, W, H, '#6f6a6a');
-    ctx.globalAlpha = 1;
     const tr = ctx.getTransform(); ctx.setTransform(escala, 0, 0, escala, 0, 0);
     for (const e of pers) if (e.ferPos && !e.acao) { ctx.drawImage(e.sangueCv, e.ferPos[0] - PAD_VIVO, e.ferPos[1] - PAD_VIVO); e.ferPos = null; }
     ctx.setTransform(tr);
@@ -89,7 +85,7 @@ function desenharDor() {
   if (s && s.morto <= 0 && s.agarrado && s.agarrado.devorando) {   // derrubado: a tela vai escurecendo em vermelho
     ctx.globalAlpha = 0.6 * Math.min(1, s.agarrado.devorando.t / DADOS.zumbis.agarrao.devorarDura); px(ctx, 0, 0, W, H, '#2a0306'); ctx.globalAlpha = 1;
   }
-  if (s && s.morto <= 0 && s.agarrado && !s.agarrado.devorando) {   // lutando pela vida: a borda fecha no ritmo do coracao
+  if (s && s.morto <= 0 && s.agarrado && !s.agarrado.devorando && s.vida >= DOR.vidaVinheta) {   // lutando pela vida: a borda fecha no ritmo do coracao
     ctx.globalAlpha = 0.3 + 0.35 * dor.batida; ctx.drawImage(vinhetaDor(W, H, 0.5), 0, 0, W, H); ctx.globalAlpha = 1;
   }
   if (s && s.morto <= 0 && s.enjoado > 0) {   // vomito: a vista fica esverdeada e escorrendo

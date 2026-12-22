@@ -3,15 +3,16 @@
 
 // ---------- desenho ----------
 const tela = document.getElementById('tela');
-const ctx = tela.getContext('2d');
+const ctx = tela.getContext('2d', { alpha: false });   // a tela nunca e transparente: o navegador compoe mais barato
+const CHAO_BAIXO = Math.max(...DADOS.fase.terreno.filter(t => t.tipo === 'chao').map(t => t.linha));   // abaixo disso so tem terra: nao precisa pintar ceu nem morro
 function novoCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
 
 let faseCanvas = null, morrosLonge = null, morrosPerto = null;
 function px(c, x, y, w, h, cor) { c.fillStyle = cor; c.fillRect(x, y, w, h); }
 // desenha de uma camada do tamanho da fase so o que a camera ve (nao manda a fase inteira pra placa todo quadro)
-function desenharRecorte(img, cx, cy) {
-  const x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy));
+function desenharRecorte(img, cx, cy, topo) {
+  const x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy), topo || 0);
   const w = Math.min(img.width - x0, vistaL + 2), h = Math.min(img.height - y0, vistaA + 2);
   if (w > 0 && h > 0) ctx.drawImage(img, x0, y0, w, h, x0 - cx, y0 - cy, w, h);
 }
@@ -105,7 +106,7 @@ const NUMERO3 = DADOS.numero3;   // calculado pelo construir.py
 const LQ = 80;   // largura do quadro das folhas de queda (cabe o corpo deitado)
 function espelhar(img, nome) {
   const c = novoCanvas(img.width, img.height), g = c.getContext('2d');
-  const L = /(Queda|Luta)$/.test(nome) ? LQ : QL, n = img.width / L;
+  const L = /(Queda|Luta|ChaoB?)$/.test(nome) ? LQ : QL, n = img.width / L;
   for (let i = 0; i < n; i++) { g.save(); g.translate(i * L + L, 0); g.scale(-1, 1); g.drawImage(img, i * L, 0, L, QA, 0, 0, L, QA); g.restore(); }
   const caixas = NUMERO3[nome] || [];
   for (let i = 0; i < n; i++) {
@@ -142,14 +143,21 @@ function desenhar() {
   if (cenaAtiva()) { desenharCena(); return; }   // cena com roteiro desenha o lugar dela
   const tr = tremor > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
   const dd = deslocDor();   // dor na camera: tranco, tremida, manco (sistemas/dor.js)
-  const cx = fino(cam.x) + tr + dd.x, cy = fino(cam.y) + (tremor > 0 ? Math.round((Math.random() - 0.5) * 2) : 0) + dd.y;
+  const pj = pers[atual], meio = pj.x + pj.w / 2;
+  const cx = fino(meio) - fino(meio - cam.x) + tr + dd.x, cy = fino(cam.y) + (tremor > 0 ? Math.round((Math.random() - 0.5) * 2) : 0) + dd.y;
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   ctx.imageSmoothingEnabled = false;
   // ceu em faixas
   const faixas = [[-9999, '#8dbcdc'], [-40, '#9ec7e2'], [60, '#b0d2e8'], [140, '#c3dcec'], [200, '#d4e6ef']];
+  // so se pinta o que vai aparecer: o ceu para onde o morro de longe fica cheio, o morro de longe para onde o de
+  // perto cobre, e tudo para no chao (antes eram umas 3 telas pintadas e escondidas todo quadro)
+  const yChao = CHAO_BAIXO * T - cy;
+  const yLonge = fino(230 - cy * 0.25 - 120), yPerto = fino(270 - cy * 0.5 - 120);
+  const fimCeu = Math.min(vistaA, yLonge + 120, yChao), fimLonge = Math.min(vistaA, yPerto + 120, yChao), fimPerto = Math.min(vistaA, yChao);
   for (let i = 0; i < faixas.length; i++) {
     const y0 = fino(faixas[i][0] - cy * 0.3 + 40), y1 = i + 1 < faixas.length ? fino(faixas[i + 1][0] - cy * 0.3 + 40) : vistaA;
-    px(ctx, 0, Math.max(0, y0), vistaL, Math.min(vistaA, y1) - Math.max(0, y0), faixas[i][1]);
+    const de = Math.max(0, y0), ate = Math.min(fimCeu, y1);
+    if (ate > de) px(ctx, 0, de, vistaL, ate - de, faixas[i][1]);
   }
   // nuvens
   for (let i = 0; i < 6; i++) {
@@ -158,14 +166,15 @@ function desenhar() {
     px(ctx, x, y, 34, 6, '#eef5f8'); px(ctx, x + 6, y - 4, 18, 4, '#eef5f8'); px(ctx, x + 4, y + 6, 26, 2, '#d9e7ee');
   }
   // morros
-  const base = (f, yMundo, img) => {
-    const y = fino(yMundo - cy * f - 120 + (1 - f) * 0);
+  const morro = (f, y, img, ate, cor) => {
     const ox = -fino(cx * f) % 640;
-    for (let x = ox - 640; x < vistaL; x += 640) ctx.drawImage(img, x, y);
-    if (y + 120 < vistaA) px(ctx, 0, y + 120, vistaL, vistaA - y - 120, img === morrosLonge ? '#9cb9b4' : '#7ea38a');
+    if (y < fimPerto) for (let x = ox - 640; x < vistaL; x += 640) ctx.drawImage(img, x, y);
+    if (ate > y + 120) px(ctx, 0, y + 120, vistaL, ate - y - 120, cor);
   };
-  base(0.25, 230 + 0 * 0, morrosLonge);
-  base(0.5, 270, morrosPerto);
+  morro(0.25, yLonge, morrosLonge, fimLonge, '#9cb9b4');
+  morro(0.5, yPerto, morrosPerto, fimPerto, '#7ea38a');
+  // nos buracos o fundo do desenho da fase e meio transparente: pinta atras so ali
+  for (const [a, b] of buracos) { const x = fino(a * T - cx), l = (b - a + 1) * T; if (x < vistaL && x + l > 0 && yChao < vistaA) px(ctx, x, Math.max(0, yChao), l, vistaA - Math.max(0, yChao), '#7ea38a'); }
   // fase
   desenharRecorte(faseCanvas, cx, cy);
   desenharManchas(cx, cy);   // sangue no chao (sistemas/zumbis.js)

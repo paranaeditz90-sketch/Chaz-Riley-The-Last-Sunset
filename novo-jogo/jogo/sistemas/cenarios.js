@@ -658,13 +658,6 @@ function geomOnibus() {
   const oy = topoDoLugar(Hc + teto + piso + saia + 12);
   return { cfg, L, Hc, pa, pb, teto, piso, saia, camX, oy, ox: -camX, chaoY: oy + teto + Hc };
 }
-function rodaOnibus(wx, wy, giro) {
-  const r = 12;
-  for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); px(ctx, wx - w, wy + dy, w * 2 + 1, 1, '#1b1714'); }
-  for (let dy = -6; dy <= 6; dy++) { const w = Math.round(Math.sqrt(36 - dy * dy)); px(ctx, wx - w, wy + dy, w * 2 + 1, 1, '#6d737c'); }
-  for (let k = 0; k < 4; k++) { const a = giro + k * Math.PI / 2; px(ctx, wx + Math.round(Math.cos(a) * 4), wy + Math.round(Math.sin(a) * 4), 1, 1, '#2e3035'); }
-  px(ctx, wx - 1, wy - 1, 3, 3, '#3a3d42'); px(ctx, wx - 6, wy - 3, 1, 3, '#9aa0a8');
-}
 // alca de segurar: pendura no cano e balanca (angulo em radianos)
 function alca(x, y, ang) {
   for (let j = 0; j < 6; j++) px(ctx, x + Math.round(Math.sin(ang) * j), y + j, 1, 1, '#8a8f96');
@@ -678,151 +671,90 @@ function desenharOnibusDentro() {
   luzComecar(LC.fora || '#fff1dc');
   luzPintar(ox - 10, oy, L + 20, Hc + teto + piso + saia, misturar(amb, LC.teto || '#fff0d8', 0.4));
   // fora: a estrada no fim de tarde
+  const pista = chaoY + 20;
   paisagem(0, 0, vistaL, chaoY + piso + saia + 4, t, desl);
-  px(ctx, 0, chaoY + piso + saia, vistaL, vistaA, '#2a2420');
-  px(ctx, 0, chaoY + piso + saia, vistaL, 2, '#4a4038');
-  for (let k = ((Math.round(desl * 2) % 40) + 40) % 40 - 40; k < vistaL; k += 40) px(ctx, k, chaoY + piso + saia + 8, 16, 2, '#cdb860');
-  // carroceria e parede do fundo por dentro
-  px(ctx, ox - 10, oy - 4, L + 20, Hc + teto + piso + saia + 4, '#d9a830');
-  px(ctx, ox - 10, oy - 4, L + 20, 2, '#f0c84a');
-  px(ctx, ox, oy + teto, L, Hc, '#cbbfa6');
-  for (let x = 6; x < L; x += 36) px(ctx, ox + x, oy + teto + 2, 1, Hc - 34, '#bcae92');
-  px(ctx, ox, chaoY - 30, L, 30, '#a8987a');
-  px(ctx, ox, chaoY - 31, L, 1, '#8a7a5e');
-  // janelas com a paisagem passando, e o sol entrando por elas
-  let k = 0;
-  for (let x0 = 84; x0 + 30 <= L - 4; x0 += 36, k++) {
-    const wx = ox + x0, wy = oy + teto + 8, ww = 30, wh = 30;
-    px(ctx, wx - 2, wy - 2, ww + 4, wh + 4, '#3a3530');
-    ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip();
-    paisagem(ox + 80, wy - 8, L - 84, 46, t, desl);   // uma paisagem so, vista pelas janelas
-    ctx.restore();
-    px(ctx, wx, wy, 1, 1, '#3a3530'); px(ctx, wx + ww - 1, wy, 1, 1, '#3a3530'); px(ctx, wx, wy + wh - 1, 1, 1, '#3a3530'); px(ctx, wx + ww - 1, wy + wh - 1, 1, 1, '#3a3530');
-    px(ctx, wx + 2, wy + 2, 8, 1, '#ffffff40');
+  px(ctx, 0, pista, vistaL, vistaA, '#2a2420');
+  px(ctx, 0, pista, vistaL, 2, '#4a4038'); px(ctx, 0, pista + 2, vistaL, 1, '#1e1917');
+  for (let k = fino(((desl * 2) % 40 + 40) % 40) - 40; k < vistaL; k += 40) px(ctx, k, chaoY + piso + saia + 8, 16, 2, '#cdb860');
+  // janelas do salao (a primeira e a do motorista). A paisagem passa por tras e a parede, com os vidros vazados, vem por cima
+  const bancos = cfg.bancos || [], wy = oy + teto + 8, janelas = [];
+  for (let x0 = 84; x0 + 30 <= L - 4; x0 += 36) janelas.push([x0, 30]);
+  ctx.save(); ctx.beginPath(); ctx.rect(ox, wy - 2, L, 34); ctx.clip();
+  paisagem(ox + 80, wy - 8, L - 84, 46, t, desl); paisagem(ox - 8, wy - 8, 88, 46, t, desl);
+  ctx.restore();
+  porArte(arteSalao(L, Hc, bancos, [[7, 28]].concat(janelas), pa, pb), ox, oy + teto);
+  luzPintar(ox + 7, wy, 28, 30, '#ffffff');
+  janelas.forEach(([x0], k) => {
+    const wx = ox + x0, ww = 30, wh = 30;
     luzPintar(wx, wy, ww, wh, '#ffffff');
     // poste e arvore la fora passam na frente do sol: o feixe pisca quando anda
     const pisca = andando ? (hash(Math.floor((desl * 1.6 + x0 * 2) / 30), k, 7) < 0.25 ? 0.35 : 1) : 1;
     luzFeixe(wx + 2, wy + wh, ww - 4, chaoY - wy - wh, -14, misturar(amb, LC.janela || '#ffd9a0', 0.9 * pisca), 3);
     brilhoFeixe(wx + 2, wy, ww - 4, chaoY - wy, -20, '#ffcf8a', 0.11 * pisca, 3);
-  }
+  });
   poeiraLuz(ox + 180, oy + teto + 20, 90, Hc - 24, 12, '#ffe6b8', cena.t, 8);
-  // para-brisa e painel
-  px(ctx, ox, oy + teto + 4, 12, 40, '#3a3530');
-  ctx.save(); ctx.beginPath(); ctx.rect(ox + 2, oy + teto + 6, 8, 36); ctx.clip(); paisagem(ox - 40, oy + teto, 90, 50, t, desl); ctx.restore();
-  luzPintar(ox + 2, oy + teto + 6, 8, 36, '#ffffff');
-  px(ctx, ox, chaoY - 30, 16, 30, '#2e2a27'); px(ctx, ox, chaoY - 30, 16, 2, '#4a4440');
-  px(ctx, ox + 3, chaoY - 27, 3, 2, '#7cf07c'); px(ctx, ox + 8, chaoY - 27, 3, 2, '#ffb347');
-  // cano de segurar e alcas (balancam com a freada, a arrancada e os buracos)
-  px(ctx, ox + 76, oy + teto + 3, L - 80, 2, '#c3c8ce'); px(ctx, ox + 76, oy + teto + 3, L - 80, 1, '#e8ecf0');
+  luzPintar(ox - 9, oy + teto + 2, 9, 48, '#ffffff');   // para-brisa
+  // alcas (balancam com a freada, a arrancada e os buracos)
   let ia = 0;
   for (let x = 90; x < L - 6; x += 22, ia++) alca(ox + x, oy + teto + 5, B.alca * 0.5 + Math.sin(cena.t * 3 + ia) * 0.05 * (andando ? 1 : 0));
-  // banco do motorista e volante
-  px(ctx, ox + 30, chaoY - 34, 5, 34, '#2f3f55'); px(ctx, ox + 14, chaoY - 16, 20, 5, '#3f5a7a');
-  px(ctx, ox + 18, chaoY - 11, 3, 11, '#2a2420');
-  // vao da porta e degraus (sem chao)
-  const degrau = 9;
-  px(ctx, ox + pa, chaoY, pb - pa, piso + saia, '#2a2420');
-  ctx.save(); ctx.beginPath(); ctx.rect(ox + pa, chaoY - Hc + 10, pb - pa, Hc - 10 + piso + saia); ctx.clip();
-  paisagem(ox + pa - 30, chaoY - Hc + 6, 100, Hc + 24, t, desl);
-  ctx.restore();
-  luzPintar(ox + pa, chaoY - Hc + 10, pb - pa, Hc - 10 + piso + saia, LC.fora || '#fff1dc');
-  px(ctx, ox + pa, chaoY + degrau, pb - pa, 3, '#5a5550'); px(ctx, ox + pa, chaoY + degrau, pb - pa, 1, '#e0c040');
-  px(ctx, ox + pa, chaoY + degrau * 2, pb - pa, 3, '#5a5550'); px(ctx, ox + pa, chaoY + degrau * 2, pb - pa, 1, '#e0c040');
-  px(ctx, ox + pa - 3, chaoY - Hc + 10, 3, Hc - 10 + piso + saia, '#3a3530'); px(ctx, ox + pb, chaoY - Hc + 10, 3, Hc - 10 + piso, '#3a3530');
-  // folhas da porta (dobram pros lados quando abre)
-  const hw = Math.floor((pb - pa) / 2), fw = Math.max(2, Math.round(hw * cena.porta.v));
-  for (const [x1, w1] of [[ox + pa, fw], [ox + pb - fw, fw]]) { px(ctx, x1, chaoY - Hc + 10, w1, Hc - 10, '#2a2622'); if (w1 > 4) px(ctx, x1 + 2, chaoY - Hc + 13, w1 - 4, Hc - 30, '#5a6a80'); }
+  // porta: vao com a rua la fora (so quando abre), folhas, degraus
+  const pdTop = chaoY - Hc + 10, degrau = 9;
+  px(ctx, ox + pa - 2, pdTop - 2, pb - pa + 4, chaoY - pdTop + 2, '#1b1618');
+  if (cena.porta.v < 1) {
+    ctx.save(); ctx.beginPath(); ctx.rect(ox + pa, pdTop, pb - pa, Hc - 10 + piso + saia); ctx.clip();
+    paisagem(ox + pa - 30, chaoY - Hc + 6, 100, Hc + 24, t, desl); ctx.restore();
+  }
+  luzPintar(ox + pa, pdTop, pb - pa, Hc - 10 + piso + saia, LC.fora || '#fff1dc');
+  portaOnibusV(ox + pa, pdTop, pb - pa, chaoY, cena.porta.v);
+  for (let k = 0; k < 3; k++) {
+    const y = chaoY + degrau * k;
+    px(ctx, ox + pa, y, pb - pa, degrau, ['#4b4643', '#3b3634', '#2c2827'][k]); px(ctx, ox + pa, y, pb - pa, 1, '#f0c93e'); px(ctx, ox + pa, y + 1, pb - pa, 2, '#6d655d');
+  }
   // catraca (parte de tras)
   const cxC = ox + (cfg.catraca || 88);
-  px(ctx, cxC - 2, chaoY - 34, 5, 34, '#6d737c'); px(ctx, cxC - 4, chaoY - 40, 9, 7, '#3e4148'); px(ctx, cxC - 2, chaoY - 38, 3, 2, '#7cf07c');
-  brilhoPonto(cxC - 1, chaoY - 37, 4, '#60ff70', 0.25, 2);
-  // bancos (encosto atras)
-  const bancos = cfg.bancos || [];
-  for (const b of bancos) { px(ctx, ox + b + 6, chaoY - 36, 5, 26, '#2f3f55'); px(ctx, ox + b + 7, chaoY - 35, 3, 24, '#3f5a7a'); px(ctx, ox + b + 7, chaoY - 35, 3, 1, '#6a8ab0'); }
+  porArte(arteCatraca(), cxC, chaoY);
+  brilhoPonto(cxC, chaoY - 37, 4, '#60ff70', 0.25, 2);
   for (const a of atoresEmOrdem()) if (!poseSentada(a)) desenharAtor(a, ox + a.x, chaoY);
   // frente dos bancos (por cima de quem passa; quem senta e desenhado depois, com as pernas penduradas na frente do banco)
-  for (const b of bancos) {
-    px(ctx, ox + b - 12, chaoY - 15, 20, 5, '#3f5a7a'); px(ctx, ox + b - 12, chaoY - 15, 20, 1, '#6a8ab0');
-    px(ctx, ox + b - 10, chaoY - 10, 16, 10, '#2f3f55'); px(ctx, ox + b - 3, chaoY - 10, 2, 10, '#1f2b3a');
-  }
+  for (const b of bancos) porArte(arteBancoFrente(), ox + b, chaoY);
   for (const a of atoresEmOrdem()) if (poseSentada(a)) desenharAtor(a, ox + a.x, chaoY);   // sistemas/sentado.js
   // braco da catraca (gira quando alguem passa)
   const ang = cena.catraca * Math.PI * 0.66;
   const comp = Math.round(Math.cos(ang) * 13), alt2 = Math.round(Math.sin(ang) * 3);
-  px(ctx, cxC - comp - 1, chaoY - 26 - alt2, comp * 2 + 3, 2, '#c3c8ce');
-  // teto, chao, saia
-  px(ctx, ox - 10, oy, L + 20, teto, '#c9962a'); px(ctx, ox, oy + teto - 1, L, 1, '#8a6a1e');
-  px(ctx, ox, oy + teto, L, 2, '#e8e2d0');
-  px(ctx, ox, chaoY, pa, piso, '#4a4642'); px(ctx, ox + pb, chaoY, L - pb, piso, '#4a4642');
-  for (let x = 0; x < L; x += 6) if (x < pa || x > pb) px(ctx, ox + x, chaoY + 3, 3, 1, '#3a3632');
-  px(ctx, ox - 10, chaoY + piso, pa + 10, saia, '#d9a830'); px(ctx, ox + pb, chaoY + piso, L - pb + 10, saia, '#d9a830');
-  px(ctx, ox - 10, chaoY + piso + 10, pa + 10, 3, '#5a4a3a'); px(ctx, ox + pb, chaoY + piso + 10, L - pb + 10, 3, '#5a4a3a');
-  const giro = -desl / 12;
-  for (const rx of [22, L - 60]) {
-    rodaOnibus(ox + rx, chaoY + piso + saia - 3, giro);
-    px(ctx, ox + rx - 15, chaoY + piso + saia - 17, 31, 3, '#8a6a1e');
-  }
-  px(ctx, ox - 10, oy, 10, Hc + teto + piso + saia, '#d9a830');
-  px(ctx, ox + L, oy, 10, Hc + teto + piso + saia, '#d9a830');
+  px(ctx, cxC - comp - 1, chaoY - 26 - alt2, comp * 2 + 3, 3, '#5f6670'); px(ctx, cxC - comp - 1, chaoY - 26 - alt2, comp * 2 + 3, 1, '#e4e8ec');
+  // casca do onibus cortada: teto, piso, saia, frente e traseira
+  porArte(arteOnibus(ONIBUS_GRANDE, true), ox, chaoY);
+  for (const rx of ONIBUS_GRANDE.rodas) desenharRodaV(ox + rx, chaoY + ONIBUS_GRANDE.chao - ONIBUS_GRANDE.r, ONIBUS_GRANDE.r, -desl / ONIBUS_GRANDE.r, 'onibus');
   luzAplicar(0.5);
   cena.luzDoLugar = 'dentro do onibus: luz quente do por do sol entrando pelas janelas' + (andando ? ' (pisca quando passa poste)' : '');
 }
 // de fora: o onibus chega no ponto, para, abre a porta. Calcada na frente, com a fila esperando.
 function desenharOnibusFora() {
   const G = geomOnibus(), { cfg, L, Hc, pa, pb, teto, piso, saia, ox, oy, chaoY } = G;
-  const LC = cena.def.luz || {}, B = cena.bus, t = tSol();
-  const bx = ox + Math.round(B.off);                  // onibus chegando da direita
-  const fundo = chaoY + piso + saia, meioFio = chaoY + 36;
+  const LC = cena.def.luz || {}, B = cena.bus, t = tSol(), O = ONIBUS_GRANDE, A = arteOnibus(O);
+  const bx = ox + fino(B.off);                  // onibus chegando da direita
+  const fundo = chaoY + piso + saia, meioFio = chaoY + 36, pista = chaoY + 14;
+  const quica = B.vel > 8 ? fino(Math.sin(cena.t * 23) * 0.3 + Math.sin(cena.t * 9) * 0.3) : 0, by = chaoY + quica;   // a lata treme em cima das rodas
   luzComecar(LC.fora || '#fff1dc');
   LUZ.borda = { lado: 1, cor: '#ffc27a', forca: 0.55 };   // sol baixo do lado direito
   paisagem(0, 0, vistaL, fundo - 4, t, 0);
-  px(ctx, 0, fundo - 6, vistaL, meioFio - fundo + 6, '#3a3436');   // rua
-  px(ctx, 0, fundo - 6, vistaL, 1, '#4a4446');
-  // sombra do onibus na rua
-  ctx.globalAlpha = 0.35; px(ctx, bx - 8, fundo - 2, L + 16, 3, '#140c1c'); ctx.globalAlpha = 1;
-  // carroceria
-  px(ctx, bx - 10, oy - 4, L + 20, Hc + teto + piso + saia + 4, '#d9a830');
-  px(ctx, bx - 10, oy - 4, L + 20, 2, '#f0c84a');
-  px(ctx, bx - 10, chaoY - 26, L + 20, 6, '#b8462e'); px(ctx, bx - 10, chaoY - 26, L + 20, 1, '#d8664a');   // faixa
-  px(ctx, bx - 10, chaoY + piso + 10, L + 20, 3, '#5a4a3a');
-  for (let x = 20; x < L; x += 60) px(ctx, bx + x, oy + teto + 44, 1, 16, '#c0922a');   // emendas da lata
-  // janelas: vidro escuro com o ceu refletido
-  const vidro = (x, y, w, h) => {
-    px(ctx, x - 2, y - 2, w + 4, h + 4, '#2a2622');
-    px(ctx, x, y, w, h, '#2c3044');
-    px(ctx, x, y, w, Math.round(h * 0.35), '#6a4a6a'); px(ctx, x, y + Math.round(h * 0.35), w, 2, '#9a5a6a');
-    for (let k = 0; k < 3; k++) px(ctx, x + 3 + k * 4, y + h - 4 - k * 6, 5, 1, '#d0a0a0');
-  };
-  for (let x0 = 84; x0 + 30 <= L - 4; x0 += 36) vidro(bx + x0, oy + teto + 8, 30, 30);
-  // janela do motorista (ele aparece atras do vidro)
-  vidro(bx + 12, oy + teto + 8, 26, 30);
+  px(ctx, 0, pista, vistaL, meioFio - pista, '#3a3436');   // rua
+  px(ctx, 0, pista - 2, vistaL, 2, '#8a7d70'); px(ctx, 0, pista, vistaL, 1, '#231e20');
+  for (let k = -((G.camX % 40) + 40) % 40; k < vistaL; k += 40) px(ctx, k, pista + 9, 18, 1, '#cdb860');
+  porArte(A, bx, by);
+  letreiroOnibus(O, bx, by);
+  // o motorista aparece atras do vidro
   const mot = cena.atores.motorista;
-  if (mot) { ctx.save(); ctx.beginPath(); ctx.rect(bx + 12, oy + teto + 8, 26, 30); ctx.clip(); ctx.globalAlpha = 0.75; desenharSilhueta(mot, bx + mot.x, chaoY); ctx.globalAlpha = 1; ctx.restore(); px(ctx, bx + 14, oy + teto + 10, 6, 1, '#d0a0a0'); }
-  // para-brisa (frente na esquerda), letreiro com a linha
-  px(ctx, bx - 10, oy + teto + 2, 8, 44, '#2a2622'); px(ctx, bx - 9, oy + teto + 4, 6, 40, '#4a3a5a');
-  px(ctx, bx + 4, oy - 1, 46, 9, '#1a1614'); escreverPx(ctx, '17', bx + 8, oy + 1, '#ffb347'); escreverPx(ctx, 'T', bx + 40, oy + 1, '#ffb347');
-  brilhoPonto(bx + 26, oy + 3, 10, '#ff9a30', 0.18, 2);
-  // porta dobravel: por dentro aparecem os degraus
-  const pdTop = chaoY - Hc + 10;
-  px(ctx, bx + pa - 2, pdTop - 2, pb - pa + 4, fundo - pdTop + 2, '#2a2622');
-  px(ctx, bx + pa, pdTop, pb - pa, chaoY - pdTop, '#a8987a'); px(ctx, bx + pa, pdTop, pb - pa, 20, '#cbbfa6');
-  px(ctx, bx + pa, chaoY - 2, pb - pa, fundo - chaoY + 2, '#2a2420');
-  for (const dg of [9, 18]) { px(ctx, bx + pa, chaoY + dg, pb - pa, 3, '#5a5550'); px(ctx, bx + pa, chaoY + dg, pb - pa, 1, '#e0c040'); }
-  px(ctx, bx + pa + 4, pdTop + 4, 2, chaoY - pdTop - 4, '#c3c8ce');   // corrimao
-  const hw = Math.floor((pb - pa) / 2), fw = Math.max(2, Math.round(hw * cena.porta.v));
-  for (const [x1, w1] of [[bx + pa, fw], [bx + pb - fw, fw]]) {
-    px(ctx, x1, pdTop, w1, fundo - pdTop - 4, '#2a2622');
-    if (w1 > 4) { px(ctx, x1 + 2, pdTop + 2, w1 - 4, 40, '#3a4258'); px(ctx, x1 + 2, pdTop + 2, w1 - 4, 12, '#6a4a6a'); px(ctx, x1 + 2, pdTop + 46, w1 - 4, fundo - pdTop - 54, '#3a4258'); }
+  if (mot) {
+    const vy = by + O.jan[0], vh = O.jan[1] - O.jan[0];
+    ctx.save(); ctx.beginPath(); ctx.rect(bx + 6, vy, 31, vh); ctx.clip(); ctx.globalAlpha = 0.85; desenharSilhueta(mot, bx + mot.x, chaoY); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.22; for (let k = 0; k < vh; k++) px(ctx, bx + 30 - Math.round(k * 0.45), vy + k, 6, 1, '#ffd9d0'); ctx.globalAlpha = 1; ctx.restore();
   }
-  // farol, lanterna de freio e retrovisor
-  px(ctx, bx - 10, chaoY + 4, 4, 5, '#fff3c0'); brilhoPonto(bx - 10, chaoY + 6, 14, '#fff0b0', 0.3, 3);
-  px(ctx, bx - 14, oy + teto + 10, 4, 1, '#2a2622'); px(ctx, bx - 16, oy + teto + 10, 2, 8, '#2a2622');
+  portaOnibusV(bx + pa, by + O.ptTopo, pb - pa, by + O.saia - 1, cena.porta.v);
+  haloV(bx - 10, by + 7, 14, '#fff0b0', 0.35);   // farol
   const freando = B.estado === 'chegando' || (B.estado === 'parado' && cena.tPasso < 0.6 && cena.porta.v >= 1);
-  px(ctx, bx + L + 6, chaoY + 2, 4, 6, freando ? '#ff3a30' : '#7a1e1a');
-  if (freando) brilhoPonto(bx + L + 8, chaoY + 5, 12, '#ff3020', 0.35, 3);
-  // rodas
-  const giro = B.off / 12;
-  for (const rx of [22, L - 60]) { rodaOnibus(bx + rx, fundo - 3, giro); px(ctx, bx + rx - 15, fundo - 17, 31, 3, '#8a6a1e'); }
+  if (freando) { px(ctx, bx + L + 8, by + A.ly, 5, 8, '#ff4a3a'); px(ctx, bx + L + 8, by + A.ly, 5, 2, '#ffb0a0'); haloV(bx + L + 10, by + A.ly + 4, 14, '#ff3020', 0.45); }
+  for (const rx of O.rodas) desenharRodaV(bx + rx, chaoY + O.chao - O.r, O.r, B.off / O.r, 'onibus');
   // calcada (mais perto da gente que o onibus)
   px(ctx, 0, meioFio, vistaL, 3, '#b0a698'); px(ctx, 0, meioFio + 3, vistaL, vistaA, '#8e8478');
   for (let k = -((G.camX % 14) + 14) % 14; k < vistaL; k += 14) px(ctx, k, meioFio + 3, 1, vistaA, '#7e7468');

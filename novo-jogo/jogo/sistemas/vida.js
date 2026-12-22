@@ -137,14 +137,8 @@ function vidaApartamentoFrente(ox, chaoY, oy, teto) {
 // ---------- a rua: um carro passando de vez em quando ----------
 function vidaRua(estrada, meioFio) {
   const C = cena.vida && cena.vida.carro; if (!C) return;
-  const u = C.t / 3.2, x = Math.round(C.lado > 0 ? -100 + u * (vistaL + 200) : vistaL + 100 - u * (vistaL + 200)), y = meioFio - 6, f = C.lado;
-  const r = (dx, dy, w, h, cor) => px(ctx, f > 0 ? x + dx : x - dx - w, y + dy, w, h, cor);
-  r(-40, -19, 80, 15, C.cor); r(-22, -32, 44, 14, C.cor); r(-18, -29, 17, 10, '#2a3450'); r(3, -29, 17, 10, '#2a3450'); r(-18, -29, 17, 2, '#4a5a80'); r(3, -29, 17, 2, '#4a5a80');
-  r(-40, -19, 80, 1, '#ffffff33'); r(-40, -7, 80, 3, '#1a1620'); r(-4, -16, 5, 2, '#d8d8d8');
-  for (const dx of [-30, 17]) { r(dx - 1, -11, 15, 15, '#1a1620'); r(dx, -10, 13, 13, '#0c0a12'); r(dx + 4, -6, 5, 5, '#8a8a94'); }
-  r(37, -15, 4, 5, '#fff6c0'); r(-41, -15, 3, 5, '#ff4040');
-  const fx = f > 0 ? x + 41 : x - 41 - 52;
-  luzPintar(f > 0 ? x + 37 : x - 41, y - 15, 4, 5, '#ffffff'); luzFeixe(fx, y - 15, 52, 17, 0, '#d8c890', 3); brilhoPonto(x + f * 40, y - 13, 10, '#fff6c0', 0.4, 3);
+  const u = C.t / 3.2, f = C.lado, x = fino(f > 0 ? -100 + u * (vistaL + 200) : vistaL + 100 - u * (vistaL + 200));
+  desenharCarroV(x, meioFio - 5, f, C.cor, x / 10);   // sistemas/veiculos.js
 }
 
 // ---------- tocar nas coisas do AP ----------

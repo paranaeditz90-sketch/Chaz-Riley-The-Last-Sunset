@@ -42,7 +42,8 @@ function trocar() {
 }
 
 // ---------- laco ----------
-let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, msAtual = 0;
+let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, msAtual = 0, lentos = 0;
+const LENTO_MS = 18;
 function laco(agora) {
   const dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
   const ini = performance.now();
@@ -51,7 +52,10 @@ function laco(agora) {
   if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n); }
   desenhar();
   fpsN++; fpsT += dt; msSoma += performance.now() - ini;
-  if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0; atualizarHud(); }
+  if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0;
+    lentos = msAtual > LENTO_MS ? lentos + 1 : 0;
+    if (lentos >= 2 && RENDER > 1) { RENDER = 1; calcularVista(); evento('graficos_leves', { ms: msAtual }); }
+    atualizarHud(); }
   quadroN++;
   montarEstado();
   requestAnimationFrame(laco);

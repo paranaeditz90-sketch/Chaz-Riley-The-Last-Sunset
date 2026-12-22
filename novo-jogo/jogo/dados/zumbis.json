@@ -1,6 +1,16 @@
 {
   "_sobre": "Zumbis, agarrao, ferimento por parte do corpo, reacao e gore (2026-12-20). Mecanica do agarrao tirada do Guts and Blackpowder (Roblox): soltura sozinha, sem barra. Fontes no planos/zumbis.md. Tudo em px e segundos (1 bloco = 16 px).",
   "sprites": {
+    "zumbiChao": "assets/sprites/zumbi_chao.png",
+    "zumbiChaoB": "assets/sprites/zumbi_chao_b.png",
+    "zumbiCorredorChao": "assets/sprites/zumbi_corredor_chao.png",
+    "zumbiCorredorChaoB": "assets/sprites/zumbi_corredor_chao_b.png",
+    "zumbiVomitadorChao": "assets/sprites/zumbi_vomitador_chao.png",
+    "zumbiVomitadorChaoB": "assets/sprites/zumbi_vomitador_chao_b.png",
+    "zumbiSapadorChao": "assets/sprites/zumbi_sapador_chao.png",
+    "zumbiSapadorChaoB": "assets/sprites/zumbi_sapador_chao_b.png",
+    "zumbiIncendiarioChao": "assets/sprites/zumbi_incendiario_chao.png",
+    "zumbiIncendiarioChaoB": "assets/sprites/zumbi_incendiario_chao_b.png",
     "zumbiCorredorCorpo": "assets/sprites/zumbi_corredor_corpo.png",
     "zumbiCorredorCabecas": "assets/sprites/zumbi_corredor_cabecas.png",
     "zumbiCorredorBracos": "assets/sprites/zumbi_corredor_bracos.png",
