@@ -328,3 +328,12 @@ Pacotes (todos em opengameart.org/content/...):
 
 Páginas conferidas em 22/12/2026, sem cláusula sobre IA. **Nenhum foi escolhido de ouvido**: o LM precisa ouvir.
 | chuva_janela.mp3 | 10.4 | opengameart.org/content/rain-on-window-loop (multi-licença; usada a CC0) | CC0 | não |
+
+## Cena 9, a roça (roca/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| amb_passaros.mp3 | 13 | opengameart.org/content/ambient-bird-sounds, isaiah658 (cortado em loop) | CC0 | não |
+| todos os outros (galo, galinha, papel, porta, armário, degrau, escada, telha, pano, chiado da TV) | 0.2 a 3 | sintetizados do zero por `ferramentas/sintetizar_cena9.py` | nosso | não |
+
+Página dos passarinhos conferida em 22/12/2026. Não achei gravação CC0 de galo nem de galinha (a do OpenGameArt é CC-BY). **Nada foi escolhido de ouvido**: o LM precisa ouvir.
