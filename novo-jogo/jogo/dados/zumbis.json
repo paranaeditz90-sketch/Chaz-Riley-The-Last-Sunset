@@ -116,7 +116,7 @@
     "facil":    {"dano": 0.7, "braco": 0.25, "bando": [3, 3], "puxa": 0.08,  "ritmo": [0.9, 1.5], "aviso": 0.65, "esperaTerceiro": 1.8, "ajudaDescanso": 14, "ajudaAlcance": 190, "municao": 1.5,  "curativos": 3, "vivos": 5, "folga": 0},
     "medio":    {"dano": 1,   "braco": 1,    "bando": [3, 4], "puxa": 0.12, "ritmo": [1, 1.9],   "aviso": 0.5,  "esperaTerceiro": 1,   "ajudaDescanso": 25, "ajudaAlcance": 150, "municao": 1,    "curativos": 2, "vivos": 6, "folga": 1},
     "dificil":  {"dano": 1.2, "braco": 2,    "bando": [4, 4], "puxa": 0.16, "ritmo": [1, 2], "aviso": 0.42, "esperaTerceiro": 0.8, "ajudaDescanso": 32, "ajudaAlcance": 130, "municao": 0.75, "curativos": 1, "vivos": 6, "folga": 1},
-    "hardcore": {"dano": 1.4, "braco": 3.5,  "bando": [5, 5], "puxa": 0.2,  "ritmo": [1.2, 2.5], "aviso": 0.35, "esperaTerceiro": 0.3, "ajudaDescanso": 60, "ajudaAlcance": 110, "municao": 0.55, "curativos": 1, "vivos": 9, "folga": 3}
+    "hardcore": {"dano": 1.4, "braco": 3.5,  "bando": [5, 5], "puxa": 0.2,  "ritmo": [1.2, 2.5], "aviso": 0.35, "esperaTerceiro": 0.3, "ajudaDescanso": 60, "ajudaAlcance": 110, "municao": 0.7, "curativos": 1, "vivos": 9, "folga": 3}
   },
   "_notas_barulho": "Barulho tem preco (sistemas/bando.js). So conta barulho com raio de minimo px pra cima: tiro, marreta, frigideira, machado e pe de cabra; faca, facao, taco e besta sao quietos. Cada um soma puxa (da dificuldade) x raio / referencia; com 1 vem um bando de fora da tela, dos dois lados. esfria: quanto some por segundo | espera: segundos entre um bando e outro | rajada: intervalo (s) em que tiro automatico conta como um so.",
   "barulho": {"minimo": 80, "referencia": 260, "esfria": 0.03, "espera": 12, "rajada": 0.3},

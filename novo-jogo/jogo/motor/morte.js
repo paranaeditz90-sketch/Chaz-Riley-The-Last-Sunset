@@ -7,7 +7,7 @@ const PARTE_MORTE = { pescoco: 'no pescoço', ombro: 'no ombro', braco: 'no bra�
 function contarMorte(e, causa) {
   const s = saude[e.id], u = (s && s.ultimo) || {}, onde = PARTE_MORTE[u.parte] || '';
   const faca = 'Curativo estanca o sangue: aperte o botão do curativo assim que parar.';
-  if (causa === 'devorado') return ['Três zumbis derrubaram e devoraram.', 'Três de uma vez não tem volta. Recue antes de ficar cercado.'];
+  if (causa === 'devorado') return ['Três zumbis derrubaram e devoraram.', 'Caído, só um amigo bem perto te tira. Recue antes de ficar cercado.'];
   if (causa === 'sangrou') {
     if (s && s.semBraco) return ['Perdeu o braço e sangrou até morrer.', 'Mordida pelas costas pode levar o braço. Não deixe dois chegarem juntos.'];
     const de = u.tipo === 'machado' ? 'do machado do Sapador' : u.tipo === 'mordida' ? 'da mordida' : u.tipo === 'arranhao' ? 'do arranhão' : 'da ferida';

@@ -3,12 +3,12 @@
   "grupo": {"chaz": [14, 16], "rilley": [11, 16], "frankie": [8, 16]},
   "tempo": {"facil": 180, "medio": 140, "dificil": 125, "hardcore": 115},
   "carro": {"col": 153, "chao": 16, "cor": "#a83a3a", "perto": 84, "_perto": "px do meio do carro em que ele continua pegando"},
-  "ligar": {"facil": 20, "medio": 26, "dificil": 32, "hardcore": 38},
+  "ligar": {"facil": 20, "medio": 26, "dificil": 32, "hardcore": 30},
   "_ondas": "cada onda comeca quando o jogador passa da coluna ou quando da o tempo, o que vier primeiro. bandos: quantos bandos (o tamanho de cada um e da dificuldade). cada: segundos entre um bando e outro. tipos: variantes no lugar dos primeiros comuns do bando.",
   "ondas": [
     {"col": 70, "tempo": 45, "cada": 9, "bandos": {"facil": 1, "medio": 1, "dificil": 1, "hardcore": 2}, "tipos": {"hardcore": ["corredor"]}},
     {"col": 131, "tempo": 85, "cada": 9, "bandos": {"facil": 1, "medio": 2, "dificil": 2, "hardcore": 2}, "tipos": {"medio": ["corredor"], "dificil": ["corredor"], "hardcore": ["corredor", "vomitador"]}},
-    {"carro": true, "cada": 9, "bandos": {"facil": 2, "medio": 2, "dificil": 2, "hardcore": 3}, "tipos": {"medio": ["normal", "corredor"], "dificil": ["corredor", "vomitador"], "hardcore": ["corredor", "sapador"]}}
+    {"carro": true, "cada": 9, "bandos": {"facil": 2, "medio": 2, "dificil": 2, "hardcore": 2}, "tipos": {"medio": ["normal", "corredor"], "dificil": ["corredor", "vomitador"], "hardcore": ["corredor", "sapador"]}}
   ],
   "_soltos": "ja estao no mapa, de costas ou vagando. de: a partir de qual dificuldade (0 facil a 3 hardcore)",
   "soltos": [
