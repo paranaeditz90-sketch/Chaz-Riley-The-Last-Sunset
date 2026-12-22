@@ -166,6 +166,19 @@ clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p)
 body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,body.noMenu #avisoSom,body.noMenu #fala,body.noMenu #fimCena{display:none!important}
 /* teclas so de enfeite confundiam com botao desligado */
 .tecla.lisa{visibility:hidden}
+/* cartao de morte: grande, no meio, tempo de ler */
+#morteCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:none;align-items:center;gap:14px;width:min(440px,80%);box-sizing:border-box;padding:14px 16px;background:rgba(30,14,24,.96);color:#f7ead6;border:3px solid #1b120d;border-radius:10px;box-shadow:0 0 0 3px #c8303a,0 12px 0 3px rgba(0,0,0,.45);font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+#morteCard.on{display:flex;animation:morteEntra .25s ease-out both}
+@keyframes morteEntra{from{opacity:0;transform:translate(-50%,-40%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+#morteCard canvas{width:104px;height:128px;image-rendering:pixelated;background:#3a1622;border:2px solid #1b120d;filter:grayscale(.55);flex:none}
+#morteCard div{display:flex;flex-direction:column;gap:8px;min-width:0}
+#morteCard b{font-size:20px;text-transform:uppercase;letter-spacing:1px;color:#ff6b6b}
+#morteCard span{font-size:15px;font-weight:700;line-height:1.35}
+#morteCard i{font-size:12px;font-style:normal;opacity:.75;line-height:1.4}
+#morteCard.lado{top:8px;transform:translateX(-50%);width:auto;max-width:38%;padding:6px 12px;gap:10px;animation:none}
+#morteCard.lado canvas{width:39px;height:48px}
+#morteCard.lado b{font-size:13px}#morteCard.lado span{font-size:11px}#morteCard.lado i{display:none}
+body.emCena #morteCard,body.noMenu #morteCard{display:none!important}
 :root{--creme:#fbe6d4;--lilas:#f1ebf8;--tinta:#1a0e2a;--letra:Jersey10,ui-monospace,Menlo,Consolas,monospace;--contorno:2px 0 0 #1a0e2a,-2px 0 0 #1a0e2a,0 2px 0 #1a0e2a,0 -2px 0 #1a0e2a,2px 2px 0 #1a0e2a,-2px 2px 0 #1a0e2a,2px -2px 0 #1a0e2a,-2px -2px 0 #1a0e2a}
 #topo canvas,#controles canvas,.painel canvas{image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .placa,.bafo{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -375,6 +388,7 @@ body:not(.emCena) .sarou::after{content:"";position:absolute;inset:0;border:12px
 </div>
 <div id="inicioVeu"></div>
 <canvas id="tela"></canvas>
+<div id="morteCard"><canvas id="morteFace" width="52" height="64"></canvas><div><b id="morteNome"></b><span id="morteCausa"></span><i id="morteDica"></i></div></div>
 <div id="carregando">carregando...</div>
 <div id="avisoSom" style="display:none"></div>
 <div id="topo">
@@ -3740,6 +3754,44 @@ window.addEventListener('keydown', ev => {
   else if (ev.code === 'KeyC') fazerCurativo();
 });
 prepararIcones(document);
+
+// ===== motor/morte.js =====
+/* ---------- quem morreu, do que, e o que teria salvado ----------
+   Cartao grande no meio pra quem se esta jogando; faixa no alto pra um companheiro. Fica tempo de ler mesmo depois
+   que a pessoa volta. Toque fecha. */
+const morteCard = el('morteCard');
+let tMorte = 0;
+const PARTE_MORTE = { pescoco: 'no pescoço', ombro: 'no ombro', braco: 'no braço', tronco: 'no tronco', perna: 'na perna' };
+function contarMorte(e, causa) {
+  const s = saude[e.id], u = (s && s.ultimo) || {}, onde = PARTE_MORTE[u.parte] || '';
+  const faca = 'Curativo estanca o sangue: aperte o botão do curativo assim que parar.';
+  if (causa === 'devorado') return ['Três zumbis derrubaram e devoraram.', 'Três de uma vez não tem volta. Recue antes de ficar cercado.'];
+  if (causa === 'sangrou') {
+    if (s && s.semBraco) return ['Perdeu o braço e sangrou até morrer.', 'Mordida pelas costas pode levar o braço. Não deixe dois chegarem juntos.'];
+    const de = u.tipo === 'machado' ? 'do machado do Sapador' : u.tipo === 'mordida' ? 'da mordida' : u.tipo === 'arranhao' ? 'do arranhão' : 'da ferida';
+    return ['Sangrou até morrer, ' + de + (onde ? ' ' + onde : '') + '.', faca];
+  }
+  if (causa === 'mordido ate morrer') return ['Morreu das mordidas' + (onde ? ', a última ' + onde : '') + '.', 'Um zumbi sozinho dá pra afastar. Dois juntos, não.'];
+  if (causa === 'queimou') return ['Queimou.', 'Saia do fogo na hora.'];
+  if (causa === 'caiu de muito alto') return ['Caiu de muito alto.', 'Desça por onde der pra descer.'];
+  return ['Morreu dos ferimentos' + (onde ? ' (' + (u.tipo === 'machado' ? 'machado ' : '') + onde + ')' : '') + '.', faca];
+}
+function mostrarMorte(e, causa) {
+  if (!morteCard || !morteCard.classList) return;
+  const meu = e === pers[atual], [frase, dica] = contarMorte(e, causa);
+  el('morteNome').textContent = e.nome + ' morreu';
+  el('morteCausa').textContent = frase;
+  el('morteDica').textContent = meu ? dica : '';
+  const c = el('morteFace'), g = c.getContext('2d'), img = imgs[e.id + 'Dor'] || imgs[DEF_PERS[e.id].parado];
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, 52, 64);
+  if (img) g.drawImage(img, 0, 0, 52, 64, 0, 0, 52, 64);
+  morteCard.classList.toggle('lado', !meu);
+  morteCard.classList.add('on');
+  tMorte = meu ? 7 : 4.5;
+}
+function fecharMorte() { tMorte = 0; if (morteCard) morteCard.classList.remove('on'); }
+function passoMorte(dt) { if (tMorte > 0) { tMorte -= dt; if (tMorte <= 0) fecharMorte(); } }
+if (morteCard) morteCard.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); fecharMorte(); });
 
 // ===== motor/menu_arte.js =====
 /* ---------- menu inicial: a arte ----------
@@ -10430,7 +10482,7 @@ function machucar(e, tipo, dir, opts) {
   const dano = Math.round(d.dano * (opts.mult || 1) * (ZD.dano.multParte[parte] || 1));
   s.vida = Math.max(opts.naoMata ? 1 : 0, s.vida - dano); s.tSemDano = 0;
   const f = { parte, tipo, t: 0, cura: d.cura, curativo: false, dps: d.sangra[0], ate: d.sangra[1] === null ? 1e9 : d.sangra[1], ox: Math.round(Math.random() * 3 - 1), oy: Math.round(Math.random() * 3 - 1) };
-  s.feridas.push(f); 
+  s.feridas.push(f); s.ultimo = { tipo, parte };   // pro cartao de morte (motor/morte.js)
   if (s.feridas.length > 8) {   // sai a menos grave: com curativo, depois a que nao sangra, depois a mais velha (a do braco arrancado nunca)
     const i = [q => q.curativo, q => !sangrandoF(q), q => !q.eterna].map(t => s.feridas.findIndex(t)).find(n => n >= 0);
     s.feridas.splice(i, 1);
@@ -10489,6 +10541,7 @@ function morrerPers(e, causa) {
   jorrarSangue(e.x + e.w / 2, e.y + e.h - 20, 40, 0, 1.6);
   poca(e.x + e.w / 2, e.y + e.h, 22);
   evento('morreu', { quem: e.id, causa });
+  mostrarMorte(e, causa);
   som('morreu');
   if (causa !== 'devorado') gritar(e, true);   // devorado ja gritou quando foi derrubado
 }
@@ -12201,11 +12254,7 @@ function desenharDor() {
   if (s && s.morto > 0) {
     const k = Math.min(1, (ZD.dano.renasceEm - s.morto) / 1.2);
     ctx.globalAlpha = 0.75 * k; px(ctx, 0, 0, W, H, '#140204'); ctx.globalAlpha = k;
-    ctx.fillStyle = '#d23a3a'; ctx.font = '700 14px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const msg = s.causa === 'devorado' ? 'DEVORADO' : s.causa === 'sangrou' ? 'SANGROU ATÉ MORRER' : 'MORREU';
-    ctx.fillText(msg, W / 2, H / 2 - 6);
-    ctx.fillStyle = '#c9b8a8'; ctx.font = '400 8px system-ui,sans-serif'; ctx.fillText(j.nome + ' volta no começo', W / 2, H / 2 + 10);
-    ctx.globalAlpha = 1; ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;   // o texto e o cartao de morte (motor/morte.js)
   }
 }
 function estadoDor() {
@@ -12237,6 +12286,7 @@ function atualizar(dt) {
   passoBote(dt);
   passoZumbis(dt);
   passoFerimento(dt);
+  passoMorte(dt);
   passoSobrevivencia(dt);
   passoAndy(dt);
   passoZoomBriga();

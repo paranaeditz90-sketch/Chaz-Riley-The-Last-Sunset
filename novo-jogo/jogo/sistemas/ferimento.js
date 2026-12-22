@@ -23,7 +23,7 @@ function machucar(e, tipo, dir, opts) {
   const dano = Math.round(d.dano * (opts.mult || 1) * (ZD.dano.multParte[parte] || 1));
   s.vida = Math.max(opts.naoMata ? 1 : 0, s.vida - dano); s.tSemDano = 0;
   const f = { parte, tipo, t: 0, cura: d.cura, curativo: false, dps: d.sangra[0], ate: d.sangra[1] === null ? 1e9 : d.sangra[1], ox: Math.round(Math.random() * 3 - 1), oy: Math.round(Math.random() * 3 - 1) };
-  s.feridas.push(f); 
+  s.feridas.push(f); s.ultimo = { tipo, parte };   // pro cartao de morte (motor/morte.js)
   if (s.feridas.length > 8) {   // sai a menos grave: com curativo, depois a que nao sangra, depois a mais velha (a do braco arrancado nunca)
     const i = [q => q.curativo, q => !sangrandoF(q), q => !q.eterna].map(t => s.feridas.findIndex(t)).find(n => n >= 0);
     s.feridas.splice(i, 1);
@@ -82,6 +82,7 @@ function morrerPers(e, causa) {
   jorrarSangue(e.x + e.w / 2, e.y + e.h - 20, 40, 0, 1.6);
   poca(e.x + e.w / 2, e.y + e.h, 22);
   evento('morreu', { quem: e.id, causa });
+  mostrarMorte(e, causa);
   som('morreu');
   if (causa !== 'devorado') gritar(e, true);   // devorado ja gritou quando foi derrubado
 }
