@@ -416,6 +416,7 @@ function acertouZumbi(z, c, parte) {
   const reg = c.tiro; reg.acertos++; reg.alvos[z.id] = (reg.alvos[z.id] || 0) + 1; if (!reg.corpo) totalTiros.chumbosAcertaram++;
   const dano = danoDoChumbo(c), dir = Math.sign(c.vx) || 1;   // golpe: c.empurra e c.atordoa vem da arma (sistemas/arma.js)
   jorrarSangue(c.x, c.y, 5, dir, 0.8);
+  efeitoAcerto(z, c, parte);
   if (!reg.corpo) { z.furos.push([Math.round((c.x - centro(z)) * z.olha), Math.round(c.y - (z.y + z.h))]); if (z.furos.length > 18) z.furos.shift(); }
   z.recuo = 1;   // tranco pra tras na hora do acerto
   if (z.salta) soltarBote(z, true);   // o parceiro acertou: ele sai de cima
@@ -648,6 +649,7 @@ function desenharZumbis(cx, cy) {
 // por cima do personagem: a mao no ombro dele e, na mordida, a cabeca do zumbi
 function desenharMaosZumbis(cx, cy) {
   desenharPerigosFrente(cx, cy);
+  desenharEfeitos(cx, cy);
   for (const z of zumbis) {
     if (z.virou || (z.estado !== 'agarrando' && z.estado !== 'comendo')) continue;
     const c = camadasZumbi(z, cx, cy);

@@ -65,6 +65,7 @@ ARQUIVOS = [
     'sistemas/zumbis.js',
     'sistemas/bando.js',      # dificuldade, barulho que chama bando, investida, escalar degrau e avisos de perigo
     'sistemas/bote.js',       # o bote do corredor (salta, derruba, fica por cima)
+    'sistemas/efeitos.js',     # o que se ve nos inimigos: acerto, aviso, marca da variante
     'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
     'sistemas/sobrevivencia.js',  # folego, curativo, infeccao escondida, virar zumbi e as poses de quem nao ta bem
     'sistemas/andy.js',          # o primo do Chaz, atras dele na fase de teste
