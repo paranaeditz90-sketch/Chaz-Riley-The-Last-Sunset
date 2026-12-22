@@ -111,7 +111,13 @@ body.emCena #relacao{display:flex}
 @font-face{font-family:Jersey10;src:url(/*FONTE_MENU*/) format("woff")}
 #inicio{--p:2px;position:fixed;inset:0;z-index:10;display:none;background:#17132f;overflow:hidden;font-family:Jersey10,ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:none;color:#fff0d8}
 #inicio.aberto{display:block}
-#inicioTela{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
+#inicioTela,#inicioLuta,#inicioFrente{position:absolute;left:0;top:0;image-rendering:crisp-edges;image-rendering:pixelated}
+#inicioTela,#inicioLutaCx{transform-origin:0 0;will-change:transform}
+#inicioLutaCx{position:absolute;left:0;top:0;display:none;overflow:hidden;background:#17132f}
+#inicioLuta{will-change:transform}
+#inicioFrente{pointer-events:none}
+#inicioVeu{position:fixed;inset:0;z-index:12;background:#0c0818;opacity:0;pointer-events:none;transition:opacity .4s}
+#inicioVeu.fecha{opacity:1;pointer-events:auto}
 .soLeitor{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 #inicioSom{position:absolute;left:calc(var(--sx) + var(--p)*6);top:calc(var(--sy) + var(--sh) - var(--f2)*1.02);font-style:normal;font-size:var(--f2);line-height:1;color:#ffe2a0;text-shadow:0 calc(var(--p)*.5) 0 #140f28,0 0 calc(var(--p)*2) #140f28;pointer-events:none;width:calc(var(--sw) - var(--p)*12);text-align:center;animation:piscaSom 2.4s steps(1) infinite}
 @keyframes piscaSom{0%,70%{opacity:1}71%,100%{opacity:.35}}
@@ -126,6 +132,12 @@ body.emCena #relacao{display:flex}
 .coluna{grid-row:1/-1;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
 #colLm{grid-column:1}#col_facil{grid-column:1}#col_medio{grid-column:2}#col_dificil{grid-column:3}#col_hardcore{grid-column:4}
 .coluna:active{background:rgba(255,226,160,.12)}
+/* paginas com a luta atras: titulo no alto da tela inteira e a area de toque de cada coluna so em cima da figura dela */
+.naLuta .visor{top:0;height:var(--ky);animation-delay:.3s;animation-fill-mode:backwards}
+.naLuta .coluna{align-self:end;height:calc(var(--p)*56)}
+.inicioPagina.ativa .tecla{animation:sobeTecla .24s steps(5) backwards}
+.inicioPagina .tecla:nth-child(2){animation-delay:.04s}.inicioPagina .tecla:nth-child(3){animation-delay:.08s}.inicioPagina .tecla:nth-child(4){animation-delay:.12s}.inicioPagina .tecla:nth-child(5){animation-delay:.16s}
+@keyframes sobeTecla{0%{transform:translateY(calc(var(--p)*7));filter:brightness(.45)}100%{transform:none;filter:none}}
 .teclas{position:absolute;left:var(--kx);top:var(--ky);width:var(--kw);height:var(--kh);display:grid;gap:calc(var(--p)*2);grid-template-rows:100%;grid-template-columns:1.4fr 1.4fr 1fr 1.05fr}
 .teclas.quatro{grid-template-columns:var(--volta) repeat(4,calc((var(--sw) - var(--p)*6)/4)) 1fr}
 .teclas.duas{grid-template-columns:var(--volta) 1fr 1fr}

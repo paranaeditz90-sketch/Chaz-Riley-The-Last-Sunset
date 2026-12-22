@@ -34,6 +34,7 @@ ARQUIVOS = [
     'motor/hud_ferido.js',    # a interface se machuca junto com o personagem
     'motor/interface.js',   # cartao do personagem, atalhos, menu, mochila aberta e o corpo
     'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
+    'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',

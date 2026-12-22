@@ -109,9 +109,9 @@ function pintarFundo(m) {
   predios(5, 0.08, 0.16, '#241c42', '#352a55', true);
   return c;
 }
-// na frente: caixilho, cortina, mesa, monitor, teclado, cafe, livros e toca-fitas (transparente onde nao tem nada)
+// na frente: caixilho, cortina, mesa, monitor, cafe, livros e toca-fitas (transparente onde nao tem nada)
 function pintarFrente(m) {
-  const { w, h, x0, y0, sw, sh, mesa, jan, tec, cafe, fita, livros } = m, c = novoCanvas(w, h), g = c.getContext('2d');
+  const { w, h, x0, y0, sw, sh, mesa, jan, cafe, fita, livros } = m, c = novoCanvas(w, h), g = c.getContext('2d');
   // caixilho
   const { x, y, l, a } = jan, M = '#8b6a86', MC = '#b48fa0', ME = '#5a4166', K = '#140f28';
   ret(g, x - 6, y - 6, l + 12, 1, K); ret(g, x - 5, y - 5, l + 10, 5, M); ret(g, x - 5, y - 5, l + 10, 1, MC); ret(g, x, y - 1, l, 1, ME);
@@ -144,9 +144,12 @@ function pintarFrente(m) {
   pintarLivros(g, livros.x, livros.y);
   pintarCafe(g, cafe.x, cafe.y);
   if (fita) pintarTocaFitas(g, fita.x, fita.y);
-
-  // corpo do teclado (as teclas de verdade sao botoes HTML por cima)
-  const { x: tx, y: ty, l: tl, a: ta } = tec;
+  return c;
+}
+// o teclado fica numa camada so dele, na frente de tudo: quando a camera entra na tela do PC, ele nao sai do lugar.
+// As teclas de verdade sao botoes HTML por cima
+function pintarTeclado(m) {
+  const { w, h } = m, { x: tx, y: ty, l: tl, a: ta } = m.tec, c = novoCanvas(w, h), g = c.getContext('2d'), K = '#140f28';
   ret(g, tx - 3, ty + 2, tl + 8, h, 'rgba(18,10,34,.45)');
   caixaPx(g, tx - 1, ty - 1, tl + 2, ta + 12, 4, K); caixaPx(g, tx, ty, tl, ta + 10, 3, '#7c6f94'); ret(g, tx + 3, ty, tl - 6, 1, '#c3b4cc'); ret(g, tx, ty + 3, 1, ta, '#a093b0'); ret(g, tx + tl - 1, ty + 3, 1, ta, '#574b72');
   caixaPx(g, tx + 4, ty + 3, tl - 8, ta + 10, 2, '#2a2140');

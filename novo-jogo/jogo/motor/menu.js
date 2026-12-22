@@ -2,16 +2,20 @@
    Um PC de tubo na mesa, com a fogueira dos quatro na tela. O jogador mexe pelo TECLADO do PC: cada opcao e uma
    tecla grande embaixo, onde o dedao ja esta, e a tela fica livre pra cena. Mudou a pagina, mudam as teclas; nas
    paginas de personagem e dificuldade cada tecla fica embaixo da coluna dela na tela (e a coluna tambem aceita toque).
-   A arte esta em motor/menu_arte.js. O jogo fica parado enquanto o menu esta aberto (motor/laco.js olha noMenu). */
-const inicioEl = el('inicio'), inicioTela = el('inicioTela');
+   Em "Jogar" a camera entra na tela do PC: a luta (motor/menu_luta.js) vira o fundo inteiro, em laco, e o teclado fica na
+   frente com as escolhas, ja valendo. Camadas, de tras pra frente: #inicioLuta, #inicioTela (a sala), #inicioFrente
+   (teclado e quem se escolhe) e os botoes. A arte esta em motor/menu_arte.js. O jogo fica parado enquanto o menu esta aberto (motor/laco.js olha noMenu). */
+const inicioEl = el('inicio'), inicioTela = el('inicioTela'), inicioFrente = el('inicioFrente'), lutaCx = el('inicioLutaCx');
 let noMenu = false, menuT = 0, mm = null, medidaMenu = '', loopsMenu = {}, pagInicio = 'pgMenu', chiado = 0;
+let entra = 0, pagAntes = 'pgMenu', troca = 1, trocaDir = 1, vento = 0, ventoT = 0, elenco = 0, noites = 0, soco = 0, frenteSuja = true;   // transicoes: entra = camera dentro da tela do PC (0 a 1)
 let faiscas = [], vaporExtra = 0, relampago = 0, proxRelampago = 14, pulinho = {};
 const PAGINAS = ['pgMenu', 'pgPersonagem', 'pgDificuldade', 'pgCreditos', 'pgOpcoes'];
+const NA_LUTA = { pgPersonagem: true, pgDificuldade: true };
 const QUATRO = ['lm', 'chaz', 'rilley', 'frankie'], DIFICULDADES = ['facil', 'medio', 'dificil', 'hardcore'];
 // quem, distancia do fogo, altura em relacao ao chao, virado pra esquerda, atraso do ciclo. Os de tras primeiro
 const RODA = [['rilley', -39, -7, false, 1.7], ['lm', 39, -7, true, 0.6], ['chaz', -83, 1, false, 0], ['frankie', 84, 1, true, 2.9]];
 const CICLO = [[0, 1.3], [1, 0.45], [2, 0.9], [3, 0.8], [4, 0.14], [3, 0.6], [5, 0.45]];   // quadros de *_estrelas: 4 e o piscar
-const fogoGrande = novoFogo(23, 40), fogosDif = [[21, 38, 1.1], [17, 28, 1], [13, 18, 0.9], [9, 8, 0.8]].map(([l, a, f]) => Object.assign(novoFogo(l, a), { forca: f }));
+const fogoGrande = novoFogo(23, 40), fogosDif = [[21, 38, 1.15], [17, 26, 1.05], [13, 17, 0.95], [9, 9, 0.85]].map(([l, a, f]) => Object.assign(novoFogo(l, a), { forca: f }));
 function quadroCiclo(t) {
   let x = t % CICLO.reduce((s, c) => s + c[1], 0);
   for (const [q, d] of CICLO) { if (x < d) return q; x -= d; }
@@ -40,7 +44,7 @@ function prepararArte() {
   if (artePronta) return artePronta;
   const luz = {}, de = {};
   for (const [q, dx, , esq] of RODA) if (imgs[q + 'Estrelas']) luz[q] = iluminar((esq ? espelho : imgs)[q + 'Estrelas'], 80, imgs[q + 'Estrelas'].width / 80, dx < 0 ? 1 : -1, 0, 0.75);
-  for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, q === 'lm' ? 0 : 0.3, q === 'lm' ? 0.55 : 0.1);
+  for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, q === 'lm' ? 0 : 0.5, q === 'lm' ? 0.6 : 0.08);
   return artePronta = { luz, de, logo: pintarLogo(), fita: pintarFita() };
 }
 function medirMenu() {
@@ -51,6 +55,7 @@ function medirMenu() {
   medidaMenu = chave;
   inicioTela.width = w; inicioTela.height = h;
   inicioTela.style.width = (w * esc / dpr) + 'px'; inicioTela.style.height = (h * esc / dpr) + 'px';
+  inicioFrente.width = w; inicioFrente.height = h; inicioFrente.style.width = lutaCx.style.width = inicioTela.style.width; inicioFrente.style.height = lutaCx.style.height = inicioTela.style.height;
   const baixo = h < 200, alturaTecla = Math.min(Math.round(h * 0.2), Math.max(baixo ? 28 : 31, Math.round((baixo ? 54 : 58) * dpr / esc)));   // uns 58 px de dedo; tela bem baixa aperta um pouco
   const ty = h - alturaTecla - 14, mesa = ty - 4, y0 = baixo ? 10 : 13;
   const lado = Math.max(50, Math.min(92, Math.round(w * 0.19)));
@@ -59,13 +64,14 @@ function medirMenu() {
   const topoY = Math.max(y0, mesa - 17 - sh);   // tela alta: o monitor desce ate a mesa
   const tx = Math.max(5, x0 - 56), tl = w - 2 * tx;
   const jan = { x: dir - 12, y: 12, l: w - dir + 12 - 8, a: mesa - 12 - 18 - 12, meio: dir + Math.round((sobra - 22) * 0.5) };
-  mm = { w, h, x0, y0: topoY, sw, sh, mesa, jan, tec: { x: tx, y: ty, l: tl, a: alturaTecla }, chao: sh - (baixo ? 17 : 21),
+  mm = { w, h, p: esc / dpr, x0, y0: topoY, sw, sh, mesa, jan, tec: { x: tx, y: ty, l: tl, a: alturaTecla }, chao: sh - (baixo ? 17 : 21),
     cafe: { x: Math.max(28, Math.round((x0 - 10) * 0.66)), y: mesa + 1 }, livros: { x: Math.round((x0 - 10) * 0.66) - 66, y: mesa - 5 },
     fita: sobra > 66 ? { x: dir + 5, y: mesa - 29 } : null };
   const A = prepararArte();
-  Object.assign(mm, { A, fundo: pintarFundo(mm), frente: pintarFrente(mm), campo: pintarCampo(sw, sh, mm.chao), nuvens: pintarNuvens(sw), vidro: pintarVidroPc(sw, sh),
+  Object.assign(mm, { A, fundo: pintarFundo(mm), frente: pintarFrente(mm), teclado: pintarTeclado(mm), sombra: pintarSombra(w, h, ty), luzPalco: luzPx(sw >> 2, 90, sw >> 3, 78, (sw >> 3) + 2, 64, '#ffb070', 0.8, 6), velha: novoCanvas(sw, sh), nova: novoCanvas(sw, sh), campo: pintarCampo(sw, sh, mm.chao), nuvens: pintarNuvens(sw), vidro: pintarVidroPc(sw, sh),
     galhos: pintarGalhos(x0 - 10, mesa - 52),
     luzFogo: [1, 0.9, 0.8].map(k => luzPx(sw, sh, sw / 2, mm.chao, 118 * k, 62 * k, '#ff7a3a', 0.36, 6)), luzChao: luzPx(sw, sh, sw / 2, mm.chao + 10, 112, 13, '#ff8a40', 0.42, 5) });
+  frenteSuja = true; prepararFundo(w, h); Object.assign(lutaTela.style, { left: -MG * mm.p + 'px', top: -MG * mm.p + 'px', width: lu.W * mm.p + 'px', height: lu.H * mm.p + 'px', transformOrigin: lu.W / 2 * mm.p + 'px ' + (lu.foco + MG) * mm.p + 'px' });
   mm.estrelas = [];
   for (let i = 0; i < sw * sh / 620; i++) mm.estrelas.push({ x: Math.floor(hash(i, 3, 11) * sw), y: Math.floor(hash(i, 5, 17) * mm.chao * 0.62), v: 0.5 + hash(i, 7, 2) * 1.8, f: hash(i, 9, 4) * 6, g: hash(i, 1, 8) > 0.8 });
   if (inicioEl.style.setProperty) {
@@ -141,40 +147,6 @@ function cenaFogueira(g, t, dt) {
   faiscas = faiscas.filter(f => f.vida > 0);
   for (let i = 0; i < 6; i++) { const a = Math.sin(t * (0.6 + i * 0.11) + i * 4); if (a > 0.3) ret(g, Math.round((hash(i, 43, 2) * sw + Math.sin(t * 0.3 + i) * 16 + sw) % sw), Math.round(chao - 4 - hash(i, 47, 3) * 26 + Math.cos(t * 0.5 + i) * 5), 1, 1, a > 0.7 ? '#e6ff9e' : '#8fae6a'); }   // vagalumes
 }
-function cenaPersonagens(g, t) {
-  const { sw, sh, A } = mm, col = sw / 4, pe = mm.chao + 12;
-  ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.42)'; g.fillRect(0, 0, sw, sh);
-  if (!mm.luzPalco) mm.luzPalco = luzPx(Math.round(col), sh, col / 2, pe, col * 0.5, 80, '#ffb070', 0.72, 6);
-  somarLuz(g, mm.luzPalco, 0, 0);
-  QUATRO.forEach((q, i) => {
-    const cx = Math.round(col * (i + 0.5)), f = A.de[q]; elipsePx(g, cx, pe, 17, 2, 'rgba(8,8,28,.6)');
-    if (f) g.drawImage(f, (Math.floor(t * 7 + i * 5) % 16) * 52, 0, 52, 64, cx - 26, pe - 63, 52, 64);
-  });
-  const sx = Math.round(col / 2), sy = pe - 73 + (Math.sin(t * 4) > 0 ? 1 : 0);   // a setinha em cima de quem da pra escolher
-  for (let i = -1; i < 6; i++) ret(g, sx - 6 + Math.max(0, i), sy + i, 13 - 2 * Math.max(0, i), 2, '#1b0f33');
-  for (let i = 0; i < 5; i++) ret(g, sx - 4 + i, sy + i, 9 - 2 * i, 1, i ? '#ffc274' : '#fff0b8');
-}
-const OLHOS = [[0.08, 0.3], [0.86, 0.16], [0.3, 0.72], [0.92, 0.62], [0.0, 0.0], [0.62, 0.94], [0.7, 0.42], [0.04, 0.95], [0.34, 0.4]];   // onde cada par de olhos aparece
-// quatro noites: a fogueira vai morrendo e os olhos no mato vao chegando
-function cenaDificuldade(g, t, dt) {
-  const { sw, sh, chao } = mm, col = sw / 4, pe = chao + 10;
-  DIFICULDADES.forEach((d, i) => {
-    const x = Math.round(col * i), l = Math.round(col * (i + 1)) - x, cx = x + (l >> 1), f = fogosDif[i];
-    g.save(); g.beginPath(); g.rect(x, 0, l, sh); g.clip();
-    if (!mm.noites) mm.noites = DIFICULDADES.map((_, k) => { const c = novoCanvas(l + 1, sh), q = c.getContext('2d'); degradePx(q, 0, 0, l + 1, chao, [['#1a1848', '#3a2a68', '#7a4a7a', '#d57b72'], ['#141440', '#2a2158', '#543468', '#8a4a6e'], ['#0f0f30', '#1c1640', '#33204c', '#4c2a4e'], ['#0c0818', '#1a0c22', '#34102a', '#5a1a2c']][k]);
-      for (let n = 0; n < 9; n++) { const px_ = Math.floor(hash(n, k, 91) * l), al = 26 + Math.floor(hash(n, k, 93) * 34); for (let r = 0; r < al; r++) { const m = Math.round(r * 0.17 + (r % 7) * 0.7); ret(q, px_ - m, chao + 2 - al + r, 2 * m + 1, 1, n < 5 ? ['#2b2350', '#1f1a42', '#171434', '#160a1c'][k] : ['#1a1638', '#141130', '#0f0d24', '#0c0614'][k]); } }
-      degradePx(q, 0, chao, l + 1, sh - chao, [['#2a3a48', '#1a2438'], ['#212e40', '#151d32'], ['#181f34', '#101528'], ['#1a1020', '#0e0816']][k]);
-      somarLuz(q, luzPx(l + 1, sh, l / 2, pe - 4, [40, 34, 27, 16][k], [56, 44, 32, 17][k], '#ff7a3a', [0.6, 0.5, 0.42, 0.36][k], 6)); return c; });
-    g.drawImage(mm.noites[i], x, 0);
-    for (let n = 0; n < [0, 2, 5, 9][i]; n++) {   // pares de olhos
-      const abre = Math.sin(t * 0.8 + n * 2.3 + i) > -0.55 && (t * 0.7 + n * 0.37 + i * 0.21) % 3 > 0.14; if (!abre) continue;
-      const [ux, uy] = OLHOS[n], ox = x + 5 + Math.floor(ux * (l - 17)), oy = chao - 5 - Math.floor(uy * sh * 0.3), cor = i === 3 ? '#ff5a4a' : i === 2 ? '#ffb04a' : '#d9e07a';
-      ret(g, ox, oy, 2, 2, cor); ret(g, ox + 5, oy, 2, 2, cor);
-    }
-    pintarLenha(g, cx, pe, [11, 10, 8, 7][i]); passoFogo(f, dt, f.forca); pintarFogo(g, f, cx, pe);
-    g.restore(); if (i) ret(g, x - 1, 0, 2, sh, '#0c0818');
-  });
-}
 function cenaOpcoes(g, t) {
   const { sw, sh, A } = mm, cx = sw >> 1, y = Math.round(sh * 0.56) - 28, tocando = musicaTocando();
   ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.5)'; g.fillRect(0, 0, sw, sh);
@@ -185,12 +157,19 @@ function cenaOpcoes(g, t) {
   g.drawImage(A.fita, cx - 47, y); const ang = tocando ? t * 1.6 : 0.3;
   elipsePx(g, cx - 13, y + 29, 11, 7, '#4a2430'); pintarCarretel(g, cx - 15, y + 29, 5, ang, '#1c1530'); pintarCarretel(g, cx + 15, y + 29, 5, ang, '#1c1530');
 }
-function telaDoPC(g, t, dt) {
-  if (pagInicio === 'pgPersonagem') cenaPersonagens(g, t);
-  else if (pagInicio === 'pgDificuldade') cenaDificuldade(g, t, dt);
-  else if (pagInicio === 'pgOpcoes') cenaOpcoes(g, t);
-  else if (pagInicio === 'pgCreditos') { ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.62)'; g.fillRect(0, 0, mm.sw, mm.sh); }
+function paginaDoPC(qual, g, t, dt) {
+  if (qual === 'pgOpcoes') cenaOpcoes(g, t);
+  else if (qual === 'pgCreditos') { ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.62)'; g.fillRect(0, 0, mm.sw, mm.sh); }
   else cenaFogueira(g, t, dt);
+}
+function telaDoPC(g, t, dt) {
+  if (troca < 1) {   // a imagem rola como tv fora de sintonia: a pagina velha sai e a nova entra
+    troca = Math.min(1, troca + dt / 0.42);
+    const k = 1 - Math.pow(1 - troca, 3), y = Math.round(k * (mm.sh + 10)) * trocaDir;
+    for (const [c, qual] of [[mm.velha, pagAntes], [mm.nova, pagInicio]]) { const q = c.getContext('2d'); q.imageSmoothingEnabled = false; paginaDoPC(qual, q, t, dt / 2); }
+    ret(g, 0, 0, mm.sw, mm.sh, '#0c0818'); g.drawImage(mm.velha, 0, -y); g.drawImage(mm.nova, 0, -y + (mm.sh + 10) * trocaDir);
+    for (let i = 0; i < 6 * (1 - troca); i++) ret(g, 0, Math.floor(Math.random() * mm.sh), mm.sw, 1, 'rgba(230,208,224,.35)');
+  } else paginaDoPC(pagInicio, g, t, dt);
   if (chiado > 0) {   // troca de canal
     chiado -= dt;
     for (let y = 0; y < mm.sh; y += 2) { const v = Math.random(); if (v < 0.55) ret(g, 0, y, mm.sw, 2, v < 0.2 ? '#2a1d4a' : v < 0.42 ? '#140e2c' : '#6a4a86'); }
@@ -207,29 +186,103 @@ function desenharInicio(dt) {
   vaporExtra = Math.max(0, vaporExtra - dt * 0.4); relampago = Math.max(0, relampago - dt * 2.2);
   if (menuT > proxRelampago) { relampago = 0.55; proxRelampago = menuT + 18 + Math.random() * 25; }
   for (const q in pulinho) pulinho[q] = Math.max(0, pulinho[q] - dt);
-  const t = menuT, { x0, y0, sw, sh } = mm, g = inicioTela.getContext('2d');
+  const t = menuT, alvo = NA_LUTA[pagInicio] ? 1 : 0;
+  vento = Math.max(0, vento - dt * 1.4); ventoT += dt * (1 + vento * 5);   // trocar de pagina mexe as folhas
+  if (entra !== alvo) entra = alvo ? Math.min(1, entra + dt / 0.75) : Math.max(0, entra - dt / 0.6);
+  if (menuT > 0.6) prepararFundo(mm.w, mm.h);
+  camera(macio(entra), entra > 0 ? desenharFundo(dt) : null);
+  if (entra < 1) desenharSala(t, dt);
+  desenharFrente(t, dt);
+}
+// entrando na tela do PC: a sala cresce em volta do buraco da tela ate sumir pelos lados, e a luta cresce junto por tras
+function camera(e, c) {
+  const { w, h, p, x0, y0, sw, sh } = mm, S = Math.max(w / sw, h / sh) * 1.05, z = Math.pow(S, e), bx = x0 + sw / 2, by = y0 + sh / 2;
+  const cx = bx + (w / 2 - bx) * e, cy = by + (h / 2 - by) * e, some = e >= 1 ? 'hidden' : 'visible';
+  if (inicioTela.style.visibility !== some) inicioTela.style.visibility = some;
+  inicioTela.style.transform = e > 0 ? 'translate(' + (cx - bx * z) * p + 'px,' + (cy - by * z) * p + 'px) scale(' + z + ')' : '';
+  lutaCx.style.display = e > 0 ? 'block' : 'none'; if (!c) return;
+  const k = e >= 1 ? 1 : Math.max(Math.min(sw * z, w) / w, Math.min(sh * z, h) / h) * 1.04;
+  soco = Math.max(0, soco - soco * 9 * (1 / 60) - 0.0005);
+  lutaCx.style.transform = e >= 1 ? '' : 'translate(' + (cx - k * w / 2) * p + 'px,' + (cy - k * h / 2) * p + 'px) scale(' + k + ')';
+  const zoom = c.zoom + soco; lutaTela.style.transform = 'translate(' + c.dx * zoom * p + 'px,' + c.dy * zoom * p + 'px) scale(' + zoom + ')';
+}
+function desenharSala(t, dt) {
+  const { x0, y0, sw, sh } = mm, g = inicioTela.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.drawImage(mm.fundo, 0, 0); chuvaNaJanela(g, t);
   g.drawImage(mm.frente, 0, 0);
-  g.save(); g.beginPath(); g.rect(x0, y0, sw, sh); g.clip(); g.translate(x0, y0); telaDoPC(g, t, dt); g.restore();
+  if (entra > 0) g.clearRect(x0, y0, sw, sh);   // o buraco por onde se ve a luta
+  else { g.save(); g.beginPath(); g.rect(x0, y0, sw, sh); g.clip(); g.translate(x0, y0); telaDoPC(g, t, dt); g.restore(); }
+  if (entra > 0 && chiado > 0) { chiado -= dt; for (let y = 0; y < sh; y += 2) if (Math.random() < 0.5) ret(g, x0, y0 + y, sw, 2, Math.random() < 0.5 ? '#2a1d4a' : '#6a4a86'); }
   g.drawImage(mm.vidro, x0, y0);
   ret(g, x0 + sw - 9, y0 + sh + 7, 3, 3, Math.sin(t * 2) > -0.7 ? '#8dffb0' : '#3a7a5a');   // luz de ligado
-  balancarGalhos(g, mm.galhos, t); vaporDoCafe(g, t);
+  balancarGalhos(g, mm.galhos, ventoT); vaporDoCafe(g, t);
   if (mm.fita) for (const dx of [16, 30]) pintarCarretel(g, mm.fita.x + dx, mm.fita.y + 12, 3, musicaTocando() ? t * 1.6 : 0.3, '#1c1530');
 }
+// ---------- na frente da luta: sombra pra ler bem, quem se escolhe e o teclado ----------
+function pintarSombra(w, h, ty) {   // escurece embaixo (atras das escolhas), uma faixa em cima (atras do titulo) e os cantos
+  const c = novoCanvas(w, h), g = c.getContext('2d'), im = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const baixo_ = Math.max(0, Math.min(1, (y - ty + 84) / 74)), cima = Math.max(0, Math.min(1, 1.5 - y / 28)) * 0.72, canto = Math.pow(Math.abs(x / w - 0.5) * 2, 3) * 0.45, v = Math.max(baixo_ * 0.86, cima, canto), o = (y * w + x) * 4;
+    im.data[o] = 18; im.data[o + 1] = 11; im.data[o + 2] = 36; im.data[o + 3] = 255 * Math.floor(v * 9 + bayer(x, y)) / 9;
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+function desenharFrente(t, dt) {
+  const g = inicioFrente.getContext('2d'), passo = dt / 0.32;
+  elenco = pagInicio === 'pgPersonagem' && entra > 0.45 ? Math.min(1, elenco + passo) : Math.max(0, elenco - passo * 1.6);
+  noites = pagInicio === 'pgDificuldade' && entra > 0.45 ? Math.min(1, noites + passo) : Math.max(0, noites - passo * 1.6);
+  if (!entra && !elenco && !noites) { if (frenteSuja) { g.clearRect(0, 0, mm.w, mm.h); g.drawImage(mm.teclado, 0, 0); frenteSuja = false; } return; }
+  frenteSuja = true; g.imageSmoothingEnabled = false; g.clearRect(0, 0, mm.w, mm.h);
+  g.globalAlpha = macio(entra); g.drawImage(mm.sombra, 0, 0); g.globalAlpha = 1;
+  const { x0, sw, tec, A } = mm, col = sw / 4, pe = tec.y + 20, sobe = (k, i) => { const u = Math.max(0, Math.min(1, k * 1.6 - i * 0.2)); return Math.round((1 - (1 - Math.pow(1 - u, 3)) * (1 + 0.12 * Math.sin(u * Math.PI))) * 50); };
+  if (elenco > 0) {
+    if (elenco === 1) somarLuz(g, mm.luzPalco, x0, tec.y - 84);
+    QUATRO.forEach((q, i) => { const cx = Math.round(x0 + col * (i + 0.5)), f = A.de[q]; if (f) g.drawImage(f, (Math.floor(t * 7 + i * 5) % 16) * 52, 0, 52, 64, cx - 26, pe - 63 + sobe(elenco, i), 52, 64); });
+    if (elenco === 1) {   // a setinha em cima de quem da pra escolher
+      const sx = Math.round(x0 + col / 2), sy = pe - 73 + (Math.sin(t * 4) > 0 ? 1 : 0);
+      for (let i = -1; i < 6; i++) ret(g, sx - 6 + Math.max(0, i), sy + i, 13 - 2 * Math.max(0, i), 2, '#1b0f33');
+      for (let i = 0; i < 5; i++) ret(g, sx - 4 + i, sy + i, 9 - 2 * i, 1, i ? '#ffc274' : '#fff0b8');
+    }
+  }
+  if (noites > 0) DIFICULDADES.forEach((d, i) => {   // a fogueira vai morrendo e os olhos vao chegando
+    const x = Math.round(x0 + col * i), cx = Math.round(x + col / 2), f = fogosDif[i], y = tec.y - 2 + sobe(noites, i);
+    if (noites === 1) for (let n = 0; n < [0, 2, 4, 6][i]; n++) {
+      if (Math.sin(t * 0.8 + n * 2.3 + i) < -0.55 || (t * 0.7 + n * 0.37 + i * 0.21) % 3 < 0.14) continue;
+      const [ux, uy] = OLHOS[n], ox = x + 4 + Math.floor(ux * (col - 15)), oy = tec.y - 8 - Math.floor(uy * 26), cor = i === 3 ? '#ff5a4a' : i === 2 ? '#ffb04a' : '#d9e07a';
+      ret(g, ox - 1, oy - 1, 9, 4, '#120b24'); ret(g, ox, oy, 2, 2, cor); ret(g, ox + 5, oy, 2, 2, cor);
+    }
+    pintarLenha(g, cx, y, [12, 11, 9, 7][i]); passoFogo(f, dt, f.forca); pintarFogo(g, f, cx, y);
+  });
+  g.drawImage(mm.teclado, 0, 0);
+}
+const OLHOS = [[0.0, 0.25], [1, 0.1], [0.06, 0.8], [0.95, 0.62], [0.2, 1], [0.8, 1]];   // onde cada par de olhos aparece
 
 // ---------- paginas e botoes ----------
 function paginaInicio(nome) {
-  if (nome !== pagInicio) chiado = 0.16;
+  if (nome !== pagInicio) {
+    const luta = NA_LUTA[nome], lutava = NA_LUTA[pagInicio]; vento = 1;
+    if (luta && !lutava) { chiado = 0.14; comecarFundo(); troca = 1; }
+    else if (luta) soco = 0.3;                       // de uma escolha pra outra: a camera da um soco pra dentro da luta
+    else if (lutava) troca = 1;
+    else { pagAntes = pagInicio; troca = 0; trocaDir = nome === 'pgMenu' ? -1 : 1; }
+  }
   pagInicio = nome;
   for (const id of PAGINAS) el(id).classList.toggle('ativa', id === nome);
+}
+// escurece, faz o que tem que fazer e clareia ja no jogo
+let saindo = false;
+function sairCom(fn) {
+  if (saindo) return; saindo = true; soco = 0.5;
+  const veu = el('inicioVeu'); veu.classList.add('fecha');
+  setTimeout(() => { saindo = false; fn(); veu.classList.remove('fecha'); }, 420);
 }
 function abrirInicio() {
   noMenu = true; faiscas = []; relampago = 0;
   inicioEl.classList.add('aberto'); document.body.classList.add('noMenu');
   el('btSomInicio').textContent = el('btSom').textContent;
   if (!document.documentElement.requestFullscreen) el('btCheiaInicio').disabled = true;
-  fecharPaineis(); paginaInicio('pgMenu'); soltarTudo();
+  fecharPaineis(); paginaInicio('pgMenu'); entra = 0; elenco = 0; noites = 0; troca = 1; soltarTudo();
 }
 function fecharInicio() {
   noMenu = false;
@@ -258,21 +311,21 @@ function comecarHistoria(d) {
 }
 function comecarTeste() { naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
 
-function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); if (noMenu) som('botao'); fn(); }); }
+function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); if (saindo) return; if (noMenu) som('botao'); fn(); }); }
 clique('btJogar', () => paginaInicio('pgPersonagem'));
-clique('btTeste', comecarTeste);
+clique('btTeste', () => sairCom(comecarTeste));
 clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
 clique('btCheiaInicio', () => el('btCheia').click());
 clique('btSomInicio', () => { el('btSom').click(); el('btSomInicio').textContent = el('btSom').textContent; });
 for (const id of ['persLm', 'colLm']) clique(id, paginaDificuldade);
-for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => comecarHistoria(d));
+for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => sairCom(() => comecarHistoria(d)));
 for (const id of ['voltarPers', 'voltarCred', 'voltarOpc']) clique(id, () => paginaInicio('pgMenu'));
 clique('voltarDif', () => paginaInicio('pgPersonagem'));
 clique('btInicio', () => { if (cena.ativa) sairDaCena(false); abrirInicio(); });
 // toques de brincadeira na cena: um personagem da um pulinho, o cafe solta mais vapor, a janela relampeja
 inicioTela.addEventListener('pointerdown', ev => {
-  if (!mm || !noMenu) return;
+  if (!mm || !noMenu || entra > 0) return;
   const p = pontoNoJogo(ev), k = mm.w / parseFloat(inicioTela.style.width), x = p.x * k, y = p.y * k;
   if (Math.abs(x - mm.cafe.x) < 28 && y > mm.cafe.y - 45 && y < mm.cafe.y + 5) vaporExtra = 1;
   else if (x > mm.x0 + mm.sw + 14 && y < mm.jan.y + mm.jan.a) { if (relampago <= 0) relampago = 0.55; }

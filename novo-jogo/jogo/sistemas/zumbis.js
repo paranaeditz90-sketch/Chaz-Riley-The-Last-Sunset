@@ -258,7 +258,7 @@ function morderAgarrado(e, z, naoMata, porque) {
 }
 // um amigo perto vem ajudar: corre ate o zumbi (de preferencia o das costas) e empurra pra longe. E so isso que se
 // faz no agarrao (pedido do LM): cada amigo so ajuda de tempos em tempos, e ninguem levanta quem ja caiu.
-const AJUDA = { reage: 0.6, alcance: 150, vel: 105, toca: 20, desiste: 3, descanso: 25 };
+const AJUDA = { reage: 0.35, alcance: 150, vel: 125, toca: 20, desiste: 3, descanso: 25 };
 function podeAjudar(f) {
   const s = saude[f.id];
   return f !== pers[atual] && !f.virou && !f.pego && !f.semAr && !f.curando && f.noChao && !presoPorZumbi(f) && (!s || s.vida > 35);

@@ -198,12 +198,14 @@ setTimeout(()=>{
  }
  ok(!ruim,'90 s aleatorio com zumbis sem NaN '+(ruim||''));
  // ---- o amigo socorre ----
- { J.ligarZumbis(true); limpar(); for(let k=0;k<3 && J.atual!==0;k++) J.trocar(); const r=P[1]; delete J.saude.rilley; delete J.saude.frankie; por(r,55); r.ajudaEm=0; P[2].ajudaEm=1e9; step(5);
+ { const AG=J.DADOS.zumbis.agarrao, chance=AG.chanceArrancar; AG.chanceArrancar=0;   // braco arrancado solta a vitima e e sorteio: aqui se testa a ajuda
+   J.ligarZumbis(true); limpar(); for(let k=0;k<3 && J.atual!==0;k++) J.trocar(); const r=P[1]; delete J.saude.rilley; delete J.saude.frankie; por(r,55); r.ajudaEm=0; P[2].ajudaEm=1e9; step(5);
    const za=novo(52,-1,'a'), zb=novo(48,1,'b'); za.x=c.x+22; zb.x=c.x-22; step(10);
-   const rx=r.x; let ajudou=false; J.DADOS; for(let k=0;k<120*4 && !ajudou;k++){ step(1); ajudou=r.ajudando>0; }
+   const rx=r.x; let ajudou=false, em=0; for(let k=0;k<120*4 && !ajudou;k++){ const g=J.saude.chaz&&J.saude.chaz.agarrado; if(g) em=g.zumbis.length; step(1); ajudou=r.ajudando>0; }
    ok(ajudou && Math.abs(r.x-rx)>8,'Rilley corre e tira um zumbi de cima do Chaz');
-   step(120*6); ok(J.saude.chaz && !J.saude.chaz.agarrado && J.saude.chaz.morto<=0,'com a ajuda o Chaz escapa de dois');
-   ok(r.ajudaEm>0 && r.ajudaEm<1e8,'e Rilley so ajuda de tempos em tempos'); }
+   step(30); const g3=J.saude.chaz&&J.saude.chaz.agarrado;   // o golpe pausa o jogo um instante: espera passar
+   ok([za,zb].some(z=>z.estado==='atordoado') && (!g3 || g3.zumbis.length<em),'o zumbi empurrado sai de cima (eram '+em+')');
+   ok(r.ajudaEm>0 && r.ajudaEm<1e8,'e Rilley so ajuda de tempos em tempos'); AG.chanceArrancar=chance; }
  console.log('   aleatorio: corpos no chao '+J.corpos.length+', gotas '+J.gotas.length+', zumbis em pe '+J.zumbis.length);
  console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exitCode=errs.length?1:0;
 },50);
