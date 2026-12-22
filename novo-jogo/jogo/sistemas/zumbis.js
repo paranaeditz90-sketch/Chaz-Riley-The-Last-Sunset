@@ -416,6 +416,7 @@ function acertouZumbi(z, c, parte) {
   const reg = c.tiro; reg.acertos++; reg.alvos[z.id] = (reg.alvos[z.id] || 0) + 1; if (!reg.corpo) totalTiros.chumbosAcertaram++;
   const dano = danoDoChumbo(c), dir = Math.sign(c.vx) || 1;   // golpe: c.empurra e c.atordoa vem da arma (sistemas/arma.js)
   jorrarSangue(c.x, c.y, 5, dir, 0.8);
+  efeitoAcerto(z, c, parte);
   if (!reg.corpo) { z.furos.push([Math.round((c.x - centro(z)) * z.olha), Math.round(c.y - (z.y + z.h))]); if (z.furos.length > 18) z.furos.shift(); }
   z.recuo = 1;   // tranco pra tras na hora do acerto
   if (z.salta) soltarBote(z, true);   // o parceiro acertou: ele sai de cima
@@ -566,10 +567,17 @@ function poseZumbi(z) {
   if (z.sobe) { p.inc = 2; p.bracoY = -7; p.bracoX = 2; p.cabY = -1; p.alterna = Math.sin(tempo * 16) * 3; return p; }   // escalando
   if (z.estado === 'armando') { p.inc = -3; p.desce = 4; p.cabX = -3 + Math.floor(tempo * 20) % 2; p.cabY = 1; p.bracoY = -6; p.bracoX = -2; return p; }   // encolhe
   if (z.estado === 'investindo') { p.inc = 6; p.desce = 1; p.cabX = 4; p.bracoY = -5; p.bracoX = 4; return p; }                 // e se joga
+  const treme = Math.floor(tempo * 26) % 2;   // quem vai atacar treme: e o aviso, sem sinal nenhum na tela
   if (z.estado === 'preparando') {
-    if (z.preparo > 0.14) { p.inc = -2; p.cabX = -1; p.cabY = -1; p.bracoY = -5; p.bracoX = -1; }   // recua
-    else { p.inc = 4; p.cabX = 3; p.cabY = 1; p.bracoY = -3; p.bracoX = 3; }                        // e da o bote
-  } else if (z.alerta > 0) { p.inc = -1; p.cabY = -1; p.cabX = -2; p.bracoY = -3; }
+    if (z.preparo > 0.14) { p.inc = -6; p.desce = 3; p.cabX = -5 + treme * 2; p.cabY = -1; p.bracoY = -10; p.bracoX = -2 + treme; }   // recua
+    else { p.inc = 5; p.cabX = 4; p.cabY = 2; p.bracoY = -3; p.bracoX = 4; }                                                      // e da o bote
+  } else if (z.estado === 'vomitando') {   // o enjoo sobe: tronco e cabeca pra tras, tremendo, mao na barriga; e despeja pra frente
+    if (z.preparo > 0.16) { p.inc = -5; p.desce = 2 + treme; p.cabX = -5 + treme; p.cabY = -4; p.bracoY = 5; p.bracoX = -3; }
+    else { p.inc = 6; p.desce = 3; p.cabX = 7; p.cabY = 4; p.bracoY = 3; }
+  } else if (z.estado === 'atirando') {    // arma o braco com o molotov la atras, e arremessa
+    if (z.preparo > 0.16) { p.inc = -5; p.cabX = -3; p.cabY = -1; p.bracoY = -7 + treme; p.bracoX = -6; }
+    else { p.inc = 6; p.desce = 2; p.cabX = 4; p.bracoY = -4; p.bracoX = 7; }
+  } else if (z.alerta > 0) { p.inc = -3; p.cabY = -1; p.cabX = -4; p.bracoY = -6; }   // te viu: se apruma num tranco
   else if (z.estado === 'atordoado') { p.inc = -3 * z.recuo; p.cabX = -3 * z.recuo; p.bracoY = 2 * z.recuo; p.desce = z.recuo; }
   else {
     const andando = Math.abs(z.vx) > 2, fome = z.estado === 'perseguindo' || z.estado === 'contornando';
@@ -648,6 +656,7 @@ function desenharZumbis(cx, cy) {
 // por cima do personagem: a mao no ombro dele e, na mordida, a cabeca do zumbi
 function desenharMaosZumbis(cx, cy) {
   desenharPerigosFrente(cx, cy);
+  desenharEfeitos(cx, cy);
   for (const z of zumbis) {
     if (z.virou || (z.estado !== 'agarrando' && z.estado !== 'comendo')) continue;
     const c = camadasZumbi(z, cx, cy);

@@ -16,6 +16,7 @@ function atualizar(dt) {
   passoBote(dt);
   passoChefe(dt);
   passoZumbis(dt);
+  passoEfeitos(dt);
   passoFerimento(dt);
   passoMorte(dt);
   passoSobrevivencia(dt);
