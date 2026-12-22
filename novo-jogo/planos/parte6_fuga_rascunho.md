@@ -1,121 +1,113 @@
-# Parte 6, caminho FUGIR (versão 2, rascunho do Claude, esperando o LM)
+# Parte 6, caminho FUGIR (versão 3, rascunho do Claude, esperando o LM)
 
-A abertura até a escolha é a do LM. Daqui pra baixo é proposta. O caminho FICAR está em `parte6_ficar_LM.md`.
+A abertura até a escolha é a do LM. O caminho FICAR (dele) está em `parte6_ficar_LM.md`.
+Tom pedido pelo LM: The Last of Us 2 com bichinhos, espontâneo, sem clichê.
 
 ## O AP
 
-*Cinco no chão. A TV ainda no plantão, sem som.*
+*Chaz parado, olhando o corpo mais perto.*
 
-**chaz:** *olhando um corpo* ...pera. Esse é o urso do 43.
-**lm:** Tu conhecia?
-**chaz:** Ele me devia dez reais.
-**frankie:** Chaz.
-**chaz:** Que foi?! Eu falo merda quando to nervoso!
-**rilley:** Então tu vive nervoso.
+Chaz: Mano... esse aí morava aqui do lado.
+LM: Não olha.
+Chaz: Já olhei, porra.
+Rilley: Mochila. Água, comida, o que der.
+Frankie: *sentada no chão, descascando o esmalte com a unha*
+Rilley: Frankie.
+Frankie: Tô indo. Tô indo...
 
-*Um barulho no andar de baixo. Depois outro. Depois muitos.*
+**[JOGÁVEL: juntar as coisas pelo AP.** As falas saem conforme o jogador pega cada coisa.**]**
 
-**rilley:** Cinco minutos. Cada um pega o que aguentar carregar.
+*No café*
+LM: Sério?
+Rilley: Cala a boca.
+*Rilley põe o pó na mochila.*
 
-**[JOGÁVEL: arrumar a mochila]** *Relógio correndo e espaço contado: lanterna, curativo, comida, munição, nécessaire. O barulho sobe enquanto o jogador escolhe.*
+*No banheiro*
+Chaz: Papel higiênico conta?
+LM: Conta pra caralho.
 
-**lm:** *enfiando o pão* A mortandela vai.
-**rilley:** MORTADELA.
-**lm:** Se eu morrer hoje, é essa a última coisa que tu quer ter me falado?
-**rilley:** *pensa* ...É.
-**frankie:** *abraçada na nécessaire* Se isso ficar, eu fico junto.
-**chaz:** Pra que unha no fim do mundo?
-**frankie:** Pra arranhar quem fizer pergunta idiota.
-**lm:** *olhando a lata de leite condensado. Pensa. Põe na mochila.* A gente ainda não fez o brigadeiro.
-
-*Ninguém zoa.*
+*Na TV*
+*Chaz muda de canal. Muda. Muda.*
+Chaz: ...Nem Chaves.
 
 ## A escada
 
-*No corredor, o machado de emergência atrás do vidro. O LM olha um tempo demais.*
-*A luz morre. Sobra o celular do Chaz. Bateria: 8%.*
+LM: Tá com quanto?
+Chaz: Oito por cento.
+LM: Samsung.
+Chaz: Vai se foder.
 
-**lm:** Samsung.
-**chaz:** Tu vai reclamar agora?
-**lm:** Vou reclamar até morrendo.
+**[JOGÁVEL: descer no escuro.]** *No terceiro andar, uma porta aberta. TV ligada, prato de comida na mesa. Ninguém.*
 
-**[JOGÁVEL: descer quatro andares]** *Só se vê o que a lanterna pega. Correr faz barulho. Tem coisa parada no escuro, de costas.*
+*No segundo, alguém vem subindo. Um urso, sem ar, sacola de mercado na mão, pano enrolado no braço, sangue até o cotovelo.*
 
-*2º andar. Batida dentro de uma porta, sempre no mesmo ritmo.*
+Urso: Graças a Deus. Gente, gente, me ajuda a—
+LM: *escopeta levantada* Fica aí.
+Urso: Não, calma, isso é do vidro, eu cortei no vidro—
+LM: Fica. Aí.
+Frankie: LM.
+Urso: Cara, eu só preciso subir—
 
-**voz:** ...Frankie?... é tu, minha filha?... fiz bolo...
-**frankie:** *já com a mão na maçaneta* É a tia do 22.
-**rilley:** *segurando o braço dela* Frankie. Olha embaixo da porta.
+*Ele sobe um degrau.*
 
-*Sangue escorrendo pelo vão.*
+*Tiro. A câmera não mostra ele. Mostra Frankie.*
 
-**voz:** ...fiz bolo...
-**frankie:** *encosta a testa na porta. Bem baixinho* ...brigada pelo bolo, tia.
+*O pano soltou do braço. Um corte reto. Nenhuma mordida.*
+*A sacola rola escada abaixo: uma lata de leite em pó e um pacote de fralda.*
 
-*Um andar inteiro sem ninguém zoar ninguém. É a primeira vez.*
+LM: ...Ele tava vindo.
+
+*Ninguém responde.*
+
+LM: Ele tava VINDO, mano.
+
+*Rilley olha o braço. Olha pra cima, pro resto da escada. Desce sem falar nada.*
+*LM abre a escopeta. Vazia.*
 
 ## A garagem
 
-**chaz:** *balançando uma chave* Peguei do urso.
-**frankie:** Tu roubou um MORTO?!
-**chaz:** ELE ME DEVIA DEZ REAL!
-**lm:** Eu dirijo.
-**rilley:** Tu dirige trator.
-**frankie:** *tomando a chave* Já nasci pronta.
-**chaz:** Tu tem carteira?
-**frankie:** Tenho personalidade.
+Chaz: *agachado do lado do urso* ...tem uma chave aqui.
 
-*O portão é elétrico. Sem energia, só a alavanca da guarita, e se soltar ele cai. A rampa começa a encher.*
+*Todo mundo olha pro Chaz.*
 
-**chaz:** *a perna tremendo* Eu... eu seguro.
-**lm:** Tu corre igual pombo manco. Entra no carro.
-**rilley:** Então ninguém segura. A gente acha outro jeito.
-**lm:** Tem outro jeito? Fala. Eu espero.
+Chaz: A gente precisa de um carro. Né?
 
-*Rilley olha a rampa. Olha o portão. Não fala nada.*
+*Ninguém diz que sim. Frankie pega a chave.*
 
-**lm:** *joga a mochila no colo de Rilley. Na outra mão, o machado do corredor* O pão tá aí.
-**rilley:** LM. Não.
-**lm:** Eu já volto.
+*O carro liga e o som dele entra no talo: um pagode animado. Ninguém mexe. Toca uns dez segundos até o LM desligar.*
+*No banco de trás tem uma cadeirinha. Chaz senta do lado dela.*
 
-**[JOGÁVEL: segurar o portão]** *Uma mão na alavanca, a outra lutando, uma bala só (ou quantas o jogador poupou). O carro passa. O portão cai com o LM do lado de dentro.*
+Rilley: O portão não abre sem luz.
+Frankie: Segura em alguma coisa.
 
-**chaz:** *batendo no vidro* PARA! PARA O CARRO!
-**frankie:** *chorando, o pé no freio* Eu volto? Alguém me fala! EU VOLTO?
+*Ela não espera ninguém segurar.*
 
-***Escolha (a única que pesa): VOLTAR ou ACELERAR.***
+## 3 anos depois
 
-- **Voltar:** chegam a tempo de ver o LM subindo a escada de costas, machado na mão, puxando a horda pra longe do carro. Ele nem olha.
-- **Acelerar:** só ouvem um tiro. Um. Depois mais nada.
+*Amanhecendo num sítio. Cerca remendada, balde, galinha magra.*
 
-## 3 ANOS DEPOIS
+Chaz: Essa porra não bota ovo faz uma semana.
+Frankie: *cortando mandioca, unha roída até o talo* Ela sabe o que vem depois.
+Chaz: Cadê ele?
+Frankie: Onde tu acha?
 
-*O mesmo mato e a mesma fogueira do teu final. Três sentados. Um banco vazio, com uma lata de leite condensado fechada em cima.*
+*LM em cima do telhado, escopeta no colo, olhando a estrada. Rilley sobe com duas canecas.*
 
-**chaz:** Rilley. A gente passou dois dias sem comer semana passada. Abre essa porra.
-**rilley:** Encosta nela pra ver.
-**chaz:** *senta de volta* ...ele ia abrir com o dente.
-**frankie:** *rindo, a primeira vez na noite* Ia mesmo.
+Rilley: Tu não dormiu.
+LM: Dormi.
+Rilley: LM.
+LM: ...Uns vinte minuto.
 
-*Silêncio comprido. O fogo estala.*
+*Rilley entrega a caneca. Café ralo.*
 
-**chaz:** Tu acha que ele...
-**rilley:** Não termina.
+Rilley: Tem gente vindo pela estrada velha.
+LM: Quantos?
+Rilley: Um. Mancando. Tá sangrando.
 
-*O comunicador, que só chia há meses.*
+*LM pega a escopeta. Rilley segura o cano.*
 
-**rádio:** *chiado* ...essa bosta tá ligada?
+Rilley: Dessa vez tu olha primeiro.
 
-*Ninguém se mexe.*
+*LM olha pra Rilley. Demora.*
 
-**rádio:** ...tô indo praí... *chiado* ...levando pão... e mortandela.
-
-*Rilley levanta tão rápido que derruba o banco. Agarra o comunicador.*
-
-**rilley:** *falando um pouco mais alto, pro LM ouvir* É MORTADELA!
-
-*Chiado. Muito chiado. Rilley esperando com o aparelho tremendo na mão.*
-
-**rádio:** ...é COMIDA, porra.
-
-*Rilley cai sentado no chão. Tela preta.*
+*Corta antes da resposta.*
