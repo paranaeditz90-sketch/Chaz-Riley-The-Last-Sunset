@@ -20,6 +20,7 @@ const ACOES = {
   // atropelado por um corredor: cai sentado, fica tonto e levanta
   derrubado: { dur: 1.3, trava: true, boca: true, quadros: [[0.1, 'q', 0], [0.3, 'q', 1], [0.65, 'q', 6], [0.85, 'q', 7], [1.05, 'q', 8], [1.2, 'q', 10], [1.3, 'pulo', 4]] },
   // abrir armario: alcanca, abre, remexe
+  preso: { dur: 999, trava: true, quadros: [[999, 'q', 0]] },   // no chao com o corredor em cima (sistemas/bote.js desenha)
   abrir: { dur: 1.5, trava: true, pose: (k, t) => (k < 0.4 ? { cabX: 2 * sobeDesce(k / 0.4) } : { cabX: 3, cabY: 2 + (Math.floor(t * 7) % 2), tron: 1 }) },
   // parado ha um tempo: cada um se distrai
   olhar: { dur: 2.2, ocio: true, pose: k => ({ cabX: k < 0.45 ? -3 : k < 0.9 ? 3 : 0, cabY: k < 0.9 ? 1 : 0 }) },

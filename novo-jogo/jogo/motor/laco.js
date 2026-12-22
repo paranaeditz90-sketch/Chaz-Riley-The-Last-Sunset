@@ -11,6 +11,7 @@ function atualizar(dt) {
   passoItens(dt);
   passoArma(dt);
   passoAlvos(dt);
+  passoBote(dt);
   passoZumbis(dt);
   passoFerimento(dt);
   passoZoomBriga();

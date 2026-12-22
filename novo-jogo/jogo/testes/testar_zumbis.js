@@ -117,8 +117,16 @@ setTimeout(()=>{
  // ---- variantes ----
  const tipo=(t,col)=>{ const zz=J.novoZumbi({id:'v',col,chao:16,cabeca:0,olha:-1,area:[col-6,col+6],tipo:t}); J.zumbis.push(zz); return zz; };
  const zera=()=>{ limpar(); J.perigos.tiros.length=J.perigos.fogos.length=J.perigos.pocas.length=0; c.acao=null; };
- zera(); let zz=tipo('corredor',58); let atrop=false; step(120*6,()=>{ if(c.acao&&c.acao.tipo==='derrubado') atrop=true; });
- ok(atrop && evs().some(e=>e.tipo==='atropelado'),'corredor chega correndo e derruba');
+ zera(); let zz=tipo('corredor',58); const fases=new Set(); let vidaMorte=null;
+ step(120*12,()=>{ if(zz.salta) fases.add(zz.salta.fase); });   // parado: ninguem tira
+ ok(['salto','impacto','preso','estouro','comendo'].every(f=>fases.has(f)),'corredor salta, derruba, fica por cima e mata ('+[...fases].join(' > ')+')');
+ ok(!zz.salta&&!c.pego,'depois que a pessoa volta ele levanta');
+ // se soltar apertando
+ zera(); zz=tipo('corredor',58); let solto=false, preso=false; step(120*9,()=>{ if(zz.salta&&zz.salta.fase==='preso'){ preso=true; J.apertarBote(); } if(zz.salta&&zz.salta.fase==='solto') solto=true; });
+ ok(preso&&solto&&J.saude.chaz.morto<=0,'apertando varias vezes ele sai de cima e a pessoa fica viva');
+ // o parceiro acerta o corredor
+ zera(); zz=tipo('corredor',58); let salvo=false, atirou=false; step(120*9,()=>{ if(zz.salta&&zz.salta.fase==='preso'&&zz.salta.t>0.8&&!atirou){ atirou=true; J.acertouZumbi(zz,{tiro:{acertos:0,alvos:{},corpo:true},vx:100,x:zz.x,y:zz.y,dist:100,arma:'pistola',dano:2},'tronco'); } if(zz.salta&&zz.salta.fase==='solto'&&zz.salta.salvo) salvo=true; });
+ ok(salvo,'levando um tiro do parceiro ele sai de cima');
  zera(); zz=tipo('vomitador',55); let vom=false; step(120*4,()=>{ const s=J.saude.chaz; if(s&&s.enjoado>0) vom=true; });
  ok(vom && J.saude.chaz.infectado && J.multVel(c)<=1,'vomitador acerta de longe: enjoa e infecta');
  zera(); zz=tipo('sapador',53); let mach=false, avisou=-1, bateu=-1, agar=false; step(120*6,i=>{ if(avisou<0&&zz.estado==='preparando') avisou=i; if(bateu<0&&J.saude.chaz&&J.saude.chaz.feridas.some(f=>f.tipo==='machado')) bateu=i; if(J.saude.chaz&&J.saude.chaz.agarrado) agar=true; });

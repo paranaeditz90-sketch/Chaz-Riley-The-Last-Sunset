@@ -106,7 +106,7 @@ const NUMERO3 = DADOS.numero3;   // calculado pelo construir.py
 const LQ = 80;   // largura do quadro das folhas de queda (cabe o corpo deitado)
 function espelhar(img, nome) {
   const c = novoCanvas(img.width, img.height), g = c.getContext('2d');
-  const L = /(Queda|Luta|ChaoB?|Duto|Tombo|Agacha)$/.test(nome) ? LQ : QL, n = img.width / L;
+  const L = /(Queda|Luta|ChaoB?|Duto|Tombo|Agacha|Bote|BoteB)$/.test(nome) ? LQ : QL, n = img.width / L;
   for (let i = 0; i < n; i++) { g.save(); g.translate(i * L + L, 0); g.scale(-1, 1); g.drawImage(img, i * L, 0, L, QA, 0, 0, L, QA); g.restore(); }
   const caixas = NUMERO3[nome] || [];
   for (let i = 0; i < n; i++) {
@@ -193,6 +193,7 @@ function desenhar() {
   const ordem = pers.map((p, i) => i).sort((a, b) => (a === atual) - (b === atual));
   for (const i of ordem) {
     const e = pers[i];
+    if (e.pego) continue;   // no chao com o corredor em cima (sistemas/bote.js)
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
     const [nome, q, dy, tipo] = spritePers(e);
     const dx = fino(e.x + e.w / 2 - cx) - QL / 2;
@@ -215,6 +216,7 @@ function desenhar() {
     desenharEfeitosAcao(e, dx, ddy);
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(fino(e.x - cx) + 0.5, fino(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
   }
+  desenharBotes(cx, cy);
   desenharMaosZumbis(cx, cy);   // mao do zumbi por cima de quem ele agarrou
   desenharChumbos(cx, cy);
   desenharPedacos(cx, cy);

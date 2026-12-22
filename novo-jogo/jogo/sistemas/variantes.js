@@ -35,7 +35,7 @@ function ataqueEspecial(z, j, dx, borda, mesmoNivel) {
   if (s && (s.morto > 0 || s.agarrado)) return false;
   const vom = z.v.vomito, mol = z.v.molotov, A = z.v.atropela;
   // corredor embalado: em vez de parar pra agarrar, tromba
-  if (A && !z.rasteja && z.tGolpe <= 0 && Math.abs(z.vx) >= A.minVel && borda <= ZB.alcance + 1 && j.noChao && !(j.acao && j.acao.trava) && Math.abs((j.y + j.h) - (z.y + z.h)) < 24) { atropelar(z, j); return true; }
+  if (A && tentarBote(z, j, borda)) return true;   // sistemas/bote.js
   if (vom && z.tGolpe <= 0 && d >= vom.de && d <= vom.ate) { z.estado = 'vomitando'; z.preparo = vom.preparo; som('zumbi_gemido', { zumbi: z.id }); return true; }
   if (mol && z.temMolotov && d >= mol.de && d <= mol.ate) { z.estado = 'atirando'; z.preparo = mol.preparo; evento('zumbi_vai_atirar_fogo', { zumbi: z.id }); return true; }
   if (z.v.machado && z.tGolpe <= 0 && borda <= z.v.machado.alcance) { z.estado = 'preparando'; z.preparo = z.v.machado.preparo; z.levantou = true; return true; }
@@ -60,17 +60,6 @@ function passoEspecial(z, j, dt) {
     evento('zumbi_atirou_fogo', { zumbi: z.id });
   }
   z.estado = 'perseguindo';
-}
-// corredor: trombou correndo, derruba o personagem
-function atropelar(z, j) {
-  const A = z.v.atropela, dir = Math.sign(centro(j) - centro(z)) || 1;
-  z.tGolpe = A.espera; z.vx = -dir * 30;
-  j.vx = dir * 130; j.olha = -dir; j.vy = -90; j.noChao = false;
-  som('empurrao');
-  machucar(j, 'atropelo', dir);
-  if (!(saude[j.id] && saude[j.id].morto > 0)) iniciarAcao(j, 'derrubado', { dir });
-  dorGolpe(dir, true);
-  evento('atropelado', { quem: j.id, zumbi: z.id });
 }
 // sapador: o golpe de machado (depois do aviso com o machado levantado). Nao agarra.
 function golpeMachado(z, j, dir, borda) {

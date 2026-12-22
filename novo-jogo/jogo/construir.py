@@ -46,6 +46,7 @@ ARQUIVOS = [
     'sistemas/ferimento.js',
     'sistemas/sangue.js',     # sangue pintado no proprio corpo, braco arrancado
     'sistemas/zumbis.js',
+    'sistemas/bote.js',       # o bote do corredor (salta, derruba, fica por cima)
     'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
     'sistemas/dor.js',
     'motor/laco.js',
@@ -65,11 +66,11 @@ def data_uri(arq):
     if not tipo: sys.exit('formato nao suportado: ' + arq)
     return 'data:' + tipo + ';base64,' + base64.b64encode(open(arq, 'rb').read()).decode()
 
-def caixas_do_3(arq, ql, qa):
+def caixas_do_3(arq, ql, qa, de=32):
     # acha o "3" claro no peito de cada quadro (ou a nuvem rosa do LM), pra nao ficar espelhado quando o personagem vira
     im = Image.open(arq).convert('RGBA'); res = []
     for i in range(im.width // ql):
-        pts = [(x, y) for x in range(ql) for y in range(32, 56)
+        pts = [(x, y) for x in range(ql) for y in range(de, 56 if de == 32 else qa)
                if (lambda p: p[3] and (p[:3] in ((238, 186, 214), (202, 163, 175)) or (abs(p[0] - 238) < 6 and abs(p[2] - 200) < 8 and p[1] > 215)))(im.getpixel((i * ql + x, y)))]
         res.append([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)] if pts else None)
     return res
@@ -98,6 +99,7 @@ def main():
         a = caminho(arq)
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
+        if nome.endswith('Bote'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue   # deitado: o "3" fica mais baixo
         if nome in ('lmDuto', 'lmTombo', 'lmAgacha'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # quadros de 80 px
         # folhas de rostos (emocao e boca) so tem a cara: nada de "3" pra procurar
         if nome.endswith('Queda') or nome.endswith('Luta'):   # quadros de 80 px (os geradores em ferramentas/ ja dizem onde esta o "3")

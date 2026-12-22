@@ -1,6 +1,8 @@
 {
   "_sobre": "Zumbis, agarrao, ferimento por parte do corpo, reacao e gore (2026-12-20). Mecanica do agarrao tirada do Guts and Blackpowder (Roblox): soltura sozinha, sem barra. Fontes no planos/zumbis.md. Tudo em px e segundos (1 bloco = 16 px).",
   "sprites": {
+    "zumbiCorredorBote": "assets/sprites/zumbi_corredor_bote.png",
+    "zumbiCorredorBoteB": "assets/sprites/zumbi_corredor_bote_b.png",
     "zumbiChao": "assets/sprites/zumbi_chao.png",
     "zumbiChaoB": "assets/sprites/zumbi_chao_b.png",
     "zumbiCorredorChao": "assets/sprites/zumbi_corredor_chao.png",
@@ -44,6 +46,7 @@
   },
 
   "_notas_agarrao": "Como no GnB: o zumbi agarra quando o jogador anda na direcao dele ou fica parado; senao arranha. Luta dura tempoLuta e o personagem empurra sozinho (sem botao). UM zumbi nunca morde quem esta agarrando (pedido do LM, 2026-12-21). O segundo da a volta, pega por tras e morde depois de botePorTras s, numa parte sorteada de partesMordida. Com devorarCom (3) agarrando, derrubam o personagem: mordidas nos instantes de mordidasNoChao e morte em devorarDura s. Perna machucada: luta dura tempoLutaPerna. Zumbi sem os dois bracos nao agarra nem arranha, so morde de perto e, a cada mordida, pode cair (chanceRastejar) e passar a se arrastar, mordendo a perna. Mordida por tras no braco pode arranca-lo (chanceArrancar): o personagem se solta mas sangra ate morrer, e com um braco so nao usa arma de duas maos (regras do LM, 2026-12-22). distancia: px entre as caixas com as maos no ombro | recuoEmpurrao: quanto o zumbi vai pra tras a cada empurrao | balancoLuta: px que o personagem vai e volta no cabo de guerra.",
+  "bote": {"_sobre": "o corredor salta e derruba (sistemas/bote.js). toques = quantos apertos pra soltar; perdePorSegundo = quanto a forca cai se parar", "alcance": 46, "minVel": 48, "salto": 0.32, "impacto": 0.4, "preso": 5.0, "toques": 14, "perdePorSegundo": 1.5, "mordidas": [2.3, 3.9], "estouro": 0.6, "solta": 0.55, "espera": 3},
   "agarrao": {
     "tempoLuta": 4.5, "tempoLutaPerna": 7,
      

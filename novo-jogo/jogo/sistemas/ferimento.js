@@ -33,7 +33,7 @@ function machucar(e, tipo, dir, opts) {
   evento('ferido', { quem: e.id, tipo, parte, dano, vida: s.vida });
   if (!pancada) som(mordida ? 'mordida' : 'arranhao', { parte });
   if (tipo !== 'arranhao' && tipo !== 'queimadura' && s.vida > 0) gritar(e);
-  if (!pancada) iniciarAcao(e, mordida ? 'mordida' : tipo === 'chumbo_amigo' ? 'tiro' : 'golpe', { dir: dir || -e.olha });
+  if (!pancada && !opts.semAcao) iniciarAcao(e, mordida ? 'mordida' : tipo === 'chumbo_amigo' ? 'tiro' : 'golpe', { dir: dir || -e.olha });
   if (e === pers[atual]) dorGolpe(dir || -e.olha, mordida);
   if (s.vida <= 0) morrerPers(e, mordida ? 'mordido ate morrer' : tipo === 'pancada' ? 'caiu de muito alto' : tipo === 'queimadura' ? 'queimou' : 'ferimentos');
   return f;
