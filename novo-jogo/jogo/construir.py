@@ -33,6 +33,7 @@ ARQUIVOS = [
     'motor/hud_arte.js',      # a arte da interface: placas, icones, rachadura, sangue, faixa
     'motor/hud_ferido.js',    # a interface se machuca junto com o personagem
     'motor/interface.js',   # cartao do personagem, atalhos, menu, mochila aberta e o corpo
+    'motor/aviso.js',          # aviso +18 antes do menu
     'motor/morte.js',          # cartao de morte: quem, do que e o que teria salvado
     'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
     'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas

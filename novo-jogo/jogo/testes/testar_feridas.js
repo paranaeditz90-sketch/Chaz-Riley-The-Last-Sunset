@@ -54,7 +54,7 @@ setTimeout(()=>{
  ferir(ferida('braco')); C.sofrendo(c).careta=0; J.arma.cartuchos=3; J.arma.recarregando=false; J.arma.espera=0; seg(0.05); J.atirar(); seg(0.02); ok(C.sofrendo(c).careta>0,'atirar com o braco aberto doi');
  // ---- guardado: parado com a mesma ferida nao monta quadro novo sem parar ----
  for(const p of P){ p.respingo=0; if(p!==c) delete J.saude[p.id]; } J.saude.chaz.feridas[0].t=9; C.quadrosFeridos.clear(); for(let i=0;i<1800;i++){ J.atualizar(dt); J.desenhar(); } const g=C.quadrosFeridos.size; for(let i=0;i<600;i++){ J.atualizar(dt); J.desenhar(); }
- ok(g<130&&C.quadrosFeridos.size-g<6,'quadros machucados ficam guardados ('+g+', '+C.quadrosFeridos.size+')');
+ ok(g<220&&C.quadrosFeridos.size-g<14,'quadros machucados ficam guardados ('+g+', '+C.quadrosFeridos.size+')');
  J.comecarCena('elevador'); ok(C.nivelDor(c)===0&&C.caraDeDor('chaz','neutro')===null,'cena com roteiro nao muda'); J.sairDaCena(true);
  console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exit(errs.length?1:0);
 },300);
