@@ -152,3 +152,6 @@ Os nomes de evento estão listados no topo de `sons.json`.
 - `motor/hud_ferido.js`: a regra. `sinaisHud` lê o corpo, `danosDe` diz o estrago de cada botão, `uiHud` repinta só o que mudou. Pra ligar uma parte do corpo em outro botão, mexa em `PARTE_ALVOS`.
 - O tamanho de cada botão está em dois lugares: `HUD_ALVOS` (pixels de arte) e `hud.css` (o dobro). Mude os dois juntos.
 - Nas cenas da história (`body.emCena`) a interface aparece sempre limpa. A infecção nunca entra nessa conta: é segredo.
+
+
+sistemas/corpo_mapa.js + sangue.js + sofrer.js: ferida, sangue e curativo presos no membro em cada quadro, e a dor em toda ação. Mudou uma folha de personagem? Rode ferramentas/mapear_corpo.py (e desenhar_caretas.py) antes do construir.py.

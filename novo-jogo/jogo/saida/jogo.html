@@ -10885,7 +10885,7 @@ function quadroFerido(e, folha, q, olha, treme) {
   const C = campoDe(folha, q), lista = olha < 0 ? espelho : imgs, img = lista[folha]; if (!C || !img) return null;
   const gota = S.semBraco ? Math.floor(tempo * 3) % 3 : 0, chave = folha + '|' + q + '|' + olha + '|' + (treme ? 1 : 0) + gota + '|' + chaveSujeira(S);
   let cv = quadrosFeridos.get(chave); if (cv) return cv;
-  if (quadrosFeridos.size > 260) quadrosFeridos.clear();
+  if (quadrosFeridos.size > 700) quadrosFeridos.clear();
   cv = novoCanvas(C.w, C.h); const g = cv.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.drawImage(img, q * C.w, 0, C.w, C.h, 0, 0, C.w, C.h);
