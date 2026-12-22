@@ -94,7 +94,7 @@ function acaoExtra(p) {
   if (a === 'cafe') { proximoPasso(); return true; }   // o cafe ja fica pingando no apartamento da cena (cafe: true)
   if (typeof acaoCena3 === 'function' && acaoCena3(p)) return true;   // tv, caneca (sistemas/cena3.js)
   if (typeof acaoCena4 === 'function' && acaoCena4(p)) return true;   // bater, relacao, zoomTV (sistemas/cena4.js)
-  return typeof acaoCena5 === 'function' ? acaoCena5(p) : false;       // escolha, alertaCel, luta... (sistemas/cena5.js)
+  return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p));   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
 }
 
 // ---------- o que acontece a cada passo de tempo ----------
@@ -118,6 +118,7 @@ function passoExtra(dt) {
   if (typeof passoCena3 === 'function') passoCena3(dt);   // TV e caneca (sistemas/cena3.js)
   if (typeof passoCena4 === 'function') passoCena4(dt);   // batidas, aviso de amizade e zoom da TV (sistemas/cena4.js)
   if (typeof passoCena5 === 'function') passoCena5(dt);   // alerta, tiros, porta e luta (sistemas/cena5.js)
+  if (typeof passoCena6 === 'function') passoCena6(dt);   // barricada, duto, tombo e fogueira (sistemas/cena6.js)
 }
 function passoZoom(dt, C) {
   const Z = C.zoom;
@@ -132,6 +133,7 @@ function passoJogavel(dt, C) {
   const correr = dir !== 0 && ent.correr && !!d.correr;
   a.vel += (dir * (correr ? FIS.velCorrer : FIS.velMax) - a.vel) * Math.min(1, dt * 12);
   if (dir === 0 && Math.abs(a.vel) < 2) a.vel = 0;
+  if (cena.def.velJogavel) a.vel = Math.max(-cena.def.velJogavel, Math.min(cena.def.velJogavel, a.vel));   // no duto ele se arrasta
   a.x = Math.max(J.de, a.x + a.vel * dt);
   if (a.x <= J.de && a.vel < 0) a.vel = 0;
   if (dir !== 0) a.olha = dir;
@@ -335,7 +337,8 @@ function desenharExtraAtor(a, dx, dy, q) {
   if (a.anim === 'pegando' && C && C.pegar) {
     if ((a.tPegar || 0) >= PEGAR.porQuadro * PEGAR.quadroNaMao) { const [hx, hy] = PEGAR.mao[q] || PEGAR.mao[0]; desenharLataVermelha(dx + (f < 0 ? QL - 1 - hx : hx), dy + hy); }
   } else if (a.lata) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
-  if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f, a.id);   // na luta ele aponta (sistemas/cena5.js)
+  if (a.arma === 'machado') machadoFrente(a, dx, dy);
+  else if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f, a.id);   // na luta ele aponta (sistemas/cena5.js)
   if (typeof desenharAlertaNaMao === 'function') desenharAlertaNaMao(a, dx, dy, f);
   if (a.caneca) desenharCaneca(dx, dy, f, a);
   if (cena.cel.quem === a.id && cena.cel.estado === 'olhando') desenharCelularOlhando(dx, dy, f);

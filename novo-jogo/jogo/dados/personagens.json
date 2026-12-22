@@ -51,7 +51,7 @@
  "sentado": {
   "assento": {
    "apartamento": 15,
-   "onibus": 15
+   "onibus": 15, "fogueira": 10
   },
   "padrao": {
    "coxaAlta": 6,

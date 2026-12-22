@@ -1,0 +1,68 @@
+// Testes da Cena 6 (Parte 6 do roteiro do LM, caminho ficar) no jogo montado (saida/jogo.html). Uso: node testes/testar_cena6.js
+// Joga a abertura, a escolha, a barricada, o duto, o corredor com o machado e a fogueira; confere as falas palavra por palavra.
+const fs=require('fs'),vm=require('vm');
+const html=fs.readFileSync(require('path').join(__dirname,'..','saida','jogo.html'),'utf8');
+const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const noop=()=>{};
+const ctxProxy=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:noop, set:(t,k,v)=>{t[k]=v;return true}});
+function el(id){const o={id,style:{},textContent:'',children:[],
+ classList:{_s:new Set(),toggle(c,v){v===undefined?(this._s.has(c)?this._s.delete(c):this._s.add(c)):(v?this._s.add(c):this._s.delete(c))},add(c){this._s.add(c)},remove(c){this._s.delete(c)},contains(c){return this._s.has(c)}},
+ addEventListener:noop,getBoundingClientRect:()=>({left:0,top:id==='fala'?250:0,width:100,height:id==='controles'?130:80}),setPointerCapture:noop,getContext:ctxProxy,width:0,height:0,
+ appendChild(c){this.children.push(c)},get childElementCount(){return this.children.length}};
+ Object.defineProperty(o,'innerHTML',{get(){return ''},set(v){o.children=[]}}); return o;}
+const els={}, errs=[];
+const sandbox={console,Math,JSON,Date,Object,Array,Map,Set,Proxy,setTimeout,clearInterval,setInterval,
+ document:{getElementById:id=>els[id]||(els[id]=el(id)),createElement:()=>el('c'),createTextNode:t=>({t}),addEventListener:noop,documentElement:{requestFullscreen:null},body:el('body')},
+ navigator:{}, screen:{}, performance:{now:()=>0}, requestAnimationFrame:noop,
+ Image:class{set src(v){this._s=v;this.width=v.length>0?832:0;this.height=64;setTimeout(()=>this.onload&&this.onload(),0)}}};
+sandbox.window=sandbox; sandbox.innerWidth=412; sandbox.innerHeight=915; sandbox.devicePixelRatio=2.625; sandbox.addEventListener=noop;
+vm.createContext(sandbox);
+vm.runInContext(code,sandbox);
+
+setTimeout(()=>{
+ const J=sandbox.jogo, E=J.ent, dt=1/120;
+ const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
+ const FALAS=[["lm","ok... Ok?!.. calma"],["chaz","MANO..."],["frankie_rilley","..."],["frankie","Que merda aconteceu aqui? Tu matou todo mundo LM!"],["lm","ELES TAVAM COM SANGUE, EU NAO CONFIO NELES."],
+  ["rilley","Frankie, ele mesmo disse. É para uso de defesa pessoal. Eles ARROMBARAM a porta do meu AP."],
+  ["lm","OK, OK, peguem qualquer coisa pesada e entulhem tudo na porta"],["rilley","Entulhem?"],["lm","tu entendeu.."],["lm","Agora... É só aguardar. "],["lm","..."],["frankie","..."],["chaz","..."],["rilley","..."],
+  ["lm","ok, isso é chato pra caralho."],["chaz","Aliás, uma pergunta mano."],["lm","Chore"],["chaz","É uma escopeta? Quantas balas ainda tem?"],["lm","é sim, tem umas... *Olhando as balas*"],["lm","Umas... {balas}."],
+  ["lm","Ainda tenho munição reserva na mochila. Mas é só uma. O resto e comida"],["rilley","Boa, verdade. Enquanto isso, bora estocar."],["chaz","*Já pegando um saco de arroz* Já é algo..."],
+  ["lm","Enquanto vocês fazem isso, eu vou ver alguma rota de fuga daqui do AP, tem um duto de ar no banheiro que deve levar em algum lugar."],["rilley","Como tu sabe??"],["lm","Senti o cheiro de ferro no banheiro"],
+  ["frankie","..."],["rilley","..."],["lm","tô zoando... Eh... Bem..."],["rilley","Sem detalhes."],["lm","Tá bom, tá bom... Eu já volto."],["rilley","Ok, o que temos?"],["rilley","Ok... "],
+  ["frankie","Isso é bem pouco. Dura quanto? 1 semana?"],["chaz","Somos 4, então uns... 4 dias. E é uma boa ideia encher a banheira e todas as garrafas que temos de água, né?"],
+  ["rilley","Essa ideia merece entrar para o Oscar de \"senhor óbvio\""],["frankie","Eu admito, é uma boa ideia."],["chaz","Hehe..."],
+  ["lm","*Falando baixo* Caraca... Mal cheguei e já tá dando maior pepino-"],
+  ["lm","*Olhando para um machado de emergência do corredor, e para uma três zumbis parados no fim do corredor* Isso vai servir como uma luva."],
+  ["lm","*Ele quebra o vidro com a própria mão e pega o machado* Caraca, é mais pesada do que me lembro."]];
+ const falas=[].concat(...['apartamento6','duto6','corredor6','fogueira6'].map(k=>J.DADOS.cenas[k].passos.filter(p=>p.fala).map(p=>[p.fala,p.texto])));
+ ok(JSON.stringify(falas)===JSON.stringify(FALAS),'as falas estao palavra por palavra ('+falas.length+')');
+
+ function jogar(escolha){
+  J.sairDaCena(false); J.comecarCena('apartamento6');
+  const R={cenas:[],falas:[],ev:new Set(),agachou:false,barricada:false,machado:false};
+  for(let k=0;k<120*400;k++){
+   const c=J.cena; if(!c.ativa||c.fim) break;
+   if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
+   const d=J.dialogo;
+   if(d.escolha){ if(d.t>0.6) J.escolher(escolha); }
+   else if(d.ativo&&d.mostrado>=d.texto.length&&k%50===0){ R.falas.push(d.texto); J.avancarFala(); }
+   const anda=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel'; E.dirT=!!anda; E.esqT=false;
+   if(c.luta&&c.luta.ativa){ if(k%12===0) J.atirarNaLuta(); if(c.atores.lm.arma==='machado') R.machado=true; }
+   if(c.sofaX!==undefined&&c.sofaX<60&&c.gelX<40) R.barricada=true;
+   if(c.c6&&c.c6.agacha) R.agachou=true;
+   if(k%90===0){J.desenhar(); for(const x of J.montarEstado().eventos) R.ev.add(x.tipo||JSON.stringify(x));}
+   J.atualizar(dt);
+  }
+  R.fim=J.cena.fim; R.texto=J.cena.fimTexto; R.id=J.cena.id; R.L=J.cena.luta; return R;
+ }
+ const F=jogar(1);
+ ok(F.fim&&F.id==='apartamento6'&&/fugir/.test(F.texto),'fugir: avisa que o caminho ainda esta sendo escrito');
+ const R=jogar(0);
+ ok(JSON.stringify(R.cenas)===JSON.stringify(['apartamento6','duto6','corredor6','fogueira6']),'ficar: passa pelos quatro lugares ('+R.cenas.join(' > ')+')');
+ ok(R.barricada,'sofa e geladeira vao pra porta');
+ ok(R.falas.some(t=>t==='Umas... uma.'),'o LM fala quantas balas tem (sem ter jogado a Cena 5: uma)');
+ ok(R.agachou,'o LM se agacha no duto');
+ ok(R.machado,'o LM luta com o machado');
+ ok(R.fim&&R.id==='fogueira6'&&R.texto==='continua...','termina na fogueira ('+R.id+': '+R.texto+')');
+ console.log(errs.length?errs.length+' FALHAS':'TUDO OK'); process.exit(errs.length?1:0);
+},50);

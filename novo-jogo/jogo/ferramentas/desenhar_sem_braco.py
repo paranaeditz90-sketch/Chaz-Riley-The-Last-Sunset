@@ -72,13 +72,37 @@ FOLHAS = {
     'correr': [CORRER0, CORRER1, CORRER2, CORRER3, CORRER4, CORRER5, CORRER6, CORRER7],
     'pulo': [desce(IDLE, 3), PULO1, CORRER2, desce(CORRER0, 1), desce(IDLE, 2)],
 }
-# LM: corpo proprio (so o parado: ele so segura arma parado, nas cenas)
+# LM: corpo proprio (parado, andar e correr; ele nao tem folha de pulo)
 LM_IDLE = receita({(38, 39): (15, 19, 24), 40: (14, 19, 24), (41, 45): (13, 19, 24), (46, 47): (13, 19, 23), 48: (13, 19, 22), 49: (14, 18, 21), 50: (14, 17, 19)},
                   {(38, 43): (33, 41), (44, 49): (34, 41)}, fonte=12, fonte2=42)
 
+def lm(perto, longe, fonte, tres=None, tira=None, peito=None):   # mesma receita, com as colunas contadas direto no quadro (sem X0)
+    m = lambda d: faixa({k: tuple(v - 4 for v in t) for k, t in (d or {}).items()})
+    return {'perto': m(perto), 'longe': m(longe), 'fonte': fonte - 4, 'fonte2': 46, 'tres': tres, 'tira': m(tira), 'peito': m(peito)}
+LM_ANDAR = [
+    desce(LM_IDLE, 1),
+    lm({(40, 50): (21, 23, 30), (51, 52): (23, 23, 30)}, {(40, 50): (37, 42)}, 19),
+    lm({(38, 45): (22, 23, 30), (46, 50): (22, 23, 33), (51, 52): (24, 24, 31)}, {(44, 50): (36, 40)}, 20),
+    lm({(37, 42): (23, 24, 31), (43, 50): (23, 24, 33)}, {(43, 49): (36, 40)}, 21),
+    lm({(38, 43): (22, 23, 31), (44, 50): (22, 23, 33), 51: (25, 25, 33)}, {(44, 50): (36, 40)}, 21),
+    lm({(39, 44): (21, 23, 31), (45, 49): (20, 23, 33), (50, 51): (23, 23, 33)}, {(40, 51): (37, 42)}, 19),
+    lm({38: (20, 23, 28), (39, 50): (18, 23, 28), 51: (23, 23, 27)}, {(38, 50): (37, 43)}, 17),
+    lm({37: (20, 23, 28), (38, 49): (17, 23, 28), 50: (17, 22, 26)}, {(37, 48): (37, 45)}, 16),
+]
+LM_CORRER = [
+    lm({(38, 48): (25, 25, 31)}, {}, 20),
+    lm({(38, 48): (25, 25, 34)}, {}, 20, tres=(-1, 0)),
+    lm({40: (26, 26, 34), (41, 48): (25, 25, 36)}, {}, 20, tres=(0, 2), tira={(41, 46): (36, 39)}, peito={41: (31, 32)}),
+    lm({(40, 48): (25, 25, 34)}, {}, 20, tres=(-1, 2)),
+    lm({(38, 48): (25, 25, 34)}, {(42, 48): (35, 39)}, 19),
+    lm({(37, 46): (16, 23, 28), (47, 48): (18, 24, 28)}, {(38, 45): (36, 45)}, 15),
+    lm({(39, 47): (17, 23, 28), (48, 49): (18, 24, 28)}, {(39, 46): (36, 47)}, 16),
+    lm({(38, 46): (16, 23, 28), (47, 49): (17, 24, 28)}, {(39, 47): (36, 46)}, 15),
+]
+
 PERS = {   # x0 da receita, cor do pelo do tronco, sombra, contorno e o que conta como pelo
     'chaz': dict(x0=6, folhas=FOLHAS), 'rilley': dict(x0=6, folhas=FOLHAS), 'frankie': dict(x0=6, folhas=FOLHAS, estreito=1),
-    'lm': dict(x0=4, folhas={'parado': [LM_IDLE] * 16}),
+    'lm': dict(x0=4, folhas={'parado': [LM_IDLE] * 16, 'andar': LM_ANDAR, 'correr': LM_CORRER}),
 }
 lum = lambda p: 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]
 
@@ -93,7 +117,7 @@ def cores(im):   # pelo = cor mais comum no meio do tronco; contorno = a mais es
     pelo = next(c for c in ordem if c != escuro)
     return pelo, escuro
 def marca(p, pelo, contorno):   # e o "3" / a mancha do peito?
-    return p[3] > 200 and (p[0], p[1], p[2]) != pelo[:3] and ((abs(p[0] - 238) < 6 and abs(p[2] - 200) < 8 and p[1] > 215) or (p[2] > p[0] + 20 and p[1] > 130))
+    return p[3] > 200 and (p[0], p[1], p[2]) != pelo[:3] and ((abs(p[0] - 238) < 6 and abs(p[2] - 200) < 8 and p[1] > 215) or (p[2] > p[0] + 20 and p[1] > 130) or p[:3] == (202, 163, 175))
 
 def fazer(quem, folha, R, im, q, dois, pelo, contorno, parado0):
     x0 = PERS[quem]['x0']
@@ -126,7 +150,7 @@ def fazer(quem, folha, R, im, q, dois, pelo, contorno, parado0):
     if R.get('tres'):
         dx, dy = R['tres']; ref = parado0.load()
         for y in range(36, 44):
-            for x in range(26, 34):
+            for x in range(26, 35):
                 if marca(ref[x, y], pelo, contorno): N[x + dx, y + dy] = ref[x, y]
     # contorno: pixel apagado encostado no pelo do tronco
     ehPelo = lambda x, y: (x, y) not in sumiu and N[x, y][3] > 128 and lum(N[x, y]) > lum(contorno) + 6
@@ -141,6 +165,10 @@ def fazer(quem, folha, R, im, q, dois, pelo, contorno, parado0):
     for y in range(37, 50):
         for x in range(19, 36):
             if escuro(x, y) and sum(escuro(x + dx, y + dy) or N[x + dx, y + dy][3] < 128 for dx in (-1, 0, 1) for dy in (-1, 0, 1)) <= 2: N[x, y] = pelo
+    if quem == 'lm' and folha != 'parado':   # restos do contorno do braco: ponto escuro do lado do tronco sem pelo encostado
+        claro = lambda x, y: 0 <= x < QL and y < QA and N[x, y][3] > 128 and not escuro(x, y)
+        sobra = [(x, y) for y in range(38, 53) for x in range(34, 48) if escuro(x, y) and not any(claro(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))]
+        for x, y in sobra: N[x, y] = (0, 0, 0, 0)
     return n
 
 def main():

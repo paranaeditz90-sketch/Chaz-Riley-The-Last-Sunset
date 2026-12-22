@@ -367,6 +367,8 @@ const OMBROS = {
   pulo: [[21, 42, 32, 42], [24, 38, 34, 38], [24, 38, 34, 38], [22, 41, 32, 41], [21, 41, 32, 41]],
 };
 const OMBRO_DE = { lm: [23, 41, 36, 41] };
+// ator de cena andando ou correndo armado: quanto o tronco dele desce em cada quadro (px, contra o parado); a arma e os ombros vao junto
+const BALANCO_ATOR = { lm: { andar: [1, 2, 1, 0, 1, 2, 1, 0], correr: [0, 0, 3, 2, 0, 0, 2, 2] } };
 function folhaComArma(nome, duas) { const n = nome + (duas ? 'Arma2' : 'Arma1'); return imgs[n] ? n : null; }
 function bracoArma(c, x0, y0, x1, y1, cor, contorno) {   // tira grossa (o couro do coldre e da bainha)
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
@@ -507,14 +509,18 @@ function desenharArmaPeca(c, id, mx, my, f, op) {
   desenharArte(c, id, mx - d[0], my - d[1], f, op.ang || 0, op.partes || null);
   if (op.clarao) desenharClarao(c, mx, my, f, (ARMAS[id] && ARMAS[id].clarao) || 2);
 }
-// atores das cenas (sistemas/cena2.js e cena5.js): a escopeta nas maos deles
+// atores das cenas (sistemas/cena2.js e cena5.js): a escopeta nas maos deles. at.arma = 'machado' (ou outro id de dados/armas.json) troca a arma;
+// arma de corpo vai um pouco mais alta que na fase (senao a lamina entra no chao) e op.pose = { ang, x, alt, rastro } manda no golpe.
 function desenharArmaNoAtor(c, id, quem, cx, pes, f, op) {
   op = op || {};
-  const D = ARMAS[id], A = ARTE_ARMAS[D.visual], W = OMBRO_DE[quem] || OMBRO_PARADO, at = cenaAtiva() && cena.atores[quem], v = at && at.viv;
+  const at = cenaAtiva() && cena.atores[quem], v = at && at.viv;
+  if (at && ARMAS[at.arma]) id = at.arma;
+  const D = ARMAS[id], A = ARTE_ARMAS[D.visual], W = OMBRO_DE[quem] || OMBRO_PARADO, p = D.pose || {}, fria = D.tipo === 'corpo';
+  const bal = at && !at.sentado && (BALANCO_ATOR[quem] || {})[at.anim]; if (bal) pes += bal[at.quadro % bal.length];
   const tron = v ? Math.round(v.inc * 0.5 + v.lurch) : 0, est = v ? Math.round(v.est) : 0;   // o ombro acompanha a respiracao
   const O = { perto: [cx + f * (W[0] - 26) + tron, pes - 63 + W[1] - est], longe: [cx + f * (W[2] - 26) + tron, pes - 63 + W[3] - est] };
-  desenharSeguradaFrente(c, montarSegurada(id, quem, cx - f * (op.coice || 0), pes, f, { ang: op.ang || 0, x: (D.pose || {}).x || 6, alt: D.boca[1] + (A.boca[1] - A.cabo[1]),
-    partes: op.bombeou === false ? { bomba: [-4, 0] } : null, mao2: undefined, clarao: !!op.clarao }, O));
+  desenharSeguradaFrente(c, montarSegurada(id, quem, cx - f * (op.coice || 0), pes, f, Object.assign({ ang: fria ? Math.min(20, p.solta || 0) : op.ang || 0, x: p.x || 6, alt: fria ? (p.alt || 18) + 2 : D.boca[1] + (A.boca[1] - A.cabo[1]),
+    partes: op.bombeou === false ? { bomba: [-4, 0] } : null, mao2: undefined, clarao: !!op.clarao }, op.pose), O));
 }
 // A arma na pata neste quadro (ou saindo do lugar onde estava guardada): null se esta guardada de vez ou as patas estao ocupadas.
 // nome, q, tipo = quadro do sprite; (dx, ddy) = canto dele na tela; V = movimento das fatias (sistemas/movimento.js).

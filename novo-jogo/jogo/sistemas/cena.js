@@ -241,7 +241,7 @@ function orientarConversa(p) {
   if (falantes.length) cena.ultimosFalantes = falantes;
 }
 function abrirFalaCena(p) {
-  const { falado, rubricas } = separarRubricas(p.texto);
+  const { falado, rubricas } = separarRubricas(typeof textoDaHistoria === 'function' ? textoDaHistoria(p.texto) : p.texto);
   const abrindo = !dialogo.ativo;
   dialogo = { ativo: true, cena: true, conversa: 'cena:' + cena.id, com: null, no: 'passo' + (cena.i + 1),
     falante: p.fala, texto: falado, rubricas, efeito: p.efeito || null, via: p.via || null,
@@ -490,6 +490,7 @@ function estadoCena() {
   if (cena.objetos.mochila) est.mochila = 'largada: ' + cena.objetos.mochila.onde + ' (de ' + cena.objetos.mochila.de + ')';
   if (cena.luzDoLugar) est.iluminacao = cena.luzDoLugar;
   if (cena.fade > 0) est.tela = cena.fade >= 1 ? 'preta (corte)' : 'escurecendo/clareando';
+  if (typeof estadoCena6 === 'function') estadoCena6(est);
   if (typeof estadoCenaExtra === 'function') estadoCenaExtra(est);   // rua, mercado, jogavel (sistemas/cena2.js)
   return est;
 }

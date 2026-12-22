@@ -168,12 +168,13 @@ function passoArromba(dt) {
 const LUTA = { vidaZ: 3, cartuchos: 6, cadencia: 0.75, recarga: 0.4, vel: 64, velZ: [25, 38], alcance: 27, preparo: 0.5, agarra: 0.9, maxVivos: 3 };   // a escopeta tem os mesmos numeros da fase (dados/armas.json)
 function lutaAtiva() { return !!(cena.ativa && cena.luta && cena.luta.ativa); }
 function comecarLuta(p, at) {
-  at.controlado = true; at.arma = true; at.sentado = false; at.alvoX = null; at.aoChegar = null; at.vel = 0; at.anim = 'parado'; at.olha = -1;
-  cena.luta = { ativa: true, quem: p.quem, total: p.zumbis || 5, de: p.de, ate: p.ate, nasceram: 0, mortos: 0, t: 0, fimT: 0, prox: 0.1, z: [], corpos: [], gotas: [], manchas: [], pocas: [],
+  at.controlado = true; at.arma = p.arma === 'machado' ? 'machado' : true; at.sentado = false; at.alvoX = null; at.aoChegar = null; at.vel = 0; at.anim = 'parado'; at.olha = -1;
+  const antes = p.manter ? cena.luta : null, machado = p.arma === 'machado';
+  cena.luta = { ativa: true, quem: p.quem, total: p.zumbis || 5, de: p.de, ate: p.ate, nasceram: antes ? antes.z.length : 0, mortos: 0, t: 0, fimT: 0, prox: 0.1, z: antes ? antes.z : [], corpos: [], gotas: antes ? antes.gotas : [], manchas: antes ? antes.manchas : [], pocas: [], arma: p.arma || 'escopeta', lado: p.lado || 1, golpe: undefined,
     cart: LUTA.cartuchos, espera: 0, bombeou: true, recarregando: false, tRec: 0, clarao: 0, recuo: 0, preso: 0, tiros: 0 };
   ent.pedido = false; soltarTudo();
   document.body.classList.add('cenaLuta');
-  if (dicaLutaEl) { dicaLutaEl.textContent = 'Atira! Botão Atirar ou tecla J'; dicaLutaEl.classList.add('on'); }
+  if (dicaLutaEl) { dicaLutaEl.textContent = machado ? 'Machadada! Botão Machado ou tecla J' : 'Atira! Botão Atirar ou tecla J'; dicaLutaEl.classList.add('on'); }
   evento('cena_luta', { quem: p.quem, zumbis: cena.luta.total }); cena.esperando = { tipo: 'luta' };
 }
 function terminarLuta() {
@@ -185,14 +186,18 @@ function terminarLuta() {
 }
 let ultimaMunicao = '';
 function uiLuta() {
-  const L = cena.luta, s = L.recarregando ? 'recarregando ' + L.cart : L.cart + '/' + LUTA.cartuchos;
+  const L = cena.luta, s = L.arma === 'machado' ? ' ' : L.recarregando ? 'recarregando ' + L.cart : L.cart + '/' + LUTA.cartuchos;
   if (s === ultimaMunicao) return; ultimaMunicao = s;
-  rotuloAtirarEl.textContent = 'Atirar'; municaoEl.textContent = s; btAtirar.classList.toggle('vazio', L.cart === 0);
+  rotuloAtirarEl.textContent = L.arma === 'machado' ? 'Machado' : 'Atirar'; municaoEl.textContent = s; btAtirar.classList.toggle('vazio', L.arma !== 'machado' && L.cart === 0);
 }
 function atirarNaLuta() {
   if (!lutaAtiva()) return false;
   const L = cena.luta, at = cena.atores[L.quem];
   if (L.preso > 0 || L.espera > 0) return false;
+  if (L.arma === 'machado') {   // o golpe acerta um instante depois (passoLuta)
+    if (dicaLutaEl) dicaLutaEl.classList.remove('on');
+    L.espera = 0.55; L.golpe = 0; L.acertou = false; L.tiros++; som('golpe_pesado'); return true;
+  }
   if (L.cart <= 0) { L.recarregando = true; return false; }
   if (dicaLutaEl) dicaLutaEl.classList.remove('on');
   L.recarregando = false; L.cart--; L.espera = LUTA.cadencia; L.bombeou = false; L.clarao = 0.08; L.recuo = 0.16; L.tiros++;
@@ -220,8 +225,7 @@ function acertarNaLuta(z, dano, dir) {
   }
   const semCabeca = Math.random() < 0.45;
   if (semCabeca) { sangrar(z.x, -44, 60, dir, 1.4); sangrar(z.x, -44, 14, -dir, 0.6); } else sangrar(z.x, -26, 34, dir, 1.2);
-  const partes = ['tras', 'corpo', 'frente']; if (!semCabeca) partes.push('cabeca');
-  L.corpos.push({ cv: compor(z, partes), x: z.x, olha: z.olha, cai: dir, t: 0, vx: dir * 45, n: L.corpos.length });
+  L.corpos.push({ folha: folhaChao(z), semCabeca, x: z.x, olha: z.olha, t: 0, vx: dir * 45, n: L.corpos.length });
   L.pocas.push({ x: Math.max(20, z.x + dir * 12), r: 1, max: 9 + Math.random() * 7 });
   L.z.splice(L.z.indexOf(z), 1); L.mortos++;
   som('gore'); evento('cena_zumbi_morreu', { zumbi: z.id, faltam: L.total - L.mortos });
@@ -264,12 +268,23 @@ function passoLuta(dt) {
   else { if (antes !== 'parado') at.tParado = 0; at.tParado += dt; }
   // a escopeta
   L.espera = Math.max(0, L.espera - dt);
-  if (!L.bombeou && L.espera < LUTA.cadencia * 0.45) { L.bombeou = true; som('bomba'); }
-  if (L.cart === 0 && L.espera <= 0) L.recarregando = true;
+  if (L.golpe !== undefined) {
+    L.golpe += dt;
+    if (!L.acertou && L.golpe >= 0.21) {
+      L.acertou = true;
+      const ao = L.z.filter(z => { const d = (z.x - at.x) * at.olha; return d > -4 && d < 38; });
+      if (ao.length) { som('acerta_machado'); tremer(2.5); }
+      for (const z of ao) acertarNaLuta(z, 2, at.olha);
+    }
+    if (L.golpe >= 0.48) L.golpe = undefined;
+  }
+  if (L.arma !== 'machado' && !L.bombeou && L.espera < LUTA.cadencia * 0.45) { L.bombeou = true; som('bomba'); }
+  if (L.arma !== 'machado' && L.cart === 0 && L.espera <= 0) L.recarregando = true;
   if (L.recarregando) { L.tRec += dt; if (L.tRec >= LUTA.recarga) { L.tRec = 0; L.cart++; som('recarga', { cartuchos: L.cart }); if (L.cart >= LUTA.cartuchos) L.recarregando = false; } }
   // os zumbis
   let frente = null;
-  for (const z of L.z.slice().sort((m, n) => n.x - m.x)) {   // do mais perto dos meninos pro mais longe: um nao atravessa o outro
+  const lado = L.lado || 1;
+  for (const z of L.z.slice().sort((m, n) => (n.x - m.x) * lado)) {   // do mais perto dos meninos pro mais longe: um nao atravessa o outro
     z.surge = Math.min(1, z.surge + dt / 0.35); z.boca = Math.max(0, z.boca - dt);
     const d = at.x - z.x; z.olha = d < 0 ? -1 : 1;
     let quer = 0;
@@ -281,20 +296,23 @@ function passoLuta(dt) {
       z.preparo -= dt;
       if (z.preparo <= 0 && Math.abs(d) < LUTA.alcance + 6 && L.preso <= 0) { z.agarrando = true; L.preso = LUTA.agarra; som('zumbi_agarra'); tremer(2); evento('cena_agarrado', { zumbi: z.id }); }
     } else if (Math.abs(d) <= LUTA.alcance) { if (L.preso <= 0) { z.preparo = LUTA.preparo; z.boca = LUTA.preparo; } }
-    else if (!(frente && frente.x - z.x < 17)) quer = z.olha;
+    else if (!(frente && (frente.x - z.x) * lado < (lado < 0 ? 26 : 17))) quer = z.olha;
     z.vx += (quer * z.vel - z.vx) * Math.min(1, dt * (z.tonto > 0 ? 4 : 7));
     z.x = Math.max(20, z.x + z.vx * dt);
     if (Math.abs(z.vx) > 3 && z.tonto <= 0) { z.dist += Math.abs(z.vx) * dt; while (z.dist >= 5) { z.dist -= 5; z.quadro = (z.quadro + 1) % 8; } }
     frente = z;
   }
   uiLuta();
-  if (L.mortos >= L.total) { L.fimT += dt; if (L.fimT >= 0.9) { terminarLuta(); evento('cena_luta_fim', { tiros: L.tiros }); proximoPasso(); } }
+  if (L.mortos >= L.total) { if (!L.fimT && L.arma !== 'machado') historia.balas = L.cart; L.fimT += dt; if (L.fimT >= 0.9) { terminarLuta(); evento('cena_luta_fim', { tiros: L.tiros }); proximoPasso(); } }
 }
 // camera: na hora da porta e da luta ela tambem enquadra a porta e os zumbis
 function focoDaLuta() {
+  if (cena.c6 && cena.c6.verPorta) return [56, 204];   // Cena 6: a porta arrombada e os corpos ficam no quadro
+  if (cena.c6 && (cena.c6.tombo || cena.c6.ceder) && cena.atores.lm) return [cena.atores.lm.x + 30, cena.atores.lm.x + 30];   // caindo (o ator fica oculto): a camera fica nele
   if (!cena.arromba && !lutaAtiva()) return [];
   const porta = (cena.def.apartamento || {}).porta || 30;
   if (cena.arromba) return [porta];
+  if (cena.luta.lado < 0) { const at = cena.atores[cena.luta.quem], z = cena.luta.z.slice().sort((m, n) => m.x - n.x)[0]; return [z ? Math.min(at.x + 130, z.x + 20) : at.x, at.x, at.x]; }
   const at = cena.atores[cena.luta.quem], z = cena.luta.z.slice().sort((m, n) => n.x - m.x)[0];   // tela em pe nao cabe tudo: o LM e o zumbi mais perto dele mandam
   return [z ? Math.max(porta, z.x - 20) : porta, at.x, at.x];
 }
@@ -350,10 +368,7 @@ function lutaNoFundo(ox, chaoY) {
   }
   const L = cena.luta; if (!L) return;
   for (const m of L.manchas) if (!m.chao) px(ctx, ox + m.x, chaoY + m.y, m.w, 1, m.cor);
-  for (const c of L.corpos) {
-    const k = Math.min(1, c.t / 0.25), ang = c.cai * (Math.PI / 2) * (k < 1 ? 0.5 : 1);
-    desenharGirado(c.cv, ox + Math.round(c.x) - QL / 2, chaoY - 63 + (k < 1 ? -10 : -16), ang, c.olha, QL / 2, 58);
-  }
+  for (const c of L.corpos) desenharChao(c.folha, c.t < 0.22 ? 4 : c.semCabeca ? 6 : 5, ox + c.x, chaoY, c.olha, 0, 0);
 }
 // na frente dos atores: zumbis, gotas, lascas e o clarao do tiro
 function lutaNaFrente(ox, chaoY) {
@@ -381,7 +396,7 @@ function lutaNoChao(ox, chaoY) {   // por cima do piso
 }
 // na hora do aperto a escopeta sai do descanso e aponta. Devolve false quando e pra desenhar no descanso
 function desenharMira(a, dx, dy, f) {
-  const L = cena.luta, mira = (cena.arromba && a.arma) || (L && L.quem === a.id && (L.ativa || L.fimT > 0));
+  const L = cena.luta, mira = (cena.arromba && a.arma) || (L && L.arma !== 'machado' && L.quem === a.id && (L.ativa || L.fimT > 0));
   if (!mira) return false;
   const rec = L && L.recuo > 0 ? 2 : 0;
   desenharArmaNoAtor(ctx, 'escopeta', a.id, dx + QL / 2, dy + 63, f, { coice: rec, bombeou: !L || L.bombeou, clarao: !!L && L.clarao > 0 });

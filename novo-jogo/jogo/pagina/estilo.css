@@ -64,7 +64,7 @@ body.conversando #btTrocar{opacity:.4}
 /* ---------- cenas com roteiro ---------- */
 #btPularCena{display:none}
 body.emCena #btPularCena{display:inline-block}
-body.emCena #btCena,body.emCena #btCena2,body.emCena #btCena3,body.emCena #btCena4,body.emCena #btCena5,body.emCena #btTrocar,body.emCena #nome{display:none}
+body.emCena #btCena,body.emCena #btCena2,body.emCena #btCena3,body.emCena #btCena4,body.emCena #btCena5,body.emCena #btCena6,body.emCena #btTrocar,body.emCena #nome{display:none}
 body.emCena #controles{visibility:hidden}
 /* trecho jogavel da cena 2 (o jogador anda com o LM na rua e com o Chaz no mercado): so o direcional e o Correr */
 body.emCena.cenaJogavel #controles{visibility:visible}

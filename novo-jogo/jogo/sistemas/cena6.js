@@ -1,0 +1,317 @@
+// CENA 6 (Parte 6 do roteiro do LM, caminho FICAR): a barricada, a contagem da comida, o duto de ar, o corredor com o
+// machado de emergencia e a fogueira cinco anos depois. O roteiro fica em dados/cena6.json.
+// Usa o que as outras cenas ja tem: escolha (cena5.js), trecho jogavel (cena2.js) e a luta (cena5.js, agora com machado).
+
+const btCena6 = document.getElementById('btCena6');
+if (btCena6) btCena6.addEventListener('click', ev => { ev.preventDefault(); comecarCena('apartamento6'); });
+const historia = { balas: null };   // o que uma cena deixa pra outra: quantas balas sobraram na escopeta no fim da luta da Cena 5
+const NUM_BALAS = ['nenhuma', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'];
+function textoDaHistoria(t) { return t.indexOf('{balas}') < 0 ? t : t.replace('{balas}', NUM_BALAS[Math.max(0, Math.min(6, historia.balas === null ? 1 : historia.balas))]); }
+
+const c6 = () => cena.c6 || (cena.c6 = {});
+const entre = (a, b, k) => a + (b - a) * k;
+
+// o que ficou no apartamento depois da luta: porta no chao, cinco corpos e sangue
+function montarRestos() {
+  const L = cena.luta = { ativa: false, quem: 'lm', total: 5, mortos: 5, nasceram: 5, t: 0, fimT: 0, prox: 9, z: [], corpos: [], gotas: [], manchas: [], pocas: [], cart: 0, clarao: 0, recuo: 0, preso: 0, tiros: 0 };
+  [[44, 0, 1, false], [66, 1, 1, true], [88, 0, -1, false], [54, 1, -1, false], [100, 0, 1, true]].forEach(([x, cabeca, olha, semCabeca], i) => {
+    L.corpos.push({ folha: folhaChao({ cabeca }), x, olha, semCabeca, t: 9, vx: 0, n: i });
+    L.pocas.push({ x: x + (semCabeca ? 16 * olha : 6), r: 7 + i, max: 9 + i });
+  });
+  for (let i = 0; i < 150; i++) {
+    const chao = hash(i, 3, 61) < 0.6, x = Math.round(16 + hash(i, 1, 61) * (chao ? 140 : 80));
+    L.manchas.push({ x, y: chao ? Math.floor(hash(i, 2, 61) * 3) : -Math.round(6 + hash(i, 2, 61) * 44), w: 1 + (hash(i, 4, 61) < 0.3 ? 1 : 0), cor: CORES_SANGUE[i % 4], chao });
+  }
+  cena.portaQuebrada = 1; c6().verPorta = true;   // a camera abre mostrando a porta e os corpos, ate a barricada
+}
+
+// ---------- as acoes novas ----------
+function acaoCena6(p) {
+  const a = p.acao, at = p.quem && cena.atores[p.quem], C = c6();
+  const dura = () => { cena.esperando = { tipo: 'tempo', seg: p.seg || 1 }; return true; };
+  if (a === 'restos') { montarRestos(); proximoPasso(); return true; }
+  if (a === 'barricada') {
+    const cfg = cena.def.apartamento || {};
+    C.bar = { t: 0, seg: p.seg || 4, sofa0: cfg.sofa || 156, som: 0 };
+    cena.sofaX = C.bar.sofa0; cena.gelX = 237; C.verPorta = false;
+    for (const k of ['lm', 'chaz', 'rilley', 'frankie']) { const q = cena.atores[k]; if (q) { q.olha = -1; q.arma = false; q.alvoX = null; } }
+    evento('cena_barricada', {}); return dura();
+  }
+  if (a === 'saco' && at) { at.saco = true; som('mochila', { quem: p.quem }); proximoPasso(); return true; }
+  if (a === 'comida') { if (at) at.saco = false; C.comida = p.x || 186; som('mochila', {}); proximoPasso(); return true; }
+  if (a === 'contar') { C.conta = { t: 0, quem: p.quem, seg: p.seg || 2 }; if (at) at.olha = 1; return dura(); }
+  if (a === 'montarDuto') { C.rasto = 0; C.gemidos = 0; proximoPasso(); return true; }
+  if (a === 'rastejar' && at) {   // o jogador segura a direcao pra ele se arrastar
+    c2().jog = { quem: p.quem, ate: p.ate, de: 20, dica: true, x0: at.x, andou: false, t: 0 };
+    at.controlado = true; at.alvoX = null; at.vel = 0; ent.pedido = false;
+    cena.esperando = { tipo: 'jogavel' }; return true;
+  }
+  if (a === 'agachar') { C.agacha = { t: 0 }; if (at) { at.anim = 'parado'; at.vel = 0; } return dura(); }
+  if (a === 'ceder') { C.ceder = { t: 0 }; som('porta_arromba'); tremer(4); if (at) at.oculto = true; return dura(); }
+  if (a === 'montarCorredor') {
+    C.vidro = false; C.tombo = null;
+    cena.luta = { ativa: false, quem: 'lm', total: 3, mortos: 0, nasceram: 3, t: 0, fimT: 0, prox: 9, z: [], corpos: [], gotas: [], manchas: [], pocas: [], cart: 0, clarao: 0, recuo: 0, preso: 0, tiros: 0, lado: -1, arma: 'machado' };
+    [[316, 0], [346, 1], [374, 0]].forEach(([x, cabeca], i) => cena.luta.z.push({ id: 'co' + i, x, vx: 0, olha: -1, cabeca, bracos: { frente: 1, tras: 1 }, vida: LUTA.vidaZ, vel: LUTA.velZ[0] + i * 5, quadro: i * 3, dist: 0, tonto: 0, preparo: 0, boca: 0, agarrando: false, furos: [], surge: 1 }));
+    proximoPasso(); return true;
+  }
+  if (a === 'tombo' && at) { C.tombo = { t: 0, quem: p.quem }; at.oculto = true; return dura(); }
+  if (a === 'quebrarVidro' && at) { C.quebra = { t: 0, quem: p.quem, feito: false }; at.olha = 1; return dura(); }
+  if (a === 'escada') { C.saiu = { t: 0 }; som('porta_abre'); if (at) at.oculto = true; return dura(); }
+  if (a === 'montarFogueira') { C.pan = null; C.titulo = null; C.faiscas = []; C.estalo = 0; proximoPasso(); return true; }
+  if (a === 'titulo') { C.titulo = { t: 0, seg: p.seg || 3, texto: p.texto }; evento('cena_titulo', { texto: p.texto }); return dura(); }
+  if (a === 'panorama') { C.pan = { t: 0, seg: p.seg || 6 }; return dura(); }
+  return false;
+}
+
+// ---------- passo ----------
+function passoCena6(dt) {
+  const C = cena.c6; if (!C) return;
+  const B = C.bar;
+  if (B) {   // empurrando: o sofa e a geladeira vao ate a porta, dois atras de cada um
+    B.t += dt;
+    const k = suave(Math.min(1, B.t / B.seg)), k2 = suave(Math.min(1, Math.max(0, B.t - 0.5) / (B.seg - 0.5)));
+    cena.sofaX = Math.round(entre(B.sofa0, 42, k)); cena.gelX = Math.round(entre(237, 20, k2));
+    const lugar = { lm: cena.sofaX + 44, chaz: cena.sofaX + 62, rilley: cena.gelX + 62, frankie: cena.gelX + 80 };
+    const final = { lm: 90, chaz: 158, rilley: 124, frankie: 194 };
+    for (const nome in lugar) {
+      const q = cena.atores[nome]; if (!q) continue;
+      const alvo = B.t >= B.seg ? final[nome] : Math.max(lugar[nome], final[nome]);
+      const d = alvo - q.x, anda = Math.min(Math.abs(d), 70 * dt); q.x += Math.sign(d) * anda; q.olha = -1;
+      if (anda > 0.05) { q.anim = 'andar'; q.dist += anda; while (q.dist >= FIS.pxPorQuadro) { q.dist -= FIS.pxPorQuadro; q.quadro = (q.quadro + 1) % 8; } }
+    }
+    B.som -= dt;
+    if (B.som <= 0 && B.t < B.seg) { B.som = 0.22; som('arrasta'); tremer(0.7); }
+    if (B.t >= B.seg + 0.4) { C.bar = null; som('porta_pancada', { forca: 1 }); const l = cena.atores.lm; if (l) l.arma = true; }
+  }
+  if (C.conta) { C.conta.t += dt; if (C.conta.t >= C.conta.seg) C.conta = null; }
+  const lm = cena.atores.lm;
+  if (cena.def.cenario === 'duto' && lm) {   // o LM no duto
+    C.rasto += Math.abs(lm.x - (C.ultX === undefined ? lm.x : C.ultX)); C.ultX = lm.x;
+    const G = (cena.def.duto || {}).grade || 300;
+    if (C.gemidos < 3 && lm.x > G - 90 + C.gemidos * 34) { C.gemidos++; som('zumbi_gemido', { zumbi: 'duto' + C.gemidos }); }
+    if (Math.floor(C.rasto / 22) !== C.batida) { C.batida = Math.floor(C.rasto / 22); if (C.rasto > 2) som('metal'); }
+    if (C.agacha) C.agacha.t += dt;
+    if (C.ceder) C.ceder.t += dt;
+  }
+  const T = C.tombo;
+  if (T) {
+    const antes = T.t; T.t += dt;
+    if (antes < 0.5 && T.t >= 0.5) { som('aterrissar'); som('metal'); tremer(5); evento('cena_tombo', { quem: T.quem }); }
+    if (T.t >= 2.3) { const q = cena.atores[T.quem]; if (q) { q.oculto = false; q.tParado = 0; } C.tombo = null; }
+  }
+  const Q = C.quebra;
+  if (Q) {
+    Q.t += dt;
+    const q = cena.atores[Q.quem];
+    if (!Q.feito && Q.t >= 0.35) {
+      Q.feito = true; C.vidro = true; som('vidro_quebra'); tremer(3); if (q) q.pulo = 0.18;
+      for (let i = 0; i < 26; i++) (cena.lascas || (cena.lascas = [])).push({ x: 160 + Math.random() * 18, y: -30 - Math.random() * 26, vx: (Math.random() - 0.6) * 90, vy: -Math.random() * 70, t: 0, cor: ['#dff4ff', '#a8d8ee', '#ffffff'][i % 3], w: 1 + (i % 2) });
+      if (cena.luta) for (let i = 0; i < 9; i++) cena.luta.gotas.push({ x: 164, y: -34, vx: -10 - Math.random() * 40, vy: -Math.random() * 40, s: 1, cor: CORES_SANGUE[i % 4], t: 0, para: 9 });
+    }
+    if (Q.feito && Q.t >= 0.8 && q && q.arma !== 'machado') { q.arma = 'machado'; som('sacar_corpo'); }
+    if (Q.t >= 1.3) C.quebra = null;
+  }
+  if (C.saiu) C.saiu.t += dt;
+  if (C.titulo) C.titulo.t += dt;
+  if (C.pan) C.pan.t += dt;
+  if (cena.def.cenario === 'fogueira' && C.faiscas && (!C.titulo || C.titulo.t > C.titulo.seg - 0.8)) {
+    C.estalo -= dt;
+    if (C.estalo <= 0) {
+      C.estalo = 0.08 + Math.random() * 0.5; som('estalo');
+      if (Math.random() < 0.6) C.faiscas.push({ x: (Math.random() - 0.5) * 10, y: -12, vx: (Math.random() - 0.5) * 10, t: 0, v: 14 + Math.random() * 20 });
+    }
+    for (const f of C.faiscas) { f.t += dt; f.y -= f.v * dt; f.x += (f.vx + Math.sin(f.t * 6) * 8) * dt; }
+    C.faiscas = C.faiscas.filter(f => f.t < 2.2);
+  }
+}
+
+// ---------- desenho ----------
+// o que os atores carregam: o saco de arroz e o machado
+function extraCena6(a, dx, dy) {
+  if (a.saco) {
+    const x = dx + (a.olha > 0 ? 28 : 8), y = dy + 36;
+    px(ctx, x, y, 17, 19, '#1b1310'); px(ctx, x + 1, y + 1, 15, 17, '#e8e2cc'); px(ctx, x + 1, y + 6, 15, 7, '#c8453a'); px(ctx, x + 4, y + 8, 9, 3, '#fff3d0'); px(ctx, x + 5, y - 2, 7, 3, '#cfc6a8');
+  }
+}
+// angulo, x e altura do machado: parado, e o golpe (puxa atras da cabeca e desce)
+function poseMachado(t) {
+  const P = [33, 5, 18], mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, k)));
+  if (t === null || t === undefined) return { ang: P[0], x: P[1], alt: P[2] };
+  let m, rastro = null;
+  if (t < 0.17) m = mix(P, [178, -2, 21], Math.sin(t / 0.17 * Math.PI / 2));
+  else if (t < 0.26) { m = mix([-182, -2, 21], [28, 8, 18], (t - 0.17) / 0.09); rastro = { de: -182, ate: m[0], a: 0.75 }; }
+  else if (t < 0.34) m = mix([28, 8, 18], [52, 7, 15], (t - 0.26) / 0.08);
+  else m = mix([52, 7, 15], P, (t - 0.34) / 0.14);
+  return { ang: Math.round(m[0]), x: Math.round(m[1]), alt: Math.round(m[2]), rastro };
+}
+function seguradaMachado(a, cx, pes, f) {
+  const L = cena.luta, W = OMBRO_DE[a.sprite] || OMBRO_PARADO;
+  const t = L && L.ativa && L.golpe !== undefined ? L.golpe : null, P = Object.assign(poseMachado(t), { partes: null, clarao: false });
+  const O = { perto: [cx + f * (W[0] - 26), pes - 63 + W[1]], longe: [cx + f * (W[2] - 26), pes - 63 + W[3]] };
+  return montarSegurada('machado', a.sprite, cx, pes, f, P, O);
+}
+function pesAndando(a, dy) {   // o tronco sobe e desce andando: o machado vai junto
+  const bal = !a.sentado && (BALANCO_ATOR[a.sprite] || {})[a.anim]; return dy + 63 + (bal ? bal[a.quadro % bal.length] : 0);
+}
+function machadoAtras(a, dx, dy) { desenharSeguradaTras(ctx, seguradaMachado(a, dx + QL / 2, pesAndando(a, dy), a.olha)); }
+function machadoFrente(a, dx, dy) { desenharSeguradaFrente(ctx, seguradaMachado(a, dx + QL / 2, pesAndando(a, dy), a.olha)); }
+
+function cena6NoApartamento(ox, chaoY) {   // por cima dos atores: comida no chao e a contagem
+  const C = cena.c6; if (!C) return;
+  if (C.comida) {
+    const x = ox + C.comida, lata = (dx, dy, cor) => { px(ctx, x + dx, chaoY - 8 - dy, 7, 8, '#1b1310'); px(ctx, x + dx + 1, chaoY - 7 - dy, 5, 6, '#c2c8cc'); px(ctx, x + dx + 1, chaoY - 5 - dy, 5, 3, cor); };
+    px(ctx, x - 16, chaoY - 17, 15, 17, '#1b1310'); px(ctx, x - 15, chaoY - 16, 13, 15, '#e8e2cc'); px(ctx, x - 15, chaoY - 11, 13, 6, '#c8453a');
+    lata(0, 0, '#3a7ad0'); lata(8, 0, '#c8453a'); lata(16, 0, '#4aa05a'); lata(4, 8, '#d8a030');
+  }
+  const K = C.conta;
+  if (K) {
+    const q = cena.atores[K.quem]; if (!q) return;
+    const n = Math.min(4, 1 + Math.floor(K.t / (K.seg / 4.5))), x = ox + Math.round(q.x), y = chaoY - 74 - Math.round(Math.sin(cena.t * 6));
+    px(ctx, x - 8, y - 9, 17, 13, '#1b1310'); px(ctx, x - 7, y - 8, 15, 11, '#f3ead8');
+    ctx.fillStyle = '#2a1d16'; ctx.font = '700 9px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), x + 0.5, y - 2); ctx.textAlign = 'left';
+  }
+}
+
+function desenharDuto() {
+  const cfg = cena.def.duto || {}, W = cfg.largura || 440, G = cfg.grade || 300, C = c6();
+  const lm = cena.atores.lm, camX = atualizarCamX(-10, W), ox = -camX;
+  const chaoY = topoDoLugar(96) + 66, teto = chaoY - 46;
+  luzComecar('#4c5470');
+  px(ctx, 0, 0, vistaL, vistaA, '#0a0a10');
+  // concreto em volta, com canos e fios
+  for (let y = 0; y < vistaA; y += 9) for (let x = -(((camX % 18) + 18) % 18) - (Math.floor(y / 9) % 2) * 9; x < vistaL; x += 18) px(ctx, x, y, 17, 8, hash(Math.round(x + camX), y, 62) < 0.2 ? '#17161e' : '#131219');
+  px(ctx, 0, teto - 20, vistaL, 5, '#3a2e2a'); px(ctx, 0, teto - 20, vistaL, 1, '#5a4840'); px(ctx, 0, chaoY + 22, vistaL, 3, '#24303a');
+  // o duto: chapa, emendas rebitadas
+  px(ctx, 0, teto - 6, vistaL, 58, '#4a5058'); px(ctx, 0, teto, vistaL, 46, '#2b313a'); px(ctx, 0, teto, vistaL, 2, '#1a1e25'); px(ctx, 0, chaoY, vistaL, 1, '#6a747e'); px(ctx, 0, teto - 6, vistaL, 1, '#6c757e');
+  for (let x = -40; x < W + 120; x += 56) {
+    const sx = ox + x; if (sx < -8 || sx > vistaL + 8) continue;
+    px(ctx, sx, teto - 6, 4, 58, '#58606a'); px(ctx, sx + 4, teto, 1, 46, '#1f242c');
+    for (let k = 0; k < 6; k++) px(ctx, sx + 1, teto - 3 + k * 10, 2, 2, '#8a949e');
+  }
+  // a saida de ventilacao no piso, com a luz la de baixo e sombra passando
+  const gx = ox + G;
+  if (!C.ceder) {
+    px(ctx, gx - 14, chaoY, 30, 6, '#c8d8a0'); for (let k = 0; k < 8; k++) px(ctx, gx - 13 + k * 4, chaoY, 1, 6, '#2b313a');
+    const s = Math.round(Math.sin(cena.t * 1.3) * 9); px(ctx, gx + s - 4, chaoY + 2, 9, 4, 'rgba(20,30,14,.8)');
+  } else px(ctx, gx - 16, chaoY - 1, 34, 8, '#d8e4b0');
+  brilhoFeixe(gx - 14, teto, 30, chaoY - teto, 0, '#cfe0a0', 0.12, 3);
+  // o LM se arrastando
+  const A = C.agacha, queda = C.ceder ? Math.round(C.ceder.t * C.ceder.t * 190) : 0;
+  const folha = A ? 'lmAgacha' : 'lmDuto';   // se arrasta; na saida de ventilacao se agacha pra espiar, e a grade cede
+  const q = C.ceder ? 5 : A ? (A.t < 0.25 ? 1 : A.t < 0.5 ? 2 : 3 + (Math.floor(A.t * 1.6) % 2)) : Math.floor(C.rasto / 2) % 6;   // 2 px por quadro: a pata nao escorrega
+  const img = (lm.olha < 0 ? espelho : imgs)[folha];
+  if (img) ctx.drawImage(img, q * 80, 0, 80, QA, fino(ox + lm.x) - 40, chaoY - 62 + queda, 80, QA);
+  if (C.ceder) for (let i = 0; i < 16; i++) { const t = C.ceder.t; px(ctx, gx - 14 + (i * 13) % 34 + Math.round((i % 5 - 2) * 14 * t), chaoY + Math.round(t * (20 + i * 9) + t * t * 80), 3, 1, '#8a949e'); }
+  luzPonto(ox + lm.x + lm.olha * 14, chaoY - 16, 74, '#e8ecff', 4, 0.7);
+  luzPonto(gx, chaoY, 56, '#e0f0b0', 4, 0.75);
+  brilhoPonto(gx, chaoY + 2, 18, '#d8f0a0', 0.4, 3);
+  luzAplicar(0.45);
+  cena.luzDoLugar = 'duto escuro, so a luz que vem da saida de ventilacao';
+}
+
+function desenharCorredor6() {
+  const cfg = cena.def.corredor6 || {}, L = cfg.largura || 430, Hc = 106, C = c6();
+  const camX = atualizarCamX(-10, L + 10), ox = -camX, chaoY = topoDoLugar(Hc + 14) + 6 + Hc;
+  const pisca = Math.sin(cena.t * 23) + Math.sin(cena.t * 7.7) > 1.4 ? 0.45 : 1;
+  luzComecar('#8a8ca0');
+  px(ctx, 0, 0, vistaL, vistaA, '#17121a');
+  px(ctx, ox, chaoY - Hc, L, Hc, '#b9b4a2'); px(ctx, ox, chaoY - 40, L, 40, '#7f8a7e'); px(ctx, ox, chaoY - 42, L, 2, '#5e685e'); px(ctx, ox, chaoY - Hc, L, 5, '#6e6a5c');
+  for (let i = 0; i < 70; i++) px(ctx, ox + Math.floor(hash(i, 1, 63) * L), chaoY - 4 - Math.floor(hash(i, 2, 63) * (Hc - 12)), 1 + (i % 3), 1, 'rgba(60,54,44,.45)');
+  // portas dos vizinhos
+  for (const [x, n] of [[104, '41'], [240, '43']]) {
+    px(ctx, ox + x - 18, chaoY - 80, 36, 80, '#4a3a2a'); px(ctx, ox + x - 15, chaoY - 77, 30, 77, '#7a5232'); px(ctx, ox + x - 11, chaoY - 70, 22, 28, '#6e4a2c'); px(ctx, ox + x - 11, chaoY - 36, 22, 30, '#6e4a2c'); px(ctx, ox + x + 9, chaoY - 38, 2, 3, '#e0c27a');
+    ctx.fillStyle = '#f0ead8'; ctx.font = '700 7px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, ox + x, chaoY - 63); ctx.textAlign = 'left';
+  }
+  // o armario do machado de emergencia
+  const ax = ox + 168;
+  px(ctx, ax - 14, chaoY - 66, 28, 40, '#8a1f1f'); px(ctx, ax - 11, chaoY - 63, 22, 34, C.vidro ? '#2a1a1a' : '#9fc4d8');
+  if (!C.vidro || !(cena.atores.lm || {}).arma) { px(ctx, ax - 2, chaoY - 58, 3, 26, '#a5763f'); px(ctx, ax - 8, chaoY - 58, 9, 7, '#c8453a'); px(ctx, ax - 9, chaoY - 57, 2, 6, '#e8ecf0'); }
+  if (!C.vidro) { px(ctx, ax - 9, chaoY - 61, 2, 14, 'rgba(255,255,255,.55)'); px(ctx, ax - 5, chaoY - 61, 1, 9, 'rgba(255,255,255,.4)'); }
+  else for (const [x, y] of [[-11, -63], [-8, -63], [-11, -59], [9, -63], [9, -31], [-11, -31], [-7, -30]]) px(ctx, ax + x, chaoY + y, 2, 3, '#cfe8f4');
+  // porta da escada de emergencia, com a placa verde
+  const ex = ox + 405;
+  px(ctx, ex - 19, chaoY - 82, 38, 82, '#3a3e44'); px(ctx, ex - 16, chaoY - 79, 32, 79, C.saiu ? '#0a0a0e' : '#8a9096'); if (!C.saiu) { px(ctx, ex - 12, chaoY - 40, 24, 3, '#c8ccd0'); px(ctx, ex - 8, chaoY - 68, 16, 12, '#2a3038'); }
+  px(ctx, ex - 14, chaoY - 96, 28, 10, '#1f7a44'); ctx.fillStyle = '#eafff0'; ctx.font = '700 6px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ESCADA', ex, chaoY - 91); ctx.textAlign = 'left';
+  brilhoPonto(ex, chaoY - 91, 18, '#60e090', 0.35, 3);
+  // o buraco do duto no teto, com a tampa pendurada
+  px(ctx, ox + 56, chaoY - Hc, 34, 6, '#08080c'); px(ctx, ox + 88, chaoY - Hc + 4, 4, 18, '#8a949e'); for (let k = 0; k < 4; k++) px(ctx, ox + 88, chaoY - Hc + 7 + k * 4, 4, 1, '#3a4048');
+  // lampadas
+  for (const x of [130, 300]) { px(ctx, ox + x - 14, chaoY - Hc + 5, 28, 3, pisca > 0.6 || x > 200 ? '#fff6dc' : '#6a6450'); luzPonto(ox + x, chaoY - Hc + 12, 110, '#e8e4cc', 5, 0.8); }
+  luzPonto(ex, chaoY - 80, 60, '#80d0a0', 3, 1);
+  cena.vidaOrigem = { ox, chaoY };
+  // chao
+  px(ctx, ox - 10, chaoY, L + 20, 14, '#5a4a42'); px(ctx, ox - 10, chaoY, L + 20, 1, '#8a7264'); for (let x = 0; x < L; x += 22) px(ctx, ox + x, chaoY + 1, 1, 13, '#463832');
+  lutaNoFundo(ox, chaoY);
+  for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
+  lutaNaFrente(ox, chaoY);
+  lutaNoChao(ox, chaoY);
+  const T = C.tombo;
+  if (T) {   // caindo do duto de cara no chao
+    const t = T.t, q = t < 0.27 ? 0 : t < 0.5 ? 1 : t < 0.68 ? 2 : t < 1.45 ? 3 : t < 1.9 ? 4 : 5;
+    const k = Math.min(1, t / 0.5), dy = Math.round(-(Hc - 40) * (1 - k * k)), img = imgs.lmTombo, a = cena.atores[T.quem];
+    sombraPe(ox + a.x, chaoY, 14 + Math.round(16 * k), 0.3);
+    if (img) ctx.drawImage(img, q * 80, 0, 80, QA, fino(ox + a.x) - 40, chaoY - 62 + dy, 80, QA);
+  }
+  luzAplicar(0.4);
+  cena.luzDoLugar = 'corredor do predio com lampada piscando';
+}
+
+function desenharFogueira() {
+  const C = c6(), W = vistaL, H = vistaA, meio = Math.round(W / 2);
+  const P = C.pan, k = P ? suave(Math.min(1, Math.max(0, P.t - 1.6) / (P.seg - 2.4))) : 0;   // 0 = so ceu, 1 = a camera chegou no chao
+  const chao0 = topoDoLugar(130) + 100, desce = Math.round((1 - k) * (H * 0.95)), chaoY = chao0 + desce;
+  luzComecar('#6a76a8');
+  // ceu estrelado
+  const faixas = ['#060a1e', '#0a1028', '#0e1634', '#131e42', '#1a2850', '#22345e'];
+  for (let i = 0; i < faixas.length; i++) px(ctx, 0, Math.floor(H * i / faixas.length), W, Math.ceil(H / faixas.length), faixas[i]);
+  for (let i = 0; i < 150; i++) {
+    const x = Math.floor(hash(i, 1, 64) * W), y = Math.floor(hash(i, 2, 64) * H * 1.5 - H * 0.5 + desce * 0.25);
+    if (y < -1 || y > H) continue;
+    const t = Math.sin(cena.t * (1 + hash(i, 3, 64) * 2) + i);
+    px(ctx, x, y, 1, 1, t > 0.3 ? '#fff6d8' : '#8a9ad0'); if (i % 17 === 0 && t > 0.6) { px(ctx, x - 1, y, 3, 1, '#c8d0f0'); px(ctx, x, y - 1, 1, 3, '#c8d0f0'); }
+  }
+  const ly = Math.round(30 + desce * 0.35);   // lua
+  for (let r = 7; r > 0; r--) px(ctx, W - 36 - r, ly - Math.round(Math.sqrt(49 - (r - 1) * (r - 1))), r * 2, Math.round(Math.sqrt(49 - (r - 1) * (r - 1))) * 2, '#eceac8');
+  brilhoPonto(W - 36, ly, 22, '#c8d0ff', 0.2, 4);
+  // morros e pinheiros
+  for (let x = 0; x < W; x++) { const h = Math.round(34 + Math.sin(x * 0.045 + 1) * 10 + Math.sin(x * 0.13) * 3); px(ctx, x, chaoY - h, 1, h, '#0d1a26'); }
+  for (let i = 0; i < 16; i++) { const x = Math.floor(hash(i, 5, 64) * (W + 40)) - 20, h = 26 + Math.floor(hash(i, 6, 64) * 26); if (Math.abs(x - meio) < 30) continue; for (let y = 0; y < h; y += 3) { const w = Math.round((y / h) * 9) + 1; px(ctx, x - w, chaoY - h + y, w * 2, 3, '#081018'); } }
+  px(ctx, 0, chaoY, W, H - chaoY + 2, '#1d2a20'); px(ctx, 0, chaoY, W, 1, '#35503a');
+  for (let i = 0; i < 60; i++) { const x = Math.floor(hash(i, 7, 64) * W); px(ctx, x, chaoY - 2, 1, 2, '#2c4432'); px(ctx, x + 2, chaoY + 3 + Math.floor(hash(i, 8, 64) * 18), 2, 1, '#2a3a2a'); }
+  // troncos onde eles sentam
+  for (const x of [-70, -34, 34, 70]) { px(ctx, meio + x - 11, chaoY - 10, 22, 10, '#4a3020'); px(ctx, meio + x - 10, chaoY - 10, 20, 2, '#6a4a30'); px(ctx, meio + x - 11, chaoY - 8, 3, 6, '#8a6a48'); }
+  cena.vidaOrigem = { ox: meio, chaoY };
+  for (const a of atoresEmOrdem()) desenharAtor(a, meio + a.x, chaoY);
+  // os espetos com a carne
+  for (const a of atoresEmOrdem()) {
+    const f = a.olha, x0 = meio + a.x + f * 9, x1 = meio - f * 5, y0 = chaoY - 24, y1 = chaoY - 17 + Math.round(Math.sin(cena.t * 1.4 + a.x));
+    const n = Math.max(1, Math.abs(x1 - x0)); for (let i = 0; i <= n; i++) px(ctx, x0 + Math.sign(x1 - x0) * i, Math.round(y0 + (y1 - y0) * i / n), 1, 1, '#8a6a40');
+    px(ctx, x1 - 3, y1 - 2, 6, 5, '#1b1310'); px(ctx, x1 - 2, y1 - 1, 4, 3, '#8a3a24'); px(ctx, x1 - 1, y1 - 1, 2, 1, '#c86a3a');
+  }
+  // a fogueira
+  px(ctx, meio - 13, chaoY - 3, 26, 3, '#3a2416'); px(ctx, meio - 9, chaoY - 5, 18, 2, '#4a2c18'); for (const x of [-15, -10, 8, 13]) px(ctx, meio + x, chaoY - 2, 4, 3, '#4a4e58');
+  for (const [larg, alto, cor, fase] of [[9, 17, '#c8361c', 0], [7, 13, '#f07820', 1.7], [4, 8, '#ffd040', 3.1], [2, 4, '#fff6c0', 4.4]]) {
+    for (let x = -larg; x <= larg; x++) { const h = Math.max(0, Math.round(alto * (1 - Math.abs(x) / (larg + 1)) * (0.75 + 0.25 * Math.sin(cena.t * 9 + x * 1.3 + fase)) + Math.sin(cena.t * 13 + x * 2.1) * 1.5)); if (h) px(ctx, meio + x, chaoY - 4 - h, 1, h, cor); }
+  }
+  for (const f of C.faiscas || []) px(ctx, meio + Math.round(f.x), chaoY + Math.round(f.y), 1, 1, f.t < 1.1 ? '#ffc050' : '#c85a20');
+  const t = 1 + Math.sin(cena.t * 11) * 0.05 + Math.sin(cena.t * 4.3) * 0.04;
+  luzPonto(meio, chaoY - 14, Math.round(105 * t), '#ffb060', 6, 0.75);
+  brilhoPonto(meio, chaoY - 12, Math.round(34 * t), '#ff9a40', 0.35, 4);
+  luzPintar(0, 0, W, Math.max(0, chaoY - 70), '#c8d0ff');   // o ceu nao escurece com a luz do chao
+  luzAplicar(0.4);
+  // titulo sobre o preto, e o preto indo embora devagar
+  const T = C.titulo, preto = P ? 1 - Math.min(1, P.t / 2.6) : 1;
+  if (preto > 0) { ctx.globalAlpha = preto; px(ctx, 0, 0, W, H, '#000000'); ctx.globalAlpha = 1; }
+  if (T && (!P || P.t < 1.2)) {
+    const a = Math.min(1, T.t / 0.8) * (P ? 1 - P.t / 1.2 : 1);
+    ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#f3ead8'; ctx.font = '700 12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(T.texto, W / 2, H * 0.4); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+  }
+  cena.luzDoLugar = 'noite estrelada com a fogueira';
+}
+
+function estadoCena6(est) {
+  if (!cena.c6) return;
+  if (cena.def.cenario === 'duto') est.duto = { rastejou: Math.round(cena.c6.rasto || 0) };
+  if (cena.c6.titulo) est.titulo = cena.c6.titulo.texto;
+}

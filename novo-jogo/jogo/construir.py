@@ -41,6 +41,7 @@ ARQUIVOS = [
     'sistemas/cena3.js',      # Cena 3: TV do apartamento, caneca de cafe (usa cena2.js)
     'sistemas/cena4.js',      # Cena 4: corredor, aviso de amizade, jornal e zoom na TV (usa cena2.js e cena3.js)
     'sistemas/cena5.js',      # Cena 5: escolhas, alerta no celular, porta arrombada e a luta (usa cena2 a cena4)
+    'sistemas/cena6.js',      # Cena 6: barricada, duto, machado e a fogueira (usa cena2 e cena5)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/sangue.js',     # sangue pintado no proprio corpo, braco arrancado
@@ -69,7 +70,7 @@ def caixas_do_3(arq, ql, qa):
     im = Image.open(arq).convert('RGBA'); res = []
     for i in range(im.width // ql):
         pts = [(x, y) for x in range(ql) for y in range(32, 56)
-               if (lambda p: p[3] and (p[:3] == (238, 186, 214) or (abs(p[0] - 238) < 6 and abs(p[2] - 200) < 8 and p[1] > 215)))(im.getpixel((i * ql + x, y)))]
+               if (lambda p: p[3] and (p[:3] in ((238, 186, 214), (202, 163, 175)) or (abs(p[0] - 238) < 6 and abs(p[2] - 200) < 8 and p[1] > 215)))(im.getpixel((i * ql + x, y)))]
         res.append([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)] if pts else None)
     return res
 
@@ -77,11 +78,17 @@ def main():
     pers = dados('personagens.json')
     ql, qa = pers['quadro']['largura'], pers['quadro']['altura']
     imagens, numero3 = {}, {}
+    # folhas do LM feitas em ferramentas/ entram sozinhas: lm_andar_arma2.png vira lmAndarArma2, lm_duto.png vira lmDuto
+    pasta_spr = os.path.dirname(caminho(pers['sprites']['lmParado']))
+    for f in sorted(os.listdir(pasta_spr)):
+        if f in ('lm_duto.png', 'lm_tombo.png', 'lm_agacha.png') or (f.startswith('lm_') and f.endswith(('_arma1.png', '_arma2.png'))):
+            pers['sprites'].setdefault('lm' + ''.join(p.capitalize() for p in f[3:-4].split('_')), 'assets/sprites/' + f)
     # Cena 2 (dados/cena2.json): cenas, falantes, NPC caramelo e sons novos entram junto dos da Cena 1
     cena2 = dados('cena2.json')
     cena3 = dados('cena3.json')   # Cena 3 (Parte 3 do roteiro): mesma estrutura da cena2.json
     cena4 = dados('cena4.json')   # Cena 4 (Parte 4 do roteiro): idem
     cena5 = dados('cena5.json')   # Cena 5 (Parte 5 do roteiro): idem, com escolhas e pontos de amizade
+    cena6 = dados('cena6.json')   # Cena 6 (Parte 6 do roteiro): abertura e caminho de ficar
     pers.setdefault('soEmCena', {}).update(cena2.get('soEmCena', {}))
     for nome, arq in cena2.get('sprites', {}).items():
         a = caminho(arq)
@@ -91,6 +98,7 @@ def main():
         a = caminho(arq)
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
+        if nome in ('lmDuto', 'lmTombo', 'lmAgacha'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # quadros de 80 px
         # folhas de rostos (emocao e boca) so tem a cara: nada de "3" pra procurar
         if nome.endswith('Queda') or nome.endswith('Luta'):   # quadros de 80 px (os geradores em ferramentas/ ja dizem onde esta o "3")
             tres = json.load(open(os.path.join(os.path.dirname(a), 'luta_3.json' if nome.endswith('Luta') else 'queda_3.json'), encoding='utf-8'))
@@ -147,11 +155,11 @@ def main():
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
 
     armas = dados('armas.json')   # sons sinteticos provisorios das armas (golpe, troca, quebra)
-    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(cena4.get('sons', {}).items()) + list(cena5.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
+    for evento, sint in list(cena2.get('sons', {}).items()) + list(cena3.get('sons', {}).items()) + list(cena4.get('sons', {}).items()) + list(cena5.get('sons', {}).items()) + list(cena6.get('sons', {}).items()) + list(armas.get('sons', {}).items()):
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {}))
 
     D = {
         'imagens': imagens,

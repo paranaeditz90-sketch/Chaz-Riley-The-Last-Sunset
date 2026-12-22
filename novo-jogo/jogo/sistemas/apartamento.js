@@ -6,7 +6,7 @@ const AP = { cozinha: 206, parede1: 314, corredor: 319, parede2: 363, quarto: 36
 
 // quanto da tela o AP ocupa: a escala e a maior que ainda mostra o comodo inteiro na altura (tela deitada) ou uns 176 px de largura (em pe)
 function escalaDaCena(padrao) {
-  if (!cena.ativa || !cena.def || cena.def.cenario !== 'apartamento') return padrao;
+  if (!cena.ativa || !cena.def || !['apartamento', 'fogueira', 'corredor6', 'duto'].includes(cena.def.cenario)) return padrao;
   return Math.max(padrao, Math.floor(Math.min(telaW / 176, telaH / 176)));
 }
 
@@ -22,15 +22,19 @@ function apParedeFundo(ox, chaoY, Hc) {   // cozinha, corredor e quarto por cima
   // quarto: azul acinzentado
   r(AP.quarto, Hc, fim - AP.quarto, Hc, '#8f9ab4'); for (let x = AP.quarto + 6; x < fim; x += 12) r(x, Hc, 1, Hc - 4, '#8792ac'); r(AP.quarto, 4, fim - AP.quarto, 4, '#5a5468');
 }
+function apGeladeira(ox, chaoY, x) {   // solta da cozinha pra poder ser arrastada ate a porta (Cena 6)
+  const r = (x0, y, w, h, cor) => px(ctx, ox + x0, chaoY - y, w, h, cor);
+  // geladeira, com imas e um bilhete
+  r(x, 78, 20, 78, '#c2c4c0'); r(x + 1, 78, 18, 76, '#e8e8e2'); r(x + 1, 78, 18, 1, '#ffffff'); r(x + 1, 52, 18, 1, '#a8a8a0'); r(x + 3, 70, 1, 12, '#8a8a84'); r(x + 3, 47, 1, 16, '#8a8a84'); r(x + 1, 2, 18, 2, '#4a4a48');
+  r(x + 9, 70, 6, 7, '#fff3a8'); r(x + 10, 68, 4, 1, '#b0a060'); r(x + 10, 66, 3, 1, '#b0a060'); r(x + 11, 71, 2, 1, '#e5484d'); r(x + 7, 60, 2, 2, '#3a7ad0'); r(x + 14, 58, 2, 2, '#4aa05a');
+}
 function apCozinha(ox, chaoY, Hc, lt) {
   const r = (x, y, w, h, cor) => px(ctx, ox + x, chaoY - y, w, h, cor);
   // armario de cima (o do cafe e o da pia)
   for (const [x, w] of [[209, 26], [284, 29]]) { r(x, 96, w, 20, '#7a5a3a'); r(x, 96, w, 1, '#a07a52'); for (let k = 0; k < 2; k++) { const lw = Math.floor(w / 2) - 2; r(x + 1 + k * (lw + 2), 94, lw, 16, '#8f6c48'); r(x + (k ? lw + 4 : lw - 1), 84, 1, 3, '#e0c27a'); } }
   // balcao do cafe
   r(210, 26, 25, 26, '#8a6a4a'); r(209, 28, 27, 3, '#cfc6b4'); r(212, 22, 9, 16, '#7a5a3a'); r(224, 22, 9, 16, '#7a5a3a'); r(219, 14, 1, 2, '#e0c27a'); r(225, 14, 1, 2, '#e0c27a'); r(210, 3, 25, 3, '#3a2a1e');
-  // geladeira, com imas e um bilhete
-  r(237, 78, 20, 78, '#c2c4c0'); r(238, 78, 18, 76, '#e8e8e2'); r(238, 78, 18, 1, '#ffffff'); r(238, 52, 18, 1, '#a8a8a0'); r(240, 70, 1, 12, '#8a8a84'); r(240, 47, 1, 16, '#8a8a84'); r(238, 2, 18, 2, '#4a4a48');
-  r(246, 70, 6, 7, '#fff3a8'); r(247, 68, 4, 1, '#b0a060'); r(247, 66, 3, 1, '#b0a060'); r(248, 71, 2, 1, '#e5484d'); r(244, 60, 2, 2, '#3a7ad0'); r(251, 58, 2, 2, '#4aa05a');
+  if (cena.gelX === undefined) apGeladeira(ox, chaoY, 237);
   // fogao: forno com visor, panela no fogo, coifa
   r(259, 28, 23, 28, '#b8bcc0'); r(259, 29, 23, 2, '#3a3e44'); r(261, 19, 19, 13, '#2a2d33'); r(262, 18, 17, 6, '#464b54'); r(260, 21, 21, 1, '#e8ecf0'); for (let k = 0; k < 4; k++) r(262 + k * 5, 25, 2, 2, '#2a2d33'); r(259, 2, 23, 2, '#4a4a48');
   r(263, 37, 10, 7, '#8a3030'); r(263, 37, 10, 1, '#c05a50'); r(261, 35, 2, 1, '#2a2d33'); r(273, 35, 2, 1, '#2a2d33'); r(264, 38, 8, 1, '#6a2020'); r(267, 40, 2, 2, '#2a2d33');

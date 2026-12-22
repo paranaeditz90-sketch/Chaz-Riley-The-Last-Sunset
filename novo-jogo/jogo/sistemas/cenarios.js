@@ -149,6 +149,7 @@ function desenharAtor(a, sx, pes) {
     ctx.globalAlpha = 1;
   }
   const V = img && !poseSentada(a) ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
+  if (a.arma === 'machado') machadoAtras(a, dx, dy);   // o braco de longe e o machado levantado ficam atras do corpo (sistemas/cena6.js)
   if (img && !desenharSentado(ctx, a, d, nome, q, dx, dy, yPe, dyAnim, sx)) desenharVivo(ctx, img, q, dx, dy, V, a.olha);   // sentado: pernas dobradas, rabo caido (sistemas/sentado.js)
   if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando
   if (a.mochila) desenharMochila(dx, dy, a.olha);
@@ -1025,7 +1026,8 @@ function desenharApartamento() {
     brilhoFeixe(pdx + pwv, pdy, pw - pwv, ph, 14, '#ffe2a8', 0.08 * aberta, 3);
   }
   // tapete e sofa
-  const sx = ox + (cfg.sofa || 156);
+  const sx = ox + (cena.sofaX !== undefined ? cena.sofaX : cfg.sofa || 156);
+  if (cena.gelX !== undefined) { lutaNoFundo(ox, chaoY); apGeladeira(ox, chaoY, cena.gelX); }   // barricada (Cena 6): os restos ficam por baixo dos moveis
   desenharSofa(sx, chaoY, ox);
   const mo = cena.objetos.mochila;
   if (mo && mo.onde === 'sofa') desenharMochilaLargada(ox + mo.x, chaoY - SOFA_ASSENTO);
@@ -1054,9 +1056,10 @@ function desenharApartamento() {
   if (typeof extrasCenario === 'function') extrasCenario('apartamento', ox, oy, chaoY);   // sistemas/cena2.js
   // atores (cortados nas paredes e no chao do comodo). Quem senta no sofa tem o encosto atras (desenhado antes) e as pernas penduradas na frente (sistemas/sentado.js)
   ctx.save(); ctx.beginPath(); ctx.rect(ox - parede, oy, L + parede * 2, teto + Hc + piso); ctx.clip();
-  if (typeof lutaNoFundo === 'function') lutaNoFundo(ox, chaoY);     // porta quebrada, corpos (sistemas/cena5.js)
+  if (typeof lutaNoFundo === 'function' && cena.gelX === undefined) lutaNoFundo(ox, chaoY);     // porta quebrada, corpos (sistemas/cena5.js)
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
   if (typeof lutaNaFrente === 'function') lutaNaFrente(ox, chaoY);   // zumbis, sangue e clarao (sistemas/cena5.js)
+  if (typeof cena6NoApartamento === 'function') cena6NoApartamento(ox, chaoY);   // comida e contagem (sistemas/cena6.js)
   if (typeof vidaApartamentoFrente === 'function') vidaApartamentoFrente(ox, chaoY, oy, teto);
   ctx.restore();
   // corte: teto, chao (madeira) e paredes do lado
@@ -1082,6 +1085,9 @@ function desenharCena() {
   else if (c === 'rua') desenharRua();
   else if (c === 'mercado') desenharMercado();
   else if (c === 'corredor') desenharCorredor();   // sistemas/cena4.js
+  else if (c === 'duto') desenharDuto();   // sistemas/cena6.js
+  else if (c === 'corredor6') desenharCorredor6();
+  else if (c === 'fogueira') desenharFogueira();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)
