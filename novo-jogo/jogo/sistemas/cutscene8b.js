@@ -131,15 +131,33 @@ const poe=(n,q,x,y,z,alt,o)=>{const p=proj(x,y,z);if(!o?.meio&&y>-.05&&y<.4)somb
 /* ---------- som feito na hora ---------- */
 let ac=null,mudo=false,mestre,filtro,zum;
 const fontes=[];
-function som(){if(ac||!audioCtx)return;try{ac=audioCtx;mestre=ac.createGain();mestre.gain.value=.8;mestre.connect(canais.sfx||ac.destination);const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;s.loop=true;filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=5200;const v=ac.createGain();v.gain.value=.09;s.connect(filtro).connect(v).connect(mestre);s.start();som.b=b;
+function som(){if(ac||!audioCtx)return;try{ac=audioCtx;mestre=ac.createGain();mestre.gain.value=1;mestre.connect(canais.sfx||ac.destination);const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;s.loop=true;filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=5200;const v=ac.createGain();v.gain.value=.09;s.connect(filtro).connect(v).connect(mestre);s.start();som.b=b;
  zum=ac.createOscillator();const zg=ac.createGain();zum.type='sawtooth';zum.frequency.value=55;zg.gain.value=.012;zum.connect(zg).connect(mestre);zum.start();fontes.push(s,zum)}catch(e){ac=null}}
 function calaSom(){for(const f of fontes.splice(0))try{f.stop()}catch(e){}if(mestre)try{mestre.disconnect()}catch(e){}ac=null;filtro=null}
 function nota(f,d,v=.2,t='square',f2=f){if(!ac)return;const o=ac.createOscillator(),k=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),n+d);k.gain.setValueAtTime(v,n);k.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(k).connect(mestre);o.start();o.stop(n+d)}
 function sopro(d,v,f1,f2){if(!ac)return;const s=ac.createBufferSource(),k=ac.createGain(),q=ac.createBiquadFilter(),n=ac.currentTime;s.buffer=som.b;q.type='bandpass';q.frequency.setValueAtTime(f1,n);q.frequency.exponentialRampToValueAtTime(f2,n+d);k.gain.setValueAtTime(v,n);k.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(q).connect(k).connect(mestre);s.start(n,Math.random());s.stop(n+d)}
-const passo=()=>sopro(.07,.35,500,180),bum=()=>{nota(75,.22,.6,'sine',34)},trovao=()=>{luz=1;sopro(1.8,.7,220,50)};
+const efeito=(ev,volume=1,taxa=1)=>tocarSom(ev,{volume,taxa});
+const passo=()=>{sopro(.06,1.1,1700,600);sopro(.035,.7,4200,2600)},
+ bum=()=>{nota(230,.11,.6,'triangle',90);sopro(.07,.5,700,300)},
+ trovao=()=>{luz=1;sopro(.22,1.6,3200,900);sopro(2.2,1.3,900,160)};
+// cada mudanca do corpo do LM na corrida tem o seu som
+function somModo(de,para){
+ if(para==='voo'||para==='curto'){efeito('esforco_cachorro',.9,1.15);sopro(.28,.9,900,2600)}
+ else if(para==='beirada'){efeito('golpe_metal',.9);efeito('esforco_cachorro_grande',.8)}
+ else if(para==='desliza'){sopro(.75,1.3,2800,800);efeito('esforco_cachorro',.6)}
+ else if(para==='bate'||para==='bateu'||para==='caiu'){efeito('porta_pancada',1);efeito('golpe_pesado',.9)}
+ else if(para==='tropeca'){efeito('golpe_leve',1);sopro(.2,.8,1400,500)}
+ else if(para==='rasteja')efeito('esforco_cachorro',.7,.9);
+ else if(para==='pouso'||(de==='voo'&&para==='corre')){efeito('golpe_leve',.8,.8);sopro(.14,1.2,1100,350)}
+}
+// a voz de quem fala: o latido ou o miado de cada um (o frentista guincha)
+let vozDela=null;
+function vozCut(q,t){calarSom(vozDela);vozDela=null;const grita=/!$/.test(t)&&t===t.toUpperCase();
+ if(q==='Frentista'){for(let i=0;i<(grita?7:5);i++)setTimeout(()=>nota(880+Math.random()*620,.05,grita?.34:.24,'square',760+Math.random()*400),i*62);return}
+ const ev={LM:'voz_lm',Chaz:'voz_chaz',Rilley:'voz_rilley',Frankie:'voz_frankie'}[q];if(ev)vozDela=efeito(ev,grita?1.5:1,grita?1.12:1)}
 /* ---------- roteiro ---------- */
 const COR={LM:'#c9a4d6',Chaz:'#7f8cff',Frentista:'#ffcf4a',Frankie:'#ff9166',Rilley:'#e0566a'};
-function fala(q,t){$('leg').innerHTML=q?`<b style="color:${COR[q]}">${q}:</b>${t}`:t||'';if(q)for(let i=0;i<Math.min(7,t.length/4);i++)setTimeout(()=>nota({LM:120,Chaz:210,Frentista:290,Frankie:240,Rilley:340}[q]*(1+Math.random()*.2),.05,.06),i*70)}
+function fala(q,t){$('leg').innerHTML=q?`<b style="color:${COR[q]}">${q}:</b>${t}`:t||'';if(q)vozCut(q,t)}
 let passoFn=null,rodada=0;
 // roda um plano por "dur" segundos de relogio real; fn(k de 0 a 1, t)
 const plano=(dur,fn)=>new Promise((ok,nao)=>{const r=rodada;let t=0;passoFn=dt=>{if(r!==rodada){passoFn=null;return nao('fim')}t+=dt;const k=cl(t/dur);quadro=()=>fn(k,t);if(k>=1){passoFn=null;ok()}}});
@@ -169,10 +187,10 @@ async function abertura(emenda){   // emenda: vem direto da corrida, sem abrir d
   // a briga na beirada
   const s=Math.sin(t*10)*.07,e=cl((t-2.62)/.62);
   if(t<2.62){const v=t*1.55;poe('briga',(v*8|0)%8,1.68+Math.sin(v*6.283)*-.05,0,8.05,1.914,{})}
-  else{if(!foi){foi=1;sopro(.35,.8,300,1400);fala('Chaz','PUTA MERDA!');trem=2}
+  else{if(!foi){foi=1;sopro(.35,1.3,400,2000);efeito('golpe_pesado',1);efeito('esforco_cachorro_grande',1);fala('Chaz','PUTA MERDA!');trem=2}
    if(e<.75)poe('frEmp',e<.12?0:e<.24?1:2,1.72+sm(e*3)*.22,0,8.05,1.914,{});else poe('fr',8,1.2-c*.45,0,8.05,1.856,{});
    if(e<1)poe('chCai',0,mix(2.25,MX,e),Math.sin(e*2.6)*1.05-e*e*1.5,mix(8.1,9.55,e),1.8,{flip:1})}
-  if(e>=1){if(!bat){bat=1;bum();trem=3;trovao()}pata()}});
+  if(e>=1){if(!bat){bat=1;bum();trem=3;trovao();efeito('golpe_metal',1);efeito('porta_pancada',.8)}pata()}});
  // PLANO 2: pelos olhos de quem ta pendurado
  fala('Frentista','Desculpa! Desculpa, mano!');trem=0;
  await plano(1.5,(k,t)=>{rol=-.05+Math.sin(t*3)*.02;const y=t<.12?-.12:Math.sin(t*5)*.025;
@@ -197,13 +215,13 @@ async function decisao(){
  const rr=rodada;let t=0;
  await new Promise((ok,nao)=>{passoFn=dt=>{if(rr!==rodada){passoFn=null;return nao('fim')}t+=dt;const k=cl(t/lim);$('pc').textContent=Math.max(1,Math.ceil(lim-t));
    an.forEach(a=>{a.setAttribute('stroke-dashoffset',Math.round(k*48)/48*100);a.setAttribute('stroke',k>.66?'#ff4a3d':'#ffd23e')});
-   const s=Math.ceil(lim-t);if(s<ult){ult=s;nota(s<3?880:620,.05,.12)}bat-=dt;if(bat<0){bat=mix(.95,.38,k);bum();setTimeout(bum,130);escuro=.12}escuro*=.9;
+   const s=Math.ceil(lim-t);if(s<ult){ult=s;nota(s<3?880:620,.07,.34)}bat-=dt;if(bat<0){bat=mix(.95,.38,k);bum();setTimeout(bum,130);escuro=.12}escuro*=.9;
    quadro=()=>escolhaQ(k,t+.85,k*.1,cl(t*3)*(.75+.25*Math.sin(t*6)));if(r||k>=1){passoFn=null;ok()}}});
  clique=null;escuro=0;$('a').hidden=$('b').hidden=$('ch').hidden=true;velAlvo=1;corAlvo=1;if(filtro)filtro.frequency.linearRampToValueAtTime(5200,ac.currentTime+.3);return r}
 const pergunta=ops=>new Promise((ok,nao)=>{const r=rodada;$('q').replaceChildren(...ops.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{$('q').replaceChildren();nota(500,.08,.15);passoFn=null;ok(i)};return b}));const p=quadro;let t=0;passoFn=dt=>{if(r!==rodada){passoFn=null;$('q').replaceChildren();return nao('fim')}t+=dt}});
 async function puxar(){
  sopro(.3,.6,400,1200);await plano(.6,(k)=>{olha(mix(0,1.75,sm(k)),mix(1.3,1.4,k),mix(2.94,5.2,sm(k)),mix(0,.1,k),mix(-.03,-.17,k));poe('lmBackRun',k*9,mix(0,2.05,sm(k)),0,mix(LMZ,7.9,sm(k)),1.97);poe('fr',(k*10|0)%8,mix(-2.75,-4.9,k),0,8.05,1.856,{flip:1});pata(.1)});
- let pegou=0;await plano(2.4,(k,t)=>{if(t>.42&&!pegou){pegou=1;bum();trem=6;nota(180,.3,.2,'triangle',360)}trem*=.88;deCima();mortos(.6);const s=t>.8?-sm((t-.85)/1.5)*1.05:t>.3?.07:.03;pendurado(s,t>.42,sm(t/.42))});
+ let pegou=0;await plano(2.4,(k,t)=>{if(t>.42&&!pegou){pegou=1;bum();trem=6;efeito('golpe_acerta',1);efeito('golpe_metal',.8);nota(180,.3,.2,'triangle',360)}trem*=.88;deCima();mortos(.6);const s=t>.8?-sm((t-.85)/1.5)*1.05:t>.3?.07:.03;pendurado(s,t>.42,sm(t/.42))});
  trem=0;fala('Chaz','Tu veio.');
  await plano(2.8,(k,t)=>{olha(mix(2.2,2,k),1.05,mix(4.5,4.9,k),0,-.03);poe('chSit',0,2.6,0,8.1,1.75,{flip:1});poe('lmReach',0,1.45,0,8,1.75)});
  fala('','O frentista olha pra trás, vê que deu certo e some com o galão.');
@@ -241,7 +259,7 @@ function caras(pega,tela){const monta=(nome,id,lista)=>{const c=tela(52*lista.le
  for(const q of[1,2])for(const[x,y]of[[49,44],[50,45],[51,46],[49,47],[52,44],[53,45]])cor(q*80+x,y,(x+y)%3?[190,40,52]:[120,22,36]);
  A.chSenta={d,w:240,h:64,fw:80,n:3}}
 // folego de gato: pares curtos e agudos de ar, sem voz de gente
-const arfa=f=>{sopro(.07,.2*f,3000,4300);setTimeout(()=>sopro(.1,.26*f,3800,1900),105)};
+const arfa=f=>{sopro(.08,.75*f,3000,4300);setTimeout(()=>sopro(.11,.95*f,3800,1900),105)};
 async function rilleyChega(fim){
  artesDoJogo();fala('','');trem=0;rol=0;velAlvo=corAlvo=1;
  const roteiro=FALAS_RILLEY[fim],puxou=fim==='puxar',antes=[...(machucado>=MUITO?FALAS_FERIDO[puxou?'puxar':'outro']:[]),...roteiro.antes];
@@ -477,13 +495,13 @@ function semSaida(t){const k=t/2.5;olha(mix(3.1,1.9,sm(k)),mix(.75,1.15,k),mix(1
 /* aviso na tela: o anel da escolha aprovada, preso no obstaculo */
 const SETA={'PULA!':'M20 8l9 11h-6v11h-6V19h-6z','ABAIXA!':'M20 32l9-11h-6V10h-6v11h-6z'},TEMPO=1.15,TROTA=2.2;
 const abafa=(f,s)=>{if(filtro)filtro.frequency.linearRampToValueAtTime(f,ac.currentTime+s)};
-function abreAviso(e){E.aviso=e;E.ta=0;nota(620,.06,.12);sopro(.4,.3,1400,300);abafa(900,.15);
+function abreAviso(e){E.aviso=e;E.ta=0;nota(988,.07,.34,'square',1318);sopro(.4,.8,1900,500);abafa(900,.15);
  if(e.tipo==='rota'){velAlvo=.2;corAlvo=.55;['r1','r2'].forEach((n,i)=>{$(n).innerHTML=e.ops[i][0]+' <b>'+e.ops[i][1]+'</b>';$(n).hidden=false});$('rt').hidden=false;aperta=q=>{if(q>=0)fechaRota(q)};return}
  const b=$('p');b.querySelector('span').textContent=e.nome;b.querySelector('.seta').setAttribute('d',SETA[e.nome]);b.hidden=false;velAlvo=.3;
  if(!E.ensinou){E.ensinou=1;fala('','Toca antes do anel fechar (ou espaço)')}
  aperta=()=>{E.aviso.ok=1;fechaAviso(1)}}
 const some=()=>{E.aviso=null;aperta=null;FLU.forEach(i=>$(i).hidden=true);abafa(5200,.2)};
-function fechaAviso(ok){const e=E.aviso;if(!e)return;some();fala('','');velAlvo=e.grande&&ok?.62:1;if(ok){E.acertos++;nota(760,.07,.16,'square',1140)}else{E.erros++;e.ok=-1;nota(170,.22,.16,'sawtooth',70)}}
+function fechaAviso(ok){const e=E.aviso;if(!e)return;some();fala('','');velAlvo=e.grande&&ok?.62:1;if(ok){E.acertos++;nota(760,.08,.34,'square',1140)}else{E.erros++;e.ok=-1;nota(240,.24,.34,'sawtooth',110)}}
 // o preco de cada aviso perdido: machuca, marca, e o frentista abre distancia de vez
 function custa(){marcaLM(E.erros);E.atraso+=2.4;E.bonus+=2.5;apanha()}
 function fechaRota(q){E.aviso.ok=1;some();velAlvo=1;corAlvo=1;E.rotas[E.rotas.length]=q;nota(500,.08,.15)}
@@ -526,13 +544,14 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
    E.x=lmX(E.z);if(E.modo==='beirada'&&E.e.fim)E.x=mix(.86,.3,E.s);
    E.dist+=d*(E.naPonte?4.6:VEL)*(E.modo==='tropeca'?.4:1-.04*machucado);E.ph=(E.dist*2.05|0)%8;
    if(E.modo==='corre'||E.modo==='tropeca'){const p=E.dist*.52|0;if(p!==E.pp){E.pp=p;passo()}}
+   if(E.modo!==E.ant){somModo(E.ant,E.modo);E.ant=E.modo}
    const v=E.e;E.cy+=((E.modo==='beirada'?E.borda:E.modo==='voo'||E.modo==='curto'?mix(chaoEm(v.a),chaoEm(v.b),cl((E.z-v.a)/(v.b-v.a)))+(E.y-E.cy)*.25:E.modo==='bateu'?chaoEm(E.z)+.3:E.y)-E.cy)*Math.min(1,d*7);
    // o frentista guarda a distancia; o Chaz vai um pouco na frente do LM
    E.bonus=Math.max(0,Math.min(6.5,E.bonus)-d*.9);E.fz=Math.max(Math.min(6,E.fz+cl((E.z+8.4+E.atraso+E.bonus-E.fz)*1.3+VEL,2.5,11)*d),E.z+6);E.fph=(E.fz*1.9+400|0)%8;
    E.cz+=cl((E.z+(E.modo==='beirada'?6:4.4)+machucado*.7-E.cz)*1.5+VEL,3,10)*d;
    E.puxa+=((E.modo==='tropeca'?1:0)-E.puxa)*Math.min(1,d*3);
    if(E.modo==='corre'||E.modo==='voo')trem+=((E.naPonte?1.3:.7)-trem)*Math.min(1,d*5);
-   E.pulso-=d;if(E.pulso<0){E.pulso=.27;E.np=(E.np||0)+1;nota(E.np%4===1?62:49,.13,.3,'sine',38);if(E.np%2)sopro(.04,.1,5200,3800)}   // batida
+   E.pulso-=d;if(E.pulso<0){E.pulso=.27;E.np=(E.np||0)+1;nota(E.np%4===1?200:160,.1,E.np%4===1?.42:.3,'triangle',70);if(E.np%2)sopro(.035,.45,6500,4800)}   // batida
   }else trem*=.94;
   dor*=Math.pow(.18,d);
   if(machucado>1){E.folego-=d;if(E.folego<0){E.folego=1.5-.1*machucado;tocarSom('ofegar_cachorro_grande',{volume:.7+.1*machucado})}}   // o folego dele, com a gravacao do jogo
@@ -586,7 +605,7 @@ async function chegada(){
  await plano(2.7,(k,t)=>{rol=.03;const s=cl((t-2.05)/.65);olha(mix(-.5,-.2,k),.5,mix(4.6,4.9,k),0,.1);poe('fr',t<.35?t*14:s>0?t*17:8,t<.35?mix(1.3,.1,t/.35):mix(.1,-5.4,s*s),t>.35&&t<1.6?Math.abs(Math.sin(t*11))*.05:0,mix(8.2,6.4,s),1.856,{flip:t<.35||s>0,luz:1.3});if(s>0&&!h){h=1;sopro(.3,.5,400,1200)}});
  // 5: a escada. Ele sobe, o Chaz vai pelo predio do lado; a camera passa da beirada junto e ja vira a corrida
  fala('','');noPatio=false;corrida=true;becoZ=Z0-3;rol=0;E=novaCorrida();E.x=lmX(E.z);let pp=0;
- await plano(2.5,(k,t)=>{const sobe=cl(t/1.45),y=mix(-4.3,-.95,sobe),m=(y+9)/.21|0;if(sobe<1&&m!==pp){pp=m;if(m&1)nota(420+m%4*25,.04,.05,'triangle',300)}
+ await plano(2.5,(k,t)=>{const sobe=cl(t/1.45),y=mix(-4.3,-.95,sobe),m=(y+9)/.21|0;if(sobe<1&&m!==pp){pp=m;if(m&1){efeito('golpe_metal',.35,1.5);nota(620+m%4*40,.05,.2,'triangle',420)}}
   const c=sm((t-1.1)/1.3);olha(mix(-1,E.x+.75,c),mix(mix(-3.5,-.1,cl(t/1.5)),2.8,c),mix(Z0-5,Z0-3.8,c),mix(.2,-.02,c),mix(.07,-.2,c));
   extra=()=>{for(const x of[-.6,.54])bloco(E.x+x,GY,Z0-.12,E.x+x+.06,1.25,Z0-.05,[.6,.62,.72]);for(let q=GY+.1;q<.55;q+=.42)bloco(E.x-.55,q,Z0-.11,E.x+.55,q+.07,Z0-.06,[.66,.68,.78])};
   const s=cl((t-1.45)/.65);   // da escada pra beirada: a mesma puxada das outras beiradas

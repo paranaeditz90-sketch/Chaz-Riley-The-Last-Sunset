@@ -28,7 +28,8 @@ function acaoCena8b(p) {
   }
   if (a === 'cutscene8b') {   // a cutscene toma a tela; o fim dela chama terminarCutscene8b
     C.naCutscene = true;
-    somAmbiente([]);   // a chuva e os sons sao dela
+    // a chuva e da cutscene; por baixo dela, o vento e a cidade tomada, com as gravacoes do jogo
+    somAmbiente([{ som: 'amb_vento', vol: 0.55 }, { pontual: 'zumbi_gemido', cada: [4, 10], vol: 0.6 }, { pontual: 'latido_distante', cada: [13, 25], vol: 0.45 }, { pontual: 'vida_sirene_longe', cada: [16, 34], vol: 0.6 }]);
     cena.esperando = { tipo: 'jogavel' };
     const tela = document.getElementById('c8c'), g = tela && tela.getContext && tela.getContext('2d');
     if (g && typeof g.createImageData === 'function' && g.createImageData(1, 1)) { cut8b = cut8b || criarCutscene8b(terminarCutscene8b); cut8b.iniciar(); }
