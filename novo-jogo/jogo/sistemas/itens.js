@@ -8,7 +8,7 @@ const PEGAR = {
   mao: [[38, 50], [40, 54], [40, 53], [40, 49], [40, 42]],   // onde fica a mao em cada quadro (x, y no quadro de 52x64, olhando pra direita)
   alcance: 16          // distancia maxima da mao ate o item, em px
 };
-const itens = (DADOS.fase.itens || []).map(it => ({ id: it.id, nome: it.nome, arma: it.arma || null, x0: it.col * T + T / 2, x: it.col * T + T / 2,
+const itens = (DADOS.fase.itens || []).map(it => ({ id: it.id, nome: it.nome, arma: it.arma || null, tipo: it.tipo || (it.id.startsWith('refri') ? 'refri' : null), x0: it.col * T + T / 2, x: it.col * T + T / 2,
   chao: it.chao * T, volta: it.volta || 0, noChao: true, tVolta: 0, pegos: 0 }));
 const inventario = {};   // id do personagem -> lista de { id, nome, t }
 let itemPerto = null;
@@ -29,6 +29,8 @@ function calcularItemPerto() {
 function pegarItem(it) {
   const j = pers[atual];
   if (!it || j.pegando || !j.noChao) return false;
+  const cabe = it.arma ? mochilaCabe(it.arma, true) : it.tipo ? mochilaCabe(it.tipo) : true;
+  if (!cabe) { avisar(mochila.tem ? 'Mochila cheia' : 'Sem espaço. Falta uma mochila.'); som('fala_fecha'); return false; }
   j.olha = it.x >= j.x + j.w / 2 ? 1 : -1;
   j.vx = 0;
   j.pegando = { t: 0, item: it.id, naMao: false };
@@ -38,6 +40,7 @@ function pegarItem(it) {
 }
 function quadroPegar(e) { return Math.min(4, Math.floor(e.pegando.t / PEGAR.porQuadro)); }
 function passoItens(dt) {
+  passoInventario(dt);
   for (const it of itens) if (!it.noChao && it.volta && !pers.some(p => p.pegando && p.pegando.item === it.id)) {
     it.tVolta -= dt; if (it.tVolta <= 0) { it.noChao = true; it.x = it.x0; }   // fase de teste: o item volta pra poder pegar de novo
   }
@@ -53,6 +56,7 @@ function passoItens(dt) {
         (inventario[e.id] || (inventario[e.id] = [])).push({ id: it.id, nome: it.nome, t: +tempo.toFixed(2) });
         evento('pegou_item', { quem: e.id, item: it.id });
         if (it.arma) darArma(it.arma);   // item que e arma: entra no armamento do grupo e vai pra mao (sistemas/arma.js)
+        else if (it.tipo) mochilaDa(it.tipo);
       }
     }
   }
@@ -68,6 +72,7 @@ function desenharLata(c, x, y) {
 function desenharItens(cx, cy) {
   for (const it of itens) if (it.noChao) {
     if (it.arma) desenharArmaIcone(ctx, it.arma, fino(it.x - cx), fino(it.chao - cy) - 1);
+    else if (it.tipo && it.tipo !== 'refri') desenharIconeNoChao(it.tipo, fino(it.x - cx), fino(it.chao - cy));
     else desenharLata(ctx, fino(it.x - cx), fino(it.chao - cy) - 1);
   }
   // dica em cima do item quando da pra pegar

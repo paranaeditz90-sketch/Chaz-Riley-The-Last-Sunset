@@ -195,7 +195,7 @@ function desenhar() {
     const e = pers[i];
     if (e.pego) continue;   // no chao com o corredor em cima (sistemas/bote.js)
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
-    const [nome, q, dy, tipo] = spritePers(e);
+    const [nome, q, dy, tipo] = poseInventario(e) || spritePers(e);   // comendo / mexendo na mochila (sistemas/inventario.js)
     const dx = fino(e.x + e.w / 2 - cx) - QL / 2;
     const ddy = fino(e.y + e.h - cy) - 63 + dy;
     const largo = tipo === 'queda' || tipo === 'luta';
@@ -211,6 +211,7 @@ function desenhar() {
     if (i === atual && !largo) desenharArmaNoCorpo(e, dx, ddy);   // coldre, bandoleira
     if (H) desenharSeguradaFrente(ctx, H);
     desenharItemNaMao(e, dx, ddy);
+    if (!largo) desenharInventarioNoCorpo(e, dx, ddy, i === atual);
     if (afunda) ctx.restore();
     if (caido) ctx.restore();
     desenharEfeitosAcao(e, dx, ddy);

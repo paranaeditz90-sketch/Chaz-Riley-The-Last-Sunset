@@ -36,7 +36,7 @@ const nomeEl = document.getElementById('nome'), btTrocar = document.getElementBy
 function atualizarHud() {
   const em = pers[atual].emocao || 'neutro';
   nomeEl.textContent = pers[atual].nome + (em !== 'neutro' ? ' · ' + em : '') + (fpsAtual ? ' · ' + fpsAtual + ' fps · ' + msAtual + ' ms' : '') + (RENDER === 1 ? ' · leve' : '');   // fase de teste: quadros por segundo de verdade
-  btTrocar.textContent = 'Trocar pra ' + pers[(atual + 1) % pers.length].nome;
+  btTrocar.textContent = '\u21c4 ' + pers[(atual + 1) % pers.length].nome;
 }
 btTrocar.addEventListener('click', () => trocar());
 document.getElementById('btEmocao').addEventListener('click', () => proximaEmocao());   // teste: troca a cara de quem esta jogando

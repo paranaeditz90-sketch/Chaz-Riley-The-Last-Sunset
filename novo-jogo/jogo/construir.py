@@ -29,6 +29,7 @@ ARQUIVOS = [
     'motor/desenho.js',
     'motor/tela.js',
     'motor/controles.js',
+    'motor/interface.js',   # cartao do personagem, atalhos, menu, mochila aberta e o corpo
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
     'sistemas/luz.js',

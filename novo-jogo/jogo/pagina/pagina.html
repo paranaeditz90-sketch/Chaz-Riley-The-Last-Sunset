@@ -16,29 +16,65 @@
 <div id="carregando">carregando...</div>
 <div id="avisoSom" style="display:none"></div>
 <div id="topo">
-  <div id="nome">Chaz</div>
-  <button class="bt" id="btTrocar">Trocar</button>
-  <button class="bt" id="btEmocao">Emoção</button>
+  <div id="hud">
+    <button id="btCorpo" title="Ver o corpo"><canvas id="hudFace" width="40" height="36"></canvas>
+      <span class="hud-txt"><b id="hudNome">Chaz</b><span class="folego"><i id="hudFolego"></i></span><span id="hudEstado">Bem</span></span></button>
+    <button class="bt" id="btTrocar">Trocar</button>
+  </div>
+  <div id="direita">
+    <div id="atalhos"></div>
+    <div id="direita2">
+      <button id="btMochila" title="Mochila"><canvas data-ic="mochila"></canvas><small id="mochilaN">2/3</small></button>
+      <button id="btMenu" title="Menu"><canvas data-ic="menu"></canvas></button>
+    </div>
+  </div>
   <button class="bt" id="btPularCena">Pular cena</button>
-  <button class="bt" id="btCena">Ver cena</button>
-  <button class="bt" id="btCena2">Cena 2</button>
-  <button class="bt" id="btCena3">Cena 3</button>
-  <button class="bt" id="btCena4">Cena 4</button>
-  <button class="bt" id="btCena5">Cena 5</button>
-  <button class="bt" id="btCena6">Cena 6</button>
-  <button class="bt" id="btZumbi">Zumbi</button>
-  <button class="bt" id="btEstado">Estado</button>
-  <button class="bt" id="btSom">Som: tudo</button>
-  <button class="bt" id="btCheia">Tela cheia</button>
 </div>
+<div id="menu" class="painel">
+  <div class="cab"><b>Menu</b><span id="nome">Chaz</span><button class="bt" id="menuFechar">Fechar</button></div>
+  <div class="secao">História</div>
+  <div class="grade">
+    <button class="bt" id="btCena">Ver cena</button>
+    <button class="bt" id="btCena2">Cena 2</button>
+    <button class="bt" id="btCena3">Cena 3</button>
+    <button class="bt" id="btCena4">Cena 4</button>
+    <button class="bt" id="btCena5">Cena 5</button>
+    <button class="bt" id="btCena6">Cena 6</button>
+  </div>
+  <div class="secao">Fase de teste</div>
+  <div class="grade">
+    <button class="bt" id="btZumbi">Zumbi</button>
+    <button class="bt" id="btEmocao">Emoção</button>
+    <button class="bt" id="btEstado">Estado</button>
+    <button class="bt" id="btSom">Som: tudo</button>
+    <button class="bt" id="btCheia">Tela cheia</button>
+  </div>
+</div>
+<div id="mochilaPainel" class="painel">
+  <div class="cab"><b id="mochilaTitulo">Bolsos 2/3</b><button class="bt" id="mochilaFechar">Fechar</button></div>
+  <div id="mochilaGrade"></div>
+  <div id="mochilaNome">—</div>
+  <div class="grade"><button class="bt" id="mochilaUsar">Usar</button><button class="bt" id="mochilaLargar">Largar</button></div>
+</div>
+<div id="corpoPainel" class="painel">
+  <div class="cab"><b id="corpoTitulo">Corpo</b><button class="bt" id="corpoFechar">Fechar</button></div>
+  <div class="corpo-linha"><canvas id="corpoDesenho" width="52" height="64"></canvas><ul id="corpoLista"></ul></div>
+  <div class="grade"><button class="bt" id="corpoCurar">Fazer curativo</button></div>
+</div>
+<div id="toast" aria-live="polite"></div>
 <div id="controles">
-  <div id="direcional"><div id="setaE">&#9664;</div><div id="setaD">&#9654;</div></div>
+  <div id="direcional"><div id="setaE"><canvas data-ic="esquerda"></canvas></div><div id="setaD"><canvas data-ic="esquerda" data-esp="1"></canvas></div></div>
   <div id="acoes">
     <button id="falar">Falar</button>
     <button id="trocarArma">Escopeta</button>
-    <div id="correr" class="redondo">Correr</div>
-    <div id="atirar" class="redondo"><div><span id="rotuloAtirar">Atirar</span><small id="municao">6/6</small></div></div>
-    <div id="pulo" class="redondo">Pular</div>
+    <div class="fileira">
+      <div id="curativo" class="redondo"><canvas data-ic="curativo"></canvas><small id="curativoN">×2</small></div>
+      <div id="correr" class="redondo"><canvas data-ic="correr"></canvas><small>Correr</small></div>
+    </div>
+    <div class="fileira">
+      <div id="atirar" class="redondo"><div><span id="rotuloAtirar">Atirar</span><small id="municao">6/6</small></div></div>
+      <div id="pulo" class="redondo"><canvas data-ic="pulo"></canvas><small>Pular</small></div>
+    </div>
   </div>
 </div>
 <div id="relacao" aria-live="polite">

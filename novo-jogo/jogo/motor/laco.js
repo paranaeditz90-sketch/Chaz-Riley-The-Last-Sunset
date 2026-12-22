@@ -93,6 +93,7 @@ window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, mon
   itens, inventario, pegarItem, get itemPerto() { return itemPerto; }, mudarEmocao, emocaoDe, proximaEmocao, bocaDe, spritePers, ROSTOS,
   comecarCena, sairDaCena, estadoCena, separarRubricas, cenaAtiva, orientarConversa, get cena() { return cena; },
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
+Object.assign(window.jogo, { mochila, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
 window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste
 window.jogo.acoes = { iniciarAcao, pousou, poseAcao, quadroAcao, alturaAbaixo, abrirMovel, moveis, QUEDA, get movelPerto() { return movelPerto; } };

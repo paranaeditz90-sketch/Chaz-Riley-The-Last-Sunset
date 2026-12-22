@@ -185,12 +185,21 @@ setTimeout(()=>{
  const itemPistola=J.itens.find(i=>i.arma==='pistola'); ok(!!itemPistola,'tem a pistola no chao da fase de teste');
  const noChao=J.itens.filter(i=>i.arma).map(i=>i.arma);
  ok(noChao.length===14&&ordem.filter(id=>id!=='escopeta').every(id=>noChao.includes(id)),'todas as armas (menos a escopeta, que ja vem) estao pra pegar na fase de teste');
- J.maos.tem.splice(J.maos.tem.indexOf('pistola'),1);   // tira da mao pra pegar de novo do chao
+ const todas=J.maos.tem.slice(); J.maos.tem.length=0; J.maos.tem.push('escopeta');   // a mochila tem limite: esvazia antes de pegar do chao
  const col=Math.round((itemPistola.x-8)/16); por(c,col-1); c.olha=1; step(5); seg(0.2);
  J.interagir(); seg(2.0);
  ok(J.maos.tem.includes('pistola')&&J.arma.id==='pistola','pegar a pistola do chao entra no armamento e ja vai pra mao');
  ok(est().armas.includes('pistola')&&est().arma.id==='pistola'&&est().arma.cartuchos==='12/12','estado pra IA mostra arma na mao, municao e armamento');
  ok(J.inventario[c.id]&&J.inventario[c.id].some(i=>i.id==='arma_pistola'),'a arma tambem aparece no inventario');
+ for(const a of todas) if(!J.maos.tem.includes(a)) J.maos.tem.push(a);
+
+ // ---- a mochila: 3 espacos sem ela, 10 com ----
+ { const g=J.maos.tem.slice(); J.maos.tem.length=0; J.maos.tem.push('escopeta'); J.mochila.tem=false; J.mochila.itens={curativo:2};
+   ok(J.mochilaEspacosLista().length===3&&J.mochilaCabe('refri')===true,'sem mochila sao 3 espacos e ainda cabe um');
+   J.maos.tem.push('pistola'); ok(!J.mochilaCabe('refri')&&!J.mochilaCabe('faca',true),'cheio: nao cabe mais nada');
+   J.mochila.tem=true; ok(J.mochilaEspacosLista().length===10&&J.mochilaCabe('faca',true),'com a mochila cabem 10');
+   J.largarDaMochila('curativo',false); ok(J.mochila.itens.curativo===1&&J.itens.some(i=>i.tipo==='curativo'&&i.id.startsWith('largado')),'largar poe a coisa no chao');
+   J.mochila.tem=false; J.maos.tem.length=0; for(const a of g) J.maos.tem.push(a); }
 
  // ---- armas novas ----
  J.ligarZumbis(false); limpar();
