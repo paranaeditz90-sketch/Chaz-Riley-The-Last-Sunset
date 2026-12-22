@@ -139,7 +139,7 @@ function desenharAtor(a, sx, pes) {
   let nome, q, dyAnim, tipo;
   if (a.anim === 'pegando' && d.pegar) { nome = d.pegar; q = Math.min(4, Math.floor((a.tPegar || 0) / 0.1)); dyAnim = 1; tipo = 'pegar'; }
   else if (a.anim === 'correr' && d.correr) { nome = d.correr; q = a.quadro % (d.quadrosCorrer || 8); dyAnim = 0; tipo = 'correr'; }
-  else if ((a.anim === 'andar' || a.anim === 'correr') && !d.desliza) { nome = d.andar; q = a.quadro % (d.quadrosAndar || 8); dyAnim = 0; tipo = 'andar'; }
+  else if ((a.anim === 'andar' || a.anim === 'correr') && !d.desliza) { nome = d.andar; q = a.quadro % (d.quadrosAndar || 8); dyAnim = 0; tipo = 'andar'; if (a.manca && !a.arma && imgs[a.id + 'Manca']) { nome = a.id + 'Manca'; dyAnim = (DADOS.pesPose || {})[nome] || 0; tipo = 'manca'; } }   // manca: chegou machucado da 8B (Cena 9)
   else { nome = d.parado; q = (Math.floor(a.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado; dyAnim = 1; tipo = 'parado'; }
   if (a.arma && !a.sentado) nome = folhaComArma(nome, true) || nome;   // segurando a arma: corpo sem os bracos, eles vao ate ela (sistemas/arma.js)
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
@@ -1100,6 +1100,8 @@ function desenharCena() {
   else if (c === 'avenida7') desenharAvenida7();
   else if (c === 'posto8') desenharPosto8();
   else if (c === 'telhado8b') desenharTelhado8b();   // sistemas/cena8b.js
+  else if (c === 'sitio9') desenharSitio9();   // sistemas/cena9.js
+  else if (c === 'casa9') desenharCasa9();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)

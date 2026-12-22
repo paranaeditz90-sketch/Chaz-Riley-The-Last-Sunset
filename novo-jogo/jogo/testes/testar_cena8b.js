@@ -50,6 +50,7 @@ setTimeout(()=>{
   for(let k=0;k<120*240;k++){
    const c=J.cena; if(!c.ativa||c.fim) break;
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
+   if(c.id==='sitio9'){ J.comecarCena('sitio6',true); continue; }   // a Cena 9 tem o teste dela (testar_cena9.js)
    const d=J.dialogo, T=c.c8b||{};
    if(d.ativo&&d.mostrado>=d.texto.length&&k%40===0){ R.falas.push(d.texto); J.avancarFala(); }
    if(T.naCutscene){ R.cutscene++; if(R.cutscene===60) J.terminarCutscene8b(op.r); }
@@ -75,7 +76,7 @@ setTimeout(()=>{
  vaiAteSitio(R,'tempo zerado');
  ok(R.h.mortos.length===0&&R.h.frentista==='travou'&&R.h.galoes===1&&R.chazNoSitio===true&&R.am===2,'sem escolher: o Chaz sobe sozinho, perde o galao e a confianca ('+R.am+')');
  R=jogar({r:{escolha:'puxar'},foto:'jogar'});
- ok(R.cenas.join()==='telhado8b,fotoChao8,sitio6','quem jogou a foto fora ve ela no fim ('+R.cenas.join(' > ')+')');
+ ok(R.cenas.join()==='telhado8b,fotoChao8,sitio9,sitio6','quem jogou a foto fora ve ela no fim ('+R.cenas.join(' > ')+')');
  // o sitio sem quem morreu continua funcionando (pra quando uma cena matar alguem)
  J.sairDaCena(false); J.historia.mortos.push('chaz'); J.comecarCena('sitio6'); { let falou=false; for(let k=0;k<120*200&&J.cena.ativa&&!J.cena.fim;k++){ const d=J.dialogo; if(d.ativo&&d.mostrado>=d.texto.length&&k%40===0) J.avancarFala(); if(J.cena.falando&&J.cena.falando.quem==='chaz') falou=true; J.atualizar(dt); } ok(J.cena.atores.chaz.oculto&&!falou,'com o Chaz morto, o sitio nao mostra nem deixa ele falar'); }
  J.historia.mortos.length=0;

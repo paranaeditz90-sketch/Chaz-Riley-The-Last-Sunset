@@ -40,6 +40,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | Cenários desenhados por código (elevador, ônibus, apartamento) | `sistemas/cenarios.js` |
 | Desenho dos veículos (ônibus por fora, por dentro e na rua, ambulância, carros): carroceria pronta em canvas, rodas, portas, faróis | `sistemas/veiculos.js` |
 | Cena 2: rua, mercado, ambulância, trecho jogável, zoom, abraço, escopeta | `sistemas/cena2.js` (ações novas dos passos estão descritas no `_sobre` de `dados/cena2.json`) |
+| Cena 9: a roça, a casa vazia, o bilhete e o telhado | `sistemas/cena9.js` + `dados/cena9.json` |
 | Parte 3: TV do apartamento (chuvisco, canal, abertura provisória), caneca de café, botão Cena 3 | `sistemas/cena3.js` (ações `tv` e `caneca`; `pular` e `mochilaInicial` estão no `cena.js`; descrição no `_como_funciona` de `dados/cena3.json`) |
 | Parte 4: corredor do prédio, 3 batidas na porta, aviso de amizade (estilo Detroit), jornal na TV e zoom da câmera até a tela, botão Cena 4 | `sistemas/cena4.js` (ações `bater`, `relacao`, `zoomTV`, e a `tv` com `estado: jornal` no `cena3.js`; descrição no `_como_funciona` de `dados/cena4.json`) |
 | Ator sentado (sofá do apartamento, banco do ônibus): pose montada por código em cima do quadro de pé (duas pernas dobradas desenhadas com joelho e pé, nas cores do sprite, rabo caído) | `sistemas/sentado.js` + números por personagem em `dados/personagens.json` (`sentado`). Provisório até haver sprite sentado de verdade: prompts em `novo-jogo/planos/pedido_sprite_sentado.md` |

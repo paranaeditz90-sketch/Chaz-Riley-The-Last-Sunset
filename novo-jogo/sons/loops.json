@@ -1,15 +1,17 @@
 {
  "margem": 0.1,
  "periodos": {
-  "menu/chuva_janela.mp3": 10.366,
-  "menu/musica_menu_prosensory.mp3": 67.187,
-  "menu/fogueira_fire1.mp3": 2.571,
   "ambiente/amb_apartamento.mp3": 15.7,
   "ambiente/amb_elevador.mp3": 9.0,
   "ambiente/amb_mercado.mp3": 16.0,
   "ambiente/amb_onibus_motor.mp3": 16.0,
   "ambiente/amb_rua_transito.mp3": 17.0,
   "ambiente/amb_vento.mp3": 12.0,
-  "ambulancia/sirene_loop.mp3": 4.98
+  "ambulancia/sirene_loop.mp3": 4.98,
+  "menu/chuva_janela.mp3": 10.366,
+  "menu/fogueira_fire1.mp3": 2.571,
+  "menu/musica_menu_prosensory.mp3": 67.187,
+  "roca/amb_chiado_tv.mp3": 3.0,
+  "roca/amb_passaros.mp3": 13.0
  }
 }

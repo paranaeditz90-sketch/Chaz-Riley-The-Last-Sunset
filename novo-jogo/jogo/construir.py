@@ -56,6 +56,7 @@ ARQUIVOS = [
     'sistemas/cena7.js',      # Cenas 7 e 8: a avenida, a ambulancia, o posto e a foto (usa cena2, cena5 e cena6)
     'sistemas/cutscene8b.js',   # a cutscene da 8B aprovada pelo LM, com a chegada e a corrida antes (renderizador proprio, desenhos dele)
     'sistemas/cena8b.js',     # Cena 8B: liga a cutscene na historia (quem cai, galoes, confianca)
+    'sistemas/cena9.js',      # Cena 9: a roca, a casa vazia, o bilhete e o telhado (usa cena6, cena7 e as folhas da 8B)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -140,6 +141,7 @@ def main():
     cena6 = dados('cena6.json')   # Cena 6 (Parte 6 do roteiro): abertura e caminho de ficar
     cena7 = dados('cena7.json')   # Cenas 7 e 8 (caminho fugir): a avenida e o posto
     cena8b = dados('cena8b.json')   # Cena 8B: o frentista
+    cena9 = dados('cena9.json')   # Cena 9: a roca
     pers.setdefault('soEmCena', {}).update(cena2.get('soEmCena', {}))
     pers['soEmCena'].update(cena8b.get('soEmCena', {}))
     for nome, arq in list(cena2.get('sprites', {}).items()) + list(cena6.get('sprites', {}).items()) + list(cena8b.get('sprites', {}).items()):
@@ -217,7 +219,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {}))
 
     D = {
         'imagens': imagens,

@@ -13,7 +13,8 @@ const ultimosSons = [];
 function som(evento, dados) {
   ultimosSons.push({ t: +tempo.toFixed(2), evento });
   if (ultimosSons.length > 12) ultimosSons.shift();
-  tocarSom(evento);
+  if (evento === 'passo' && cenaAtiva() && cena.def.passoSom) tocarSom(dados && dados.personagem === 'lm' && cena.c9 && cena.c9.telhado ? 'telha' : cena.def.passoSom);   // cada chao com o seu som (Cena 9)
+  else tocarSom(evento);
   if (evento === 'fala_nova') vozDaFala(dados || {});
   if (typeof window.aoSom === 'function') { try { window.aoSom(evento, dados || {}); } catch (e) {} }
 }
