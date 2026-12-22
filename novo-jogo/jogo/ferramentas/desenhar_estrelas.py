@@ -3,13 +3,15 @@
 
 Uso:  python3 ferramentas/desenhar_estrelas.py [--out PASTA] [--contato ARQUIVO.png]
 
-Folha: 6 quadros de 80x64 (loop calmo, uns 2 a 3 quadros por segundo), olhando pra DIREITA, corpo centrado em x=40, pixel mais
+Folha: 10 quadros de 80x64 (0 a 5 = loop calmo; 6 a 9 = olhar em volta, com o corpo do quadro 0), olhando pra DIREITA, corpo centrado em x=40, pixel mais
 baixo na linha 61. Respiracao nos 6 quadros, uma piscada no quadro 4, rabo e ponta da orelha mexem 1 px.
 
 A CABECA e o RABO sao os pixels ORIGINAIS de <id>_parado.png. O olhar pra cima vem de duas coisas so: a iris sobe 1 px dentro
 do olho (iris_acima) e a cabeca inclina bem pouco, com faixas de colunas inteiras subindo 1 px cada (DEGRAUS; nenhum degrau
 corta olho nem boca). A piscada e a do quadro 13 do parado; o LM nao tem piscada na folha, entao a dele e desenhada aqui.
-Tronco, bracos e pernas sentados sao desenhados aqui, com as cores do sprite. --confere desfaz a inclinacao e compara a cabeca
+Tronco, bracos e pernas sentados sao desenhados aqui, com as cores do sprite. Olhares: 6 = pra frente (os olhos exatos do parado), 7 = pra tras, 8 = pro fogo embaixo, 9 = bem pro alto. So a iris muda de
+lugar dentro do branco do olho (IRIS_EM); no 8 a cabeca perde um degrau da inclinacao e no 9 ganha um (1 px).
+--confere desfaz a inclinacao e compara a cabeca
 com o original, pixel a pixel.
 """
 import argparse
@@ -22,14 +24,15 @@ import desenhar_quedas as dq
 import desenhar_lm_duto          # noqa: F401  (registra o LM em dq.PERS)
 
 SPR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'sprites')
-L, A, CHAO, N = 80, 64, 61, 6
+L, A, CHAO, N = 80, 64, 61, 10
 IDS = ('chaz', 'rilley', 'lm', 'frankie')
 # colunas do parado onde a cabeca sobe mais 1 px (a 1a coluna de cada faixa); a faixa da esquerda desce 1
 DEGRAUS = {'chaz': (12, 37), 'rilley': (17, 37), 'lm': (13, 39), 'frankie': (10, 32)}
+DEGRAU_ALTO = {'chaz': 23, 'rilley': 19, 'lm': 24, 'frankie': 20}     # quadro 9: a esquerda daqui desce mais 1
 # caixas dos olhos (x0, y0, x1, y1) no parado
 OLHOS = {'chaz': [(23, 23, 34, 31), (36, 23, 43, 29)], 'rilley': [(21, 24, 34, 29), (36, 24, 43, 28)],
          'lm': [(24, 24, 36, 31), (39, 24, 45, 31)], 'frankie': [(20, 22, 30, 28), (35, 22, 42, 28)]}
-RESP = [0, 0, 1, 1, 1, 0]         # quanto a cabeca e o peito baixam
+RESP = [0, 0, 1, 1, 1, 0, 0, 0, 0, 0]         # quanto a cabeca e o peito baixam
 PISCA = 4
 
 
@@ -43,7 +46,7 @@ COR = {
     'lm': dict(o=h('100a15'), p=h('38272f'), s=h('251a20'), c=h('38272f'), d=h('251a20'), w=h('f5e3e9'), i=h('bd99ca'), I=h('926da2'),
                W=h('d4b8c1'), m=h('caa3af'), q=h('af8f9a')),
     'frankie': dict(o=h('12030f'), p=h('bd401f'), s=h('86271c'), b=h('b24023'), c=h('efe8d7'), d=h('d8ccbe'), w=h('f8e2cf'), i=h('3a1118'),
-                    e=h('703433'), g=h('8496bc'), G=h('bac6dc')),
+                    e=h('703433'), W=h('c4ab9b'), g=h('8496bc'), G=h('bac6dc')),
 }
 
 
@@ -140,10 +143,39 @@ PC = {n: dq.Pecas(n, SPR) for n in IDS}
 IRIS = {'chaz': ['8350e8'], 'rilley': ['8350e8'], 'lm': ['926da2', 'bd99ca', 'b995c9'], 'frankie': ['3a1118']}
 
 
+# olhares 7, 8 e 9: retangulos (x0, y0, x1, y1) da iris em cada olho, cortados pelo branco do olho original
+IRIS_EM = {
+    'chaz': {7: [[(24, 24, 28, 28)], [(39, 24, 40, 27)]], 8: [[(28, 26, 32, 29)], [(40, 26, 42, 28)]], 9: [[(29, 24, 33, 26)], [(41, 24, 42, 25)]]},
+    'rilley': {7: [[(25, 25, 28, 28)], [(38, 25, 39, 27)]], 8: [[(28, 26, 31, 28)], [(39, 26, 40, 27)]], 9: [[(29, 25, 32, 26)], [(40, 25, 41, 25)]]},
+    'lm': {7: [[(25, 25, 29, 29)], [(40, 25, 42, 29)]], 8: [[(29, 27, 33, 30)], [(41, 27, 43, 30)]], 9: [[(30, 25, 34, 27)], [(41, 25, 43, 27)]]},
+    'frankie': {7: [[(23, 25, 26, 25), (24, 26, 26, 26)], [(38, 25, 40, 25), (39, 26, 39, 26)]],
+                8: [[(26, 26, 29, 26), (27, 27, 28, 27)], [(39, 26, 41, 26), (40, 27, 40, 27)]],
+                9: [[(27, 25, 29, 25)], [(40, 25, 41, 25)]]},
+}
+BRANCO = {'chaz': ['f2e2e8'], 'rilley': ['f2e4d6'], 'lm': ['d4b8c1', 'd0afba', 'f5e3e9', 'f9e8ee'], 'frankie': ['f8e2cf', 'c4ab9b']}
+
+
+def olha(nome, c, f):
+    """apaga a iris (vira o branco da mesma linha) e pinta de novo no lugar do olhar f. Nada fora do olho muda."""
+    iris, branco = [h(i) for i in IRIS[nome]], [h(i) for i in BRANCO[nome]]
+    # a tampa faz sombra nas linhas de cima do olho do LM e da Frankie, como no original
+    tom = lambda y: ('W', 'I') if nome == 'lm' and y <= 26 else ('W', 'i') if nome == 'frankie' and y == 25 else ('w', 'i')
+    for k, (x0, y0, x1, y1) in enumerate(OLHOS[nome]):
+        if nome == 'frankie': x0, y0, x1, y1 = [(22, 25, 29, 27), (38, 25, 41, 27)][k]
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                eh = any(igual(c[y, x], i) for i in iris)
+                if not eh and not any(igual(c[y, x], b) for b in branco): continue
+                w, i = tom(y)
+                if k and nome == 'frankie': w = 'w'
+                if any(a <= x <= d and b <= y <= e for a, b, d, e in IRIS_EM[nome][f][k]): c[y, x] = COR[nome][i]
+                elif eh: c[y, x] = COR[nome][w]
+
+
 def igual(p, cor): return tuple(int(v) for v in p) == cor
 
 
-def cabeca_reta(nome, pisca=False, olhar=True):
+def cabeca_reta(nome, pisca=False, olhar=True, f=0):
     """a cabeca do quadro 0, com a iris 1 px mais alta ou com os olhos do quadro 13."""
     c = np.array(dq.para_img(PC[nome].cabeca))
     if pisca and nome != 'lm':
@@ -153,7 +185,8 @@ def cabeca_reta(nome, pisca=False, olhar=True):
         for x0, y0, x1, y1 in OLHOS[nome]: c[y0:y1 + 1, x0:x1 + 1] = COR['lm']['p']
         for x in range(26, 35): c[28 + (28 <= x <= 32), x] = COR['lm']['q']
         for x in range(40, 44): c[28 + (41 <= x <= 42), x] = COR['lm']['q']
-    elif olhar:
+    elif f > 6: olha(nome, c, f)
+    elif olhar and f != 6:
         iris = [h(i) for i in IRIS[nome]]
         for x0, y0, x1, y1 in OLHOS[nome]:
             for x in range(x0, x1 + 1):
@@ -164,21 +197,23 @@ def cabeca_reta(nome, pisca=False, olhar=True):
     return c
 
 
-def sobe(nome, x): return -1 + sum(x >= d for d in DEGRAUS[nome])
+def sobe(nome, x, f=0):
+    a, b = DEGRAUS[nome]
+    return -1 + (x >= a) + (x >= b and f != 8) - (f == 9 and x < DEGRAU_ALTO[nome])
 
 
 def cabeca(nome, f):
-    c = cabeca_reta(nome, f == PISCA)
-    o = np.zeros((66, 52, 4), np.uint8)                   # 2 linhas de folga em cima
+    c = cabeca_reta(nome, f == PISCA, f=f)
+    o = np.zeros((68, 52, 4), np.uint8)                   # 2 linhas de folga em cima
     for x in range(52):
-        d = 2 - sobe(nome, x)
+        d = 2 - sobe(nome, x, f)
         o[d:d + 63, x] = c[:63, x]
     return o
 
 
 def rabo(T, nome, f, dx, dy):
     """o rabo original no balanco dele (quadros 0, 1 e 2 do parado), so movido."""
-    q = [0, 1, 2, 2, 1, 0][f]
+    q = [0, 1, 2, 2, 1, 0, 0, 0, 0, 0][f]
     p, R, o = original(nome, q), dq.PERS[nome]['rabo'], np.zeros((64, 52, 4), np.uint8)
     cab = PC[nome].cabeca != 0
     for y in range(R['linhas'][0], min(64, R['linhas'][1] + 3)):
@@ -199,7 +234,7 @@ def confere():
         for f in range(N):
             t, volta = cabeca(nome, f), np.zeros((64, 52, 4), np.uint8)
             for x in range(52):
-                d = 2 - sobe(nome, x); volta[:63, x] = t[d:d + 63, x]
+                d = 2 - sobe(nome, x, f); volta[:63, x] = t[d:d + 63, x]
             dif = (volta != base).any(-1)
             fora = dif.copy()
             for x0, y0, x1, y1 in OLHOS[nome]: fora[y0:y1 + 1, x0:x1 + 1] = False

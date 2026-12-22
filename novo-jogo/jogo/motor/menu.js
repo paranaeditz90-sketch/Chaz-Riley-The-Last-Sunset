@@ -18,18 +18,20 @@ function quadroCiclo(t) {
   return 0;
 }
 
-// cada um no seu tempo: respira e pisca, e de vez em quando para e olha em volta, as vezes piscando na virada.
-// Quadros 6 a 9 da folha: frente (pros amigos), atras, o fogo e o alto do ceu.
+// cada um no seu tempo: respira e pisca, e a cada 5 a 9 s olha em volta por um instante.
+// Quadros da folha: 6 pra frente, 7 pra tras, 8 o fogo, 9 o alto do ceu. So entra num quadro de peito cheio (0, 1, 5),
+// senao o peito pula 1 px.
 const olhares = {};
 function quadroDoAmigo(quem, t, atraso) {
-  const o = olhares[quem] || (olhares[quem] = { q: null, fim: 0, pisca: 0, prox: t + 1 + Math.random() * 4 });
-  if (o.q !== null && t >= o.fim) { o.q = null; o.prox = t + 2.5 + Math.random() * 4.5; o.pisca = t + 0.12; }
-  else if (o.q === null && t >= o.prox) {
-    const r = Math.random(); o.q = r < 0.4 ? 6 : r < 0.6 ? 7 : r < 0.75 ? 8 : 9;
-    o.fim = t + 0.9 + Math.random() * 1.6; o.pisca = Math.random() < 0.5 ? t + 0.12 : 0;
+  const o = olhares[quem] || (olhares[quem] = { q: null, ini: 0, fim: 0, prox: t + 1.5 + Math.random() * 5 });
+  const respira = quadroCiclo(t + atraso);
+  if (o.q !== null && t >= o.fim) { o.q = null; o.prox = t + 5 + Math.random() * 4; }
+  else if (o.q === null && t >= o.prox && (respira === 0 || respira === 1 || respira === 5)) {
+    const r = Math.random(); o.q = r < 0.45 ? 7 : r < 0.7 ? 8 : 9;
+    o.ini = t; o.fim = t + 0.7 + Math.random() * (quem === 'frankie' && o.q === 9 ? 0.1 : 0.6);
   }
-  if (t < o.pisca) return 4;
-  return o.q !== null ? o.q : quadroCiclo(t + atraso);
+  if (o.q === null) return respira;
+  return o.q === 7 && (t - o.ini < 0.14 || o.fim - t < 0.14) ? 6 : o.q;   // pra olhar pra tras o olho passa pela frente, sem pular
 }
 
 // ---------- medidas: um pixel de arte = "esc" pixels do aparelho, sempre inteiro ----------
