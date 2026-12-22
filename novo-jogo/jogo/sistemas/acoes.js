@@ -17,6 +17,8 @@ const ACOES = {
   pouso_forte: { dur: 0.5, trava: true, quadros: [[0.18, 'q', 0], [0.34, 'pulo', 0], [0.5, 'pulo', 4]] },
   queda_feia: { dur: 1.8, trava: true, boca: true, quadros: [[0.16, 'q', 0], [0.3, 'q', 1], [0.65, 'q', 8], [0.85, 'q', 9], [1.05, 'q', 8], [1.25, 'q', 9], [1.55, 'q', 10], [1.8, 'pulo', 4]] },
   estatelado: { dur: 2.8, trava: true, boca: true, quadros: [[0.12, 'q', 0], [0.22, 'q', 1], [0.7, 'q', 2], [0.8, 'q', 3], [0.95, 'q', 2], [1.15, 'q', 4], [1.35, 'q', 5], [1.7, 'q', 6], [2.0, 'q', 7], [2.3, 'q', 8], [2.55, 'q', 10], [2.8, 'pulo', 4]] },
+  // atropelado por um corredor: cai sentado, fica tonto e levanta
+  derrubado: { dur: 1.3, trava: true, boca: true, quadros: [[0.1, 'q', 0], [0.3, 'q', 1], [0.65, 'q', 6], [0.85, 'q', 7], [1.05, 'q', 8], [1.2, 'q', 10], [1.3, 'pulo', 4]] },
   // abrir armario: alcanca, abre, remexe
   abrir: { dur: 1.5, trava: true, pose: (k, t) => (k < 0.4 ? { cabX: 2 * sobeDesce(k / 0.4) } : { cabX: 3, cabY: 2 + (Math.floor(t * 7) % 2), tron: 1 }) },
   // parado ha um tempo: cada um se distrai

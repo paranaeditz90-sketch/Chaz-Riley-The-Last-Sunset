@@ -34,9 +34,9 @@ setTimeout(()=>{
  if(J.cenaAtiva()) J.sairDaCena(true);
  step(30);
  // ---- comeco ----
- ok(J.zumbis.length===5,'5 zumbis na fase de teste');
- let s=est(); ok(s.versao===4 && Array.isArray(s.zumbis) && s.zumbis.length===5 && s.saude.Chaz && s.saude.Chaz.vida===100,'estado pra IA (versao 4) tem zumbis e saude');
- ok(J.zumbis.every(z=>z.x>=60*16 && z.x<=100*16),'zumbis ficam depois da praca (col 60 a 100)');
+ ok(J.zumbis.length===9,'9 zumbis na fase de teste (5 comuns e 4 variantes)');
+ let s=est(); ok(s.versao===4 && Array.isArray(s.zumbis) && s.zumbis.length===9 && s.saude.Chaz && s.saude.Chaz.vida===100,'estado pra IA (versao 4) tem zumbis e saude');
+ ok(J.zumbis.every(z=>z.x>=60*16 && z.x<=160*16),'zumbis ficam depois da praca (col 60 a 160)');
  // anda sozinho
  const z0=J.zumbis[0], x0=z0.x; step(1200); ok(J.zumbis.some(z=>Math.abs(z.x-x0)>1),'zumbis vagam pela area');
 
@@ -114,6 +114,19 @@ setTimeout(()=>{
  ok(arrancou>=0,'braco arrancado na mordida por tras');
  ok(morte>arrancou,'sem o braco, sangra ate morrer ('+((morte-arrancou)/120).toFixed(1)+' s depois)');
  AGt.chanceArrancar=antes2.c; AGt.partesMordida=antes2.p; J.ligarZumbis(false);
+ // ---- variantes ----
+ const tipo=(t,col)=>{ const zz=J.novoZumbi({id:'v',col,chao:16,cabeca:0,olha:-1,area:[col-6,col+6],tipo:t}); J.zumbis.push(zz); return zz; };
+ const zera=()=>{ limpar(); J.perigos.tiros.length=J.perigos.fogos.length=J.perigos.pocas.length=0; c.acao=null; };
+ zera(); let zz=tipo('corredor',58); let atrop=false; step(120*6,()=>{ if(c.acao&&c.acao.tipo==='derrubado') atrop=true; });
+ ok(atrop && evs().some(e=>e.tipo==='atropelado'),'corredor chega correndo e derruba');
+ zera(); zz=tipo('vomitador',55); let vom=false; step(120*4,()=>{ const s=J.saude.chaz; if(s&&s.enjoado>0) vom=true; });
+ ok(vom && J.saude.chaz.infectado && J.multVel(c)<=1,'vomitador acerta de longe: enjoa e infecta');
+ zera(); zz=tipo('sapador',53); let mach=false, avisou=-1, bateu=-1, agar=false; step(120*6,i=>{ if(avisou<0&&zz.estado==='preparando') avisou=i; if(bateu<0&&J.saude.chaz&&J.saude.chaz.feridas.some(f=>f.tipo==='machado')) bateu=i; if(J.saude.chaz&&J.saude.chaz.agarrado) agar=true; });
+ ok(bateu>avisou && avisou>=0 && (bateu-avisou)>=80 && !agar,'sapador levanta o machado antes de bater e nao agarra ('+((bateu-avisou)/120).toFixed(2)+' s de aviso)');
+ ok(zz.vidaCabeca>J.DADOS.zumbis.zumbi.vidaCabeca,'sapador aguenta mais na cabeca');
+ zera(); zz=tipo('incendiario',57); let fogo=false, queim=false; step(120*6,()=>{ if(J.perigos.fogos.length) fogo=true; const s=J.saude.chaz; if(s&&s.feridas.some(f=>f.tipo==='queimadura')) queim=true; });
+ ok(fogo && queim && !zz.temMolotov,'incendiario joga o molotov, o chao queima, e ele fica sem outro ('+[fogo,queim,!zz.temMolotov,zz.estado].join(' ')+')');
+ zera(); const zc=J.chamarZumbi('sapador'); ok(zc && zc.tipo==='sapador' && Math.abs(zc.x-c.x)>60,'botao chama a variante a frente do jogador');
  // ---- ferida na perna ----
  limpar(); J.machucar(c,'mordidaSemBraco',1,{parte:'perna'}); sa=J.saude.chaz;
  ok(sa.adrenalina>0 && J.multVel(c)>1,'adrenalina deixa mais rapido mesmo com a perna ferida');

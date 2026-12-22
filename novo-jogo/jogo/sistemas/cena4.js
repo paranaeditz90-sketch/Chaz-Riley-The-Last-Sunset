@@ -273,7 +273,7 @@ function aplicarZoomTV() {
   if (!Z || Z.k <= 0.001 || !R) return;
   const cv = ctx.canvas; if (!cv || !cv.width || !cv.height) return;
   if (!zoomBuf || zoomBuf.width !== cv.width || zoomBuf.height !== cv.height) zoomBuf = novoCanvas(cv.width, cv.height);
-  const W = cv.width, H = cv.height, dpr = window.devicePixelRatio || 1;
+  const W = cv.width, H = cv.height, dpr = porCss();
   const zc = zoomBuf.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0); zc.setTransform(1, 0, 0, 1, 0, 0);
   zc.imageSmoothingEnabled = false; ctx.imageSmoothingEnabled = false;

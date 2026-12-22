@@ -42,15 +42,16 @@ function trocar() {
 }
 
 // ---------- laco ----------
-let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0;
+let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, msAtual = 0;
 function laco(agora) {
   const dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
+  const ini = performance.now();
   // passos de no maximo 1/120 s que somam exatamente o tempo do quadro. Com passo fixo sobrava resto, e em tela de
   // 90 ou 120 Hz havia quadros em que o jogo andava 2 passos e outros nenhum (engasgo).
   if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n); }
   desenhar();
-  fpsN++; fpsT += dt;
-  if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; atualizarHud(); }
+  fpsN++; fpsT += dt; msSoma += performance.now() - ini;
+  if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0; atualizarHud(); }
   quadroN++;
   montarEstado();
   requestAnimationFrame(laco);

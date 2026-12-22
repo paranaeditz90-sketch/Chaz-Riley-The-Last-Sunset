@@ -1,6 +1,19 @@
 {
   "_sobre": "Zumbis, agarrao, ferimento por parte do corpo, reacao e gore (2026-12-20). Mecanica do agarrao tirada do Guts and Blackpowder (Roblox): soltura sozinha, sem barra. Fontes no planos/zumbis.md. Tudo em px e segundos (1 bloco = 16 px).",
   "sprites": {
+    "zumbiCorredorCorpo": "assets/sprites/zumbi_corredor_corpo.png",
+    "zumbiCorredorCabecas": "assets/sprites/zumbi_corredor_cabecas.png",
+    "zumbiCorredorBracos": "assets/sprites/zumbi_corredor_bracos.png",
+    "zumbiVomitadorCorpo": "assets/sprites/zumbi_vomitador_corpo.png",
+    "zumbiVomitadorCabecas": "assets/sprites/zumbi_vomitador_cabecas.png",
+    "zumbiVomitadorBracos": "assets/sprites/zumbi_vomitador_bracos.png",
+    "zumbiSapadorCorpo": "assets/sprites/zumbi_sapador_corpo.png",
+    "zumbiSapadorCabecas": "assets/sprites/zumbi_sapador_cabecas.png",
+    "zumbiSapadorBracos": "assets/sprites/zumbi_sapador_bracos.png",
+    "zumbiIncendiarioCorpo": "assets/sprites/zumbi_incendiario_corpo.png",
+    "zumbiIncendiarioCabecas": "assets/sprites/zumbi_incendiario_cabecas.png",
+    "zumbiIncendiarioBracos": "assets/sprites/zumbi_incendiario_bracos.png",
+    "zumbiProps": "assets/sprites/zumbi_props.png",
     "zumbiCorpo": "assets/sprites/zumbi_corpo.png",
     "zumbiCabecas": "assets/sprites/zumbi_cabecas.png",
     "zumbiBracos": "assets/sprites/zumbi_bracos.png"
@@ -32,6 +45,9 @@
     "vida": 100,
     "arranhao": {"dano": 8, "partes": ["braco", "braco", "tronco"], "sangra": [0.6, 5], "cura": 40},
     "mordida": {"dano": 16, "partes": ["pescoco", "ombro"], "sangra": [1.6, 10], "cura": 90, "infecta": true},
+    "machado": {"dano": 34, "partes": ["ombro", "braco", "tronco"], "sangra": [2.2, 8], "cura": 90},
+    "atropelo": {"dano": 8, "partes": ["tronco", "perna"], "sangra": [0, 0], "cura": 20},
+    "queimadura": {"dano": 5, "partes": ["perna", "tronco", "braco"], "sangra": [0, 0], "cura": 25},
     "pancada": {"dano": 12, "partes": ["perna"], "sangra": [0, 0], "cura": 35, "_obs": "queda"},
     "chumbo_amigo": {"dano": 8, "partes": ["braco", "tronco", "perna"], "sangra": [0, 0], "cura": 45, "_obs": "tiro do parceiro, nunca mata"},
     "mordidaSemBraco": {"dano": 12, "partes": ["braco", "perna"], "sangra": [1.2, 8], "cura": 80, "infecta": true},
@@ -60,17 +76,33 @@
     "vidaVinheta": 60, "bpmMin": 70, "bpmMax": 150, "lavaCor": 0.75, "balancoManco": 2
   },
 
+  "_notas_tipos": "Variantes (sistemas/variantes.js). Cada uma troca os numeros do zumbi normal. alturas e distancias em px, tempos em s.",
+  "tipos": {
+    "normal": {"nome": "Comum"},
+    "corredor": {"nome": "Corredor", "velAndar": 26, "velPerseguir": 76, "vida": 9, "vidaCabeca": 4, "visao": 150, "passoPx": 7, "atropela": {"minVel": 48, "espera": 2.2}},
+    "vomitador": {"nome": "Vomitador", "visao": 130, "velPerseguir": 24, "vida": 18, "vomito": {"de": 26, "ate": 96, "preparo": 0.75, "espera": 4.5, "enjoo": 3.5, "poca": 7}},
+    "sapador": {"nome": "Sapador", "velAndar": 13, "velPerseguir": 24, "vida": 44, "vidaCabeca": 14, "semFalta": true, "naoAgarra": true, "resiste": 0.3, "machado": {"alcance": 15, "preparo": 0.75, "espera": 1.6, "arrancaBraco": 0.25}},
+    "incendiario": {"nome": "Incendiario", "visao": 176, "velPerseguir": 30, "vida": 12, "semFalta": true, "molotov": {"de": 55, "ate": 170, "preparo": 0.8, "fogo": 7}}
+  },
   "_notas_lugar": "Zumbis da fase de teste (col/chao em blocos). cabeca: 0 caramelo, 1 urso. volta: segundos pra nascer de novo depois de morto (so teste). Ficam depois da praca, no comeco do percurso.",
   "lugares": [
     {"id": "z1", "col": 66, "chao": 16, "cabeca": 0, "olha": -1, "area": [62, 80], "volta": 10},
     {"id": "z2", "col": 72, "chao": 16, "cabeca": 1, "olha": -1, "area": [62, 80], "volta": 10},
+    {"id": "v1", "col": 80, "chao": 16, "cabeca": 0, "olha": -1, "area": [73, 81], "volta": 14, "tipo": "vomitador"},
     {"id": "z3", "col": 77, "chao": 16, "cabeca": 0, "olha": 1, "area": [62, 80], "volta": 10},
+    {"id": "v2", "col": 104, "chao": 15, "cabeca": 1, "olha": -1, "area": [99, 109], "volta": 14, "tipo": "corredor"},
+    {"id": "v3", "col": 130, "chao": 13, "cabeca": 0, "olha": -1, "area": [125, 146], "volta": 18, "tipo": "sapador"},
+    {"id": "v4", "col": 155, "chao": 16, "cabeca": 0, "olha": -1, "area": [149, 159], "volta": 16, "tipo": "incendiario"},
     {"id": "z4", "col": 86, "chao": 15, "cabeca": 1, "olha": -1, "area": [83, 99], "volta": 12},
     {"id": "z5", "col": 95, "chao": 15, "cabeca": 0, "olha": -1, "area": [83, 99], "volta": 12}
   ],
 
   "_notas_sons": "Sons provisorios sintetizados (ate ter arquivos de verdade). Entram em sons.json pelo construir.py so se o evento nao existir la.",
   "sons": {
+    "vomito": {"onda": "sawtooth", "notas": [[150, 0.08], [95, 0.14], [70, 0.22]], "volume": 0.14},
+    "vidro_quebra": {"onda": "square", "notas": [[2400, 0.02], [1700, 0.03], [3100, 0.02], [900, 0.05]], "volume": 0.09},
+    "fogo": {"onda": "sawtooth", "notas": [[75, 0.1], [60, 0.14], [90, 0.1], [55, 0.2]], "volume": 0.08},
+    "machado_vento": {"onda": "triangle", "notas": [[320, 0.05], [180, 0.08]], "volume": 0.12},
     "queda_forte": {"onda": "square", "notas": [[110, 0.04], [62, 0.09], [44, 0.16]], "volume": 0.22},
     "zumbi_gemido": {"onda": "sawtooth", "notas": [[92, 0.18], [84, 0.22], [74, 0.34]], "volume": 0.05},
     "zumbi_agarra": {"onda": "sawtooth", "notas": [[140, 0.06], [70, 0.2]], "volume": 0.08},

@@ -2,11 +2,15 @@
 // caixaNaTela diz se algo esta aparecendo.
 
 // ---------- camera e tela ----------
-let escala = 3, vistaL = 320, vistaA = 200, padBaixo = 0, padFala = 0, larguraDisp = 0, alturaDisp = 0;
+let escala = 3, vistaL = 320, vistaA = 200, padBaixo = 0, padFala = 0, larguraDisp = 0, alturaDisp = 0, telaW = 0, telaH = 0;
 const cam = { x: 0, y: 0, alvoX: 0, alvoY: 0, frente: 0 };
 // arredonda no pixel da TELA (1/escala do pixel do mundo), nao no pixel do mundo. Camera e quem se mexe usam isso: senao
 // com zoom 4 tudo anda aos saltos de 4 px e o personagem treme enquanto a camera segue (parecia FPS baixo).
 const fino = v => Math.round(v * escala) / escala;
+// O jogo desenha com no maximo RENDER pixels do canvas por pixel do mundo e o navegador amplia (image-rendering: pixelated).
+// Na resolucao cheia do celular eram ~2,6 milhoes de pixels por quadro em varias camadas: pesava quando tudo se mexia.
+const RENDER = 2;
+const porCss = () => (window.innerWidth && larguraDisp ? larguraDisp / window.innerWidth : window.devicePixelRatio || 1);   // pixels do canvas por px de CSS
 function alvoCamera(e, dt, imediato) {
   const conv = dialogo.ativo;
   const util = vistaA - Math.max(padBaixo, conv ? padFala : 0);

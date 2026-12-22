@@ -7,7 +7,7 @@ const AP = { cozinha: 206, parede1: 314, corredor: 319, parede2: 363, quarto: 36
 // quanto da tela o AP ocupa: a escala e a maior que ainda mostra o comodo inteiro na altura (tela deitada) ou uns 176 px de largura (em pe)
 function escalaDaCena(padrao) {
   if (!cena.ativa || !cena.def || cena.def.cenario !== 'apartamento') return padrao;
-  return Math.max(padrao, Math.floor(Math.min(larguraDisp / 176, alturaDisp / 176)));
+  return Math.max(padrao, Math.floor(Math.min(telaW / 176, telaH / 176)));
 }
 
 function apParedeFundo(ox, chaoY, Hc) {   // cozinha, corredor e quarto por cima do papel de parede da sala

@@ -11,10 +11,7 @@ function passoZoomBriga() {
   alvoCamera(pers[atual], 0, true);
 }
 function redimensionar() {
-  const dpr = window.devicePixelRatio || 1;
   const cw = window.innerWidth, ch = window.innerHeight;
-  larguraDisp = Math.round(cw * dpr); alturaDisp = Math.round(ch * dpr);
-  tela.width = larguraDisp; tela.height = alturaDisp;
   tela.style.width = cw + 'px'; tela.style.height = ch + 'px';
   calcularVista();
   if (pronto) { if (dialogo.ativo) medirFala(); alvoCamera(pers[atual], 0, true); }
@@ -22,11 +19,15 @@ function redimensionar() {
 // quanto do mundo cabe na tela (o zoom); nao mexe no tamanho do canvas
 function calcularVista() {
   const dpr = window.devicePixelRatio || 1, cw = window.innerWidth, ch = window.innerHeight;
-  escala = escalaDaCena(Math.max(1, Math.floor(Math.min(larguraDisp / 240, alturaDisp / 200)))) + (zoomBriga ? 1 : 0);   // dentro do AP a camera chega mais perto (sistemas/apartamento.js)
+  telaW = Math.round(cw * dpr); telaH = Math.round(ch * dpr);   // pixels de verdade do aparelho
+  const zoom = escalaDaCena(Math.max(1, Math.floor(Math.min(telaW / 240, telaH / 200)))) + (zoomBriga ? 1 : 0);   // dentro do AP a camera chega mais perto (sistemas/apartamento.js)
+  escala = Math.min(RENDER, zoom);
+  larguraDisp = Math.round(telaW * escala / zoom); alturaDisp = Math.round(telaH * escala / zoom);
+  if (tela.width !== larguraDisp || tela.height !== alturaDisp) { tela.width = larguraDisp; tela.height = alturaDisp; }
   vistaL = Math.ceil(larguraDisp / escala); vistaA = Math.ceil(alturaDisp / escala);
   const retrato = ch > cw;
   const hc = retrato ? (controles.getBoundingClientRect().height || 0) : 0;
-  padBaixo = Math.ceil(hc * dpr / escala);
+  padBaixo = Math.ceil(hc * porCss() / escala);
 }
 window.addEventListener('resize', redimensionar);
 window.addEventListener('orientationchange', () => setTimeout(redimensionar, 200));
@@ -34,7 +35,7 @@ window.addEventListener('orientationchange', () => setTimeout(redimensionar, 200
 const nomeEl = document.getElementById('nome'), btTrocar = document.getElementById('btTrocar');
 function atualizarHud() {
   const em = pers[atual].emocao || 'neutro';
-  nomeEl.textContent = pers[atual].nome + (em !== 'neutro' ? ' · ' + em : '') + (fpsAtual ? ' · ' + fpsAtual + ' fps' : '');   // fase de teste: quadros por segundo de verdade
+  nomeEl.textContent = pers[atual].nome + (em !== 'neutro' ? ' · ' + em : '') + (fpsAtual ? ' · ' + fpsAtual + ' fps · ' + msAtual + ' ms' : '');   // fase de teste: quadros por segundo de verdade
   btTrocar.textContent = 'Trocar pra ' + pers[(atual + 1) % pers.length].nome;
 }
 btTrocar.addEventListener('click', () => trocar());

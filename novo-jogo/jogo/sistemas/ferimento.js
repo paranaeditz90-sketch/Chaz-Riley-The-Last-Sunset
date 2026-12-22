@@ -24,7 +24,7 @@ function machucar(e, tipo, dir, opts) {
   s.vida = Math.max(opts.naoMata ? 1 : 0, s.vida - dano); s.tSemDano = 0;
   const f = { parte, tipo, t: 0, cura: d.cura, dps: d.sangra[0], ate: d.sangra[1], ox: Math.round(Math.random() * 3 - 1), oy: Math.round(Math.random() * 3 - 1) };
   s.feridas.push(f); if (s.feridas.length > 8) s.feridas.shift();
-  const mordida = tipo === 'mordida' || tipo === 'mordidaSemBraco', pancada = tipo === 'pancada';
+  const mordida = tipo === 'mordida' || tipo === 'mordidaSemBraco', pancada = tipo === 'pancada' || tipo === 'atropelo' || tipo === 'queimadura';
   if (d.infecta && !s.infectado) { s.infectado = true; evento('infectado', { quem: e.id, por: tipo, _obs: 'sem efeito ainda (etapa 4 da sobrevivencia)' }); }
   if (s.adrenalina <= 0) { s.adrenalina = ZD.reacao.adrenalina.dura; s.cansado = 0; }
   reagir(e, { mordida, parte });
@@ -32,10 +32,10 @@ function machucar(e, tipo, dir, opts) {
   if (!pancada) jorrarSangue(p.x, p.y, mordida ? 26 : 12, dir || -e.olha, mordida ? 1.4 : 1);
   evento('ferido', { quem: e.id, tipo, parte, dano, vida: s.vida });
   if (!pancada) som(mordida ? 'mordida' : 'arranhao', { parte });
-  if (tipo !== 'arranhao' && s.vida > 0) gritar(e);
+  if (tipo !== 'arranhao' && tipo !== 'queimadura' && s.vida > 0) gritar(e);
   if (!pancada) iniciarAcao(e, mordida ? 'mordida' : tipo === 'chumbo_amigo' ? 'tiro' : 'golpe', { dir: dir || -e.olha });
   if (e === pers[atual]) dorGolpe(dir || -e.olha, mordida);
-  if (s.vida <= 0) morrerPers(e, mordida ? 'mordido ate morrer' : pancada ? 'caiu de muito alto' : 'ferimentos');
+  if (s.vida <= 0) morrerPers(e, mordida ? 'mordido ate morrer' : tipo === 'pancada' ? 'caiu de muito alto' : tipo === 'queimadura' ? 'queimou' : 'ferimentos');
   return f;
 }
 
@@ -98,6 +98,7 @@ function passoFerimento(dt) {
     const s = saude[e.id]; if (!s) continue;
     if (s.morto > 0) { s.morto -= dt; if (s.morto <= 0) renascer(e); continue; }
     s.tSemDano += dt;
+    if (s.enjoado > 0) s.enjoado -= dt;
     let sangrando = false;
     for (let i = s.feridas.length - 1; i >= 0; i--) {
       const f = s.feridas[i]; f.t += dt;
@@ -129,6 +130,7 @@ function multVel(e) {
   let m = 1;
   if (temFerida(e, 'perna')) m *= ZD.efeitos.perna.vel;
   if (s.cansado > 0) m *= A.cansadoVel;
+  if (s.enjoado > 0) m *= 0.6;   // vomito na cara
   return m;
 }
 function podeCorrer(e) { const s = saude[e.id]; return !(s && s.adrenalina <= 0 && temFerida(e, 'perna')); }

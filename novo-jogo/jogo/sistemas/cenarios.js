@@ -23,7 +23,7 @@ function escreverPx(c, s, x, y, cor) {
 // ---------- coisas comuns ----------
 // onde o lugar fica na vertical: no meio da area livre (sem a barra de cima e sem a caixa de fala)
 function topoDoLugar(alturaTotal) {
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = porCss();
   if (!cena.reserva) cena.reserva = Math.ceil(130 * dpr / escala);
   cena.reserva = Math.max(cena.reserva, padFala, padBaixo);
   const topoLivre = Math.ceil(46 * dpr / escala);
@@ -899,20 +899,16 @@ function reflexoNoVidro(J, alfa) {
   const R = folhaReflexo(espelho[d.parado], d.parado, q);
   const resp = Math.round(Math.sin(cena.t * 1.6) * 0.6);   // respirando
   let fundo = null;
-  if (R.px) try { fundo = ctx.getImageData(Math.round(rx * escala), Math.round(ry * escala), QL * Z * escala, QA * Z * escala); } catch (e) { fundo = null; }
-  if (!fundo || !fundo.data) { ctx.globalAlpha = 0.7 * alfa; ctx.drawImage(R.c, rx, ry, QL * Z, QA * Z); ctx.globalAlpha = 1; return; }
+  if (!R.px) { ctx.globalAlpha = 0.7 * alfa; ctx.drawImage(R.c, rx, ry, QL * Z, QA * Z); ctx.globalAlpha = 1; return; }
   if (!cvReflexo) cvReflexo = novoCanvas(QL, QA);
-  const g = cvReflexo.getContext('2d'), out = g.createImageData(QL, QA), o = out.data, f = fundo.data, W = fundo.width, E = Z * escala;
+  const g = cvReflexo.getContext('2d'), out = g.createImageData(QL, QA), o = out.data;
   const opaco = (x, y) => x >= 0 && x < QL && y >= 0 && y < QA && R.px[(y * QL + x) * 4 + 3] > 0;
   for (let y = 0; y < QA; y++) {
     const off = Math.round(Math.sin(cena.t * 1.3 + y * 0.35) * 0.5);   // o vidro ondula um pouquinho
-    const fy = Math.min(fundo.height - 1, Math.floor((y + 0.5) * E));
     for (let x = 0; x < QL; x++) {
       const sx = x - off; if (!opaco(sx, y)) continue;
       const i = (y * QL + sx) * 4, k = (y * QL + x) * 4;
-      const j = (fy * W + Math.min(W - 1, Math.floor((x + 0.5) * E))) * 4;
-      const escuro = 1 - (0.3 * f[j] + 0.59 * f[j + 1] + 0.11 * f[j + 2]) / 255;
-      let a = alfa * Math.min(1, REFLEXO.base + (REFLEXO.forca - REFLEXO.base) * escuro * 1.6);
+      let a = alfa * (y < 24 ? REFLEXO.base + 0.1 : REFLEXO.forca);   // em cima e ceu claro: aparece menos
       let r = R.px[i], gg = R.px[i + 1], b = R.px[i + 2];
       // o sol (a esquerda) risca um contorno quente na borda do rosto
       if (!opaco(sx - 1, y) || !opaco(sx - 2, y)) { const forte = !opaco(sx - 1, y) ? 0.85 : 0.4; r += (255 - r) * forte; gg += (176 - gg) * forte; b += (108 - b) * forte; a = Math.min(1, a + 0.2 * alfa); }

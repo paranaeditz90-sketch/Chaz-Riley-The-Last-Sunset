@@ -92,6 +92,11 @@ function desenharDor() {
   if (s && s.morto <= 0 && s.agarrado && !s.agarrado.devorando) {   // lutando pela vida: a borda fecha no ritmo do coracao
     ctx.globalAlpha = 0.3 + 0.35 * dor.batida; ctx.drawImage(vinhetaDor(W, H, 0.5), 0, 0, W, H); ctx.globalAlpha = 1;
   }
+  if (s && s.morto <= 0 && s.enjoado > 0) {   // vomito: a vista fica esverdeada e escorrendo
+    const f = Math.min(1, s.enjoado / 1.5); ctx.globalAlpha = 0.28 * f; px(ctx, 0, 0, W, H, '#6a8a1c'); ctx.globalAlpha = 0.6 * f;
+    for (let i = 0; i < 9; i++) { const x = Math.round((i * 0.113 + 0.04) % 1 * W), h = Math.round(H * (0.08 + (i * 37 % 11) / 60) * (1.2 - f * 0.4)); px(ctx, x, 0, 3 + i % 3, h, '#9ab82a'); }
+    ctx.globalAlpha = 1;
+  }
   if (dor.clarao > 0) { ctx.globalAlpha = Math.min(0.45, dor.clarao * 0.7); px(ctx, 0, 0, W, H, '#c0141c'); ctx.globalAlpha = 1; }
   if (s && s.morto > 0) {
     const k = Math.min(1, (ZD.dano.renasceEm - s.morto) / 1.2);

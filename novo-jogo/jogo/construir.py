@@ -44,6 +44,7 @@ ARQUIVOS = [
     'sistemas/ferimento.js',
     'sistemas/sangue.js',     # sangue pintado no proprio corpo, braco arrancado
     'sistemas/zumbis.js',
+    'sistemas/variantes.js',  # corredor, vomitador, sapador, incendiario e os perigos deles (fogo, vomito)
     'sistemas/dor.js',
     'motor/laco.js',
 ]

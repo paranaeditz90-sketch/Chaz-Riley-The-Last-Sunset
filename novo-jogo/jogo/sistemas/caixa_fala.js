@@ -13,8 +13,7 @@ function uiFala(abrir) {
 }
 function medirFala() {
   const r = falaEl.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  padFala = Math.ceil(((window.innerHeight - r.top) || 0) * dpr / escala) + 4;
+  padFala = Math.ceil(((window.innerHeight - r.top) || 0) * porCss() / escala) + 4;
 }
 let retratoTmp = null, retratoTmpCtx = null;
 function desenharRetrato(id, via) {
