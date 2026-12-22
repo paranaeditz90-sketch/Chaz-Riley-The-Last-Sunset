@@ -152,16 +152,16 @@ function quadroAcao(e) {
   return null;
 }
 // qual quadro da luta. 0-1 empurrando, 2-4 perdendo, 5 chute, 7-8 agarrado por tras, 9 mordido.
-// Segue o cabo de guerra: cada fase passa por poses vizinhas e segura cada uma pelo menos um quarto de segundo.
+// Segue o balanco do par (sistemas/zumbis.js): o corpo nunca para; a pose muda duas vezes em cada ida ou volta.
 function quadroLuta(g) {
   if (g.zumbis.some(z => z.morde > 0)) return 9;
-  if (g.zumbis.some(z => z.porTras)) return g.t % 1.5 < 1.05 ? 7 : 8;   // debate pra tras e solta uma cotovelada
-  const k = 1 - (g.tLuta || 0) / (g.dFase || 1);   // quanto da fase ja passou (0 a 1)
+  if (g.zumbis.some(z => z.porTras)) return g.t % 0.8 < 0.5 ? 7 : 8;   // debate pra tras e solta a cotovelada
+  const k = 1 - (g.tLuta || 0) / (g.dFase || 1);   // quanto da ida ou da volta ja passou (0 a 1)
   if (g.empurrando) {
-    if (g.ciclo % 3 === 0) return k < 0.25 ? 0 : k < 0.75 ? 5 : 0;   // a cada tres empurroes, um chute
-    return k < 0.3 ? 0 : k < 0.8 ? 1 : 0;
+    if (g.ciclo % 4 === 0 && k > 0.35) return 5;   // de vez em quando, um chute
+    return k < 0.5 ? 0 : 1;
   }
-  return k < 0.3 ? 2 : k < 0.75 ? (g.ciclo % 2 ? 3 : 4) : 2;
+  return k < 0.45 ? 2 : g.ciclo % 2 ? 3 : 4;
 }
 const temQuadroSemBraco = folha => imgs[folha] && imgs[folha].width >= LQ * 12;
 // vento na queda, estrelinhas de tonto, gota de suor na beirada

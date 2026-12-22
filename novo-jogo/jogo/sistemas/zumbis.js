@@ -111,12 +111,12 @@ function passoZumbis(dt) {
         z.olha = Math.sign(centro(vit) - centro(z)) || z.olha;
         const g = sv && sv.agarrado, comendo = z.estado === 'comendo' || !!(g && g.devorando);
         // o primeiro puxa a cabeca pro pescoco quando o personagem cede e volta quando e empurrado
-        z.lunge += ((g && !g.empurrando && !z.porTras ? 1 : 0) - z.lunge) * Math.min(1, dt * 4);
+        z.lunge += ((g && !g.empurrando && !z.porTras ? 1 : 0) - z.lunge) * Math.min(1, dt * 11);
         if (comendo ? Math.sin(tempo * 9 + z.fase) > 0 : Math.random() < dt * 3) z.boca = Math.max(z.boca, 0.12);
         // fica a um braco de distancia, com as maos no ombro; quando o personagem empurra, vai um pouco pra tras; derrubado, chega em cima
         const longe = comendo ? vit.w / 2 + 8 + (g && g.zumbis.indexOf(z) === 2 ? 6 : 0) : (vit.w + z.w) / 2 + AG.distancia - (z.porTras ? 7 : 0) + (g && g.empurrando && !z.porTras ? AG.recuoEmpurrao : 0);
         const lado = Math.sign(centro(z) - centro(vit)) || -z.olha;
-        moverX(z, (centro(vit) + (z.lado || lado) * longe - centro(z)) * Math.min(1, dt * 12));
+        moverX(z, (centro(vit) + (z.lado || lado) * longe - centro(z)) * Math.min(1, dt * (g && !comendo ? 30 : 12)));
         z.olha = -(z.lado || lado);
       }
     } else if (z.estado === 'contornando') {
@@ -281,11 +281,18 @@ function passoAgarrao(dt) {
     g.tVoz = (g.tVoz === undefined ? 0.25 : g.tVoz) - dt;   // rosnado de esforco
     if (g.tVoz <= 0) { g.tVoz = 0.8 + Math.random() * 0.6; som('esforco_' + ((DADOS.personagens.vozDor || {})[e.id] || 'cachorro'), { quem: e.id }); }
     const zdir = g.zumbis[0].lado || e.olha;
-    const alvoOff = (g.empurrando ? -1 : 1) * zdir * AG.balancoLuta;
-    const off = g.off || 0, novo = off + (alvoOff - off) * Math.min(1, dt * 5);
+    const off = g.off || 0, novo = balancoDoPar(g, zdir);
     moverX(e, novo - off); g.off = novo;
     if (g.t >= g.dur) soltarAgarrao(e, true);
   }
+}
+// os dois balancam juntos, como um corpo so, sem parar: vai pra cima do zumbi quando empurra, volta quando cede.
+// (medido no gif do LM: quase nenhum quadro parado, um vai-e-vem por segundo, mais um tremor de forca)
+function balancoDoPar(g, zdir) {
+  const k = 1 - Math.max(0, g.tLuta) / (g.dFase || 1);
+  const vai = -Math.cos(Math.PI * Math.min(1, k)) * (g.empurrando ? 1 : -1);
+  g.bob = Math.sin(Math.PI * Math.min(1, k)) > 0.6 ? 1 : 0;   // sobe 1 px no meio do esforco
+  return zdir * (vai * AG.balancoLuta + Math.sin(g.t * 34) * AG.tremorLuta);
 }
 // empurrou sozinho (fim da luta): os zumbis caem pra tras e ficam tontos
 function soltarAgarrao(e, empurrou) {
@@ -495,7 +502,8 @@ function poseZumbi(z) {
       else { p.inc = 2; p.cabX = 2; p.cabY = 2; p.bracoY = -3; }
     } else {
       const k = z.lunge;   // investe no pescoco quando o personagem cede, volta quando e empurrado
-      p.inc = Math.round(-2 + 4 * k); p.cabX = -2 + 7 * k; p.cabY = 4 * k; p.bracoY = -4; p.bracoX = 5 - p.inc;   // maos sempre no ombro
+      p.inc = Math.round(-2 + 4 * k); p.cabX = -2 + 7 * k; p.cabY = 4 * k; p.bracoY = 0; p.bracoX = 5 - p.inc;   // maos sempre no ombro
+      p.desce = -((g && g.bob) || 0);
       if (z.morde > 0) { p.cabX = 6; p.cabY = 6; p.inc = 3; p.bracoX = 2; }
     }
     return p;
@@ -530,7 +538,7 @@ function camadasZumbi(z, cx, cy) {
     },
     corpo() {
       const img = I('zumbiCorpo');
-      ctx.drawImage(img, q * QL, CINTURA, QL, QA - CINTURA, dx, dy + CINTURA, QL, QA - CINTURA);   // pernas ficam no chao
+      ctx.drawImage(img, q * QL, CINTURA - 2, QL, QA - CINTURA + 2, dx, dy + CINTURA - 2, QL, QA - CINTURA + 2);   // pernas ficam no chao (2 px por baixo do tronco, pra nao abrir fresta)
       ctx.drawImage(img, q * QL, 0, QL, CINTURA, dx + inc, dy + desce, QL, CINTURA);
     },
     cabeca() {
