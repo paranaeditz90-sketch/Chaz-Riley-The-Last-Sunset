@@ -48,6 +48,7 @@ setTimeout(()=>{
  lugar(50,53,60); { const z=novo(56); bater(c,'pistola',r); seg(0.5); ok(z.furos.length>0&&!ferido('rilley'),'a bala passa pelo amigo e acerta o infectado atras'); }
  J.sairMissao(); lugar(50,53,60);
 
+ J.ligarCompanheiros(true); { const m=J.acoes.moveis[0], mc=Math.floor(m.x/16); lugar(mc,mc+1,mc-1); c.x=m.x-c.w/2; r.x=c.x+30; seg(0.05); ok(J.acoes.movelPerto===m&&!J.pertoDe,'companheiro do lado nao atrapalha abrir o armario'); } J.ligarCompanheiros(false);
  // ---- 2. mochila de cada um ----
  for(const id of ['rilley','frankie']) ok(K(id).mochila!==K('chaz').mochila&&K(id).maos.tem.length>0,id+' tem mochila e arma proprias: '+K(id).maos.tem);
  K('chaz').maos.tem.splice(0,9,'escopeta'); J.equipar('escopeta'); J.mochila.itens={curativo:2};
@@ -68,7 +69,7 @@ setTimeout(()=>{
  J.ligarCompanheiros(true); const pronto=()=>{ for(const id of ['chaz','rilley','frankie']){ K(id).mochila.tem=true; K(id).mochila.itens={curativo:1}; }
   for(const [p,l] of [[c,['escopeta']],[r,['pistola','faca']],[f,['taco']]]){ K(p.id).maos.tem.splice(0,99,...l); J.comoSe(p,()=>{ J.darArma(l[0]); J.arma.cartuchos=J.ARMA.cartuchos||0; J.arma.recarregando=false; J.arma.espera=0; }); } };
  lugar(40,40,40); pronto(); c.x=55*16; seg(4); const ds=[r,f].map(p=>Math.abs(meio(p)-meio(c)));
- ok(ds.every(d=>d<110)&&Math.abs(meio(r)-meio(f))>=16&&Math.min(...ds)>=12,'seguem e nao ficam um em cima do outro ('+ds.map(Math.round)+')');
+ ok(ds.every(d=>d<110)&&Math.abs(meio(r)-meio(f))>=30&&Math.min(...ds)>=20,'seguem e nao ficam um em cima do outro ('+ds.map(Math.round)+')');
  lugar(50,48,46); pronto(); let z=novo(57,{olha:1,estado:'vagando'}); z.t=-99; const t0=J.montarEstado().tiros.total.disparos; seg(3,()=>{ z.estado='vagando'; z.t=-99; z.olha=1; z.vx=0; }); ok(J.montarEstado().tiros.total.disparos===t0&&!z.furos.length,'infectado que nao percebeu: ninguem atira');
  lugar(50,48,46); pronto(); z=novo(58,{estado:'perseguindo',olha:-1}); seg(5); ok(J.montarEstado().tiros.total.disparos>t0||z.estado==='morto','percebeu o grupo: os companheiros lutam');
  lugar(50,45,30); pronto(); const perto=novo(43,{estado:'perseguindo'}), g=novo(51); J.agarrar(g,c); r.ajudaEm=1e9; seg(0.4); ok(r.ia&&r.ia.zumbi===g,'primeiro quem esta em cima de um amigo, mesmo com outro mais perto');

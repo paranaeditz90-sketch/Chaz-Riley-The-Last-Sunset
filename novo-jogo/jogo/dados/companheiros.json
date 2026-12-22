@@ -16,9 +16,9 @@
     }
   },
   "_dar": "alcance: distancia pra dar algo a um amigo. parteDaCaixa: quanto de uma caixa de municao passa de cada vez (a municao vale pra arma de quem recebe, como a caixa do chao).",
-  "dar": {"alcance": 44, "parteDaCaixa": 0.5},
+  "dar": {"alcance": 60, "parteDaCaixa": 0.5},
   "_ia": "pensa: de quanto em quanto tempo decide | ve: ate onde enxerga infectado | coleira: ate onde se afasta de quem voce controla pra lutar | corpoAte: mais perto que isso serve arma de golpe | tiroAte: tiro mais longo que tenta | seguro: sem infectado mais perto que isso da pra se tratar | largaCurativo: chegou mais perto que isso, para o curativo e sai | folga e fila: distancia de quem voce controla e entre um e outro | espaco: mais junto que isso, um deles da um passo | folegoMin: abaixo disso para de golpear.",
-  "ia": {"pensa": 0.2, "ve": 230, "coleira": 210, "corpoAte": 70, "tiroAte": 210, "seguro": 95, "largaCurativo": 42, "folga": 26, "fila": 26, "espaco": 20, "folegoMin": 25, "correr": 178, "andar": 108},
+  "ia": {"pensa": 0.2, "ve": 230, "coleira": 210, "corpoAte": 70, "tiroAte": 210, "seguro": 95, "largaCurativo": 42, "folga": 42, "fila": 36, "espaco": 34, "folegoMin": 25, "correr": 178, "andar": 108},
   "_entrega": "quando quem voce controla esta sem nada, um companheiro com sobra traz. guarda: quantas partes de caixa ele nunca entrega | descanso: tempo ate poder entregar de novo.",
   "entrega": {"guarda": 1, "descanso": 12},
   "_ritmo": "vezes a pausa entre um ataque e outro, por dificuldade.",
