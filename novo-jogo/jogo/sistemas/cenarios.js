@@ -845,7 +845,9 @@ function desenharOnibusFora() {
 // O reflexo usa as cores do proprio LM, lavadas e com pouco contraste: o vidro devolve pouca luz.
 // Quanto aparece em cada pixel depende do que esta la fora atras dele: some no ceu claro,
 // fica bem visivel sobre morro, poste e sombra (igual reflexo de verdade num vidro de onibus).
-const REFLEXO = { forca: 1.05, curva: 1.0, degraus: 6, lumMin: 0.27, lumFaixa: 0.30, cor: 0.75 };
+const REFLEXO = { zoom: 2, forca: 0.95, base: 0.62, degraus: 8, lumMin: 0.30, lumFaixa: 0.48, cor: 0.92 };   // base = quanto aparece mesmo contra o ceu claro
+// quem se ve no vidro: quem a cena disser, senao o protagonista escolhido, senao o LM
+const quemNoVidro = () => (cena.def && cena.def.reflexoDe) || cena.protagonista || 'lm';
 const cacheReflexo = {};
 let cvReflexo = null;
 function folhaReflexo(img, nome, q) {
@@ -864,7 +866,8 @@ function folhaReflexo(img, nome, q) {
     // tira cor (fica so um pouco do tom do LM), puxa pro claro/escuro de alvo e esfria de leve
     const cinza = l0 * 255, rr = cinza + (p[i] - cinza) * REFLEXO.cor, gg = cinza + (p[i + 1] - cinza) * REFLEXO.cor, bb = cinza + (p[i + 2] - cinza) * REFLEXO.cor;
     const f = alvo / Math.max(0.03, l0);
-    o[i] = rr * f * 0.93; o[i + 1] = gg * f; o[i + 2] = bb * f * 1.08; o[i + 3] = 255;
+    o[i] = rr * f * 0.96; o[i + 1] = gg * f; o[i + 2] = bb * f * 1.06; o[i + 3] = 255;
+    if (p[i + 2] - p[i + 1] > 30 && l0 > 0.42) { o[i] = 96; o[i + 1] = 64; o[i + 2] = 172; }   // iris: sem isso o olho vira um branco vazio
   }
   return (cacheReflexo[k] = { c, px: o });
 }
@@ -874,43 +877,63 @@ function geomJanela() {
   // altura: o conjunto desce pro meio e aparece o teto do onibus em cima
   const gh = Math.min(ghMax, Math.round(QA * 1.55)), m = 10 + Math.round((ghMax - gh) * 0.4);
   const gx = 10, gy = m + 34, gw = vistaL - 20, yb = gy + gh + 2;
-  // o LM esta sentado do lado da janela: cabeca, ombros e peito ficam na frente do vidro, o resto fica abaixo do peitoril
-  const rx = Math.round(Math.min(vistaL * 0.6, gx + gw - QL - 8) - QL / 2);
-  const ry = Math.round(gy + gh - QA * 0.78);
-  return { m, yb, gx, gy, gw, gh, rx, ry, rcx: rx + QL / 2, rcy: ry + QA * 0.35 };
+  // quem olha pela janela esta colado no vidro: o reflexo e grande (cabeca, ombros e peito), o resto fica abaixo do peitoril
+  const Z = REFLEXO.zoom, rx = Math.round(Math.min(gx + gw * 0.66, gx + gw - QL * Z * 0.5 - 4) - QL * Z / 2);
+  const ry = Math.round(gy + gh - 50 * Z);
+  return { m, yb, gx, gy, gw, gh, rx, ry, rcx: rx + QL * Z / 2, rcy: ry + 27 * Z };
 }
 function reflexoNoVidro(J, alfa) {
-  const { gx, gy, gw, gh, rx, ry } = J;
+  const { gx, gy, gw, gh, rx, ry } = J, Z = REFLEXO.zoom;
   // fim do dia: a paisagem perde forca e o vidro passa a devolver o que tem dentro
-  ctx.globalAlpha = 0.4 * alfa; px(ctx, gx, gy, gw, gh, '#141a2e'); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.34 * alfa; px(ctx, gx, gy, gw, gh, '#141a2e');
+  // o vidro escurece em volta do rosto (senao ele some contra o ceu): aneis cada vez mais fortes
+  ctx.globalAlpha = 0.1 * alfa;
+  for (let i = 0; i < 4; i++) discoPx(ctx, J.rcx, J.rcy + 4, (34 - i * 6) * Z * 0.6, (32 - i * 6) * Z * 0.6, '#0b0a1c');
+  ctx.globalAlpha = 1;
   // a faixa de luz do teto refletida
   ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.14 * alfa;
   px(ctx, gx, gy + 6, gw, 2, '#fff0d8'); ctx.restore(); ctx.globalAlpha = 1;
-  const lm = cena.atores.lm, d = DEF_ATOR.lm;
-  if (!lm || !d) return;
-  const q = (Math.floor(lm.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado;
+  const quem = quemNoVidro(), ator = cena.atores[quem], d = DEF_ATOR[quem];
+  if (!ator || !d) return;
+  const q = (Math.floor(ator.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado;
   const R = folhaReflexo(espelho[d.parado], d.parado, q);
+  const resp = Math.round(Math.sin(cena.t * 1.6) * 0.6);   // respirando
   let fundo = null;
-  if (R.px) try { fundo = ctx.getImageData(Math.round(rx * escala), Math.round(ry * escala), QL * escala, QA * escala); } catch (e) { fundo = null; }
-  if (!fundo || !fundo.data) { ctx.globalAlpha = 0.3 * alfa; ctx.drawImage(R.c, rx, ry); ctx.globalAlpha = 1; return; }
+  if (R.px) try { fundo = ctx.getImageData(Math.round(rx * escala), Math.round(ry * escala), QL * Z * escala, QA * Z * escala); } catch (e) { fundo = null; }
+  if (!fundo || !fundo.data) { ctx.globalAlpha = 0.7 * alfa; ctx.drawImage(R.c, rx, ry, QL * Z, QA * Z); ctx.globalAlpha = 1; return; }
   if (!cvReflexo) cvReflexo = novoCanvas(QL, QA);
-  const g = cvReflexo.getContext('2d'), out = g.createImageData(QL, QA), o = out.data, f = fundo.data, W = fundo.width;
+  const g = cvReflexo.getContext('2d'), out = g.createImageData(QL, QA), o = out.data, f = fundo.data, W = fundo.width, E = Z * escala;
+  const opaco = (x, y) => x >= 0 && x < QL && y >= 0 && y < QA && R.px[(y * QL + x) * 4 + 3] > 0;
   for (let y = 0; y < QA; y++) {
-    const off = Math.round(Math.sin(cena.t * 1.3 + y * 0.35) * 0.6);   // o vidro ondula um pouquinho
-    const fy = Math.min(fundo.height - 1, Math.floor((y + 0.5) * escala));
+    const off = Math.round(Math.sin(cena.t * 1.3 + y * 0.35) * 0.5);   // o vidro ondula um pouquinho
+    const fy = Math.min(fundo.height - 1, Math.floor((y + 0.5) * E));
     for (let x = 0; x < QL; x++) {
-      const sx = x - off; if (sx < 0 || sx >= QL) continue;
-      const i = (y * QL + sx) * 4; if (!R.px[i + 3]) continue;
-      const j = (fy * W + Math.min(W - 1, Math.floor((x + 0.5) * escala))) * 4;
+      const sx = x - off; if (!opaco(sx, y)) continue;
+      const i = (y * QL + sx) * 4, k = (y * QL + x) * 4;
+      const j = (fy * W + Math.min(W - 1, Math.floor((x + 0.5) * E))) * 4;
       const escuro = 1 - (0.3 * f[j] + 0.59 * f[j + 1] + 0.11 * f[j + 2]) / 255;
-      const a = Math.round(REFLEXO.forca * alfa * Math.pow(escuro, REFLEXO.curva) * REFLEXO.degraus) / REFLEXO.degraus;
+      let a = alfa * Math.min(1, REFLEXO.base + (REFLEXO.forca - REFLEXO.base) * escuro * 1.6);
+      let r = R.px[i], gg = R.px[i + 1], b = R.px[i + 2];
+      // o sol (a esquerda) risca um contorno quente na borda do rosto
+      if (!opaco(sx - 1, y) || !opaco(sx - 2, y)) { const forte = !opaco(sx - 1, y) ? 0.85 : 0.4; r += (255 - r) * forte; gg += (176 - gg) * forte; b += (108 - b) * forte; a = Math.min(1, a + 0.2 * alfa); }
+      if (y > 44) a *= Math.max(0, 1 - (y - 44) / 8);   // some suave no peito
+      a = Math.round(a * REFLEXO.degraus) / REFLEXO.degraus;
       if (a <= 0) continue;
-      const k = (y * QL + x) * 4;
-      o[k] = R.px[i]; o[k + 1] = R.px[i + 1]; o[k + 2] = R.px[i + 2]; o[k + 3] = a * 255;
+      o[k] = r; o[k + 1] = gg; o[k + 2] = b; o[k + 3] = a * 255;
     }
   }
   g.putImageData(out, 0, 0);
-  ctx.drawImage(cvReflexo, rx, ry);
+  ctx.drawImage(cvReflexo, rx, ry + resp, QL * Z, QA * Z);
+  // respiracao embacando o vidro, de tempos em tempos, na altura do focinho
+  const ciclo = (cena.t % 3.2) / 3.2;
+  if (ciclo < 0.6) {
+    const forca = Math.sin(ciclo / 0.6 * Math.PI) * alfa;
+    ctx.globalAlpha = 0.13 * forca; discoPx(ctx, rx + 15 * Z, ry + 34 * Z, 7 + ciclo * 9, 5 + ciclo * 5, '#e8eaf6');
+    ctx.globalAlpha = 0.1 * forca; discoPx(ctx, rx + 14 * Z, ry + 34 * Z, 4 + ciclo * 5, 3 + ciclo * 3, '#ffffff'); ctx.globalAlpha = 1;
+  }
+  // um poste passa la fora: a sombra varre o vidro
+  const passa = (cena.t % 2.3) / 0.35;
+  if (passa < 1) { ctx.globalAlpha = 0.22 * alfa * Math.sin(passa * Math.PI); px(ctx, gx + gw - passa * (gw + 24), gy, 14, gh, '#07060f'); ctx.globalAlpha = 1; }
 }
 function suave(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
 function desenharJanela(alfaRef) {
