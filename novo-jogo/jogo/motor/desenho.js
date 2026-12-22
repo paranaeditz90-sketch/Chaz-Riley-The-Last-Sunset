@@ -9,6 +9,12 @@ function hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519
 
 let faseCanvas = null, morrosLonge = null, morrosPerto = null;
 function px(c, x, y, w, h, cor) { c.fillStyle = cor; c.fillRect(x, y, w, h); }
+// desenha de uma camada do tamanho da fase so o que a camera ve (nao manda a fase inteira pra placa todo quadro)
+function desenharRecorte(img, cx, cy) {
+  const x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy));
+  const w = Math.min(img.width - x0, vistaL + 2), h = Math.min(img.height - y0, vistaA + 2);
+  if (w > 0 && h > 0) ctx.drawImage(img, x0, y0, w, h, x0 - cx, y0 - cy, w, h);
+}
 function desenharBloco(c, tx, ty) {
   const t = mapa[ty][tx], X = tx * T, Y = ty * T;
     const cimaVazio = ty === 0 || mapa[ty - 1][tx] === 0;
@@ -161,7 +167,7 @@ function desenhar() {
   base(0.25, 230 + 0 * 0, morrosLonge);
   base(0.5, 270, morrosPerto);
   // fase
-  ctx.drawImage(faseCanvas, -cx, -cy);
+  desenharRecorte(faseCanvas, cx, cy);
   desenharManchas(cx, cy);   // sangue no chao (sistemas/zumbis.js)
   if (ALT - cy < vistaA) px(ctx, 0, ALT - cy, vistaL, vistaA - (ALT - cy), '#1b1310');
   // bandeira

@@ -82,8 +82,11 @@ function mancharDeitado(g, e) {
 // braco arrancado: apaga o braco da frente, fecha o contorno do tronco e poe o toco com o osso
 function arrancarBracoDoQuadro(g, e, lado) {
   const A = BRACO_FRENTE, X = (fx, w) => PAD_VIVO + (lado < 0 ? QL - fx - (w || 1) : fx);
-  const cor = g.getImageData ? g.getImageData(X(26), PAD_VIVO + 46, 1, 1) : null, d = cor && cor.data;   // cor do pelo no meio do tronco
-  const pelo = d && d[3] > 200 ? 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')' : SG.escuro;
+  if (!e.corPelo) {   // le uma vez so por personagem
+    const cor = g.getImageData ? g.getImageData(X(26), PAD_VIVO + 46, 1, 1) : null, d = cor && cor.data;
+    if (d && d[3] > 200) e.corPelo = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+  }
+  const pelo = e.corPelo || SG.escuro;
   g.clearRect(X(A.x0, A.x1 - A.x0), PAD_VIVO + A.y0, A.x1 - A.x0, A.y1 - A.y0 + 1);
   g.fillStyle = pelo; g.fillRect(X(19, A.x1 - 19 + 1), PAD_VIVO + A.y0, A.x1 - 19 + 1, A.y1 - A.y0 + 1);   // o tronco que o braco escondia
   g.fillStyle = '#12050a'; g.fillRect(X(18), PAD_VIVO + A.y0, 1, A.y1 - A.y0 + 2); g.fillRect(X(A.x0, 19 - A.x0), PAD_VIVO + A.y1 + 1, 19 - A.x0, 1);

@@ -151,13 +151,17 @@ function quadroAcao(e) {
   if (a.tipo === 'abrir' && d.pegar) return [d.pegar, a.t < 0.2 ? 0 : a.t < 0.45 ? 1 : 2, 1, 'pegar'];
   return null;
 }
-// qual quadro da luta, pela situacao: 0-1 empurrando, 2-4 perdendo, 5 chute, 7-8 agarrado por tras, 9 mordido
+// qual quadro da luta. 0-1 empurrando, 2-4 perdendo, 5 chute, 7-8 agarrado por tras, 9 mordido.
+// Segue o cabo de guerra: cada fase passa por poses vizinhas e segura cada uma pelo menos um quarto de segundo.
 function quadroLuta(g) {
-  const pisca = v => Math.floor(g.t * v) % 2;
   if (g.zumbis.some(z => z.morde > 0)) return 9;
-  if (g.zumbis.some(z => z.porTras)) return Math.floor(g.t * 5) % 3 === 0 ? 8 : 7;
-  if (g.empurrando) return Math.floor(g.t / 1.2) % 2 === 1 && g.t % 1.2 < 0.35 ? 5 : pisca(11);
-  return g.zumbis[0].lunge > 0.55 ? 3 + pisca(13) : 2;
+  if (g.zumbis.some(z => z.porTras)) return g.t % 1.5 < 1.05 ? 7 : 8;   // debate pra tras e solta uma cotovelada
+  const k = 1 - (g.tLuta || 0) / (g.dFase || 1);   // quanto da fase ja passou (0 a 1)
+  if (g.empurrando) {
+    if (g.ciclo % 3 === 0) return k < 0.25 ? 0 : k < 0.75 ? 5 : 0;   // a cada tres empurroes, um chute
+    return k < 0.3 ? 0 : k < 0.8 ? 1 : 0;
+  }
+  return k < 0.3 ? 2 : k < 0.75 ? (g.ciclo % 2 ? 3 : 4) : 2;
 }
 const temQuadroSemBraco = folha => imgs[folha] && imgs[folha].width >= LQ * 12;
 // vento na queda, estrelinhas de tonto, gota de suor na beirada

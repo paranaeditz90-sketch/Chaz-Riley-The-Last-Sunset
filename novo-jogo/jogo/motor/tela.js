@@ -7,7 +7,7 @@ let zoomBriga = false;
 function passoZoomBriga() {
   const s = saude[pers[atual].id], on = !!(s && s.agarrado && s.morto <= 0);
   if (on === zoomBriga) return;
-  zoomBriga = on; redimensionar();
+  zoomBriga = on; calcularVista();
   alvoCamera(pers[atual], 0, true);
 }
 function redimensionar() {
@@ -16,12 +16,17 @@ function redimensionar() {
   larguraDisp = Math.round(cw * dpr); alturaDisp = Math.round(ch * dpr);
   tela.width = larguraDisp; tela.height = alturaDisp;
   tela.style.width = cw + 'px'; tela.style.height = ch + 'px';
+  calcularVista();
+  if (pronto) { if (dialogo.ativo) medirFala(); alvoCamera(pers[atual], 0, true); }
+}
+// quanto do mundo cabe na tela (o zoom); nao mexe no tamanho do canvas
+function calcularVista() {
+  const dpr = window.devicePixelRatio || 1, cw = window.innerWidth, ch = window.innerHeight;
   escala = escalaDaCena(Math.max(1, Math.floor(Math.min(larguraDisp / 240, alturaDisp / 200)))) + (zoomBriga ? 1 : 0);   // dentro do AP a camera chega mais perto (sistemas/apartamento.js)
   vistaL = Math.ceil(larguraDisp / escala); vistaA = Math.ceil(alturaDisp / escala);
   const retrato = ch > cw;
   const hc = retrato ? (controles.getBoundingClientRect().height || 0) : 0;
   padBaixo = Math.ceil(hc * dpr / escala);
-  if (pronto) { if (dialogo.ativo) medirFala(); alvoCamera(pers[atual], 0, true); }
 }
 window.addEventListener('resize', redimensionar);
 window.addEventListener('orientationchange', () => setTimeout(redimensionar, 200));

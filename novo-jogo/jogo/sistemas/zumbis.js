@@ -103,7 +103,7 @@ function passoZumbis(dt) {
         z.olha = Math.sign(centro(vit) - centro(z)) || z.olha;
         const g = sv && sv.agarrado, comendo = z.estado === 'comendo' || !!(g && g.devorando);
         // o primeiro puxa a cabeca pro pescoco quando o personagem cede e volta quando e empurrado
-        z.lunge += ((g && !g.empurrando && !z.porTras ? 1 : 0) - z.lunge) * Math.min(1, dt * 10);
+        z.lunge += ((g && !g.empurrando && !z.porTras ? 1 : 0) - z.lunge) * Math.min(1, dt * 4);
         if (comendo ? Math.sin(tempo * 9 + z.fase) > 0 : Math.random() < dt * 3) z.boca = Math.max(z.boca, 0.12);
         // fica a um braco de distancia, com as maos no ombro; quando o personagem empurra, vai um pouco pra tras; derrubado, chega em cima
         const longe = comendo ? vit.w / 2 + 8 + (g && g.zumbis.indexOf(z) === 2 ? 6 : 0) : (vit.w + z.w) / 2 + AG.distancia - (z.porTras ? 7 : 0) + (g && g.empurrando && !z.porTras ? AG.recuoEmpurrao : 0);
@@ -250,9 +250,9 @@ function passoAgarrao(dt) {
     g.tLuta = (g.tLuta || 0) - dt;
     if (g.tLuta <= 0) {
       g.empurrando = !g.empurrando;
-      g.tLuta = g.empurrando ? 0.25 + Math.random() * 0.2 : 0.3 + Math.random() * 0.35;
+      g.tLuta = g.dFase = g.empurrando ? AG.faseEmpurra : AG.faseCede; g.ciclo = (g.ciclo || 0) + (g.empurrando ? 1 : 0);   // ritmo fixo: da pra ver o esforco
       if (g.empurrando) {   // cada empurrao: tranco na camera, suor voando e baba do zumbi
-        dorGolpe(0, false, 0.3);
+        dorGolpe(0, false, 0.15);
         const lado = g.zumbis[0].lado || e.olha;
         for (let i = 0; i < 4; i++) parts.push({ x: centro(e) - lado * 4 + (Math.random() - 0.5) * 10, y: e.y + e.h - 46 + Math.random() * 8, vx: -lado * (25 + Math.random() * 55), vy: -45 - Math.random() * 40, vida: 0.3 + Math.random() * 0.2, cor: '#bfe8ff', s: 1 });
         for (let i = 0; i < 2; i++) parts.push({ x: centro(e) + lado * 12, y: e.y + e.h - 30 + Math.random() * 6, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 30, vida: 0.25, cor: '#8a1015', s: 1 });
@@ -262,7 +262,7 @@ function passoAgarrao(dt) {
     if (g.tVoz <= 0) { g.tVoz = 0.8 + Math.random() * 0.6; som('esforco_' + ((DADOS.personagens.vozDor || {})[e.id] || 'cachorro'), { quem: e.id }); }
     const zdir = g.zumbis[0].lado || e.olha;
     const alvoOff = (g.empurrando ? -1 : 1) * zdir * AG.balancoLuta;
-    const off = g.off || 0, novo = off + (alvoOff - off) * Math.min(1, dt * 16);
+    const off = g.off || 0, novo = off + (alvoOff - off) * Math.min(1, dt * 5);
     moverX(e, novo - off); g.off = novo;
     if (g.t >= g.dur) soltarAgarrao(e, true);
   }
@@ -372,6 +372,17 @@ function compor(z, partes) {   // monta o zumbi (ou so uma parte dele) num canva
   if (partes.includes('bracoSolto')) g.drawImage(imgs.zumbiBracos, 0, 0, QL, QA, 0, b, QL, QA);
   return cv;
 }
+// cadaver: um monte no chao. O tronco desaba (achata) e a cabeca, se sobrou, cai do lado pra onde levou o tiro.
+// q = quanto ja desabou (0.5 no meio da queda, 1 no fim). Girar o boneco em pe nao servia: o rabo virava uma terceira perna.
+const CORTE_CORPO = 38, FUNDO_CAB = 38;   // linha onde o tronco comeca e onde a cabeca acaba no quadro do zumbi
+function amontoar(z, dir, q) {
+  const cv = novoCanvas(QL, QA), g = cv.getContext('2d'), frente = dir * z.olha > 0 ? 1 : -1;
+  g.imageSmoothingEnabled = false;
+  const h = Math.round((QA - CORTE_CORPO) * (1 - 0.55 * q));
+  g.drawImage(imgs.zumbiCorpo, z.quadro * QL, CORTE_CORPO, QL, QA - CORTE_CORPO, -frente * Math.round(6 * q), QA - 1 - h, QL, h);
+  if (!z.semCabeca) g.drawImage(imgs.zumbiCabecas, (z.cabeca * 2 + 1) * QL, 0, QL, QA, frente * Math.round(11 * q), Math.round((QA - 2 - FUNDO_CAB) * q), QL, QA);
+  return cv;
+}
 function arrancarBraco(z, lado, dir) {
   const ox = centro(z) - QL / 2, oy = z.y + z.h - 63;
   pedacos.push({ cv: compor(z, ['bracoSolto']), x: ox, y: oy, cx: 40, cy: 42, vx: dir * (60 + Math.random() * 60), vy: -150, giro: 0, vg: dir * 9, olha: z.olha, parado: false });
@@ -399,7 +410,7 @@ function matarZumbi(z, c) {
   }
   if (pertinho && z.bracos.frente > 0) arrancarBraco(z, 'frente', dir);
   const partes = ['tras', 'corpo', 'frente']; if (!z.semCabeca) partes.push('cabeca');
-  corpos.push({ cv: compor(z, partes), x: centro(z), y: z.y + z.h, olha: z.olha, cai: dir, t: 0 });
+  corpos.push({ cv: compor(z, partes), meio: amontoar(z, dir, 0.5), monte: amontoar(z, dir, 1), x: centro(z), y: z.y + z.h, olha: z.olha, t: 0 });
   if (corpos.length > ZB.corposMax) corpos.shift();
   jorrarSangue(centro(z), z.y + z.h - 20, 40, dir, 1.3);
   poca(centro(z) + dir * 10, z.y + z.h, 18 + Math.random() * 10);
@@ -427,7 +438,7 @@ function passoPedacos(dt) {
 
 // ---------- desenho ----------
 function desenharManchas(cx, cy) {
-  ctx.drawImage(manchas, -cx, -cy);
+  desenharRecorte(manchas, cx, cy);
   for (const p of pocas) {   // poca em camadas: borda escura, miolo vivo e brilho
     const w = Math.round(p.r * 2), x0 = fino(p.x - p.r - cx), y0 = fino(p.y - cy);
     px(ctx, x0, y0 - 1, w, 2, '#5a070c');
@@ -519,8 +530,7 @@ function desenharZumbis(cx, cy) {
       ctx.restore();
       continue;
     }
-    const k = Math.min(1, (c.t - 0.14) / 0.22), ang = c.cai * (Math.PI / 2) * (k < 1 ? 0.5 : 1);
-    desenharGirado(c.cv, x, y + (k < 1 ? -10 : -16), ang, c.olha, QL / 2, 58);   // deitado: o pivo fica ~21 px acima do chao (meia grossura do cabecao)
+    desenharGirado(c.t < 0.3 ? c.meio : c.monte, x, y, 0, c.olha, QL / 2, 58);
   }
   for (const z of zumbis) {
     const c = camadasZumbi(z, cx, cy), cima = porCima(z);

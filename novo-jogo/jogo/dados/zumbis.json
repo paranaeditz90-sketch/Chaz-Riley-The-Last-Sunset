@@ -25,7 +25,7 @@
     "tempoLuta": 4.5, "tempoLutaPerna": 7,
      
     "devorarCom": 3, "empurraLonge": 70,
-    "distancia": 11, "recuoEmpurrao": 3, "balancoLuta": 3, "botePorTras": 0.8, "devorarDura": 3.4, "mordidasNoChao": [0.4, 1.3, 2.3], "partesMordida": ["pescoco", "pescoco", "ombro", "braco", "tronco", "perna"]},
+    "distancia": 11, "recuoEmpurrao": 3, "balancoLuta": 2.5, "faseEmpurra": 0.95, "faseCede": 1.05, "botePorTras": 0.8, "devorarDura": 3.4, "mordidasNoChao": [0.4, 1.3, 2.3], "partesMordida": ["pescoco", "pescoco", "ombro", "braco", "tronco", "perna"]},
 
   "_notas_dano": "vida do jogador 100. lugar: em pe arranha braco ou tronco; mordida no agarrao pega pescoco ou ombro; zumbi caido (sem pernas, futuro) pega perna. sangra: dano por segundo e por quanto tempo (o curativo e da etapa 3 da sobrevivencia). cura: segundos ate a ferida sumir sozinha (provisorio so na fase de teste). infecta: mordida marca infectado no estado (etapa 4).",
   "dano": {

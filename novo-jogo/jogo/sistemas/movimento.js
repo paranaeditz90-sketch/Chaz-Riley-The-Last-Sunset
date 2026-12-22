@@ -49,8 +49,11 @@ function movimentoVivo(e, d) {
     const k = Math.min(1, dt * 16);
     v.vx += (limitarViv(vxCru, -400, 400) - v.vx) * k; v.vy += (limitarViv(vyCru, -700, 700) - v.vy) * k;
     // decolar e pousar: um tranco na cabeca e no tronco, proporcional a velocidade da queda
-    if (v.noChao && !d.noChao && vyCru < -30) { v.cabYV -= 45; v.estV += 26; }
-    if (!v.noChao && d.noChao) { const imp = limitarViv(v.vyAr / 260, 0, 1); v.cabYV += 30 + 80 * imp; v.estV -= 24 + 70 * imp; }
+    if (d.temPulo) { if (v.noChao !== !!d.noChao) v.cabY = v.cabYV = v.est = v.estV = 0; }   // a folha de pulo ja faz o agachar e o pouso
+    else {
+      if (v.noChao && !d.noChao && vyCru < -30) { v.cabYV -= 45; v.estV += 26; }
+      if (!v.noChao && d.noChao) { const imp = limitarViv(v.vyAr / 260, 0, 1); v.cabYV += 30 + 80 * imp; v.estV -= 24 + 70 * imp; }
+    }
     if (!d.noChao) v.vyAr = Math.max(v.vyAr, vyCru);
     if (d.noChao) v.vyAr = 0;
     // virar pro outro lado: a cabeca balanca pro lado novo
@@ -137,7 +140,7 @@ function desenharVivoBorda(c, f, q, dx, dy, V, olha) {
 function vivoPers(e, tipo) {
   const sd = typeof saude !== 'undefined' ? saude[e.id] : null;   // sistemas/dor.js
   if ((sd && sd.morto > 0) || e.pegando || tipo === 'pegar' || (typeof poseAgarrao === 'function' && poseAgarrao(e))) return null;
-  const V = movimentoVivo(e, { x: e.x + e.w / 2, y: e.y + e.h, vx: e.vx, vy: e.vy, noChao: e.noChao, olha: e.olha, anim: e.anim, emocao: e.emocao, tipo, quadro: e.quadro, fator: tipo === 'pulo' || tipo === 'correr' ? 0 : 1 });
+  const V = movimentoVivo(e, { temPulo: !!DEF_PERS[e.id].pulo, x: e.x + e.w / 2, y: e.y + e.h, vx: e.vx, vy: e.vy, noChao: e.noChao, olha: e.olha, anim: e.anim, emocao: e.emocao, tipo, quadro: e.quadro, fator: tipo === 'pulo' || tipo === 'correr' ? 0 : 1 });
   return V;
 }
 // ator de cena (cenarios.js). pulo = quanto ele esta no ar agora (px, o pulinho do susto e do grito)

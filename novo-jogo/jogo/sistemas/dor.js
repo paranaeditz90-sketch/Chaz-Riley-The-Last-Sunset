@@ -51,10 +51,10 @@ function deslocDor() {
 }
 
 // vinheta: oval em blocos de 4 px, 4 tons de vermelho escuro; mais fechada com menos vida (guardada por tamanho e nivel)
-let vinCache = { chave: '', cv: null };
+const vinCache = new Map();   // um desenho por tamanho e nivel (com um so, a luta e a vida baixa se revezavam e redesenhavam todo quadro)
 function vinhetaDor(W, H, f) {
   const nivel = Math.round(f * 4), chave = W + 'x' + H + ':' + nivel;
-  if (vinCache.chave === chave) return vinCache.cv;
+  if (vinCache.has(chave)) return vinCache.get(chave);
   const B = 4, w = Math.ceil(W / B), h = Math.ceil(H / B), cv = novoCanvas(w, h), g = cv.getContext('2d');
   const raio = 1.05 - nivel * 0.07, tons = ['#2a0105', '#4a0308', '#6a070d', '#8a0c13'];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -63,7 +63,8 @@ function vinhetaDor(W, H, f) {
     const k = Math.min(3, Math.floor(t * 4));
     g.globalAlpha = [0.4, 0.65, 0.85, 1][k]; g.fillStyle = tons[3 - k]; g.fillRect(x, y, 1, 1);
   }
-  vinCache = { chave, cv };
+  if (vinCache.size > 12) vinCache.clear();
+  vinCache.set(chave, cv);
   return cv;
 }
 
@@ -73,13 +74,9 @@ function desenharDor() {
   const W = vistaL, H = vistaA;
   if (s && s.morto <= 0 && s.vida < DOR.vidaVinheta) {
     const f = 1 - s.vida / DOR.vidaVinheta;
-    // cor lavada: tira a saturacao do mundo
-    const antes = ctx.globalCompositeOperation;
-    ctx.globalCompositeOperation = 'saturation';
-    ctx.globalAlpha = Math.min(1, DOR.lavaCor * f);
-    px(ctx, 0, 0, W, H, '#808080');
-    ctx.globalCompositeOperation = antes || 'source-over';
-    // o sangue continua vermelho por cima da tela lavada
+    // cor lavada: um veu cinza por cima (o modo 'saturation' de antes obrigava o celular a reler a tela inteira todo quadro)
+    ctx.globalAlpha = Math.min(0.32, DOR.lavaCor * f * 0.35);
+    px(ctx, 0, 0, W, H, '#6f6a6a');
     ctx.globalAlpha = 1;
     const tr = ctx.getTransform(); ctx.setTransform(escala, 0, 0, escala, 0, 0);
     for (const e of pers) if (e.ferPos && !e.acao) { ctx.drawImage(e.sangueCv, e.ferPos[0] - PAD_VIVO, e.ferPos[1] - PAD_VIVO); e.ferPos = null; }
