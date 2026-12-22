@@ -159,7 +159,7 @@ function cenaOpcoes(g, t) {
 }
 function paginaDoPC(qual, g, t, dt) {
   if (qual === 'pgOpcoes') cenaOpcoes(g, t);
-  else if (qual === 'pgCreditos') { ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.62)'; g.fillRect(0, 0, mm.sw, mm.sh); }
+  else if (qual === 'pgCreditos' || qual === 'pgSobrescrever') { ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.62)'; g.fillRect(0, 0, mm.sw, mm.sh); }
   else cenaFogueira(g, t, dt);
 }
 function telaDoPC(g, t, dt) {

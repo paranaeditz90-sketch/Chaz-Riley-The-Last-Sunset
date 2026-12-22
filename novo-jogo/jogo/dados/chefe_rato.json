@@ -16,7 +16,7 @@
   "_final": "so quem nao se soltou e esta com ate esta vida leva o finalizador; os outros sao arremessados",
   "final": {"vidaAte": 45, "batidas": 3},
   "arremesso": {"dano": 2, "vx": 250, "vy": 190},
-  "vapor": {"valvulas": [{"col": 65, "bico": 73}, {"col": 98, "bico": 90}], "dano": {"facil": 60, "medio": 52, "dificil": 46, "hardcore": 42}, "largo": 78, "dura": 1.5, "espera": {"facil": 8, "medio": 10, "dificil": 12, "hardcore": 13}, "queimaVoce": 26, "tonto": 2.3},
+  "vapor": {"valvulas": [{"col": 65, "bico": 73}, {"col": 98, "bico": 90}], "dano": {"facil": 60, "medio": 52, "dificil": 51, "hardcore": 46}, "largo": 78, "dura": 1.5, "espera": {"facil": 8, "medio": 10, "dificil": 12, "hardcore": 13}, "queimaVoce": 26, "tonto": 2.3},
   "tentativas": {"dificil": 3},
   "suprimentos": {"facil": 3, "medio": 2, "dificil": 2, "hardcore": 1}
 }

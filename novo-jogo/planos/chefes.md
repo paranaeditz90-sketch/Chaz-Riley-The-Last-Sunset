@@ -20,7 +20,7 @@ LM topou em 22/12/2026. Primeiro chefe: o rato do esgoto. Montar na fase de test
 | Difícil | tentativas máximas (número sugerido: 3); acabaram, volta pro começo do capítulo | LM; número é proposta |
 | Hardcore | sem volta | LM |
 
-**Precisa antes:** o jogo não tem save (só guarda o modo de som). Sem save, fechar e abrir devolve as tentativas. Gravar a tentativa quando a luta começa, e testar se persiste do jeito que o LM abre no celular.
+**Feito em 22/12/2026:** a luta está na fase de teste (menu, Chefe: rato) e o jogo agora salva (`jogo/motor/salvar.js`): a tentativa é gravada quando a luta começa, a morte do hardcore quando o finalizador começa. Falta testar do jeito que o LM abre no celular. Números em `jogo/dados/chefe_rato.json`, capítulos em `jogo/dados/capitulos.json`.
 
 ## Arte
 
