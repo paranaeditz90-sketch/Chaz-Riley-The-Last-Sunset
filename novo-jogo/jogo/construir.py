@@ -18,6 +18,7 @@ ARQUIVOS = [
     'sistemas/dialogo.js',
     'sistemas/npcs.js',
     'sistemas/itens.js',
+    'sistemas/inventario.js',   # a mochila do grupo: 3 espacos sem ela, 10 com
     'sistemas/rostos.js',
     'sistemas/armas_arte.js',  # o pixel art de cada arma e o giro
     'sistemas/arma.js',
