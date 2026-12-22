@@ -161,3 +161,7 @@ Os nomes de evento estão listados no topo de `sons.json`.
 
 
 sistemas/corpo_mapa.js + sangue.js + sofrer.js: ferida, sangue e curativo presos no membro em cada quadro, e a dor em toda ação. Mudou uma folha de personagem? Rode ferramentas/mapear_corpo.py (e desenhar_caretas.py) antes do construir.py.
+
+## O grupo
+
+Cada personagem tem a própria mochila, armas e munição (`sistemas/grupo.js`). O que cada um carrega, como divide e o temperamento de cada companheiro ficam em `dados/companheiros.json`; a cabeça dos companheiros fica em `sistemas/companheiros.js`. Ninguém do grupo machuca o grupo; quando a sanidade existir, `mudarSanidade(id, valorNegativo)` deixa a pessoa louca e aí os ataques dela machucam os amigos. Teste: `node testes/testar_grupo.js`.

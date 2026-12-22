@@ -171,7 +171,7 @@ function virarZumbi(e) {
   evento('virou_zumbi', { quem: e.id });
   if (pers.every(p => p.virou)) { todosViraram(); return; }
   if (e === pers[atual]) {
-    atual = proximoJogavel(); ent.pedido = false; arma.golpe = null; arma.segurando = false; fecharPaineis();
+    atual = proximoJogavel(); ent.pedido = false; arma.golpe = null; arma.segurando = false; conferirKit(); fecharPaineis();
     avisarEm(pers[atual], e.nome + ' virou!');
     evento('trocou_personagem', { agora: pers[atual].nome }); delete naTelaAntes[pers[atual].id];
   }

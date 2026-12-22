@@ -108,7 +108,8 @@ setTimeout(()=>{
  ok(ruins.length===0,'dados dos dialogos sem no quebrado '+ruins.join(' | '));
  ok(J.FALANTES.rilley.cor==='#7b1e2e' && J.FALANTES.chaz.cor==='#2458b3' && J.FALANTES.lm.cor==='#474b52','cores: Rilley bordo, Chaz azul, LM chumbo');
 
- J.ligarZumbis(false);   // zumbis atrapalham o percurso: os testes deles ficam em testar_zumbis.js
+ J.ligarZumbis(false); J.ligarCompanheiros(false);   // a cabeca dos companheiros tem teste proprio (testar_grupo.js)
+    // zumbis atrapalham o percurso: os testes deles ficam em testar_zumbis.js
  // ---- fisica (percurso antigo deslocado OFF colunas) ----
  step(60); const c=P[0];
  ok(c.noChao && Math.abs(c.y+c.h-256)<0.01,'Chaz parado no chao da praca (pes='+(c.y+c.h)+')');
@@ -186,6 +187,7 @@ setTimeout(()=>{
 
  // ---- escopeta ----
  solt(); reset(26,16); const j=P[J.atual]; j.olha=-1; step(5);
+ J.darArma('escopeta'); step(60);   // cada um tem as suas armas: aqui precisa ser a escopeta
  const vx0=j.vx; J.atirar(); ok(J.arma.cartuchos===5 && J.chumbos.length===7,'tiro: 7 chumbos, sobra 5 cartuchos');
  ok(j.vx>vx0+100,'recuo empurra pra tras (vx='+j.vx.toFixed(0)+')');
  J.atirar(); ok(J.arma.cartuchos===5,'nao atira de novo antes de bombear');
@@ -331,7 +333,7 @@ setTimeout(()=>{
  step(120*16); ok(a.anim==='dormindo', 'e depois dorme ('+a.anim+')');
 
  // ---- 120 s aleatorio ----
- J.ligarZumbis(true);   // no aleatorio os zumbis voltam
+ J.ligarCompanheiros(true); J.ligarZumbis(true);   // no aleatorio os zumbis voltam
  let ruim=null; const M=J.mapa;
  for(let k=0;k<14400;k++){ if(k%30===0){E.dirT=Math.random()<.5;E.esqT=Math.random()<.4;E.puloT=Math.random()<.4; if(Math.random()<.2) J.atirar(); if(Math.random()<.1) J.interagir();}
   if(J.dialogo.ativo && k%50===0){ if(J.dialogo.opcoes.length && J.dialogo.mostrado>=J.dialogo.texto.length) J.escolher(Math.floor(Math.random()*J.dialogo.opcoes.length)); else J.avancarFala(); }

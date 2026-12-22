@@ -28,7 +28,8 @@ setTimeout(()=>{
  const solt=()=>{E.dirT=E.esqT=E.puloT=E.correrT=false;};
  const evs=()=>J.montarEstado().eventos;
  seg(5); J.desenhar(); if(J.cenaAtiva()) J.sairDaCena(true); seg(0.3);
- J.ligarZumbis(false);
+ J.ligarZumbis(false); J.ligarCompanheiros(false);   // a cabeca dos companheiros tem teste proprio (testar_grupo.js)
+ 
  const c=P[0], M=J.mochila;
  const por=(e,col)=>{e.x=col*16+8-e.w/2; e.y=16*16-e.h; e.vx=e.vy=0; e.noChao=false; e.yTopo=undefined; e.acao=null;};
  const novo=(col,olha,tipo)=>{const z=J.novoZumbi({id:'t',col,chao:16,cabeca:0,olha,area:[col-3,col+3],tipo:tipo||'normal'}); z.bracos.frente=z.bracos.tras=3; J.zumbis.push(z); return z;};
@@ -135,7 +136,7 @@ setTimeout(()=>{
  // conversa para o tempo do corpo; cena nao mexe
  { const v=vida(); semAcao(); J.iniciarConversa(Object.keys(J.DIALOGOS)[0]); const ativo=J.dialogo.ativo; seg(1); ok(ativo&&vida()===v,'conversando nao sangra'); J.dialogo.ativo=false; J.comecarCena('elevador'); const f=c.folego; seg(3); ok(vida()===v&&c.folego===f,'na cena a sobrevivencia nao roda'); J.sairDaCena(true); }
  // ---- 3 min aleatorios com tudo ligado ----
- INF.chance.medio=1; INF.aceleraTeste=40; J.ligarZumbis(true); limpar(); let ruim=null, viraram=0, antes=0; const rnd=Math.random;
+ INF.chance.medio=1; INF.aceleraTeste=40; J.ligarCompanheiros(true); J.ligarZumbis(true); limpar(); let ruim=null, viraram=0, antes=0; const rnd=Math.random;
  for(let i=0;i<120*180&&!ruim;i++){
   if(i%90===0){ E.dirT=rnd()<0.6; E.esqT=!E.dirT&&rnd()<0.4; E.puloT=rnd()<0.2; E.correrT=rnd()<0.5; }
   if(i%200===0) J.atirar(); if(i%333===0) J.interagir(); if(i%500===0){ solt(); J.curarAtual(); M.itens.curativo=2; } if(i%700===0) J.trocar(); if(i%5000===0) J.chamarZumbi();

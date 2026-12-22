@@ -31,7 +31,8 @@ setTimeout(()=>{
  step(600); J.desenhar();
  if(J.cenaAtiva()) J.sairDaCena(true);
  step(30);
- J.ligarZumbis(false);
+ J.ligarZumbis(false); J.ligarCompanheiros(false);   // a cabeca dos companheiros tem teste proprio (testar_grupo.js)
+ 
  const c=P[0];
  const por=(e,col)=>{e.x=col*16+8-e.w/2; e.y=16*16-e.h; e.vx=e.vy=0; e.noChao=false;};
  const novo=(col,olha,id)=>{const z=J.novoZumbi({id:id||'t',col,chao:16,cabeca:0,olha,area:[col-3,col+3]}); z.bracos.frente=z.bracos.tras=3; J.zumbis.push(z); return z;};

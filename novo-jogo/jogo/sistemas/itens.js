@@ -56,8 +56,7 @@ function passoItens(dt) {
         it.pegos++;
         (inventario[e.id] || (inventario[e.id] = [])).push({ id: it.id, nome: it.nome, t: +tempo.toFixed(2) });
         evento('pegou_item', { quem: e.id, item: it.id });
-        if (it.arma) darArma(it.arma);   // item que e arma: entra no armamento do grupo e vai pra mao (sistemas/arma.js)
-        else if (it.tipo) mochilaDa(it.tipo);
+        comoSe(e, () => { if (it.arma) darArma(it.arma); else if (it.tipo) mochilaDa(it.tipo); });   // vai pra quem pegou, mesmo que voce tenha trocado no meio; arma vai pra mao (sistemas/arma.js)
       }
     }
   }

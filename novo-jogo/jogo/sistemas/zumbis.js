@@ -275,10 +275,9 @@ function passoAjuda(e, g, dt) {
   if (g.devorando && g.devorando.t > AG.socorroAte) { if (g.ajuda) { g.ajuda.quem.vx = 0; g.ajuda = null; } return; }
   let a = g.ajuda;
   if (!a) {
-    if (g.t < AJUDA.reage) return;
-    const f = pers.find(p => p !== e && podeAjudar(p) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < DIF().ajudaAlcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
+    const f = pers.find(p => p !== e && podeAjudar(p) && g.t >= AJUDA.reage * demoraAmigo(p, e) && !(p.ajudaEm > tempo) && Math.abs(centro(p) - centro(e)) < DIF().ajudaAlcance && Math.abs(p.y + p.h - e.y - e.h) < 8);
     if (!f) return;
-    a = g.ajuda = { quem: f, t: 0 }; f.ajudaEm = tempo + DIF().ajudaDescanso;
+    a = g.ajuda = { quem: f, t: 0 }; f.ajudaEm = tempo + DIF().ajudaDescanso * demoraAmigo(f, e);   // pouca amizade: demora mais (sistemas/companheiros.js)
     som('esforco_' + ((DADOS.personagens.vozDor || {})[f.id] || 'cachorro'), { quem: f.id });
   }
   const f = a.quem, z = g.zumbis.find(q => q.porTras) || g.zumbis[g.zumbis.length - 1];

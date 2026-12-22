@@ -54,8 +54,9 @@ function passoAcao(e, dt, controlado) {
     e.tOcio = (e.tOcio || 0) + dt;
     if (e.tOcio > e.ocioAlvo) { iniciarAcao(e, sorteia(OCIOSAS), { dir: e.olha, ocio: true }); e.tOcio = 0; e.ocioAlvo = undefined; }
   } else if (!e.acao) e.tOcio = 0;
-  if (controlado && arma.golpe && arma.golpe.hit && !arma.golpe.viuAmigo) { arma.golpe.viuAmigo = true; golpeNoAmigo(e, arma.golpe.dir); }
-  if (!controlado) chumboNoAmigo(e);
+  const g = kitDe(e).arma.golpe;
+  if (g && g.hit && !g.viuAmigo && (controlado || !chefeAtivo())) { g.viuAmigo = true; golpeNoAmigo(e, g.dir); }
+  chumboNoAmigo(e);
 }
 
 // quantos px de vazio tem logo a frente dos pes
@@ -76,18 +77,17 @@ function pousou(e, h) {
   evento('caiu_de_alto', { quem: e.id, altura: Math.round(h), como: tipo });
   if (!(saude[e.id] && saude[e.id].morto > 0)) iniciarAcao(e, tipo, { dir: e.olha });
 }
-// tiro e pancada no parceiro (nunca mata): ele se encolhe e fica bravo ou assustado
+// tiro e pancada no parceiro: so de quem ficou louco (ficouLouco, sistemas/grupo.js); de resto passa direto. Nunca mata: ele se encolhe e fica bravo ou assustado
 function atingirAmigo(p, tipo, dir) {
   machucar(p, tipo, dir, { naoMata: true });
   p.vx += dir * 90;
   evento('acertou_parceiro', { quem: p.id, como: tipo });
 }
 function chumboNoAmigo(p) {
-  if (missaoAtiva()) return;   // na missao quem anda com o amigo e o jogo: ele se abaixa
   const s = saude[p.id]; if (s && s.morto > 0) return;
   for (let i = chumbos.length - 1; i >= 0; i--) {
     const c = chumbos[i];
-    if (c.tiro.personagem === p.nome) continue;
+    if (c.tiro.quem === p.id || !ficouLouco(c.tiro.quem)) continue;
     if (Math.max(c.x, c.px) < p.x || Math.min(c.x, c.px) > p.x + p.w || c.y < p.y - 6 || c.y > p.y + p.h) continue;
     chumbos.splice(i, 1);
     const feitos = c.tiro.amigos || (c.tiro.amigos = {});
@@ -97,8 +97,8 @@ function chumboNoAmigo(p) {
   }
 }
 function golpeNoAmigo(e, dir) {
-  if (missaoAtiva()) return;
-  const borda = e.x + e.w / 2 + dir * (e.w / 2 - 4), ponta = e.x + e.w / 2 + dir * (e.w / 2 + ARMA.alcance);
+  if (!ficouLouco(e.id)) return;
+  const borda = e.x + e.w / 2 + dir * (e.w / 2 - 4), ponta = e.x + e.w / 2 + dir * (e.w / 2 + kitDe(e).ARMA.alcance);
   for (const p of pers) {
     if (p === e || (saude[p.id] && saude[p.id].morto > 0)) continue;
     if (p.x + p.w < Math.min(borda, ponta) || p.x > Math.max(borda, ponta) || Math.abs(p.y - e.y) > 30) continue;

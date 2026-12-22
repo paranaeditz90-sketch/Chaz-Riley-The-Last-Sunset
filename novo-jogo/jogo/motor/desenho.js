@@ -208,6 +208,7 @@ function desenhar() {
     if (e.pego) continue;   // no chao com o corredor em cima (sistemas/bote.js)
     if (e.semCorpo || desenharAmigoSalvando(e, cx, cy)) continue;
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
+    const sai = companheiroAge() ? entrarComo(e) : () => {};   // companheiro: desenha com a arma e a mochila dele (sistemas/grupo.js)
     const [nome, q, dy, tipo] = poseInventario(e) || spritePers(e);   // comendo / mexendo na mochila (sistemas/inventario.js)
     const dx = fino(e.x + e.w / 2 - cx) - QL / 2 + tremelique(e);
     const ddy = fino(e.y + e.h - cy) - 63 + dy;
@@ -229,6 +230,7 @@ function desenhar() {
     if (caido) ctx.restore();
     desenharEfeitosAcao(e, dx, ddy);
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(fino(e.x - cx) + 0.5, fino(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
+    sai();
   }
   desenharBotes(cx, cy);
   desenharChefeFrente(cx, cy);   // quem ele segura, a mao e o vapor

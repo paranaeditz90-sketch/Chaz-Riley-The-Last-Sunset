@@ -2,20 +2,17 @@
 // barulho que atrai zumbi, quebra, e a arma NA MAO (patas segurando, pose andando/correndo/mirando, recarga e golpe animados).
 // O desenho de cada arma (pixel art) fica em sistemas/armas_arte.js.
 // ARMA = os numeros da arma que esta na mao (mesmo objeto sempre; o conteudo muda quando troca). arma = o estado dela
-// (cartuchos, espera, recarga, golpe). O grupo todo divide o mesmo armamento.
+// (cartuchos, espera, recarga, golpe). Os dois sao de quem esta sendo controlado; cada um tem os seus (sistemas/grupo.js).
 
 const ARMAS = DADOS.armas.armas;
 const ARMAS_ORDEM = DADOS.armas.ordem.filter(id => ARMAS[id]);
 const MAOS_ARMA = DADOS.armas.maos || {};
-const ARMA = {};
-const arma = { id: null, cartuchos: 0, reserva: null, durabilidade: null, espera: 0, bombeou: true, recarregando: false, tRecarga: 0, mostrar: 0, clarao: 0, ocioso: 0, golpe: null, golpeFim: 0,
-  mira: 0, angulo: 0, segurando: false, fora: 0 };   // mira: segundos com a arma levantada depois do tiro | angulo: como a arma esta agora | segurando: botao de atirar apertado
+// arma (armaParada, sistemas/grupo.js): mira: segundos com a arma levantada depois do tiro | angulo: como a arma esta agora | segurando: botao de atirar apertado
   // fora: 0 = guardada (nas costas / na cintura) ... 1 = na pata. mostrar: segundos que ela ainda fica na pata sem usar
 const ARMA_NA_PATA = 4;
 // posicao na tela em pixel de TELA (fino(), motor/camera.js), pra arma nao tremer quando a camera anda
 const finoArma = v => typeof fino === 'function' ? fino(v) : Math.round(v);
-const maos = { tem: [] };   // armas que o grupo tem (na ordem de armas.json)
-const guardadas = {};       // id -> { cartuchos, reserva, durabilidade } da arma que nao esta na mao
+// maos.tem = armas que ele tem (na ordem de armas.json); guardadas = id -> { cartuchos, reserva, durabilidade } da arma que nao esta na mao
 const chumbos = [];
 const capsulas = [];        // cartuchos vazios caindo
 const cravados = [];        // virotes presos na parede
@@ -33,8 +30,7 @@ function equipar(id, silencioso) {
   if (!ARMAS[id] || !maos.tem.includes(id)) return false;
   if (arma.id === id) { arma.mostrar = ARMA_NA_PATA; return true; }
   guardarArma();
-  for (const k in ARMA) delete ARMA[k];
-  Object.assign(ARMA, ARMAS[id]);
+  ARMA = kitAgora.ARMA = ARMAS[id];
   const g = guardadas[id] || (guardadas[id] = estadoNovo(id));
   Object.assign(arma, { id, cartuchos: g.cartuchos, reserva: g.reserva, durabilidade: g.durabilidade, espera: silencioso ? 0 : 0.25, bombeou: true,
     recarregando: false, tRecarga: 0, mostrar: silencioso ? 0 : ARMA_NA_PATA, clarao: 0, ocioso: 0, golpe: null, golpeFim: 0,
@@ -110,11 +106,11 @@ function atirar() {
     const dx = (n.x + n.w / 2) - b.x;
     if (Math.sign(dx) === e.olha && Math.abs(dx) < 160 && Math.abs((n.y + n.h / 2) - b.y) < 40) perto.push(n.id);
   }
-  const reg = { id, t: +tempo.toFixed(2), personagem: e.nome, arma: arma.id, direcao: e.olha > 0 ? 'direita' : 'esquerda', x: Math.round(b.x), y: Math.round(b.y),
+  const reg = { id, t: +tempo.toFixed(2), personagem: e.nome, quem: e.id, arma: arma.id, direcao: e.olha > 0 ? 'direita' : 'esquerda', x: Math.round(b.x), y: Math.round(b.y),
     noChao: e.noChao, chumbos: ARMA.chumbos, acertos: 0, alvos: {}, naDirecaoDe: perto, vivos: ARMA.chumbos, ruido: ARMA.ruido };
   tiros.push(reg); if (tiros.length > 10) tiros.shift();
   totalTiros.disparos++; totalTiros.chumbos += ARMA.chumbos;
-  const n = ARMA.chumbos, tremida = tremidaMira(e);   // braco ferido: mira treme
+  const n = ARMA.chumbos, tremida = tremidaMira(e) + (e === quemJoga() ? 0 : CP.temperamentos[e.id].desvio);   // braco ferido: mira treme; companheiro erra mais
   for (let i = 0; i < n; i++) {
     const ang = (n > 1 ? ((i / (n - 1)) - 0.5) * 2 * ARMA.abertura + (Math.random() - 0.5) * 2 * (2 + tremida) : (Math.random() - 0.5) * 2 * (ARMA.abertura + tremida));
     const r = ang * Math.PI / 180, v = ARMA.velChumbo * (0.92 + Math.random() * 0.16);
@@ -179,11 +175,11 @@ function resolverGolpe(g) {
   evento('golpe_resultado', { arma: reg.arma, acertos });
 }
 
-function passoArma(dt) {
+// so a arma de quem esta no lugar (o jogador, ou um companheiro dentro do comoSe)
+function passoArmaDe(dt) {
   arma.mostrar = Math.max(0, arma.mostrar - dt);
   arma.clarao = Math.max(0, arma.clarao - dt);
   arma.mira = Math.max(0, arma.mira - dt);
-  tremor = Math.max(0, tremor - dt);
   if (arma.espera > 0) {
     arma.espera -= dt;
     if (!arma.bombeou && arma.espera < ARMA.cadencia * 0.45) {
@@ -225,6 +221,10 @@ function passoArma(dt) {
   arma.fora = Math.max(0, Math.min(1, arma.fora + (quer ? dt / 0.2 : -dt / 0.28)));
   // a arma vira devagar ate o angulo da pose (levantar, abaixar)
   arma.angulo += (anguloDescanso(pers[atual]) - arma.angulo) * (1 - Math.exp(-dt * 16));
+}
+function passoArma(dt) {
+  passoArmaDe(dt);
+  tremor = Math.max(0, tremor - dt);
   // cartuchos vazios caindo
   for (let i = capsulas.length - 1; i >= 0; i--) {
     const c = capsulas[i]; c.vida -= dt;
@@ -605,6 +605,3 @@ function textoMunicao() {
   const r = arma.reserva === null ? '' : ' +' + arma.reserva;
   return arma.recarregando && arma.cartuchos < ARMA.cartuchos ? 'recarregando' : arma.cartuchos + '/' + ARMA.cartuchos + r;
 }
-
-maos.tem = [DADOS.armas.padrao];
-equipar(DADOS.armas.padrao, true);

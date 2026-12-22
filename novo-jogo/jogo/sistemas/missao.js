@@ -10,6 +10,7 @@ const kMissao = () => Math.min(1, missao.t / missao.limite);
 
 // ---------- entrar e sair ----------
 function limparCampo() {
+  conferirKit();
   zumbis.length = 0; zerarDiretor();
   for (const l of [corpos, pedacos, gotas, pocas, perigos.tiros, perigos.fogos, perigos.pocas, chumbos, capsulas, cravados, parts]) l.length = 0;
   mctx.clearRect(0, 0, LARG, ALT); manchaTopo = ALT;
@@ -18,17 +19,14 @@ function limparCampo() {
 }
 // guarda a fase de teste antes de uma missao ou de uma luta com chefe, e devolve igual
 function guardarFase() {
-  guardarArma();
-  return { tem: maos.tem.slice(), arma: arma.id, guardadas: JSON.stringify(guardadas), mochila: JSON.stringify(mochila), itens: itens.slice(), npcs: npcs.slice(), alvos: alvos.slice(), moveis: moveis.slice(), ligados: zumbisLigados };
+  return { kits: guardarKits(), itens: itens.slice(), npcs: npcs.slice(), alvos: alvos.slice(), moveis: moveis.slice(), ligados: zumbisLigados };
 }
 function devolverFase(g) {
   limparCampo();
   trocarLista(npcs, g.npcs); trocarLista(alvos, g.alvos); trocarLista(moveis, g.moveis); trocarLista(itens, g.itens);
-  Object.assign(mochila, JSON.parse(g.mochila));
-  for (const k in guardadas) delete guardadas[k]; Object.assign(guardadas, JSON.parse(g.guardadas));
-  municaoContada = false; porArmamento(g.tem, g.arma);
+  municaoContada = false; devolverKits(g.kits);
   zumbisLigados = g.ligados; if (zumbisLigados) nascerZumbis();
-  atual = 0; fimMissaoEl.classList.remove('on'); document.body.classList.remove('emMissao', 'fimDeMissao');
+  atual = 0; conferirKit(); fimMissaoEl.classList.remove('on'); document.body.classList.remove('emMissao', 'fimDeMissao');
   somAmbiente(null); alvoCamera(pers[0], 0, true); atualizarHud();
 }
 function trocarLista(lista, novos) { lista.length = 0; for (const n of novos) lista.push(n); }
@@ -46,9 +44,7 @@ function comecarMissao(d) {
   for (const e of pers) { const [col, chao] = MS.grupo[e.id]; e.x = col * T; e.y = chao * T - e.h; e.olha = 1; e.seguro = { x: e.x, y: e.y }; }
   trocarLista(npcs, []); trocarLista(alvos, []); trocarLista(moveis, []);
   trocarLista(itens, MS.itens.filter(i => i.ate === undefined || n <= i.ate).map(novoItem));
-  mochila.tem = true; mochila.itens = { curativo: DIF().curativos };
-  for (const k in guardadas) delete guardadas[k];
-  municaoContada = true; porArmamento(['escopeta', 'taco'], 'escopeta');
+  municaoContada = true; porKits('missao');
   MS.soltos.forEach((s, i) => { if (n >= (s.de || 0)) zumbis.push(novoZumbi({ id: 'solto' + i, col: s.col, chao: topoChao(s.col), cabeca: i % 2, olha: s.olha, area: [s.col - 4, s.col + 4], tipo: s.tipo })); });
   fimMissaoEl.classList.remove('on'); document.body.classList.add('emMissao'); document.body.classList.remove('fimDeMissao');
   soltarTudo(); fecharPaineis(); alvoCamera(pers[0], 0, true); atualizarHud(); uiMissao(true);
@@ -74,7 +70,6 @@ function passoMissao(dt) {
   if (M.t >= M.limite) { acabarMissao(false, 'Escureceu', M.chegou ? 'O carro não pegou a tempo.' : 'Não deu tempo de chegar no carro.'); return; }
   const falta = M.limite - M.t;
   if ((M.avisou === 0 && falta < 60) || (M.avisou === 1 && falta < 20)) { M.avisou++; avisar(M.avisou === 1 ? 'Falta 1 minuto de luz' : 'Tá escurecendo!'); }
-  passoSeguir(dt);
   // o carro
   const perto = Math.abs(centro(j) - CARRO.x) < MS.carro.perto && Math.abs(j.y + j.h - CARRO.y) < 60;
   if (perto && !M.chegou) { M.chegou = true; avisar('O carro não quer pegar. Segura!'); evento('chegou_no_carro'); }
@@ -92,25 +87,6 @@ function passoMissao(dt) {
     if (o.faltam > 0 && (o.t -= dt) <= 0 && podeVir) { M.tCheio = 0; o.faltam--; o.t = o.def.cada; chamarBando({ porque: 'onda ' + (i + 1), tipos: (o.def.tipos || {})[M.dif] }); }
   });
   passoTensao(dt); uiMissao();
-}
-// os amigos vem atras: andam, correm, sobem degrau e pulam buraco. Se ficaram muito pra tras, aparecem onde o jogador pisou
-function passoSeguir(dt) {
-  const j = pers[atual], sj = saude[j.id], ajuda = sj && sj.agarrado && sj.agarrado.ajuda; let k = 0;
-  for (const p of pers) {
-    if (p === j || p.pego || (j.pego && j.pego.salta && j.pego.salta.ajuda && j.pego.salta.ajuda.quem === p)) continue;
-    const folga = 24 + 24 * k++; if (ajuda && ajuda.quem === p) continue;
-    const dx = centro(j) - centro(p), d = Math.abs(dx), lado = Math.sign(dx) || 1;
-    p.tPerdido = d > 300 || (!caixaNaTela(p.x, p.y, p.w, p.h) && d > 60) ? (p.tPerdido || 0) + dt : 0;
-    if (p.tPerdido > 2.5 && j.noChao) { p.x = j.seguro.x; p.y = j.seguro.y; p.vx = p.vy = 0; p.tPerdido = 0; p.pisca = 0.5; continue; }
-    p.indo = d > folga + 16 || (p.indo && d > folga);
-    if (!p.indo) continue;
-    p.olha = lado; p.vx = lado * (d > 80 ? 178 : 108);   // o atrito da fisica come uns 11
-    if (!p.noChao) continue;
-    const pe = Math.floor((p.y + p.h - 1) / T), txP = Math.floor((lado > 0 ? p.x + p.w + 5 : p.x - 5) / T);
-    let n = 0; while (n < 4 && solido(txP, pe - n)) n++;
-    const pula = n > 0 && n < 4 ? n * T + 14 : topoChao(txP) === null ? 66 : 0;
-    if (pula) p.vy = -Math.sqrt(2 * G * FIS.multCorte * pula);
-  }
 }
 // o som aperta: pulso grave mais rapido e mais forte com o relogio, os que estao perto e o motor
 function passoTensao(dt) {

@@ -28,7 +28,8 @@ setTimeout(()=>{
  const solt=()=>{E.dirT=E.esqT=E.puloT=E.correrT=false;};
  const evs=()=>J.montarEstado().eventos;
  step(600); J.desenhar(); if(J.cenaAtiva()) J.sairDaCena(true); step(30);
- J.ligarZumbis(false);
+ J.ligarZumbis(false); J.ligarCompanheiros(false);   // a cabeca dos companheiros tem teste proprio (testar_grupo.js)
+ 
  const c=P[0], r=P[1], A=J.acoes;
  const por=(e,col,linha)=>{e.x=col*16+8-e.w/2; e.y=(linha||16)*16-e.h; e.vx=e.vy=0; e.noChao=false; e.yTopo=undefined; e.acao=null;};
  const limpar=()=>{solt(); for(const p of P){delete J.saude[p.id];} J.chumbos.length=0; J.dor.pausa=0; por(c,50); c.olha=1; por(r,57); step(90);};
@@ -53,13 +54,17 @@ setTimeout(()=>{
  ok(caiu==='queda_feia'||caiu==='estatelado','andando pra fora da torre: '+caiu);
  // ---- da pra subir a torre pulando ----
  ok(16-12<=5 && 12-8<=5 && 8-5<=5 && 5-2<=5,'degraus da torre ate 4 blocos (pulo alcanca 5)');
- // ---- tiro no parceiro ----
+ // ---- tiro no parceiro: passa direto, a nao ser que quem atira esteja louco (sistemas/grupo.js) ----
+ limpar(); J.equipar('escopeta'); J.arma.espera=0; J.arma.cartuchos=2; r.x=c.x+60; step(5); J.atirar(); step(30);
+ ok(!J.saude.rilley && !evs().some(e=>e.tipo==='acertou_parceiro'),'tiro nao machuca o parceiro');
+ J.mudarSanidade('chaz',-1);
  limpar(); J.equipar('escopeta'); J.arma.espera=0; J.arma.cartuchos=2; r.x=c.x+60; step(5); sonsTocados.length=0; J.atirar(); step(30);
  ok(J.saude.rilley && J.saude.rilley.vida<100 && J.saude.rilley.feridas.length===1,'tiro acerta o parceiro uma vez so ('+(J.saude.rilley&&J.saude.rilley.feridas.length)+')');
  ok(evs().some(e=>e.tipo==='acertou_parceiro') && sonsTocados.includes('grito_dor_gato'),'Rilley berra como gato');
  ok(!J.saude.chaz,'quem atira nao se acerta');
  for(let i=0;i<30;i++){ J.arma.espera=0; J.arma.cartuchos=2; J.arma.recarregando=false; J.atirar(); step(20); r.x=c.x+60; }
  ok(J.saude.rilley.vida>=1 && !(J.saude.rilley.morto>0),'fogo amigo nunca mata');
+ J.mudarSanidade('chaz',0);
  // ---- recarga ----
  limpar(); J.equipar('escopeta'); J.arma.cartuchos=0; J.arma.reserva=null; J.comecarRecarga(); step(2);
  ok(J.arma.recarregando && A.poseAcao(c)!==null,'recarregando parado: pose olhando a arma');

@@ -21,7 +21,10 @@ function calcularPerto() {
   if (j.noChao) for (const n of alvosConversa()) {
     const gap = Math.max(0, n.x - (j.x + j.w), j.x - (n.x + n.w));
     const dy = Math.abs((n.y + n.h) - (j.y + j.h));
-    if (gap <= 22 && dy <= 20 && gap < md) { md = gap; melhor = n; }
+    // companheiro anda sempre do lado: morador, radio e armario vem antes dele, e na briga ele nao puxa conversa
+    const amigo = companheirosLigados && pers.some(p => p.id === n.id), vez = gap + (amigo ? 100 : 0);
+    if (amigo && (movelPerto || zumbis.some(z => percebeu(z) && distancia(z, j) < IA.ve))) continue;
+    if (gap <= 22 && dy <= 20 && vez < md) { md = vez; melhor = n; }
   }
   pertoDe = melhor;
 }
