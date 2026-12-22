@@ -74,7 +74,7 @@ function golpeMachado(z, j, dir, borda) {
   if (s && s.agarrado) soltarAgarrao(j, false);
   if (f && f.parte === 'braco' && s && s.morto <= 0 && !s.semBraco && Math.random() < M.arrancaBraco) {
     arrancarBraco_pers(j, dir);   // como na mordida por tras: sem o braco, sangra ate morrer
-    s.feridas.push({ parte: 'ombro', tipo: 'machado', t: 0, cura: 1e9, dps: AG.sangriaSemBraco, ate: 1e9, ox: -4, oy: 0 });
+    feridaEterna(s, 'machado');
   }
   evento('zumbi_machadada', { zumbi: z.id, quem: j.id });
 }
@@ -95,7 +95,7 @@ function passoPerigos(dt) {
     const chao = solido(Math.floor(p.x / T), Math.floor(p.y / T));
     if (p.tipo === 'vomito' && bateu) {
       const s = saudeDe(j), V = ZD.tipos.vomitador.vomito;
-      if (!(s.enjoado > 0)) { s.infectado = true; evento('vomitado', { quem: j.id }); gritar(j); iniciarAcao(j, 'golpe', { dir: Math.sign(p.vx) }); }
+      if (!(s.enjoado > 0)) { sortearInfeccao(j, 'vomito'); evento('vomitado', { quem: j.id }); gritar(j); iniciarAcao(j, 'golpe', { dir: Math.sign(p.vx) }); }
       s.enjoado = V.enjoo; perigos.tiros.splice(i, 1); continue;
     }
     if (p.tipo === 'molotov' && (bateu || chao)) { acenderFogo(p.x, chao ? Math.floor(p.y / T) * T : j.y + j.h); perigos.tiros.splice(i, 1); continue; }

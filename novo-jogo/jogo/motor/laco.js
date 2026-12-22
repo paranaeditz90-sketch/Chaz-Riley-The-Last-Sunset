@@ -6,7 +6,7 @@ function atualizar(dt) {
   tempo += dt;
   if (cenaAtiva()) { passoCena(dt); passoFala(dt); return; }   // cena com roteiro: a fase fica parada
   if (passoDor(dt)) return;   // pausa de impacto quando o personagem leva um golpe (sistemas/dor.js)
-  pers.forEach((p, i) => passoPers(p, dt, i === atual));
+  pers.forEach((p, i) => { if (!p.virou) passoPers(p, dt, i === atual); });
   passoNpcs(dt);
   passoItens(dt);
   passoArma(dt);
@@ -14,6 +14,7 @@ function atualizar(dt) {
   passoBote(dt);
   passoZumbis(dt);
   passoFerimento(dt);
+  passoSobrevivencia(dt);
   passoZoomBriga();
   passoFala(dt);
   calcularPerto();
@@ -35,7 +36,8 @@ function atualizar(dt) {
 
 function trocar() {
   if (dialogo.ativo || cenaAtiva()) return;
-  atual = (atual + 1) % pers.length;
+  const prox = proximoJogavel(); if (prox < 0) return;   // quem virou zumbi fica de fora
+  atual = prox;
   ent.pedido = false;
   evento('trocou_personagem', { agora: pers[atual].nome });
   delete naTelaAntes[pers[atual].id];
@@ -95,6 +97,7 @@ window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, mon
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
 Object.assign(window.jogo, { mochila, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
+Object.defineProperties(window.jogo, Object.getOwnPropertyDescriptors(apiSobrevivencia()));   // folego, curativo, infeccao (sistemas/sobrevivencia.js)
 window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste
 window.jogo.acoes = { iniciarAcao, pousou, poseAcao, quadroAcao, alturaAbaixo, abrirMovel, moveis, QUEDA, get movelPerto() { return movelPerto; } };
 window.jogo.segurar = { empunhar, OMBROS };   // arma na pata: corpo sem braco e os bracos (sistemas/arma.js), pra teste

@@ -124,6 +124,7 @@ function spritePers(e) {
   const d = DEF_PERS[e.id];
   const ag = quadroAcao(e) || poseAgarrao(e); if (ag) return ag;   // agarrado por zumbi: empurra com o proprio braco (sistemas/zumbis.js)
   if (e.pegando && d.pegar) return [d.pegar, quadroPegar(e), 1, 'pegar'];
+  const mal = poseCorpo(e); if (mal) return mal;   // mancando, com dor, exausto, fazendo curativo (sistemas/sobrevivencia.js)
   if (d.pulo) {   // folha de pulo: 0 agachar, 1 subir, 2 topo, 3 cair, 4 pousar
     if (e.anim === 'pulo') return e.tPulo < TEMPO_AGACHAR ? [d.pulo, 0, 1, 'pulo'] : [d.pulo, e.vy < -90 ? 1 : 2, 0, 'pulo'];
     if (e.anim === 'queda') return [d.pulo, e.vy < 90 ? 2 : 3, 0, 'pulo'];
@@ -193,10 +194,11 @@ function desenhar() {
   const ordem = pers.map((p, i) => i).sort((a, b) => (a === atual) - (b === atual));
   for (const i of ordem) {
     const e = pers[i];
+    if (e.virou) continue;   // agora e um zumbi (sistemas/sobrevivencia.js)
     if (e.pego) continue;   // no chao com o corredor em cima (sistemas/bote.js)
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
     const [nome, q, dy, tipo] = poseInventario(e) || spritePers(e);   // comendo / mexendo na mochila (sistemas/inventario.js)
-    const dx = fino(e.x + e.w / 2 - cx) - QL / 2;
+    const dx = fino(e.x + e.w / 2 - cx) - QL / 2 + tremelique(e);
     const ddy = fino(e.y + e.h - cy) - 63 + dy;
     const largo = tipo === 'queda' || tipo === 'luta';
     const caido = !largo && tombarMorto(e, dx, ddy);
@@ -226,6 +228,7 @@ function desenhar() {
     const s = q.s ? (q.s > 1 && q.vida < 0.15 ? 1 : q.s) : (q.vida > 0.25 ? 2 : 1);
     px(ctx, fino(q.x - cx), fino(q.y - cy), s, s, q.cor || (q.vida > 0.2 ? '#e6dac6' : '#cbbca4'));
   }
+  desenharAvisos(cx, cy);   // texto curto em cima da cabeca
   balaoConversa(cx, cy);
   desenharDor();
 }

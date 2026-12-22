@@ -47,34 +47,33 @@
     "chanceRastejar": 0.45, "velRastejar": 11, "alturaRastejando": 18, "corposMax": 12
   },
 
-  "_notas_agarrao": "Como no GnB: o zumbi agarra quando o jogador anda na direcao dele ou fica parado; senao arranha. Luta dura tempoLuta e o personagem empurra sozinho (sem botao). UM zumbi nunca morde quem esta agarrando (pedido do LM, 2026-12-21). O segundo da a volta, pega por tras e morde depois de botePorTras s, numa parte sorteada de partesMordida. Com devorarCom (3) agarrando, derrubam o personagem: mordidas nos instantes de mordidasNoChao e morte em devorarDura s. Perna machucada: luta dura tempoLutaPerna. Zumbi sem os dois bracos nao agarra nem arranha, so morde de perto e, a cada mordida, pode cair (chanceRastejar) e passar a se arrastar, mordendo a perna. Mordida por tras no braco pode arranca-lo (chanceArrancar): o personagem se solta mas sangra ate morrer, e com um braco so nao usa arma de duas maos (regras do LM, 2026-12-22). distancia: px entre as caixas com as maos no ombro | recuoEmpurrao: quanto o zumbi vai pra tras a cada empurrao | balancoLuta: px que o personagem vai e volta no cabo de guerra.",
-  "bote": {"_sobre": "o corredor salta e derruba (sistemas/bote.js). Sozinho nao morde: em preso segundos (ou antes, com toques apertos) a pessoa da um socao/chute. Com outro zumbi em cima: mordidas e, em grupoMata segundos, morre", "alcance": 46, "minVel": 48, "salto": 0.32, "impacto": 0.4, "preso": 2.6, "toques": 9, "perdePorSegundo": 1.5, "golpe": 0.85, "golpeAcerta": 0.2, "golpeSolta": 0.4, "golpeSenta": 0.62, "arremesso": [210, 130], "caido": 1.4, "mordidas": [0.7, 1.9], "grupoMata": 3.2, "estouro": 0.6, "espera": 3},
+  "_notas_agarrao": "Como no GnB: o zumbi agarra quando o jogador anda na direcao dele ou fica parado; senao arranha. Luta dura tempoLuta e o personagem empurra sozinho (sem botao). UM zumbi sozinho nao morde quem tem folego e braco sem ferida aberta; senao o primeiro empurrao falha: ele morde uma vez e o empurrao seguinte (tentaDeNovo s depois) funciona (LM, 2026-12-22). O segundo da a volta, pega por tras e morde depois de botePorTras s, numa parte sorteada de partesMordida. Com devorarCom (3) agarrando, derrubam o personagem: mordidas nos instantes de mordidasNoChao e morte em devorarDura s. Perna machucada: luta dura tempoLutaPerna. Zumbi sem os dois bracos nao agarra nem arranha, so morde de perto e, a cada mordida, pode cair (chanceRastejar) e passar a se arrastar, mordendo a perna. Mordida por tras no braco pode arranca-lo (chanceArrancar): o personagem se solta mas sangra ate morrer, e com um braco so nao usa arma de duas maos (regras do LM, 2026-12-22). distancia: px entre as caixas com as maos no ombro | recuoEmpurrao: quanto o zumbi vai pra tras a cada empurrao | balancoLuta: px que o personagem vai e volta no cabo de guerra.",
+  "bote": {"_sobre": "o corredor salta e derruba (sistemas/bote.js). Sozinho so morde (uma vez) quem esta sem folego ou com ferida aberta no braco: em preso segundos (ou antes, com toques apertos) a pessoa da um socao/chute. Com outro zumbi em cima: mordidas e, em grupoMata segundos, morre", "alcance": 46, "minVel": 48, "salto": 0.32, "impacto": 0.4, "preso": 2.6, "toques": 9, "perdePorSegundo": 1.5, "golpe": 0.85, "golpeAcerta": 0.2, "golpeSolta": 0.4, "golpeSenta": 0.62, "arremesso": [210, 130], "caido": 1.4, "mordidas": [0.7, 1.9], "grupoMata": 3.2, "estouro": 0.6, "espera": 3},
   "agarrao": {
-    "tempoLuta": 4.5, "tempoLutaPerna": 7,
-     
+    "tempoLuta": 4.5, "tempoLutaPerna": 7, "tentaDeNovo": 1.5,
     "devorarCom": 3, "empurraLonge": 70,
     "distancia": 11, "recuoEmpurrao": 3, "balancoLuta": 1.5, "cicloQps": 8, "tremorLuta": 0.6, "chanceArrancar": 0.5, "sangriaSemBraco": 5, "botePorTras": 0.8, "devorarDura": 3.4, "mordidasNoChao": [0.4, 1.3, 2.3], "partesMordida": ["pescoco", "pescoco", "ombro", "braco", "tronco", "perna"]},
 
-  "_notas_dano": "vida do jogador 100. lugar: em pe arranha braco ou tronco; mordida no agarrao pega pescoco ou ombro; zumbi caido (sem pernas, futuro) pega perna. sangra: dano por segundo e por quanto tempo (o curativo e da etapa 3 da sobrevivencia). cura: segundos ate a ferida sumir sozinha (provisorio so na fase de teste). infecta: mordida marca infectado no estado (etapa 4).",
+  "_notas_dano": "vida do jogador 100. lugar: em pe arranha braco ou tronco; mordida no agarrao pega pescoco ou ombro; zumbi caido (sem pernas, futuro) pega perna. sangra: [dano por segundo, por quantos segundos]; null = ate por curativo. cura: segundos pra ferida sumir DEPOIS do curativo (sem curativo nao sara). infecta: mordida, o alcool pode limpar (sobrevivencia.curativo).",
   "dano": {
     "vida": 100,
-    "arranhao": {"dano": 8, "partes": ["braco", "braco", "tronco"], "sangra": [0.6, 5], "cura": 40},
-    "mordida": {"dano": 16, "partes": ["pescoco", "ombro"], "sangra": [1.6, 10], "cura": 90, "infecta": true},
-    "machado": {"dano": 34, "partes": ["ombro", "braco", "tronco"], "sangra": [2.2, 8], "cura": 90},
+    "arranhao": {"dano": 8, "partes": ["braco", "braco", "tronco"], "sangra": [0.3, 30], "cura": 40},
+    "mordida": {"dano": 16, "partes": ["pescoco", "ombro"], "sangra": [0.9, null], "cura": 90, "infecta": true},
+    "machado": {"dano": 34, "partes": ["ombro", "braco", "tronco"], "sangra": [0.75, null], "cura": 90},
     "atropelo": {"dano": 8, "partes": ["tronco", "perna"], "sangra": [0, 0], "cura": 20},
     "queimadura": {"dano": 5, "partes": ["perna", "tronco", "braco"], "sangra": [0, 0], "cura": 25},
     "pancada": {"dano": 12, "partes": ["perna"], "sangra": [0, 0], "cura": 35, "_obs": "queda"},
     "chumbo_amigo": {"dano": 8, "partes": ["braco", "tronco", "perna"], "sangra": [0, 0], "cura": 45, "_obs": "tiro do parceiro, nunca mata"},
-    "mordidaSemBraco": {"dano": 12, "partes": ["braco", "perna"], "sangra": [1.2, 8], "cura": 80, "infecta": true},
+    "mordidaSemBraco": {"dano": 12, "partes": ["braco", "perna"], "sangra": [0.9, null], "cura": 80, "infecta": true},
     "multParte": {"braco": 1, "perna": 1, "tronco": 1.3, "ombro": 1.2, "pescoco": 1.6},
-    "regenera": {"depoisDe": 10, "porSegundo": 1.5, "_obs": "provisorio da fase de teste, ate ter comida e descanso"},
+    "regenera": {"depoisDe": 3, "porSegundo": 1.5, "_obs": "so descansando: parado depoisDe segundos, sem sangrar e sem ferida aberta"},
     "renasceEm": 3.5
   },
 
-  "_notas_efeitos": "O que cada ferida muda. braco: mira treme (graus a mais) e pegar item mais lento. perna: manca (velocidade x), sem correr, pulo menor. tronco/ombro/pescoco: so a vida e o sangue.",
+  "_notas_efeitos": "O que cada ferida muda. braco: mira treme (graus a mais) e pegar item mais lento. perna: manca (velocidade x; velCurativo = ja com curativo), sem correr, pulo menor. tronco/ombro/pescoco: so a vida e o sangue.",
   "efeitos": {
-    "braco": {"tremidaMira": 7, "pegarMaisLento": 1.6},
-    "perna": {"vel": 0.62, "pulo": 0.72, "semCorrer": true}
+    "braco": {"tremidaMira": 7, "tremidaCurativo": 3, "pegarMaisLento": 1.6},
+    "perna": {"vel": 0.42, "velCurativo": 0.55, "pulo": 0.72, "semCorrer": true}
   },
 
   "_notas_reacao": "Cara que aparece quando machuca, com VARIACAO (LM mudou de ideia: nao fixa). Cada personagem tem tendencia (chance de assustado; o resto e bravo) e a situacao muda: mordida, pescoco, vida baixa e agarrao puxam pro assustado; escapar do agarrao puxa pro bravo. adrenalina: mais rapido e sem manco por um tempo, depois cansado.",
@@ -85,10 +84,21 @@
     "adrenalina": {"dura": 5, "vel": 1.25, "cansadoDura": 6, "cansadoVel": 0.8}
   },
 
+  "_notas_sobrevivencia": "sistemas/sobrevivencia.js. curativo: dura (s parado), alcoolAte (s desde a mordida em que o alcool ainda adianta), chanceAlcool (de cortar a infeccao). folego: gasto por segundo (correr, agarrado) ou por vez (pulo, golpe por estilo da arma, empurrar), recupera por segundo, voltaEm = quanto precisa pra parar de ofegar, multInfeccao = folego maximo em cada fase. infeccao: chance por dificuldade x peso do ataque; dura = segundos ate virar zumbi (dois dias do jogo), aceleraTeste = quantas vezes mais rapido na fase de teste; fases = calafrio, febre, agressivo (0 a 1); sinalCada = segundos entre os sinais em cada fase. O jogador nunca e avisado.",
+  "sobrevivencia": {
+    "dificuldade": "medio", "vidaDor": 45, "avisoDura": 1.8,
+    "quadroPose": {"dor": 0.22, "cansado": 0.16, "curativo": 0.25},
+    "curativo": {"dura": 3, "alcoolAte": 30, "chanceAlcool": 0.65},
+    "folego": {"max": 100, "voltaEm": 30, "espera": 0.6, "correr": 10, "agarrado": 6, "pulo": 6, "empurrar": 15, "golpe": {"golpe": 9, "pesado": 14, "estocada": 6},
+      "recuperaParado": 14, "recuperaAndando": 7, "multInfeccao": [1, 1, 0.7, 0.55], "avisoCada": 5},
+    "infeccao": {"chance": {"facil": 0.15, "medio": 0.3, "dificil": 0.5, "hardcore": 0.7}, "peso": {"mordida": 1, "mordidaSemBraco": 1, "arranhao": 0.25, "vomito": 0.25},
+      "dura": 1200, "aceleraTeste": 4, "fases": [0.2, 0.5, 0.8], "sinalCada": [9, 6, 4], "tremidaMira": 6, "velVirou": 42}
+  },
+
   "_notas_dor": "Dor sentida pela camera: tranco na direcao do golpe, tremida, clarao vermelho, pausa de impacto, vinheta vermelha que pulsa com o coracao (mais rapido com menos vida), cor lavada ferido, balanco ao mancar.",
   "dor": {
     "tranco": 7, "tremidaGolpe": 0.35, "claraoGolpe": 0.5, "pausaGolpe": 0.07, "pausaMordida": 0.16,
-    "vidaVinheta": 60, "bpmMin": 70, "bpmMax": 150, "lavaCor": 0.75, "balancoManco": 2
+    "vidaVinheta": 30, "bpmMin": 70, "bpmMax": 150, "lavaCor": 0.75, "balancoManco": 2
   },
 
   "_notas_tipos": "Variantes (sistemas/variantes.js). Cada uma troca os numeros do zumbi normal. alturas e distancias em px, tempos em s.",

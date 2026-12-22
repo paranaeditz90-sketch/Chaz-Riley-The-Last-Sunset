@@ -1,7 +1,8 @@
 // ZUMBIS: andar, ver, ouvir tiro, arranhar, agarrar e morder (estilo Guts and Blackpowder), levar tiro por parte e o gore.
 // Numeros em dados/zumbis.json. Feridas do jogador: sistemas/ferimento.js. Dor na camera: sistemas/dor.js.
 // Agarrao (como no GnB, sem barra): agarra se o jogador anda na direcao dele ou fica parado, senao arranha.
-// A luta dura alguns segundos e o personagem empurra sozinho. UM zumbi sozinho nunca morde.
+// A luta dura alguns segundos e o personagem empurra sozinho. UM zumbi sozinho nao morde, a nao ser que a pessoa esteja
+// sem folego ou com ferida aberta no braco: ai o primeiro empurrao falha, ele morde uma vez e o seguinte funciona.
 // O segundo da a volta, pega por tras e morde. Com 3 agarrando, derrubam o personagem e devoram.
 // Sem os dois bracos o zumbi nao agarra, so morde de perto.
 
@@ -74,7 +75,7 @@ nascerZumbis();
 function temBraco(z) { return z.bracos.frente > 0 || z.bracos.tras > 0; }
 // cai no chao e passa a se arrastar: fica baixo (da pra pular por cima), lento, e morde o pe
 function cairZumbi(z) {
-  if (z.rasteja || z.estado === 'morto') return;
+  if (z.rasteja || z.virou || z.estado === 'morto') return;
   z.rasteja = true; z.y += z.h - ZB.alturaRastejando; z.h = ZB.alturaRastejando; z.preparo = 0;
   if (z.estado === 'preparando') z.estado = 'perseguindo';
   poeira(centro(z), z.y + z.h, 6, 30);
@@ -242,16 +243,16 @@ function agarrar(z, j) {
     gritar(j, true);
   }
 }
-function morderAgarrado(e, z, naoMata) {
+function morderAgarrado(e, z, naoMata, porque) {
   z.boca = 0.6; z.morde = 0.55; z.bote = 0;
   const parte = sorteia(AG.partesMordida);
-  evento('zumbi_mordeu', { zumbi: z.id, quem: e.id, parte, porTras: z.porTras, porque: 'outro zumbi agarrou junto' });
+  evento('zumbi_mordeu', { zumbi: z.id, quem: e.id, parte, porTras: z.porTras, porque: porque || 'outro zumbi agarrou junto' });
   machucar(e, 'mordida', -z.lado, { parte, naoMata });
   // mordida por tras no braco pode levar o braco: o personagem se solta, mas nao para mais de sangrar (morre por isso)
   const s = saude[e.id];
   if (!naoMata && parte === 'braco' && z.porTras && s && s.morto <= 0 && !s.semBraco && Math.random() < AG.chanceArrancar) {
     arrancarBraco_pers(e, -z.lado);
-    s.feridas.push({ parte: 'ombro', tipo: 'mordida', t: 0, cura: 1e9, dps: AG.sangriaSemBraco, ate: 1e9, ox: -4, oy: 0 });
+    feridaEterna(s, 'mordida');
     soltarAgarrao(e, true);
   }
 }
@@ -290,7 +291,12 @@ function passoAgarrao(dt) {
     const zdir = g.zumbis[0].lado || e.olha;
     const off = g.off || 0, novo = balancoDoPar(g, zdir);
     moverX(e, novo - off); g.off = novo;
-    if (g.t >= g.dur) soltarAgarrao(e, true);
+    if (g.t < g.dur) continue;
+    if (!g.falhou && fraco(e)) {   // sem forca: o empurrao falha uma vez e ele morde (sistemas/sobrevivencia.js)
+      g.falhou = true; g.t = g.dur - AG.tentaDeNovo;
+      evento('empurrao_falhou', { quem: e.id }); avisarEm(e, e.semAr ? 'sem fôlego' : 'o braço não aguenta');
+      morderAgarrado(e, g.zumbis[0], false, 'sem forca pra empurrar');
+    } else soltarAgarrao(e, true);
   }
 }
 // os dois balancam juntos, pouco (o desenho do ciclo ja se move uns 5 px), mais um tremor de forca
@@ -326,6 +332,9 @@ function empurrarZumbi() {
   if (!z || tEmpurrao > 0 || presoPorZumbi(j) || cenaAtiva()) return false;
   tEmpurrao = 1.2;
   j.olha = Math.sign(centro(z) - centro(j)) || j.olha;
+  pararCurativo(j, 'empurrou');
+  if (j.semAr) { avisarEm(j, 'sem fôlego'); evento('empurrao_falhou', { quem: j.id }); return true; }   // true: o toque foi usado (nao abre armario nem conversa)
+  gastarFolego(j, FL.empurrar);
   z.estado = 'atordoado'; z.atordoado = ZB.atordoaEmpurrao * 0.6; z.vx = j.olha * AG.empurraLonge; z.tGolpe = ZB.esperaGolpe;
   som('empurrao'); evento('empurrou_zumbi', { zumbi: z.id });
   return true;
@@ -420,6 +429,7 @@ function estourarCabeca(z, dir) {
   const hx = centro(z) + z.olha * 3, hy = z.y + z.h - 44;
   jorrarSangue(hx, hy, 90, dir, 1.7);
   jorrarSangue(hx, hy, 30, -dir, 0.7);
+  if (z.virou) return;   // quem era do grupo cai inteiro
   carne(hx, hy, 22, dir);
   z.semCabeca = true;
   evento('cabeca_estourou', { zumbi: z.id });
@@ -431,13 +441,13 @@ function matarZumbi(z, c) {
   const dir = c ? Math.sign(c.vx) || 1 : -z.olha, pertinho = c && c.dist < 70;
   const ox = centro(z) - QL / 2, oy = z.y + z.h - 63;
   // tiro de perto: desmonta (cabeca e bracos voam)
-  if (pertinho && !z.semCabeca && Math.random() < 0.6) {
+  if (pertinho && !z.virou && !z.semCabeca && Math.random() < 0.6) {
     pedacos.push({ cv: compor(z, ['cabeca']), x: ox, y: oy, cx: 27, cy: 22, vx: dir * (70 + Math.random() * 50), vy: -200, giro: 0, vg: dir * 7, olha: z.olha, parado: false });
     z.semCabeca = true; carne(centro(z), z.y + z.h - 30, 8, dir);
   }
-  if (pertinho && z.bracos.frente > 0) arrancarBraco(z, 'frente', dir);
+  if (pertinho && !z.virou && z.bracos.frente > 0) arrancarBraco(z, 'frente', dir);
   const partes = ['tras', 'corpo', 'frente']; if (!z.semCabeca) partes.push('cabeca');
-  corpos.push({ cv: compor(z, partes), folha: folhaChao(z), semCabeca: !!z.semCabeca, x: centro(z), y: z.y + z.h, olha: z.olha, t: 0 });
+  corpos.push({ cv: compor(z, partes), folha: z.virou ? folhaVerde(DEF_PERS[z.virou].folhaQueda) || folhaChao(z) : folhaChao(z), quadro: z.virou ? 2 : 0, semCabeca: !!z.semCabeca, x: centro(z), y: z.y + z.h, olha: z.olha, t: 0 });
   if (corpos.length > ZB.corposMax) corpos.shift();
   jorrarSangue(centro(z), z.y + z.h - 20, 40, dir, 1.3);
   poca(centro(z) + dir * 10, z.y + z.h, 18 + Math.random() * 10);
@@ -567,9 +577,10 @@ function porCima(z) {
 }
 function desenharZumbis(cx, cy) {
   desenharPerigosChao(cx, cy);
-  for (const c of corpos) desenharChao(c.folha, c.t < 0.22 ? 4 : c.semCabeca ? 6 : 5, c.x, c.y, c.olha, cx, cy);
+  for (const c of corpos) desenharChao(c.folha, c.quadro || (c.t < 0.22 ? 4 : c.semCabeca ? 6 : 5), c.x, c.y, c.olha, cx, cy);
   for (const z of zumbis) {
     if (z.salta) continue;   // desenhado junto com quem ele derrubou (sistemas/bote.js)
+    if (z.virou) { desenharVirado(z, cx, cy); continue; }   // sistemas/sobrevivencia.js
     if (z.rasteja) { desenharRastejante(z, cx, cy); continue; }
     const c = camadasZumbi(z, cx, cy), cima = porCima(z);
     c.braco(false);
@@ -583,7 +594,7 @@ function desenharZumbis(cx, cy) {
 function desenharMaosZumbis(cx, cy) {
   desenharPerigosFrente(cx, cy);
   for (const z of zumbis) {
-    if (z.estado !== 'agarrando' && z.estado !== 'comendo') continue;
+    if (z.virou || (z.estado !== 'agarrando' && z.estado !== 'comendo')) continue;
     const c = camadasZumbi(z, cx, cy);
     if (porCima(z)) c.cabeca();
     if (!bracoPorBaixo(z)) c.braco(true);

@@ -68,8 +68,9 @@ setTimeout(()=>{
  // ---- um zumbi sozinho nunca morde, nem insistindo ----
  limpar(); z=novo(52,-1); let mordeu=false, agarroes=0, antes=false;
  step(120*30,()=>{ const g=!!(J.saude.chaz&&J.saude.chaz.agarrado); if(g&&!antes) agarroes++; antes=g; if(J.saude.chaz&&J.saude.chaz.feridas.some(f=>f.tipo==='mordida')) mordeu=true; });
- ok(agarroes>=3 && !mordeu,'um zumbi sozinho agarra varias vezes ('+agarroes+') e nunca morde');
+ ok(agarroes>=3 && !mordeu,'com folego e bracos inteiros, um zumbi sozinho agarra varias vezes ('+agarroes+') e nao morde');
  // ---- segundo zumbi: da a volta, pega por tras e morde; o personagem grita ----
+ const INF=J.DADOS.zumbis.sobrevivencia.infeccao, chanceAntes=INF.chance.medio; INF.chance.medio=1;   // a infeccao agora e sorteio: aqui sempre pega
  limpar(); const za=novo(52,-1,'a'); step(200); ok(J.saude.chaz.agarrado,'primeiro zumbi agarrou');
  const zb=novo(55,-1,'b'); sonsTocados.length=0; let atras=false, viu=false, mord2=null, vidaBote=null;
  step(120*5,()=>{ const g=J.saude.chaz&&J.saude.chaz.agarrado; if(zb.estado==='contornando') viu=true;
@@ -79,7 +80,7 @@ setTimeout(()=>{
  ok(atras,'segundo zumbi pega pelo lado oposto ao primeiro (por tras)');
  ok(vidaBote===100 && mord2 && mord2.porTras,'mordida so depois do bote ('+(mord2&&mord2.parte)+')');
  ok(sonsTocados.includes('grito_dor_cachorro'),'Chaz gane de dor (cachorro)');
- sa=J.saude.chaz; ok(sa.infectado && sa.feridas.some(f=>f.tipo==='mordida') && sa.vida<100,'mordida marca infectado, ferida e tira vida');
+ sa=J.saude.chaz; ok(sa.infectado && sa.feridas.some(f=>f.tipo==='mordida') && sa.vida<100,'mordida infecta (com chance 1), marca ferida e tira vida'); INF.chance.medio=chanceAntes;
  ok(J.ROSTOS!==undefined && za.porTras===false,'o da frente continua sendo o da frente');
  const fr=P.find(q=>q.id==='frankie'); sonsTocados.length=0; J.machucar(fr,'mordida',1); ok(sonsTocados.includes('grito_dor_cachorra'),'Frankie gane mais agudo'); delete J.saude.frankie; J.dor.pausa=0;
  // ---- 3 agarrando: derrubado, mordido no chao e devorado ----
@@ -125,8 +126,8 @@ setTimeout(()=>{
  ok(t0!==null&&t1!==null&&(t1-t0)<120,'apertando, o golpe sai antes');
  zera(); zz=tipo('corredor',58); const f2=new Set(); let chamou=false; step(120*9,()=>{ if(zz.salta){ f2.add(zz.salta.fase); if(zz.salta.fase==='impacto'&&!chamou){ chamou=true; const o=tipo('normal',54); o.x=c.x+c.w+2; } } });
  ok(['estouro','comendo'].every(f=>f2.has(f)),'com um segundo zumbi em cima ai morre e o corredor come ('+[...f2].join(' > ')+')');
- zera(); zz=tipo('vomitador',55); let vom=false; step(120*4,()=>{ const s=J.saude.chaz; if(s&&s.enjoado>0) vom=true; });
- ok(vom && J.saude.chaz.infectado && J.multVel(c)<=1,'vomitador acerta de longe: enjoa e infecta');
+ const pesoV=INF.peso.vomito; INF.chance.medio=INF.peso.vomito=1; zera(); zz=tipo('vomitador',55); let vom=false; step(120*4,()=>{ const s=J.saude.chaz; if(s&&s.enjoado>0) vom=true; });
+ ok(vom && J.saude.chaz.infectado && J.multVel(c)<=1,'vomitador acerta de longe: enjoa e pode infectar (com chance 1)'); INF.chance.medio=chanceAntes; INF.peso.vomito=pesoV;
  zera(); zz=tipo('sapador',53); let mach=false, avisou=-1, bateu=-1, agar=false; step(120*6,i=>{ if(avisou<0&&zz.estado==='preparando') avisou=i; if(bateu<0&&J.saude.chaz&&J.saude.chaz.feridas.some(f=>f.tipo==='machado')) bateu=i; if(J.saude.chaz&&J.saude.chaz.agarrado) agar=true; });
  ok(bateu>avisou && avisou>=0 && (bateu-avisou)>=80 && !agar,'sapador levanta o machado antes de bater e nao agarra ('+((bateu-avisou)/120).toFixed(2)+' s de aviso)');
  ok(zz.vidaCabeca>J.DADOS.zumbis.zumbi.vidaCabeca,'sapador aguenta mais na cabeca');
