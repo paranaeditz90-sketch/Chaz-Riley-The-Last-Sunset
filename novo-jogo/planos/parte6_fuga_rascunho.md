@@ -23,7 +23,7 @@ chaz: Que foi? Tô em choque. Eu falo merda em choque.
 rilley: Tu fala merda sempre. LM, quantas balas sobrou?
 lm: *abrindo a escopeta, a mão tremendo* ...uma.
 rilley: Uma.
-lm: Tinha seis! Tu viu o tamanho daquele último?!
+lm: Tinha seis e eles era cinco! Queria o quê, troco?
 rilley: Tá. Cinco minutos. Cada um pega o que aguentar carregar.
 
 *Jogador escolhe o que levar (sem mochila cabem 3): lanterna, carregador, comida, curativo, nécessaire da Frankie*
@@ -36,18 +36,20 @@ rilley: ... É.
 
 ## 2. O corredor
 
-(A luz do prédio pisca e apaga. O elevador apita sozinho e abre. Dentro: um carrinho de mercado virado e um celular tocando no chão.)
+(A luz do prédio pisca. O gerador tosse lá embaixo. O elevador apita sozinho e abre. Dentro: um carrinho de mercado virado e um celular tocando no chão.)
 
 chaz: Ó... o elevador veio buscar nois.
 frankie: Nem fudendo que eu entro nisso.
-lm: De escada é quatro andar no escuro.
+lm: De escada é quatro andar com essa luz morrendo.
 rilley: De elevador é um caixão com música.
 
 *Jogador decide: escada ou elevador*
 
+(Elevador: trava entre o 2º e o 1º, a luz apaga, alguma coisa arranha o teto. Saem forçando a porta e um item fica pra trás. Vão direto pra garagem.)
+
 ## 3. A escada
 
-(Só a lanterna do celular do Chaz. Bateria: 8%.)
+(A luz morre de vez. Sobra a lanterna do celular do Chaz. Bateria: 8%.)
 
 lm: Samsung.
 chaz: AGORA NÃO.
@@ -83,6 +85,7 @@ lm: AGORA tu avisa, filho da puta.
 (Barulho na rampa. Vultos. Muitos.)
 
 rilley: LM. A bala.
+(Se a bala foi gasta na porta do 2º andar, não tem escolha: o Chaz abre o portão na mão, reclamando.)
 lm: *mirando* São uns vinte.
 rilley: Neles não. Na corrente do portão.
 
@@ -97,6 +100,8 @@ rilley: Eu tranquei a porta?
 lm: QUE PORTA, rilley.
 
 *Jogador decide: voltar ou seguir*
+
+(Voltar: a lanterna do 4º andar apaga quando eles chegam na rampa, a horda fecha o caminho e o carro fica. Saem a pé.)
 
 frankie: *acelerando* Não olha. Chaz. Não olha.
 
