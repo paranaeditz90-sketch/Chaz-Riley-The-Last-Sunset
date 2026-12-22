@@ -319,6 +319,8 @@
    "canal": "amb",
    "loop": true
   },
+  "musica_menu": {"arquivos": ["menu/musica_menu_prosensory.mp3"], "volume": 0.7, "canal": "amb", "loop": true},
+  "amb_fogueira": {"arquivos": ["menu/fogueira_fire1.mp3"], "volume": 0.6, "canal": "amb", "loop": true},
   "amb_vento": {
    "arquivos": [
     "ambiente/amb_vento.mp3"

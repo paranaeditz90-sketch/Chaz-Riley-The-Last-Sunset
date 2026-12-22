@@ -318,3 +318,12 @@ Pacotes (todos em opengameart.org/content/...):
 | gato_luta_1, gato_luta_2 | Freesound 679954 'Cat Growling and Hissing' | CC0 | não |
 | gato_luta_3 | Freesound 485952 'Cat Hissing' | CC0 | não |
 | gato_luta_4 | Freesound 146963 'catHisses1' | CC0 | não |
+
+## Menu inicial (menu/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| musica_menu_prosensory.mp3 | 67.2 | opengameart.org/content/chill-loopable, Pro Sensory | CC0 | não (o autor pede; vai na tela do menu) |
+| fogueira_fire1.mp3 | 2.6 | opengameart.org/content/fire-crackling (fire-1.wav) | CC0 | não |
+
+Páginas conferidas em 22/12/2026, sem cláusula sobre IA. **Nenhum foi escolhido de ouvido**: o LM precisa ouvir.
