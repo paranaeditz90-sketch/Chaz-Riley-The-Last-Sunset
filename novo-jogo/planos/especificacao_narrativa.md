@@ -49,6 +49,10 @@ Botões: "Tentar novamente" | "..." (sair do jogo)
 4. A opção de se matar fica. Na construção o ato não é mostrado (sem arma na própria cabeça, sem disparo em cena);
    o LM foi avisado disso em 22/12.
 
+5. Resgate (acréscimo do LM): se alguém percebe que o outro sumiu, tem chance de salvar quem ia se matar. Fala literal:
+   *Chaz chegando, correndo* "POR FAVOR RILLEY! NAO FAZ ISSO!! VOCE É IMPORTANTE PRA GENTE"
+   Em aberto: esse resgate vale também com a sanidade negativa (a resposta 2 diz que negativo não tem volta)?
+
 ## Roteiro
 O rascunho das cenas 7 a 14B é escrito pelo Claude do chat, no documento "The Last Sunset: da garagem até a gasolina"
 (https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8). As falas novas dele ainda precisam do OK do LM antes de ir pro jogo.
