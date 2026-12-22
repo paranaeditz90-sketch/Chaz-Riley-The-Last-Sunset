@@ -53,6 +53,12 @@ Botões: "Tentar novamente" | "..." (sair do jogo)
    *Chaz chegando, correndo* "POR FAVOR RILLEY! NAO FAZ ISSO!! VOCE É IMPORTANTE PRA GENTE"
    Em aberto: esse resgate vale também com a sanidade negativa (a resposta 2 diz que negativo não tem volta)?
 
+## Mais respostas (22/12, 11h23 de Brasília)
+- Capítulo da mulher do urso: fica; recomendação: antes da Cena 11, curto (o jogador sabe, o sítio não).
+- O resgate vale com sanidade negativa, mas é muito difícil: uma fala errada custa a vida do personagem.
+- Cenas 7 e 8 aprovadas pra construir (planos/roteiro_cenas_7_8.md).
+- O jogo é +18; aviso de classificação indicativa no estilo brasileiro na abertura, dizendo o que o jogo tem.
+
 ## Roteiro
 O rascunho das cenas 7 a 14B é escrito pelo Claude do chat, no documento "The Last Sunset: da garagem até a gasolina"
 (https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8). As falas novas dele ainda precisam do OK do LM antes de ir pro jogo.
