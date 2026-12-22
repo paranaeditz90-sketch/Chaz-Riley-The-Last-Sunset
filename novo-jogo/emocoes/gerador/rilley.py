@@ -64,7 +64,8 @@ def surpreso():
     return c
 
 def assustado():
-    c=_arregalados(Cara(CORES), True)
+    c=Cara(CORES)                                          # os olhos do proprio parado: nada de caixa branca com pontinho
+    c.h('o',22,26,29); c.h('o',21,30,31)                   # sobrancelha de aflicao, a mesma do triste
     c.h('s',31,35,36)
     c.p('o',(34,31),(36,31),(33,32),(35,32),(37,32))
     c.p('l',(26,19)); c.p('l',(25,20),(27,20)); c.p('L',(26,20)); c.h('l',21,25,27); c.p('l',(26,22))

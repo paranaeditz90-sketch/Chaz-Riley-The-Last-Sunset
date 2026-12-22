@@ -5,8 +5,7 @@ Uso:  python3 desenhar_luta.py [--src PASTA_DOS_SPRITES] [--out PASTA] [--contat
 
 Mesmo motor de desenhar_quedas.py (cabeca, rabo e marca do peito sao os pixels ORIGINAIS do parado; tronco,
 bracos, pernas e botas desenhados por pose, 1 px de contorno, membro de perto na cor base e o de longe na escura).
-Aqui a cara tambem muda: olhos arregalados (pupila pequena), olhos bravos (palpebra de cima inclinada), olhos
-apertados, boca de dente cerrado e boca aberta gritando, tudo com as cores do proprio personagem.
+A cara vem de rosto_luta.py: os olhos do proprio parado (aflitos, bravos ou apertados) e as bocas das folhas de dor.
 
 O zumbi fica na frente (direita): o centro dele fica uns 31 px a frente do centro do personagem (x=40 aqui),
 entao o peito dele fica em x ~ 60-62; as maos do personagem chegam ali, entre as linhas 38 e 48.
@@ -22,6 +21,7 @@ Quadros: 0 empurra_a, 1 empurra_b, 2 cede_a, 3 cede_b, 4 aperto, 5 chute, 6 arra
 """
 import argparse
 import json
+import math
 import os
 import sys
 
@@ -32,27 +32,20 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 import desenhar_quedas as Q  # noqa: E402
 import ciclo_luta  # noqa: E402
+import rosto_luta as R  # noqa: E402
 
 NOMES = ['empurra_a', 'empurra_b', 'cede_a', 'cede_b', 'aperto', 'chute', 'arranca', 'costas_a',
          'cotovelada', 'mordido'] + ['ciclo_%d' % i for i in range(10)]
 
 # cor do branco do olho e ponto da boca (coordenadas do quadro original) de cada um
 CARA = {
-    'chaz': {'branco': (242, 226, 232, 255), 'boca': (36, 32)},
-    'rilley': {'branco': (242, 228, 214, 255), 'boca': (36, 31)},
-    'frankie': {'branco': (248, 226, 207, 255), 'boca': (35, 31)},
+    'chaz': {'branco': (242, 226, 232, 255), 'boca': (35, 33)},
+    'rilley': {'branco': (242, 228, 214, 255), 'boca': (35, 32)},
+    'frankie': {'branco': (248, 226, 207, 255), 'boca': (35, 32)},
 }
-# bocas: B contorno, W branco do olho (dente), . nao mexe
-BOCAS = {
-    'dentes': ['BBBBB',
-               'BWBWB',
-               'BBBBB'],
-    'grito': ['.BBB.',
-              'BWWWB',
-              'BBBBB',
-              'BBBBB',
-              '.BBB.'],
-}
+# nome da expressao nas poses -> olho e boca de rosto_luta.py
+OLHO = {'arregalado': 'aflito', 'bravo': 'bravo', 'apertado': 'fechado'}
+BOCA = {'dentes': 'dente', 'grito': 'grito'}
 
 
 class PecasLuta(Q.Pecas):
@@ -63,9 +56,16 @@ class PecasLuta(Q.Pecas):
     def cabeca_com(self, cara):
         """cara = 'olhos+boca' (ex.: 'bravo+dentes'). olhos: aberto, fechado, apertado, tonto, arregalado, bravo."""
         cara, _, murcha = cara.partition('~')
-        olhos, _, boca = cara.partition('+')
-        if olhos in ('arregalado', 'bravo'):
+        olhos = cara.partition('+')[0]
+        if olhos in OLHO:                # a cara sai limpa; rosto() carimba depois de inclinar
             c = super().cabeca_com('aberto')
+            for x0, y0, x1, y1 in ciclo_luta.ROSTO[self.nome]['apaga']:
+                c[y0:y1 + 1, x0:x1 + 1] = self.pele
+            if self.nome == 'chaz':
+                c[30, 36] = self.cabeca[30, 36]
+            if self.nome == 'frankie':
+                c[30:33, 31:40] = Q.emp(self.P['corpo'])
+                c[23:29, 31:36] = self.cabeca[23:29, 31:36]
         else:
             c = super().cabeca_com(olhos)
         if murcha and self.nome == 'rilley':
@@ -75,43 +75,18 @@ class PecasLuta(Q.Pecas):
             c[n:9] = np.delete(c[:9], tira, 0)
             c[:n] = 0
             c[:14] = ciclo_luta.penteia(c[:14].copy(), self.contorno)
-        k = self.contorno
-        pele = self.pele
-        branco = Q.emp(self.C['branco'])
-        for i, (x0, y0, x1, y1) in enumerate(self.P['olhos']):
-            perto = i == 0
-            if olhos == 'arregalado':
-                c[y0:y1 + 1, x0:x1 + 1] = k
-                c[y0 + 1:y1, x0 + 1:x1] = branco
-                for (xx, yy) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
-                    c[yy, xx] = pele
-                # pupila pequena olhando pra frente (pro zumbi)
-                cy = (y0 + y1) // 2
-                px = x1 - 3 if perto else x1 - 2
-                c[cy:cy + 2, px:px + (2 if perto else 1)] = k
-            elif olhos == 'bravo':
-                # palpebra de cima desce inclinada pro nariz (perto: desce pra direita; longe: pra esquerda)
-                h = y1 - y0 + 1
-                corte = y0 + max(2, int(h * 0.45))
-                w = x1 - x0 + 1
-                for j in range(w):
-                    x = x0 + j
-                    t = j / max(1, w - 1)
-                    yl = corte - 1 + int(round((t if perto else 1 - t) * 2))
-                    c[y0:yl, x] = pele
-                    c[yl, x] = k
-        if boca:
-            mx, my = self.C['boca']
-            pad = BOCAS[boca]
-            h, w = len(pad), len(pad[0])
-            ox, oy = mx - w // 2, my - 1
-            for yy, linha in enumerate(pad):
-                for xx, ch in enumerate(linha):
-                    if ch == 'B':
-                        c[oy + yy, ox + xx] = k
-                    elif ch == 'W':
-                        c[oy + yy, ox + xx] = branco
         return c
+
+    def rosto(self, spr, piv, H):
+        olhos, _, boca = H['olhos'].partition('~')[0].partition('+')
+        px, py = self.P['pescoco']
+        tg = math.tan(math.radians(H['ang']))
+        leva = lambda q: (q[0] - px + piv[0], q[1] - py + piv[1] + round((q[0] - px) * tg))
+        if olhos in OLHO:
+            for i in (0, 1):
+                R.carimba(spr, R.olho(self.nome, i, OLHO[olhos]), *leva(R.meio(self.nome, i)))
+        if boca:
+            R.carimba(spr, R.boca(self.nome, BOCA[boca]), *leva(self.C['boca']))
 
 
 ORD = ['rabo', 'perna_longe', 'braco_longe', 'tronco', 'marca', 'perna_perto', 'cabeca', 'braco_perto']

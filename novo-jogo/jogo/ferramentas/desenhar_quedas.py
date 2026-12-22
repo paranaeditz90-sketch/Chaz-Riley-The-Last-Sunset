@@ -512,6 +512,8 @@ def desenha_quadro(pc, pose, sem_marca=False):
         H = pose['cabeca']
         spr = pc.cabeca_com(H['olhos'])
         spr, piv = inclina(spr, P['pescoco'], H['ang'])
+        if hasattr(pc, 'rosto'):          # luta: olhos e boca entram depois de inclinar (rosto_luta.py)
+            pc.rosto(spr, piv, H)
         alvo = soma(pt['pescoco'], H['d'])
         if pose.get('pescoco'):
             # pescoco: liga o alto do tronco ao queixo, pra nao sobrar fundo entre a cabeca e o peito

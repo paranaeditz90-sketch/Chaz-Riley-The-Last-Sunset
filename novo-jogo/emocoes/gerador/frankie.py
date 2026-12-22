@@ -64,7 +64,8 @@ def surpreso():
     return c
 
 def assustado():
-    c=olhos_abertos(apagar(Cara(CORES)), True)
+    c=Cara(CORES)                                          # os olhos do proprio parado: nada de caixa branca com pontinho
+    c.p('w',(32,31),(36,31),(38,31),(33,32),(34,32),(35,32),(37,32))   # a boca original volta a ser focinho
     c.p('o',(33,32),(34,31),(35,32),(36,31),(37,32))
     c.p('l',(25,17)); c.p('l',(24,18),(26,18)); c.p('L',(25,18)); c.h('l',19,24,26); c.p('l',(25,20))
     return c

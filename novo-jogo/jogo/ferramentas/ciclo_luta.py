@@ -3,7 +3,7 @@
 Diferente das poses soltas (capsulas), aqui:
   * tronco + perna de perto sao UMA silhueta so, com coluna curva; o contorno de dentro so aparece onde uma forma
     passa mesmo na frente da outra (o braco se abre no ombro, sem risco cruzando);
-  * patas, botas, olhos e bocas sao mapas de pixel escritos a mao (la embaixo);
+  * patas e botas sao mapas de pixel escritos a mao (la embaixo); olhos e bocas vem de rosto_luta.py;
   * a cabeca usa os pixels originais, mas orelhas, topete e rabo entortam com ATRASO em relacao ao movimento,
     o queixo desce quando a boca abre, e olhos/boca sao carimbados depois da inclinacao (nunca serrilham);
   * o lado de longe do tronco fica na sombra, e a sombra troca de lado quando ele torce.
@@ -14,6 +14,7 @@ import math
 import numpy as np
 
 import desenhar_quedas as Q
+import rosto_luta
 
 N = 10                       # quadros do ciclo
 YS, XS = np.mgrid[0:Q.NA, 0:Q.NL]
@@ -79,155 +80,20 @@ BOTA = ['..OOOOOOOO..',
         '.OBBBBBBBBO.',
         '..OOOOOOOO..']
 
-OLHOS = {
-    'chaz': {
-        'medo': (['..OOOOOOO..',
-                  '.OWWWWWWWO.',
-                  'OWWWWWWWWWO',
-                  'OWWWWWIIIWO',
-                  'OWWWWWIOIWO',
-                  'OWWWWWIIIWO',
-                  'OWWWWWWWWWO',
-                  '.OWWWWWWWO.',
-                  '..OOOOOOO..'],
-                 ['.OOOO.',
-                  'OWWWWO',
-                  'OWWWWO',
-                  'OWIIWO',
-                  'OWOIWO',
-                  'OWIIWO',
-                  'OWWWWO',
-                  'OWWWWO',
-                  '.OOOO.']),
-        'forca': (['OOO........',
-                   'OOOOOO.....',
-                   '.OWWOOOOO..',
-                   'OWWWWIIOOOO',
-                   'OWWWWIIIWO.',
-                   '.OWWWIIIWO.',
-                   '..OOOOOOO..'],
-                  ['....OO',
-                   '..OOOO',
-                   'OOOWWO',
-                   'OWIIWO',
-                   'OWIIWO',
-                   '.OOOO.']),
-    },
-    'rilley': {
-        'medo': (['...OOOOOOO..',
-                  '.OOWWWWWWWO.',
-                  'OOWWWWWIIIWO',
-                  '.OWWWWWIOIWO',
-                  '.OWWWWWIIIWO',
-                  '..OWWWWWWWO.',
-                  '...OOOOOOO..'],
-                 ['.OOOO.',
-                  'OWWWWO',
-                  'OWIIWO',
-                  'OWOIWO',
-                  'OWIIWO',
-                  'OWWWWO',
-                  '.OOOO.']),
-        'forca': (['OOOO........',
-                   '.OOOOOOO....',
-                   '..OWWWOOOOOO',
-                   '..OWWWWIIIO.',
-                   '...OWWWIIIO.',
-                   '....OOOOOO..'],
-                  ['...OOO',
-                   'OOOOWO',
-                   'OWIIWO',
-                   'OWIIWO',
-                   '.OOOO.']),
-    },
-    'frankie': {
-        'medo': (['.OOOOOOOO.',
-                  'OOOOOOOOOO',
-                  'OWWWWWWWWO',
-                  'OWWWWWIIWO',
-                  'OWWWWWIIWO',
-                  'OWWWWWWWWO',
-                  '.OWWWWWWO.',
-                  '..OOOOOO..'],
-                 ['.OOOOO.',
-                  'OOOOOOO',
-                  'OWWWWWO',
-                  'OWIIWWO',
-                  'OWIIWWO',
-                  'OWWWWWO',
-                  '.OOOOO.']),
-        'forca': (['OOO.......',
-                   'OOOOOOO...',
-                   '.OOOOOOOOO',
-                   'OWWWWIIOOO',
-                   '.OWWWIIIO.',
-                   '..OOOOOO..'],
-                  ['....OOO',
-                   'OOOOOOO',
-                   'OOIIWWO',
-                   '.OIIWO.',
-                   '..OOO..']),
-    },
-}
-# olhos apertados com forca: "> <" grosso, igual pros tres
-FECHADO = (['OO.......',
-            'OOOO.....',
-            '..OOOOO..',
-            '.....OOOO',
-            '..OOOOO..',
-            'OOOO.....',
-            'OO.......'],
-           ['....OO',
-            '..OOOO',
-            'OOOO..',
-            'OO....',
-            'OOOO..',
-            '..OOOO',
-            '....OO'])
-# (mapa, quanto o queixo desce)
-BOCAS = {
-    'cerrada': (['.OOOOOOOO.',
-                 'OWWOWWOWWO',
-                 'OOOOOOOOOO',
-                 'OWWOWWOWWO',
-                 '.OOOOOOOO.'], 2),
-    'cerrada2': (['..OOOOOOO.',
-                  '.OWOWWOWWO',
-                  'OOOOOOOOOO',
-                  'OWOWWOWWO.',
-                  '.OOOOOOO..'], 2),
-    'geme': (['.OOOOOOO..',
-              'OWWOWWOWO.',
-              'OOOOOOOOOO',
-              'OOOOTTTOOO',
-              '.OWOWWOWO.',
-              '..OOOOOO..'], 3),
-    'grito': (['..OOOOOO..',
-               '.OWWOWWOO.',
-               'OOWOOOWOOO',
-               'OOOOOOOOOO',
-               'OOOTTTTOOO',
-               '.OTTTTTTO.',
-               '..OOOOOO..'], 4),
-}
-SOBRANCELHA = (['.....OO',
-                '..OOOOO',
-                'OOOO...'],
-               ['OO...',
-                'OOOO.',
-                '..OOO'])
+# olhos e bocas: rosto_luta.py (os olhos do proprio parado e as bocas das folhas de dor)
+OLHOS = {'medo': 'aflito', 'forca': 'bravo', 'fechado': 'fechado'}
+# (boca, quanto o queixo desce)
+BOCAS = {'cerrada': ('dente', 2), 'cerrada2': ('dente', 2), 'geme': ('geme', 3), 'grito': ('grito', 4)}
 
 # ------------------------------------------------------------------ rosto de cada um (coordenadas do quadro original)
 ROSTO = {
-    'chaz': dict(apaga=[(23, 23, 34, 30), (36, 17, 43, 30), (34, 31, 38, 32)], olho=(29, 26), longe=(41, 26),
-                 boca=(35, 32), iris=(131, 80, 232, 255), lingua=(131, 80, 232, 255), queixo=(23, 45, 33),
-                 branco=(242, 226, 232, 255)),
-    'rilley': dict(apaga=[(21, 24, 33, 29), (37, 24, 42, 28), (34, 31, 36, 31)], olho=(27, 26), longe=(40, 26),
-                   boca=(33, 31), iris=(131, 80, 232, 255), lingua=(212, 118, 138, 255), queixo=(19, 36, 33),
-                   branco=(242, 228, 214, 255)),
+    'chaz': dict(apaga=[(23, 23, 34, 30), (37, 23, 43, 30), (34, 31, 38, 32)], olho=(29, 26),
+                 boca=(35, 32), queixo=(23, 45, 33)),
+    'rilley': dict(apaga=[(21, 24, 33, 29), (37, 24, 42, 28), (34, 31, 36, 31)], olho=(27, 26),
+                   boca=(33, 31), queixo=(19, 36, 33)),
     'frankie': dict(apaga=[(21, 23, 30, 28), (36, 23, 42, 28)], apaga_boca=(31, 30, 39, 32), olho=(26, 25),
-                    longe=(40, 25), boca=(34, 32), iris=(58, 17, 24, 255), lingua=(189, 64, 31, 255),
-                    queixo=(22, 38, 33), branco=(248, 226, 207, 255)),
+                    longe=(40, 25), boca=(34, 32),
+                    queixo=(22, 38, 33)),
 }
 
 # ------------------------------------------------------------------ o movimento
@@ -295,16 +161,6 @@ def pose_do_ciclo(f):
     return dict(h=h, n=n, ang=ang, cd=cd, tor=tor, xp=xp, xl=xl, calc=calc, mp=mp, ml=ml, olhos=olhos, boca=boca,
                 lag=(atraso(TOPO_X, f, 1.2), atraso(TOPO_Y, f, 1.0), atraso(QUAD_X, f, 1.4),
                      2.5 * math.sin(2 * math.pi * (f - 1.5) / N) - 1.5))
-
-
-def olha_pra_tras(mapa):
-    """espelha so o miolo do olho (branco e iris): a pupila vai pro outro lado e a moldura fica."""
-    o = []
-    for linha in mapa:
-        i = min((linha.find(c) for c in 'WI' if c in linha), default=-1)
-        j = max(linha.rfind(c) for c in 'WI')
-        o.append(linha if i < 0 else linha[:i] + linha[i:j + 1][::-1] + linha[j + 1:])
-    return o
 
 
 # ------------------------------------------------------------------ utilidades
@@ -560,29 +416,19 @@ class Arte:
             x, y = q[0] + M, q[1] + M
             x += a * (y - py); y += b * (x - px); x += a * (y - py)
             return x, y
-        cores = {'O': self.k, 'W': Q.emp(self.R['branco']), 'I': Q.emp(self.R['iris']), 'T': Q.emp(self.R['lingua'])}
-        def mapas(nome):
-            return FECHADO if nome == 'fechado' else OLHOS[self.nome][nome]
-        longe = p.get('olho2', olhos)
-        par = [mapas(olhos)[0], mapas(longe)[1]]
-        if p.get('olha') == 'tras':
-            par = [olha_pra_tras(q) for q in par]
-
-        def poe(mp, q, ddx=0, ddy=0):
+        def poe(spr, q, ddx=0, ddy=0):
             x, y = leva(q)
-            carimba(c, mp, int(round(x + ddx - (len(mp[0]) - 1) / 2.0)), int(round(y + ddy - (len(mp) - 1) / 2.0)), cores)
+            rosto_luta.carimba(c, spr, x + ddx, y + ddy)
         if self.testa is not None:
             x, y = leva((34.5, 17))
             Q.cola(c, self.testa, int(round(x - 3.5)), int(round(y - 3)))
-        poe(par[0], self.R['olho'])
-        poe(par[1], self.R['longe'])
-        if olhos == 'medo':
-            poe(SOBRANCELHA[0], self.R['olho'], 0, -8)
-        if longe == 'medo':
-            poe(SOBRANCELHA[1], self.R['longe'], 0, -8)
+        for i, tipo in enumerate((olhos, p.get('olho2', olhos))):
+            t = 'tras' if p.get('olha') == 'tras' and tipo == 'medo' else OLHOS[tipo]
+            poe(rosto_luta.olho(self.nome, i, t), rosto_luta.meio(self.nome, i))
         if p.get('lagrima'):
-            poe(['.W', 'WW', 'WW'], self.R['olho'], -1, 7)
-        poe(mapa_boca, self.R['boca'], 0, queixo * 0.5)
+            import desenhar_ferido as F
+            poe(np.array([[{'O': self.k, 'S': F.SUOR, '.': 0}[ch] for ch in ln] for ln in F.PINGO], np.uint32), self.R['olho'], -3, 7)
+        poe(rosto_luta.boca(self.nome, mapa_boca), self.R['boca'], 0, queixo * 0.5)
         return c, (self.pc.P['pescoco'][0] + M, self.pc.P['pescoco'][1] + M)
 
     # -------------------------------------------------------------- quadro inteiro

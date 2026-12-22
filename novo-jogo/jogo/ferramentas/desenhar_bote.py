@@ -32,12 +32,11 @@ import desenhar_lm_duto as LM  # noqa: E402  (tambem registra o LM em dq.PERS)
 import desenhar_luta as L  # noqa: E402
 import desenhar_quedas as dq  # noqa: E402
 import desenhar_variantes as D  # noqa: E402
+import rosto_luta as R  # noqa: E402
 from desenhar_quedas import NA, NL, CHAO, cola, dilata4, emp, gira, m_bloco, m_capsula, rot, soma  # noqa: E402
 
 NOMES = ['chaz', 'rilley', 'frankie', 'lm']
-L.CARA['lm'] = {'branco': (245, 227, 233, 255), 'boca': (37, 33)}
-IRIS = {'chaz': (124, 80, 232), 'rilley': (124, 80, 232), 'frankie': (92, 40, 34), 'lm': (146, 109, 162)}
-GOELA = {'chaz': (92, 18, 58), 'rilley': (52, 4, 14), 'frankie': (92, 18, 40), 'lm': (74, 14, 40)}
+L.CARA['lm'] = {'branco': (245, 227, 233, 255), 'boca': (37, 34)}
 SG, SG2, SGK = emp((176, 20, 28, 255)), emp((240, 36, 44, 255)), emp((46, 3, 6, 255))
 
 
@@ -164,25 +163,6 @@ def desenha_vitima(pc, nome, P, so_braco=False):
         spr = np.rot90(pc.marca) if ang < -45 else pc.marca
         cola(t.p, spr, int(round(cx + r[0] - spr.shape[1] / 2)), int(round(cy + r[1] - spr.shape[0] / 2)))
 
-    def olho(c, g, i, tipo):
-        """olho aberto desenhado ja girado: branco redondo, iris da cor dele virada pro corredor (direita)"""
-        ra, rb = ((4.9, 4.6) if i == 0 else (3.3, 4.3)) if tipo == 'arregalado' else ((4.9, 3.9) if i == 0 else (3.3, 3.7))
-        u, w = rot((1, 0), g), rot((0, 1), g)
-        dx, dy = dq.XS - c[0], dq.YS - c[1]
-        fa, fb = dx * u[0] + dy * u[1], dx * w[0] + dy * w[1]
-        m = np.abs(fa / ra) ** 2.6 + np.abs(fb / rb) ** 2.6 <= 1
-        if tipo == 'bravo':            # palpebra descendo pro nariz
-            m &= fb > -1.6 + (fa * .45 if i == 0 else -fa * .45)
-        miolo = m & ~dilata4(~m)
-        t.p[m] = k
-        t.p[miolo] = cor(pc.C['branco'])
-        olha = (1.4, -.4) if i == 0 else (.7, -.3)
-        if tipo == 'bravo':
-            olha = (olha[0] + w[0] * .8, olha[1] + w[1] * .8)
-        ir = m_capsula((c[0] + olha[0], c[1] + olha[1]), (c[0] + olha[0], c[1] + olha[1]), 1.9 if i == 0 else 1.5) & miolo
-        t.p[ir] = cor(IRIS[nome])
-        t.px(k, (c[0] + olha[0], c[1] + olha[1]), (c[0] + olha[0] + 1, c[1] + olha[1]))
-
     def cabeca():
         _, g, olhos, boca = P['cabeca']
         spr, piv, leva = cabeca_vitima(pc, nome, olhos, g)
@@ -205,7 +185,7 @@ def desenha_vitima(pc, nome, P, so_braco=False):
         for i, (a, b, c, d) in enumerate(pc.P['olhos']):
             m = (b + d) / 2
             if olhos in ('arregalado', 'bravo'):
-                olho(o((a + c) / 2, m), g, i, olhos)
+                R.carimba(t.p, R.olho(nome, i, L.OLHO[olhos]), *o(*R.meio(nome, i)), g)
             if olhos == 'apertado':
                 q = [(a + 1, m - 3), (c - 2, m), (a + 1, m + 3)] if i == 0 else [(c, m - 3), (a + 1, m), (c, m + 3)]
                 t.linha(o(*q[0]), o(*q[1]), risco)
@@ -219,25 +199,8 @@ def desenha_vitima(pc, nome, P, so_braco=False):
                 for u, v in zip(q, q[1:]):
                     t.linha(o(*u), o(*v), risco)
         mx, my = pc.C['boca']
-        if boca:                       # boca aberta: contorno, dente em cima, goela
-            u, v = o(mx, my), rot((1, 0), g)
-            w = rot((0, 1), g)
-            pos = lambda a, b: (u[0] + v[0] * a + w[0] * b, u[1] + v[1] * a + w[1] * b)   # noqa: E731
-            gr = boca == 'grito'
-            c = pos(0, 1 if gr else 0)
-            ra, rb = (3.4, 3.2) if gr else (3.2, 1.9)
-            dx, dy = dq.XS - c[0], dq.YS - c[1]
-            fa, fb = dx * v[0] + dy * v[1], dx * w[0] + dy * w[1]
-            m = (np.abs(fa / ra) ** 2.4 + np.abs(fb / rb) ** 2.4) <= 1
-            miolo = m & ~dilata4(~m)
-            t.p[m] = k
-            br = cor(pc.C['branco'])
-            if gr:
-                t.p[miolo] = cor(GOELA[nome])
-                t.p[miolo & (fb < -1.0)] = br
-            else:
-                t.p[miolo] = br
-                t.p[miolo & (np.round(fa).astype(int) % 2 == 0)] = k
+        if boca:
+            R.carimba(t.p, R.boca(nome, L.BOCA[boca]), *o(mx - (g > -45), my - (2 if g <= -45 else 0)), g)
         if P.get('ferida'):
             x, y = P['ferida']
             t.pinta(m_capsula((x - 2, y - 1), (x + 3, y + 2), 2.6), SG)

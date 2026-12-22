@@ -64,22 +64,12 @@ def cabeca_correndo(q):
 
 def cabeca_com(pc, olhos, boca=None, orelha=None):
     c = pc.cabeca.copy() if orelha is None else cabeca_correndo(orelha)
-    if olhos == 'baixo':          # olhando pra baixo: a iris desce
+    if olhos in ('baixo', 'susto_baixo'):          # olhando pra baixo: a iris desce
         for i0, i1 in ((30, 34), (41, 43)):
             for y in range(25, 31):
                 for x in range(i0, i1 + 1):
                     if c[y, x] not in (K, PELO, SOMBRA): c[y, x] = CLARO if y < 27 else ROXO_ESC if y < 29 else ROXO
-    if olhos in ('susto', 'susto_baixo'):          # olho arregalado: a palpebra sobe 2 linhas e a iris encolhe
-        for x0, x1, i0, i1 in ((25, 34, 30, 32), (40, 43, 42, 43)):
-            c[22:25, x0 - 1:x1 + 2] = PELO
-            c[22, x0 + 1:x1] = K; c[23, x0] = K; c[23, x1] = K
-            c[24:31, x0 - 1] = K; c[24:31, x1 + 1] = K
-            c[23, x0 + 1:x1] = BRANCO
-            c[24:30, x0:x1 + 1] = BRANCO
-            c[30, x0 + 1:x1] = BRANCO; c[30, x0] = K; c[30, x1] = K
-            c[31, x0 - 1:x1 + 2] = PELO; c[31, x0 + 1:x1] = K
-            d = 2 if olhos == 'susto_baixo' else 0
-            c[25 + d:29 + d, i0:i1 + 1] = ROXO; c[25 + d:27 + d, i0:i1 + 1] = ROXO_ESC
+    if olhos == 'susto': pass     # susto: o olho dele, aberto de verdade (nada de olho quadrado com pupila de ponto)
     elif olhos == 'apertado':     # > < na cor da marca da testa (preto sumiria no pelo escuro)
         for (x0, y0, x1, y1) in pc.P['olhos']: c[y0:y1 + 1, x0 - 1:x1 + 1] = PELO
     elif olhos == 'tonto':        # palpebra pesada, so uma fresta
@@ -105,8 +95,8 @@ def riscos(spr, leva, olhos, boca, deitada):
         for a, b, c in (((27, 25), (33, 28), (27, 31)), ((43, 25), (40, 28), (43, 31))): linha(a, b, CLARO); linha(b, c, CLARO)
         linha((35, 34), (38, 33), K)
     if boca == 'grito':
-        x, y = (int(round(v)) for v in leva((37, 33)))
-        spr[y - 2:y + 3, x - 1:x + 2] = K; spr[y - 1:y + 2, x - 2:x + 3] = K; spr[y - 1:y + 2, x - 1:x + 2] = BOCA
+        import rosto_luta             # aqui dentro: ele importa este arquivo
+        rosto_luta.carimba(spr, rosto_luta.boca('lm', 'grito'), *leva((36, 33)))
 
 
 # ---------------------------------------------------------------- pecas
