@@ -16,6 +16,7 @@ function atualizar(dt) {
   passoFerimento(dt);
   passoMorte(dt);
   passoSobrevivencia(dt);
+  passoSofrer(dt);
   passoAndy(dt);
   passoZoomBriga();
   passoFala(dt);
@@ -105,5 +106,6 @@ Object.defineProperties(window.jogo, Object.getOwnPropertyDescriptors(apiSobrevi
 window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste
 window.jogo.acoes = { iniciarAcao, pousou, poseAcao, quadroAcao, alturaAbaixo, abrirMovel, moveis, QUEDA, get movelPerto() { return movelPerto; } };
 window.jogo.segurar = { empunhar, OMBROS };   // arma na pata: corpo sem braco e os bracos (sistemas/arma.js), pra teste
+window.jogo.corpo = { campoDe, ancoraFerida, projetarLinha, pontoLinha, quadroFerido, quadrosFeridos, nivelDor, sofrendo, fazerCareta, caraDeDor, curvarDeDor, ritmoRecarga, posFerida };   // feridas no corpo e a dor em toda acao, pra teste
 window.jogo.hud = { sinaisHud, danosDe, pintarEstrago, HUD_ALVOS, humorHud, iconeEstado, cicatrizesHud };   // a interface machucada (motor/hud_ferido.js), pra teste
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

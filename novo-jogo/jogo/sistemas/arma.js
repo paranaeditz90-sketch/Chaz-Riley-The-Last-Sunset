@@ -204,7 +204,7 @@ function passoArma(dt) {
     if (arma.cartuchos === 0 && !arma.recarregando && arma.espera <= 0) comecarRecarga();
     if (arma.ocioso > 2.5 && arma.cartuchos < ARMA.cartuchos && !arma.recarregando) comecarRecarga();
     if (arma.recarregando) {
-      arma.tRecarga -= dt;
+      arma.tRecarga -= dt * ritmoRecarga(pers[atual]);   // com dor recarrega mais devagar (sistemas/sofrer.js)
       if (arma.tRecarga <= 0) {
         if (ARMA.recarga === 'pente') {
           const falta = ARMA.cartuchos - arma.cartuchos, poe = arma.reserva === null ? falta : Math.min(falta, arma.reserva);
@@ -453,7 +453,7 @@ function desenharSeguradaFrente(c, H) {
     if (P.na2) desenharMunicaoNaMao(c, m2 ? m2[0] : h[0], m2 ? m2[1] : h[1], P.na2, f);
     if (P.caindo) desenharMunicaoNaMao(c, Math.round(P.caindo[0] - H.cx) + H.cx, P.caindo[1], 'pente', f);
   }
-  if (!H.semPerto) desenharBraco(c, H.quem, C, false, H.perto, h, f);
+  if (!H.semPerto) desenharBraco(c, H.quem, C, false, H.perto, h, f, H.sujo);
   if (P.clarao && D.clarao && !H.soBraco) { const b = H.ponto(A.boca); desenharClarao(c, b[0], b[1], img, D.clarao); }
 }
 
@@ -536,7 +536,7 @@ function empunhar(e, nome, q, dy, tipo, dx, ddy, V) {
   // a arma sobe, desce e vai pra frente junto com o corpo; atirando ela fica firme na altura de onde a bala sai
   const firme = arma.mira > 0 || !!arma.golpe, base = ddy + 63 - dy;
   const x = dx + QL / 2 + (V ? V.tron : 0) + (firme ? 0 : f * Math.round((W[0] - 21) / 2)), pes = base + (firme ? 0 : W[1] + dy - 40 - (V ? V.est : 0));
-  let P = poseArma(e, x, pes);
+  let P = sofrerPose(e, poseArma(e, x, pes));
   const atras = guardaDaArma().vira && ARMA.guardada !== 'bainha' && suaveArma(arma.fora) < ATRAS;   // a arma ainda esta atras do corpo (desenharArmaCostas): so a pata indo buscar
   if (arma.fora < 1) {
     const Q = entreGuardaEPata(P, arma.fora, f), duas = P.mao2 !== undefined ? P.mao2 !== null : !!(ARMA.pose || {}).duas;
@@ -545,6 +545,7 @@ function empunhar(e, nome, q, dy, tipo, dx, ddy, V) {
   }
   const H = montarSegurada(arma.id, e.id, x, pes, f, P, O);
   H.soBraco = atras;
+  H.sujo = sujeiraDoBraco(e);   // sangue e curativo no braco que segura (sistemas/sangue.js)
   H.folha = folhaComArma(nome, !!H.m2 || semPerto) || nome;
   return H;
 }

@@ -88,6 +88,8 @@
   "sobrevivencia": {
     "dificuldade": "medio", "vidaDor": 45, "avisoDura": 1.8,
     "quadroPose": {"dor": 0.22, "cansado": 0.16, "curativo": 0.25},
+    "_notas_sofrer": "sistemas/sofrer.js, a dor em toda acao. vidaMuita: abaixo disso e dor forte; dpsMuita: ferida que sangra a partir disso tambem. cada: segundos entre as pontadas com curativo / com dor / com muita dor. careta e caretaRecarga: quanto dura. recargaBraco / recargaDor / recargaCuidado: quantas vezes mais lenta a recarga com o braco aberto / com outra dor / com o braco ja enfaixado. ritmoNaPontada: a recarga quase para enquanto a pontada dura.",
+    "sofrer": {"vidaMuita": 22, "dpsMuita": 0.7, "cada": [7, 3.6, 2.2], "careta": 0.45, "caretaRecarga": 0.24, "recargaBraco": 1.3, "recargaDor": 1.12, "recargaCuidado": 1.12, "ritmoNaPontada": 0.35},
     "curativo": {"dura": 3, "alcoolAte": 30, "chanceAlcool": 0.65},
     "folego": {"max": 100, "voltaEm": 30, "espera": 0.6, "correr": 10, "agarrado": 6, "pulo": 6, "empurrar": 15, "golpe": {"golpe": 9, "pesado": 14, "estocada": 6},
       "recuperaParado": 14, "recuperaAndando": 7, "multInfeccao": [1, 1, 0.7, 0.55], "avisoCada": 5},

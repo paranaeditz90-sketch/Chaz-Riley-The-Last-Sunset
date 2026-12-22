@@ -92,6 +92,18 @@ function desenharRosto(c, id, tipo, q, x, y, olha) {
   const boca = bocaDe(id) || bocaAgarrao(id) || bocaAcao(id);   // boca na luta do agarrao (sistemas/zumbis.js)
   const off = (R.quadros[tipo] || [])[q]; if (!off) return;
   const olho = em === 'neutro' && !off[2] ? quadroOlhos(o, tipo) : -1;
+  const doi = caraDeDor(id, em, olho === 0 || !!off[2]);   // com dor: a careta entra no lugar (sistemas/sofrer.js)
+  if (doi) {
+    const cd = (olha < 0 ? espelho : imgs)[id + 'Careta'], X = x + (olha < 0 ? -off[0] : off[0]), Y = y + off[1];
+    if (cd) {
+      if (doi.olhos !== null) c.drawImage(cd, doi.olhos * QL, 0, QL, QA, X, Y, QL, QA);
+      else if (olho >= 0 && (olha < 0 ? espelho : imgs)[id + 'Olhar']) c.drawImage((olha < 0 ? espelho : imgs)[id + 'Olhar'], olho * QL, 0, QL, QA, X, Y, QL, QA);
+      const R1 = (olha < 0 ? espelho : imgs)[R.folha];
+      if (!boca) c.drawImage(cd, doi.boca * QL, 0, QL, QA, X, Y, QL, QA);
+      else if (R1) c.drawImage(R1, (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL, 0, QL, QA, X, Y, QL, QA);
+      return;
+    }
+  }
   if (em === 'neutro' && !boca && olho < 0) return;
   const img = olha < 0 ? espelho[R.folha] : imgs[R.folha]; if (!img) return;
   const ox = olha < 0 ? -off[0] : off[0], oy = off[1];

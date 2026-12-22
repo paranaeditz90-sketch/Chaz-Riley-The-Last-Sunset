@@ -253,16 +253,6 @@ function poseSemFolha(e) {
 const guardaPraCuidar = e => !!e.curando || !!poseCorpo(e);   // patas ocupadas: a arma fica guardada (sistemas/arma.js)
 function tremelique(e) { return e.calafrio > 0 && Math.floor(tempo * 24) % 2 ? 1 : 0; }
 
-// faixa branca onde tem curativo (P = pintor de sistemas/sangue.js; ja recortado no contorno do corpo)
-const FAIXAS = { braco: [7, 4], perna: [9, 4], tronco: [15, 4], ombro: [8, 4], pescoco: [11, 3] };
-function pintarFaixa(P, f) {
-  const [w, h] = FAIXAS[f.parte] || FAIXAS.tronco, x = -Math.floor(w / 2), y = -Math.floor(h / 2);
-  P(x, y - 1, w, h + 2, '#6f6a62');   // contorno, pra aparecer ate em pelo claro
-  P(x, y, w, h, '#f4f1e8'); P(x, y + h - 1, w, 1, '#cfc8b8');
-  for (let i = 1; i < w - 1; i += 3) P(x + i, y + 1, 1, 1, '#cfc8b8');
-  if ((f.tCura || 0) < f.cura * 0.6 && f.dps > 0) P(0, 0, 2, 1, '#c0545a');   // ainda mancha um pouco
-}
-
 // texto flutuando em cima da cabeca e a barrinha do curativo
 function desenharAvisos(cx, cy) {
   for (const e of pers) {

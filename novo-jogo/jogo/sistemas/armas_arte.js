@@ -387,8 +387,9 @@ const BRACO = {
 };
 const cacheBraco = new Map();
 // mx, my = mao em relacao ao ombro (olhando pra direita)
-function imagemBraco(quem, C, longe, mx, my, f) {
-  const chave = quem + (longe ? 'L' : 'P') + f + ',' + mx + ',' + my;
+// sujo = { S, chave } do braco machucado (sistemas/sangue.js): a mesma pintura do corpo, seguindo o ombro, o cotovelo e a mao
+function imagemBraco(quem, C, longe, mx, my, f, sujo) {
+  const chave = quem + (longe ? 'L' : 'P') + f + ',' + mx + ',' + my + (sujo ? sujo.chave : '');
   let img = cacheBraco.get(chave);
   if (img) return img;
   const B = longe ? BRACO.longe : BRACO.perto, d = Math.hypot(mx, my) || 0.01;
@@ -416,13 +417,21 @@ function imagemBraco(quem, C, longe, mx, my, f) {
     }
   }
   if (!longe) { por(mx - 1, my + 1, C.sombra); por(mx - 1, my + 2, C.sombra); por(mx + 1, my + 1, C.sombra); por(mx + 1, my + 2, C.sombra); }   // dedos fechados
+  if (sujo) {
+    const m = new Uint8Array(w * h), desl = p => [p[0] - x0, p[1] - y0];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const X = x + x0, Y = y + y0;
+      if (dentro(X, Y)) m[y * w + x] = 1; else if (dentro(X + 1, Y) || dentro(X - 1, Y) || dentro(X, Y + 1) || dentro(X, Y - 1)) m[y * w + x] = 2;
+    }
+    pintarNoCampo({ w, h, m, braco: medirLinha([desl([0, 0]), desl([ex, ey]), desl([mx, my])]), tronco: null, perna: null, cara: [], nariz: null }, sujo.S, quem, (x, y, cor) => por(x + x0, y + y0, cor), 'braco');
+  }
   img = { cv, ox: f > 0 ? x0 : -(x0 + w - 1), oy: y0 };
   if (cacheBraco.size > 900) cacheBraco.clear();
   cacheBraco.set(chave, img);
   return img;
 }
 // braco do ombro O ate a mao M (pontos na tela)
-function desenharBraco(c, quem, C, longe, O, M, f) {
-  const img = imagemBraco(quem, C, longe, Math.round((M[0] - O[0]) * f), Math.round(M[1] - O[1]), f);
+function desenharBraco(c, quem, C, longe, O, M, f, sujo) {
+  const img = imagemBraco(quem, C, longe, Math.round((M[0] - O[0]) * f), Math.round(M[1] - O[1]), f, sujo);
   c.drawImage(img.cv, O[0] + img.ox, O[1] + img.oy);
 }

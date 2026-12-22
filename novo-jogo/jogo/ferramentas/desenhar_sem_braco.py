@@ -183,4 +183,5 @@ def main():
                 for q, R in enumerate(receitas):
                     s.paste(fazer(quem, folha, R, im, q, v == 2, pelo, contorno, parado.crop((0, 0, QL, QA))), (q * QL, 0))
                 s.save(os.path.join(SPR, '%s_%s_arma%d.png' % (quem, folha, v)), optimize=True)
-main()
+if __name__ == "__main__":
+    main()

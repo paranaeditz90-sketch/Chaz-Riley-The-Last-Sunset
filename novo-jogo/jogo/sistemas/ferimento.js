@@ -4,7 +4,7 @@
 
 const ZD = DADOS.zumbis;
 const saude = {};   // id do personagem -> { vida, feridas, infectado, ... }
-// onde fica cada parte no quadro de 52x64 olhando pra direita (aproximado pros quatro jogaveis)
+// onde fica cada parte no quadro de pe de 52x64 olhando pra direita (reserva: o lugar certo de cada quadro vem de sistemas/corpo_mapa.js)
 const POS_PARTE = { braco: [32, 42], ombro: [31, 39], pescoco: [28, 37], tronco: [25, 45], perna: [23, 53] };
 
 function saudeDe(e) {
@@ -67,6 +67,11 @@ function reagir(e, sit) {
 }
 
 function posFerida(e, f) {
+  const [folha, q, dy, V] = e.quadroAgora || [], C = folha && campoDe(folha, q), a = C && ancoraFerida(C, f);   // no quadro de agora (sistemas/corpo_mapa.js)
+  if (a) {
+    const fx = (e.olha > 0 ? a[0] : C.w - 1 - a[0]) - (C.w - QL) / 2 + (V ? V.tron : 0), fy = a[1] + dy;
+    return { x: e.x + e.w / 2 - QL / 2 + fx, y: e.y + e.h - 63 + fy, fx, fy };
+  }
   const pp = POS_PARTE[f.parte] || POS_PARTE.tronco;
   const fx = e.olha > 0 ? pp[0] + f.ox : QL - 1 - pp[0] - f.ox;
   return { x: e.x + e.w / 2 - QL / 2 + fx, y: e.y + e.h - 63 + pp[1] + f.oy, fx, fy: pp[1] + f.oy };

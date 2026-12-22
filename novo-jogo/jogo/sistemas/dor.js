@@ -74,9 +74,6 @@ function desenharDor() {
   const W = vistaL, H = vistaA;
   if (s && s.morto <= 0 && s.vida < DOR.vidaVinheta) {
     const f = 1 - s.vida / DOR.vidaVinheta;
-    const tr = ctx.getTransform(); ctx.setTransform(escala, 0, 0, escala, 0, 0);
-    for (const e of pers) if (e.ferPos && !e.acao) { ctx.drawImage(e.sangueCv, e.ferPos[0] - PAD_VIVO, e.ferPos[1] - PAD_VIVO); e.ferPos = null; }
-    ctx.setTransform(tr);
     // vinheta vermelha em pixels grandes (oval), pulsa com o coracao
     ctx.globalAlpha = Math.min(1, 0.6 + 0.4 * f + 0.35 * dor.batida * f);
     ctx.drawImage(vinhetaDor(W, H, f), 0, 0, W, H);
