@@ -11,14 +11,16 @@ function passoZoomBriga() {
   alvoCamera(pers[atual], 0, true);
 }
 function redimensionar() {
-  const cw = window.innerWidth, ch = window.innerHeight;
+  ajustarGiro();
+  const cw = larguraCss(), ch = alturaCss();
   tela.style.width = cw + 'px'; tela.style.height = ch + 'px';
   calcularVista();
   if (pronto) { if (dialogo.ativo) medirFala(); alvoCamera(pers[atual], 0, true); }
 }
 // quanto do mundo cabe na tela (o zoom); nao mexe no tamanho do canvas
 function calcularVista() {
-  const dpr = window.devicePixelRatio || 1, cw = window.innerWidth, ch = window.innerHeight;
+  ajustarGiro();
+  const dpr = window.devicePixelRatio || 1, cw = larguraCss(), ch = alturaCss();
   telaW = Math.round(cw * dpr); telaH = Math.round(ch * dpr);   // pixels de verdade do aparelho
   const zoom = escalaDaCena(Math.max(1, Math.floor(Math.min(telaW / 240, telaH / 200)))) + (zoomBriga ? 1 : 0);   // dentro do AP a camera chega mais perto (sistemas/apartamento.js)
   escala = Math.min(RENDER, zoom);
@@ -26,7 +28,7 @@ function calcularVista() {
   if (tela.width !== larguraDisp || tela.height !== alturaDisp) { tela.width = larguraDisp; tela.height = alturaDisp; }
   vistaL = Math.ceil(larguraDisp / escala); vistaA = Math.ceil(alturaDisp / escala);
   const retrato = ch > cw;
-  const hc = retrato ? (controles.getBoundingClientRect().height || 0) : 0;
+  const hc = retrato ? (caixaNoJogo(controles).height || 0) : 0;
   padBaixo = Math.ceil(hc * porCss() / escala);
 }
 window.addEventListener('resize', redimensionar);

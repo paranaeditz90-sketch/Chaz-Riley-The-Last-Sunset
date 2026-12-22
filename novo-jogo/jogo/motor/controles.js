@@ -54,7 +54,7 @@ function sincTeclas() { ent.esqT = !!teclas.e; ent.dirT = !!teclas.d; ent.puloT 
 
 const pad = document.getElementById('direcional'), setaE = document.getElementById('setaE'), setaD = document.getElementById('setaD');
 const dedosPad = new Map();
-function ladoPad(ev) { const r = pad.getBoundingClientRect(); return ev.clientX < r.left + r.width / 2 ? -1 : 1; }
+function ladoPad(ev) { const r = caixaNoJogo(pad); return pontoNoJogo(ev).x < r.left + r.width / 2 ? -1 : 1; }
 function sincPad() {
   let d = 0; for (const v of dedosPad.values()) d = v;  // ultimo dedo manda
   ent.padDir = d;

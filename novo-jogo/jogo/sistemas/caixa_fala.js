@@ -12,8 +12,8 @@ function uiFala(abrir) {
   medirFala();
 }
 function medirFala() {
-  const r = falaEl.getBoundingClientRect();
-  padFala = Math.ceil(((window.innerHeight - r.top) || 0) * porCss() / escala) + 4;
+  const r = caixaNoJogo(falaEl);
+  padFala = Math.ceil(((alturaCss() - r.top) || 0) * porCss() / escala) + 4;
 }
 let retratoTmp = null, retratoTmpCtx = null;
 function desenharRetrato(id, via) {

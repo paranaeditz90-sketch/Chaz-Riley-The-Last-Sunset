@@ -167,6 +167,6 @@ function tocarNoMundo(x, alt) {   // true = reagiu (e o toque nao avanca a fala)
 }
 function tocarNoCenario(ev) {
   const o = cena.vidaOrigem; if (!o || !cena.ativa) return false;
-  const b = tela.getBoundingClientRect(), k = tela.width / b.width / escala;
-  return tocarNoMundo((ev.clientX - b.left) * k - o.ox, o.chaoY - (ev.clientY - b.top) * k);
+  const b = caixaNoJogo(tela), p = pontoNoJogo(ev), k = tela.width / b.width / escala;
+  return tocarNoMundo((p.x - b.left) * k - o.ox, o.chaoY - (p.y - b.top) * k);
 }

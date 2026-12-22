@@ -12,37 +12,49 @@
 </style>
 </head>
 <body>
+<div id="giro">
 <div id="inicio">
   <canvas id="inicioTela"></canvas>
-  <div id="inicioTitulo"><small>Chaz &amp; Rilley</small><b>THE LAST SUNSET</b><i id="inicioSom">toque na tela pra ligar o som</i></div>
-  <div id="pgMenu" class="inicioPagina ativa">
-    <button id="btJogar" class="bt grande">Jogar</button>
-    <button id="btTeste" class="bt">Fase de teste</button>
-    <button id="btSomInicio" class="bt">Som: tudo</button>
-    <button id="btCreditos" class="bt">Créditos</button>
-  </div>
-  <div id="pgPersonagem" class="inicioPagina caixa">
-    <b>Quem chega da roça?</b>
-    <div id="cartas">
-      <button id="persLm" class="bt carta"><canvas id="carta_lm" width="52" height="64"></canvas>LM</button>
-      <button class="bt carta" disabled><canvas id="carta_chaz" width="52" height="64"></canvas>Chaz<small>em breve</small></button>
-      <button class="bt carta" disabled><canvas id="carta_rilley" width="52" height="64"></canvas>Rilley<small>em breve</small></button>
-      <button class="bt carta" disabled><canvas id="carta_frankie" width="52" height="64"></canvas>Frankie<small>em breve</small></button>
+  <div id="inicioCaixa">
+    <div id="inicioTitulo"><small>Chaz &amp; Rilley</small><b>THE LAST SUNSET</b></div>
+    <i id="inicioSom">toque na tela pra ligar o som</i>
+    <div id="pgMenu" class="inicioPagina ativa">
+      <button id="btJogar" class="bt grande">Jogar</button>
+      <button id="btTeste" class="bt">Fase de teste</button>
+      <button id="btOpcoes" class="bt">Opções</button>
+      <button id="btCreditos" class="bt">Créditos</button>
     </div>
-    <button id="voltarPers" class="bt">Voltar</button>
-  </div>
-  <div id="pgDificuldade" class="inicioPagina caixa">
-    <b>Dificuldade</b>
-    <button id="df_facil" class="bt dif">Fácil<small id="chance_facil"></small></button>
-    <button id="df_medio" class="bt dif">Médio<small id="chance_medio"></small></button>
-    <button id="df_dificil" class="bt dif">Difícil<small id="chance_dificil"></small></button>
-    <button id="df_hardcore" class="bt dif">Hardcore<small id="chance_hardcore"></small></button>
-    <button id="voltarDif" class="bt">Voltar</button>
-  </div>
-  <div id="pgCreditos" class="inicioPagina caixa">
-    <b>Créditos</b>
-    <p>História e direção: LM<br>Chaz, Riley e Andy: personagens de Bruce Bronze<br>Música do menu: "Chill (Loopable)", Pro Sensory (CC0)<br>Fogueira: "Fire Crackling", OpenGameArt (CC0)<br>Sons de besta: HolgiB, CC-BY 3.0, modificados<br>Demais sons: gravações CC0</p>
-    <button id="voltarCred" class="bt">Voltar</button>
+    <div id="pgPersonagem" class="inicioPagina caixa">
+      <b>Quem chega da roça?</b>
+      <div id="cartas">
+        <button id="persLm" class="bt carta"><canvas id="carta_lm" width="52" height="64"></canvas>LM</button>
+        <button class="bt carta" disabled><canvas id="carta_chaz" width="52" height="64"></canvas>Chaz<small>em breve</small></button>
+        <button class="bt carta" disabled><canvas id="carta_rilley" width="52" height="64"></canvas>Rilley<small>em breve</small></button>
+        <button class="bt carta" disabled><canvas id="carta_frankie" width="52" height="64"></canvas>Frankie<small>em breve</small></button>
+      </div>
+      <button id="voltarPers" class="bt">Voltar</button>
+    </div>
+    <div id="pgDificuldade" class="inicioPagina caixa">
+      <b>Dificuldade</b>
+      <div class="dupla">
+        <button id="df_facil" class="bt dif">Fácil<small id="chance_facil"></small></button>
+        <button id="df_medio" class="bt dif">Médio<small id="chance_medio"></small></button>
+        <button id="df_dificil" class="bt dif">Difícil<small id="chance_dificil"></small></button>
+        <button id="df_hardcore" class="bt dif">Hardcore<small id="chance_hardcore"></small></button>
+      </div>
+      <button id="voltarDif" class="bt">Voltar</button>
+    </div>
+    <div id="pgOpcoes" class="inicioPagina caixa">
+      <b>Opções</b>
+      <button id="btSomInicio" class="bt">Som: tudo</button>
+      <button id="btCheiaInicio" class="bt">Tela cheia</button>
+      <button id="voltarOpc" class="bt">Voltar</button>
+    </div>
+    <div id="pgCreditos" class="inicioPagina caixa">
+      <b>Créditos</b>
+      <p>História e direção: LM<br>Chaz, Riley e Andy: personagens de Bruce Bronze<br>Música: "Chill (Loopable)", Pro Sensory (CC0)<br>Chuva e fogueira: OpenGameArt (CC0)<br>Sons de besta: HolgiB, CC-BY 3.0, modificados<br>Demais sons: gravações CC0</p>
+      <button id="voltarCred" class="bt">Voltar</button>
+    </div>
   </div>
 </div>
 <canvas id="tela"></canvas>
@@ -144,6 +156,7 @@
   <div class="linha"><span>Estado do jogo (pra IA)</span><button class="bt" id="btCopiar">Copiar</button><button class="bt" id="btFechar">Fechar</button></div>
   <pre id="json"></pre>
   <div style="font-size:11px;opacity:.7;padding:4px 0">Créditos: sons da besta por HolgiB (opengameart.org/content/crossbow-sounds), CC-BY 3.0, modificados. Os demais sons são CC0.</div>
+</div>
 </div>
 <script>
 /*CODIGO*/

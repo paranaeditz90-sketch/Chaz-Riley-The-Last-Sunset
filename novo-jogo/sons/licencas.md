@@ -327,3 +327,4 @@ Pacotes (todos em opengameart.org/content/...):
 | fogueira_fire1.mp3 | 2.6 | opengameart.org/content/fire-crackling (fire-1.wav) | CC0 | não |
 
 Páginas conferidas em 22/12/2026, sem cláusula sobre IA. **Nenhum foi escolhido de ouvido**: o LM precisa ouvir.
+| chuva_janela.mp3 | 10.4 | opengameart.org/content/rain-on-window-loop (multi-licença; usada a CC0) | CC0 | não |

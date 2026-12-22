@@ -25,6 +25,7 @@ ARQUIVOS = [
     'sistemas/alvos.js',
     'sistemas/estado_ia.js',
     'motor/particulas.js',
+    'motor/giro.js',          # sempre deitado: gira a pagina num celular em pe
     'motor/camera.js',
     'motor/desenho.js',
     'motor/tela.js',
