@@ -64,6 +64,19 @@ Botões: "Tentar novamente" | "..." (sair do jogo)
 Quando a confiança de um amigo no jogador está baixa (ex.: o LM não puxou o Chaz na 8B), ele fica hostil, e cada vez mais
 com o passar do tempo. As falas ainda precisam ser escritas e aprovadas.
 
+## Andy é primo do Chaz (LM, 22/12)
+
+Fala do LM: "Andy vira primo do Chaz, igual no original".
+
+O que isso mexe no rascunho (a resolver antes de construir as cenas 10B a 13):
+- A Moça (mãe do Andy) passa a ser família do Chaz, e o urso também.
+- Na Cena 6 os quatro estavam na escada quando o LM atirou no urso; o Chaz precisa de um motivo pra não ter reconhecido o tio.
+- Proposta (falta o LM confirmar): o Chaz nunca viu o marido da tia; reconhece a tia e o Andy na foto da Cena 8, e aí entende quem levou o tiro. Guardar, mostrar ou jogar fora passa a ser sobre esse segredo.
+
+## Dano entre os personagens (LM, 22/12)
+
+O jogador não machuca os outros personagens. Só acontece se o personagem dele ficar louco (sanidade negativa).
+
 ## Roteiro
 O rascunho das cenas 7 a 14B é escrito pelo Claude do chat, no documento "The Last Sunset: da garagem até a gasolina"
 (https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8). As falas novas dele ainda precisam do OK do LM antes de ir pro jogo.
