@@ -149,6 +149,12 @@ body.emMissao:not(.emCena) #missaoHud{display:grid}
 #perigo{position:fixed;left:50%;top:21%;transform:translateX(-50%);display:none;z-index:3;pointer-events:none;font:400 26px/24px var(--letra);color:#ff8a80;text-shadow:var(--contorno);white-space:nowrap}
 #perigo.on{display:block}
 body.emCena #perigo{display:none}
+#chefeHud{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);display:none;width:34%;max-width:360px;text-align:center;pointer-events:none;z-index:2;font:400 20px/18px var(--letra);color:var(--creme);text-shadow:var(--contorno)}
+#chefeHud b{font-weight:400}
+#chefeHud div{height:10px;margin-top:3px;background:#1b1310;border:2px solid #1b1310;box-shadow:0 0 0 1px #7a6a58}
+#chefeVida{display:block;height:100%;background:#c8323a;box-shadow:inset 0 3px 0 #ee6a62}
+body.emChefe:not(.emCena) #chefeHud{display:block}
+#ratoDif{display:none}#ratoDif.on{display:flex;margin-top:8px}
 #fimMissao{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,8,24,.86);z-index:7;font-family:var(--letra);color:var(--creme);text-align:center}
 #fimMissao.on{display:flex}
 #fimMissao .cx{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -158,8 +164,8 @@ body.emCena #perigo{display:none}
 #fimMissaoConta{color:#cbbfe0}
 #fimMissao .grade{justify-content:center;margin-top:8px}
 #fimMissao .bt{min-width:170px;min-height:52px;font-size:23px}
-body.emMissao #btZumbi,body.emMissao #btEmocao,body.emMissao #btEstado{display:none}
-body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,body.fimDeMissao #perigo{display:none!important}
+body.emChefe #btZumbi,body.emChefe #btEmocao,body.emChefe #btEstado,body.emMissao #btZumbi,body.emMissao #btEmocao,body.emMissao #btEstado{display:none}
+body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,body.fimDeMissao #chefeHud,body.fimDeMissao #perigo{display:none!important}
 /* tela estreita (celular): o relogio e o objetivo descem pra baixo da barra de cima, senao ficam atras dos botoes */
 @media (max-width:1100px){
   #missaoHud{top:calc(84px + env(safe-area-inset-top))}

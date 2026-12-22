@@ -16,15 +16,28 @@ function limparCampo() {
   for (const e of pers) { e.pego = null; e.virou = null; e.pegando = null; e.comendo = null; renascer(e); e.pisca = 0; e.ajudaEm = 0; e.ajudando = 0; }
   andy.x = null; dor.pausa = 0; fecharMorte();
 }
+// guarda a fase de teste antes de uma missao ou de uma luta com chefe, e devolve igual
+function guardarFase() {
+  guardarArma();
+  return { tem: maos.tem.slice(), arma: arma.id, guardadas: JSON.stringify(guardadas), mochila: JSON.stringify(mochila), itens: itens.slice(), npcs: npcs.slice(), alvos: alvos.slice(), moveis: moveis.slice(), ligados: zumbisLigados };
+}
+function devolverFase(g) {
+  limparCampo();
+  trocarLista(npcs, g.npcs); trocarLista(alvos, g.alvos); trocarLista(moveis, g.moveis); trocarLista(itens, g.itens);
+  Object.assign(mochila, JSON.parse(g.mochila));
+  for (const k in guardadas) delete guardadas[k]; Object.assign(guardadas, JSON.parse(g.guardadas));
+  municaoContada = false; porArmamento(g.tem, g.arma);
+  zumbisLigados = g.ligados; if (zumbisLigados) nascerZumbis();
+  atual = 0; fimMissaoEl.classList.remove('on'); document.body.classList.remove('emMissao', 'fimDeMissao');
+  somAmbiente(null); alvoCamera(pers[0], 0, true); atualizarHud();
+}
 function trocarLista(lista, novos) { lista.length = 0; for (const n of novos) lista.push(n); }
 function porArmamento(tem, id) { trocarLista(maos.tem, tem); arma.id = null; equipar(id, true); }
 function comecarMissao(d) {
   naHistoria = false; if (d) mudarDificuldade(d);
   fecharInicio(); if (cena.ativa) sairDaCena(false);
-  if (!missao.ativa) {
-    guardarArma();
-    missao.guardado = { tem: maos.tem.slice(), arma: arma.id, guardadas: JSON.stringify(guardadas), mochila: JSON.stringify(mochila), itens: itens.slice(), npcs: npcs.slice(), alvos: alvos.slice(), moveis: moveis.slice(), ligados: zumbisLigados };
-  }
+  sairChefe(); el('btDeNovo').textContent = 'Tentar de novo';
+  if (!missao.ativa) missao.guardado = guardarFase();
   const n = DIFICULDADES.indexOf(dificuldade);
   Object.assign(missao, { ativa: true, fim: null, t: 0, limite: MS.tempo[dificuldade], dif: dificuldade, ondas: MS.ondas.map(o => ({ def: o, faltam: 0, t: 0, veio: false })), motor: 0, embarcou: 0, chegou: false, avisou: 0,
     mortos: 0, morreu: null, tPulso: 1, tensao: 0, tMotor: 0, tCheio: 0, faseSom: -1, longe: Math.abs(CARRO.x - MS.grupo.chaz[0] * T) });
@@ -42,16 +55,10 @@ function comecarMissao(d) {
   evento('missao_comecou', { dificuldade });
 }
 function sairMissao() {
+  sairChefe();   // sistemas/chefe_rato.js
   if (!missao.ativa) return;
   const g = missao.guardado; missao.ativa = false; missao.fim = null; missao.guardado = null;
-  limparCampo();
-  trocarLista(npcs, g.npcs); trocarLista(alvos, g.alvos); trocarLista(moveis, g.moveis); trocarLista(itens, g.itens);
-  Object.assign(mochila, JSON.parse(g.mochila));
-  for (const k in guardadas) delete guardadas[k]; Object.assign(guardadas, JSON.parse(g.guardadas));
-  municaoContada = false; porArmamento(g.tem, g.arma);
-  zumbisLigados = g.ligados; if (zumbisLigados) nascerZumbis();
-  atual = 0; fimMissaoEl.classList.remove('on'); document.body.classList.remove('emMissao', 'fimDeMissao');
-  somAmbiente(null); alvoCamera(pers[0], 0, true); atualizarHud();
+  devolverFase(g);
 }
 
 // ---------- cada passo ----------
@@ -144,7 +151,7 @@ function acabarMissao(ganhou, titulo, texto) {
 }
 {
   const liga = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); som('botao'); fn(); }); };
-  liga('btDeNovo', () => comecarMissao(missao.dif));
+  liga('btDeNovo', () => chefeAtivo() ? comecarChefe(chefe.dif) : comecarMissao(missao.dif));
   liga('btFimMenu', () => { sairMissao(); abrirInicio(); });
 }
 function estadoMissao() {

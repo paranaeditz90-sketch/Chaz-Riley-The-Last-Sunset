@@ -9,7 +9,7 @@ const inicioEl = el('inicio'), inicioTela = el('inicioTela'), inicioFrente = el(
 let noMenu = false, menuT = 0, mm = null, medidaMenu = '', loopsMenu = {}, pagInicio = 'pgMenu', chiado = 0;
 let entra = 0, pagAntes = 'pgMenu', troca = 1, trocaDir = 1, vento = 0, ventoT = 0, elenco = 0, noites = 0, soco = 0, frenteSuja = true;   // transicoes: entra = camera dentro da tela do PC (0 a 1)
 let faiscas = [], vaporExtra = 0, relampago = 0, proxRelampago = 14, pulinho = {};
-const PAGINAS = ['pgMenu', 'pgPersonagem', 'pgDificuldade', 'pgCreditos', 'pgOpcoes'];
+const PAGINAS = ['pgMenu', 'pgPersonagem', 'pgDificuldade', 'pgCreditos', 'pgOpcoes', 'pgSobrescrever'];
 const NA_LUTA = { pgPersonagem: true, pgDificuldade: true };
 const QUATRO = ['lm', 'chaz', 'rilley', 'frankie'], DIFICULDADES = ['facil', 'medio', 'dificil', 'hardcore'];
 // quem, distancia do fogo, altura em relacao ao chao, virado pra esquerda, atraso do ciclo. Os de tras primeiro
@@ -305,17 +305,25 @@ function pularCena() {
   const i = ORDEM_HISTORIA.indexOf(PARTE_DA_HISTORIA[cena.id] || cena.id);
   sairDaCena(true);
   if (!naHistoria) return;
-  if (i >= 0 && i + 1 < ORDEM_HISTORIA.length) comecarCena(ORDEM_HISTORIA[i + 1]); else abrirInicio();
+  if (i >= 0 && i + 1 < ORDEM_HISTORIA.length) { relFotos[ORDEM_HISTORIA[i + 1]] = JSON.stringify(relacoes); comecarCena(ORDEM_HISTORIA[i + 1]); }   // pular nao apaga a amizade
+  else abrirInicio();
 }
 function comecarHistoria(d) {
-  sairMissao(); naHistoria = true; historia.mortos.length = 0; historia.quem = 'lm'; mudarDificuldade(d); fecharInicio();
-  if (cena.ativa) sairDaCena(false);
+  sairMissao(); if (cena.ativa) sairDaCena(false);
+  zerarHistoria(); naHistoria = true; mudarDificuldade(d); fecharInicio();   // motor/salvar.js
   comecarCena(CENA_INICIO);
 }
 function comecarTeste() { sairMissao(); naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
 
 function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', ev => { ev.preventDefault(); if (saindo) return; if (noMenu) som('botao'); fn(); }); }
-clique('btJogar', () => paginaInicio('pgPersonagem'));
+// ja tem jogo salvo: pergunta antes de comecar outro por cima
+let podeSobrescrever = false;
+function menuSalvo() { const b = el('btContinuar'); if (!b) return; const tem = temHistoriaSalva(); b.hidden = !tem; el('btJogar').textContent = tem ? 'Novo jogo' : 'Jogar'; el('teclasMenu').classList.toggle('seis', tem); el('continuarOnde').textContent = el('salvoOnde').textContent = resumoSalvo(); }
+menuSalvo();
+clique('btContinuar', () => sairCom(continuarHistoria));
+clique('btContinuarSalvo', () => sairCom(continuarHistoria));
+clique('btJogar', () => { podeSobrescrever = false; paginaInicio(temHistoriaSalva() ? 'pgSobrescrever' : 'pgPersonagem'); });
+clique('btSobrescrever', () => { podeSobrescrever = true; paginaInicio('pgPersonagem'); });
 clique('btTeste', () => sairCom(comecarTeste));
 clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
@@ -323,8 +331,8 @@ clique('btCheiaInicio', () => el('btCheia').click());
 clique('btSomInicio', () => { el('btSom').click(); el('btSomInicio').textContent = el('btSom').textContent; });
 for (const id of ['persLm', 'colLm']) clique(id, () => { praMissao = false; paginaDificuldade(); });
 clique('btMissao', () => { praMissao = true; paginaDificuldade(); });
-for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => sairCom(() => (praMissao ? comecarMissao : comecarHistoria)(d)));
-for (const id of ['voltarPers', 'voltarCred', 'voltarOpc']) clique(id, () => paginaInicio('pgMenu'));
+for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => { if (!praMissao && temHistoriaSalva() && !podeSobrescrever) { paginaInicio('pgSobrescrever'); return; } sairCom(() => (praMissao ? comecarMissao : comecarHistoria)(d)); });
+for (const id of ['voltarPers', 'voltarCred', 'voltarOpc', 'voltarSob']) clique(id, () => paginaInicio('pgMenu'));
 clique('voltarDif', () => paginaInicio(praMissao ? 'pgMenu' : 'pgPersonagem'));
 clique('btInicio', () => { if (cena.ativa) sairDaCena(false); sairMissao(); abrirInicio(); });
 // toques de brincadeira na cena: um personagem da um pulinho, o cafe solta mais vapor, a janela relampeja

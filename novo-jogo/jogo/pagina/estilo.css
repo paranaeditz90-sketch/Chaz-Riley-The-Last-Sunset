@@ -140,6 +140,9 @@ body.emCena #relacao{display:flex}
 @keyframes sobeTecla{0%{transform:translateY(calc(var(--p)*7));filter:brightness(.45)}100%{transform:none;filter:none}}
 .teclas{position:absolute;left:var(--kx);top:var(--ky);width:var(--kw);height:var(--kh);display:grid;gap:calc(var(--p)*2);grid-template-rows:100%;grid-template-columns:1.4fr 1.4fr 1fr 1.05fr}
 .teclas.cinco{grid-template-columns:1.1fr 1.15fr 1.75fr 1.1fr 1.2fr}
+.teclas.cinco.seis{grid-template-columns:1.45fr 1.3fr 1.05fr 1.35fr 1.05fr 1.15fr}
+.teclas.cinco.seis .tecla{font-size:calc(var(--f1)*.82)}
+.tecla[hidden]{display:none}
 .teclas.quatro{grid-template-columns:var(--volta) repeat(4,calc((var(--sw) - var(--p)*6)/4)) 1fr}
 .teclas.duas{grid-template-columns:var(--volta) 1fr 1fr}
 .teclas.uma{grid-template-columns:var(--volta) 1fr 5fr 1fr}
@@ -156,7 +159,7 @@ clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p)
 .tecla.d3{--c:#f0935f;--b:#ffc99a;--s:#ad4f48;--e:#702f44}
 .tecla.d4{--c:#c24a58;--b:#ee8a80;--s:#762a4a;--e:#481a38;--t:#ffeadb}
 .tecla:disabled,.tecla.lisa{--c:#5a4c78;--b:#6d5e8c;--s:#40345c;--e:#2f2548;--t:#c3b2d0;cursor:default;pointer-events:none}
-body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,body.noMenu #avisoSom,body.noMenu #fala,body.noMenu #fimCena,body.noMenu #missaoHud,body.noMenu #perigo,body.noMenu #fimMissao{display:none!important}
+body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,body.noMenu #avisoSom,body.noMenu #fala,body.noMenu #fimCena,body.noMenu #missaoHud,body.noMenu #chefeHud,body.noMenu #perigo,body.noMenu #fimMissao{display:none!important}
 /* teclas so de enfeite confundiam com botao desligado */
 .tecla.lisa{visibility:hidden}
 /* cartao de morte: grande, no meio, tempo de ler */

@@ -153,7 +153,7 @@ ligar('mochilaLargar', () => acaoMochila(true));
 ligar('corpoCurar', fazerCurativo);
 ligar('curativo', fazerCurativo);
 for (const id of ['mochilaFechar', 'corpoFechar', 'menuFechar']) ligar(id, fecharPaineis);
-if (menuEl) menuEl.addEventListener('click', ev => { if (ev.target && ev.target.tagName === 'BUTTON' && ev.target.id !== 'btSom') fecharPaineis(); });
+if (menuEl) menuEl.addEventListener('click', ev => { if (ev.target && ev.target.tagName === 'BUTTON' && ev.target.id !== 'btSom' && ev.target.id !== 'btRato') fecharPaineis(); });
 window.addEventListener('keydown', ev => {
   if (cenaAtiva() || dialogo.ativo || ev.repeat) return;
   if (ev.code === 'KeyB') { if (mochilaEl.classList.contains('aberto')) fecharPaineis(); else abrirMochila(); }

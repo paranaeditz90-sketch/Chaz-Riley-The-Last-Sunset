@@ -5,7 +5,7 @@ function atualizar(dt) {
   recalcEntrada();
   tempo += dt;
   if (cenaAtiva()) { passoCena(dt); passoFala(dt); return; }   // cena com roteiro: a fase fica parada
-  if (missaoParada()) return;   // tela de fim da missao (sistemas/missao.js)
+  if (missaoParada() || chefeParado()) return;   // tela de fim da missao (sistemas/missao.js)
   if (passoDor(dt)) return;   // pausa de impacto quando o personagem leva um golpe (sistemas/dor.js)
   pers.forEach((p, i) => { if (!p.virou) passoPers(p, dt, i === atual); });
   passoNpcs(dt);
@@ -14,13 +14,14 @@ function atualizar(dt) {
   passoMunicao();
   passoAlvos(dt);
   passoBote(dt);
+  passoChefe(dt);
   passoZumbis(dt);
   passoFerimento(dt);
   passoMorte(dt);
   passoSobrevivencia(dt);
   passoMissao(dt);
   passoSofrer(dt);
-  passoAndy(dt);
+  if (!chefeAtivo()) passoAndy(dt);   // o Andy nunca entra em luta com chefe
   passoZoomBriga();
   passoFala(dt);
   calcularPerto();
@@ -113,4 +114,5 @@ window.jogo.segurar = { empunhar, OMBROS };   // arma na pata: corpo sem braco e
 window.jogo.corpo = { campoDe, ancoraFerida, projetarLinha, pontoLinha, quadroFerido, quadrosFeridos, nivelDor, sofrendo, fazerCareta, caraDeDor, curvarDeDor, ritmoRecarga, posFerida };   // feridas no corpo e a dor em toda acao, pra teste
 window.jogo.hud = { sinaisHud, danosDe, pintarEstrago, HUD_ALVOS, humorHud, iconeEstado, cicatrizesHud };   // a interface machucada (motor/hud_ferido.js), pra teste
 Object.assign(window.jogo, { terminarCutscene8b, missao, comecarMissao, sairMissao, estadoMissao, diretor, chamarBando, contarMunicao, pegarMunicao, DIF, fazerRuido, solido });   // missao, bandos e municao contada
+Object.assign(window.jogo, { chefe, comecarChefe, sairChefe, estadoChefe, abrirValvula, valvulaPerto, CR, VALVULAS, ARENA, estadoSalvo, continuarHistoria, comecarHistoria, limparSalvo, ligarBanco, relacoes, relacaoDe, ORDEM_HISTORIA, CAPITULOS, veSalvo: () => salvo, vista: () => ({ l: vistaL, a: vistaA, escala }) });   // chefe e save, pra teste
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

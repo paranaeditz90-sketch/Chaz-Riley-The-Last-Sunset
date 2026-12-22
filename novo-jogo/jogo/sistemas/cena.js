@@ -71,6 +71,7 @@ function comecarCena(id, continuar) {
   if (typeof relacoesAoComecar === 'function') relacoesAoComecar(id, continuar);   // rever uma cena nao soma ponto de amizade de novo
   if (!continuar) sequencia = [];
   sequencia.push(id);
+  marcarCapitulo(id);   // grava o capitulo (motor/salvar.js)
   const reg = cenasVistas[id] || (cenasVistas[id] = { vezes: 0, terminou: false, pulou: false, falasVistas: [] });
   reg.vezes++; reg.falasVistas = cena.falasVistas;
   document.body.classList.add('emCena');

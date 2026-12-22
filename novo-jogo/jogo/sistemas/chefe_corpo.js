@@ -79,8 +79,11 @@ function montarPe(p) {
   if (c.boca) pecaRato(gTmp, 'p_boca', ox + 67, oy + 5, 37, 32, c.ang, c.dx, c.dy);
   else pecaRato(gTmp, 'p_cabeca', ox, oy, 104, 42, c.ang, c.dx, c.dy);
   inclinar(rcTmp, gCorpo, p.lean, oy, desce);
+  if (p.sangueNaBoca) { gCorpo.save(); gCorpo.globalCompositeOperation = 'source-atop'; const bx = ox + 140 + c.dx + Math.round(p.lean * 80), by = oy + 50 + c.dy; for (let i = 0; i < 26; i++) { gCorpo.fillStyle = i % 3 ? '#a8161c' : '#6e0b10'; gCorpo.fillRect(bx - 16 + (i * 37) % 30, by - 9 + (i * 23) % 20, 2 + i % 3, 2); } gCorpo.restore(); }
   // a mao de novo, sozinha, pra ficar por cima de quem ele segura
-  gTmp.clearRect(0, 0, RC.w, RC.h); pecaRato(gTmp, 'p_mao', ox, oy, OMBRO_L[0], OMBRO_L[1], p.braco); inclinar(rcTmp, gFrente, p.lean, oy, desce);
+  gTmp.clearRect(0, 0, RC.w, RC.h); pecaRato(gTmp, 'p_mao', ox, oy, OMBRO_L[0], OMBRO_L[1], p.braco);
+  if (p.cabNaFrente) { if (c.boca) pecaRato(gTmp, 'p_boca', ox + 67, oy + 5, 37, 32, c.ang, c.dx, c.dy); else pecaRato(gTmp, 'p_cabeca', ox, oy, 104, 42, c.ang, c.dx, c.dy); }   // mordendo: o focinho cobre
+  inclinar(rcTmp, gFrente, p.lean, oy, desce);
   const a = p.braco * grau, vx = PALMA[0] - OMBRO_L[0], vy = PALMA[1] - OMBRO_L[1], y = OMBRO_L[1] + vx * Math.sin(a) + vy * Math.cos(a), x = OMBRO_L[0] + vx * Math.cos(a) - vy * Math.sin(a) + p.lean * (QUADRIL - y);
   return { x: x - 78, y: y - 158 + desce };
 }

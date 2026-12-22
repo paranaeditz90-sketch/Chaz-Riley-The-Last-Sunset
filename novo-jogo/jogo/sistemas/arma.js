@@ -163,7 +163,7 @@ function resolverGolpe(g) {
   const reg = { id: ++tiroN, t: +tempo.toFixed(2), personagem: e.nome, arma: arma.id, corpo: true, direcao: dir > 0 ? 'direita' : 'esquerda', x: Math.round(cx), y: Math.round(e.y + e.h - 20),
     noChao: e.noChao, chumbos: 0, acertos: 0, alvos: {}, naDirecaoDe: [], vivos: 0, ruido: ARMA.ruido };
   tiros.push(reg); if (tiros.length > 10) tiros.shift();
-  let acertos = golpeEmZumbis(caixa, dir, ARMA, reg);   // sistemas/zumbis.js
+  let acertos = golpeNoChefe(caixa, dir, ARMA, reg) + golpeEmZumbis(caixa, dir, ARMA, reg);   // sistemas/zumbis.js
   for (const a of alvos) {
     if (a.caido && a.tipo !== 'lata') continue;
     if (a.x + a.w < caixa.x || a.x > caixa.x + caixa.w || a.y + a.h < caixa.y || a.y > caixa.y + caixa.h) continue;
@@ -256,7 +256,7 @@ function passoArma(dt) {
         if (a.caido && a.tipo !== 'lata') continue;
         if (c.x >= a.x && c.x < a.x + a.w && c.y >= a.y && c.y < a.y + a.h) { acertou(a, c); morreu = true; break; }
       }
-      if (!morreu && chumboEmZumbi(c)) morreu = true;   // sistemas/zumbis.js
+      if (!morreu && (chumboNoChefe(c) || chumboEmZumbi(c))) morreu = true;   // sistemas/zumbis.js
       if (c.dist > c.alcance || c.x < 0 || c.x > LARG) morreu = true;
     }
     if (morreu) { chumbos.splice(i, 1); c.tiro.vivos--; if (c.tiro.vivos === 0) fecharTiro(c.tiro); }

@@ -29,6 +29,7 @@ function alvoCamera(e, dt, imediato) {
   if (vistaL >= LARG) cam.alvoX = (LARG - vistaL) / 2;
   else cam.alvoX = Math.max(0, Math.min(LARG - vistaL, cam.alvoX));
   const maxY = ALT - util;
+  if (chefeAtivo()) cameraDoChefe(e, util);   // sistemas/chefe_rato.js
   cam.alvoY = Math.min(maxY, Math.max(-vistaA, cam.alvoY));
   if (imediato) { cam.x = cam.alvoX; cam.y = cam.alvoY; }
   else {

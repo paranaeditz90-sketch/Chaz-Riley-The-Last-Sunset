@@ -66,6 +66,7 @@ function socorroNoBote(B, e, dt) {
 }
 // um toque de Pular ou Atirar quando esta preso. true = o toque foi usado aqui
 function apertarBote() {
+  if (apertarChefe()) return true;   // o rato segurando (sistemas/chefe_rato.js)
   const e = pers[atual], z = e.pego; if (!z || !z.salta) return false;
   if (z.salta.fase === 'preso') { z.salta.toques += 1; tremer1(e); }
   return true;
@@ -73,7 +74,7 @@ function apertarBote() {
 function tremer1(e) { dor.trancoY -= 1.5; if (Math.random() < 0.3) som('passo', { personagem: e.id }); }
 
 function passoBote(dt) {
-  for (const e of pers) if (e.pego && (!zumbis.includes(e.pego) || !e.pego.salta)) { e.pego = null; if (e.acao && e.acao.tipo === 'preso') e.acao = null; if (dicaLutaEl && !lutaAtiva()) dicaLutaEl.classList.remove('on'); }   // o zumbi sumiu (lista limpa)
+  for (const e of pers) if (e.pego && !e.pego.chefe && (!zumbis.includes(e.pego) || !e.pego.salta)) { e.pego = null; if (e.acao && e.acao.tipo === 'preso') e.acao = null; if (dicaLutaEl && !lutaAtiva()) dicaLutaEl.classList.remove('on'); }   // o zumbi sumiu (lista limpa)
   for (const z of zumbis.slice()) {
     const B = z.salta; if (!B) continue;
     const e = pers.find(q => q.id === B.vit);

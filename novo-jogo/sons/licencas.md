@@ -337,3 +337,11 @@ Páginas conferidas em 22/12/2026, sem cláusula sobre IA. **Nenhum foi escolhid
 | todos os outros (galo, galinha, papel, porta, armário, degrau, escada, telha, pano, chiado da TV) | 0.2 a 3 | sintetizados do zero por `ferramentas/sintetizar_cena9.py` | nosso | não |
 
 Página dos passarinhos conferida em 22/12/2026. Não achei gravação CC0 de galo nem de galinha (a do OpenGameArt é CC-BY). **Nada foi escolhido de ouvido**: o LM precisa ouvir.
+
+## Chefe, o rato do esgoto (rato/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| todos (farejar, guincho, chiado, bote, dor, morte, passo, agarrar, batida, mordida, válvula, vapor) | 0.1 a 2 | sintetizados do zero por `ferramentas/sintetizar_rato.py` | nosso | não |
+
+Voz só de bicho, nada abaixo de 150 Hz. **Nada foi escolhido de ouvido**: o LM precisa ouvir.

@@ -131,6 +131,7 @@ function passoInvestida(z, j, dx, borda, mesmoNivel, dt) {
 // ---------- o que esta pra matar, em poucas palavras ----------
 const perigoEl = document.getElementById('perigo'); let perigoAntes = '';
 function textoPerigo() {
+  const doRato = chefeAtivo() ? avisoDoChefe() : ''; if (doRato) return doRato;
   const j = pers[atual], s = saude[j.id];
   if (!s || s.morto > 0 || j.pego || dialogo.ativo) return '';   // no chao com o corredor: o aviso e o do bote
   const g = s.agarrado;

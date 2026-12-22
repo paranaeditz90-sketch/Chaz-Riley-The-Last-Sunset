@@ -28,6 +28,7 @@ function calcularPerto() {
 function interagir() {
   if (dialogo.ativo) { avancarFala(); return; }
   if (pers[atual].pegando) return;
+  if (abrirValvula() || chefeAtivo()) return;   // sistemas/chefe_rato.js
   if (empurrarZumbi()) return;   // zumbi colado: o botao vira Empurrar (sistemas/zumbis.js)
   if (emPerigo()) return;   // no meio do aperto nao se pega item sem querer
   if (itemPerto) { pegarItem(itemPerto); return; }

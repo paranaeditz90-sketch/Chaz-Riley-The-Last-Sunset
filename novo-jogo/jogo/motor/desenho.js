@@ -150,6 +150,7 @@ function desenhar() {
   const cx = fino(meio) - fino(meio - cam.x) + tr + dd.x, cy = fino(cam.y) + (tremor > 0 ? Math.round((Math.random() - 0.5) * 2) : 0) + dd.y;
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  const noChefe = chefeAtivo(); if (noChefe) desenharEsgoto(cx, cy); else {   // o fundo da luta com o rato (sistemas/chefe_esgoto.js)
   // ceu em faixas
   const faixas = ceuDaMissao() || CEU_DIA;   // na missao o ceu escurece com o relogio (sistemas/missao.js)
   // so se pinta o que vai aparecer: o ceu para onde o morro de longe fica cheio, o morro de longe para onde o de
@@ -180,27 +181,32 @@ function desenhar() {
   for (const [a, b] of buracos) { const x = fino(a * T - cx), l = (b - a + 1) * T; if (x < vistaL && x + l > 0 && yChao < vistaA) px(ctx, x, Math.max(0, yChao), l, vistaA - Math.max(0, yChao), '#7ea38a'); }
   // fase
   desenharRecorte(faseCanvas, cx, cy);
+  }
   desenharManchas(cx, cy);   // sangue no chao (sistemas/zumbis.js)
+  if (!noChefe) {
   if (ALT - cy < vistaA) px(ctx, 0, ALT - cy, vistaL, vistaA - (ALT - cy), '#1b1310');
   // bandeira
   const bx = BANDEIRA_COL * T + 7 - cx, by = FASE.bandeira.chao * T - cy;
   px(ctx, bx, by - 46, 2, 46, '#d8d2c4'); px(ctx, bx - 1, by - 48, 4, 3, '#e9d36a');
   const onda = Math.floor(tempo * 4) % 2;
   px(ctx, bx + 2, by - 44, 12, 4, '#c8453a'); px(ctx, bx + 2, by - 40, onda ? 9 : 11, 3, '#c8453a'); px(ctx, bx + 2, by - 37, onda ? 5 : 6, 2, '#a3342c');
+  }
   desenharAlvos(cx, cy);
   desenharNpcs(cx, cy);
   desenharMoveis(cx, cy);
   desenharItens(cx, cy);
   desenharCarroMissao(cx, cy);
   desenharZumbis(cx, cy);
+  desenharChefeAtras(cx, cy);   // o rato (sistemas/chefe_rato.js)
   // personagens (npc primeiro)
   const ordem = pers.map((p, i) => i).sort((a, b) => (a === atual) - (b === atual));
   for (const i of ordem) {
     const e = pers[i];
-    if (i === atual && !grupoNoCarro()) desenharAndy(cx, cy);   // pequeno: na frente dos parados, atras de quem se joga
+    if (i === atual && !grupoNoCarro() && !noChefe) desenharAndy(cx, cy);   // pequeno: na frente dos parados, atras de quem se joga
     if (e.virou) continue;   // agora e um zumbi (sistemas/sobrevivencia.js)
     if (grupoNoCarro()) continue;
     if (e.pego) continue;   // no chao com o corredor em cima (sistemas/bote.js)
+    if (e.semCorpo || desenharAmigoSalvando(e, cx, cy)) continue;
     if (e.pisca > 0 && Math.floor(e.pisca * 12) % 2 === 0) continue;
     const [nome, q, dy, tipo] = poseInventario(e) || spritePers(e);   // comendo / mexendo na mochila (sistemas/inventario.js)
     const dx = fino(e.x + e.w / 2 - cx) - QL / 2 + tremelique(e);
@@ -225,6 +231,7 @@ function desenhar() {
     if (mostrarCaixas) { ctx.strokeStyle = i === atual ? '#ff0' : '#0ff'; ctx.lineWidth = 1 / escala * escala * 0.5; ctx.strokeRect(fino(e.x - cx) + 0.5, fino(e.y - cy) + 0.5, e.w - 1, e.h - 1); }
   }
   desenharBotes(cx, cy);
+  desenharChefeFrente(cx, cy);   // quem ele segura, a mao e o vapor
   desenharMaosZumbis(cx, cy);   // mao do zumbi por cima de quem ele agarrou
   desenharChumbos(cx, cy);
   desenharPedacos(cx, cy);

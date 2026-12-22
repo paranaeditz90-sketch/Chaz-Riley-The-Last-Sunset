@@ -20,7 +20,8 @@
   <h1 class="soLeitor">Chaz &amp; Rilley: The Last Sunset</h1>
   <i id="inicioSom">toque na tela pra ligar o som</i>
   <div id="pgMenu" class="inicioPagina ativa">
-    <div class="teclas cinco">
+    <div class="teclas cinco" id="teclasMenu">
+      <button id="btContinuar" class="tecla sol" hidden>Continuar<small id="continuarOnde"></small></button>
       <button id="btJogar" class="tecla sol">Jogar</button>
       <button id="btMissao" class="tecla sol">Missão</button>
       <button id="btTeste" class="tecla">Fase de teste</button>
@@ -57,6 +58,14 @@
       <button id="df_dificil" class="tecla d3">Difícil<small id="chance_dificil"></small></button>
       <button id="df_hardcore" class="tecla d4">Hardcore<small id="chance_hardcore"></small></button>
       <i class="tecla lisa" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div id="pgSobrescrever" class="inicioPagina">
+    <div class="visor"><b>Já tem um jogo salvo</b><p><span id="salvoOnde"></span><br>Começar outro apaga esse.</p></div>
+    <div class="teclas duas">
+      <button id="voltarSob" class="tecla volta">Voltar</button>
+      <button id="btContinuarSalvo" class="tecla sol">Continuar o salvo</button>
+      <button id="btSobrescrever" class="tecla d4">Apagar e começar</button>
     </div>
   </div>
   <div id="pgOpcoes" class="inicioPagina">
@@ -121,6 +130,13 @@
     <button class="bt" id="btCena8">Cena 8</button>
     <button class="bt" id="btCena8b">Cena 8B</button>
     <button class="bt" id="btCena9">Cena 9</button>
+    <button class="bt" id="btRato">Chefe: rato</button>
+  </div>
+  <div class="grade" id="ratoDif">
+    <button class="bt" id="rato_facil">Fácil</button>
+    <button class="bt" id="rato_medio">Médio</button>
+    <button class="bt" id="rato_dificil">Difícil</button>
+    <button class="bt" id="rato_hardcore">Hardcore</button>
   </div>
   <div class="secao">Fase de teste</div>
   <div class="grade">
@@ -196,6 +212,7 @@
 </div></div>
 <div id="perigo" aria-live="assertive"></div>
 <div id="missaoHud"><div id="missaoRelogio"><i id="missaoSol"></i></div><b id="missaoTempo"></b><span id="missaoObjetivo"></span></div>
+<div id="chefeHud"><b id="chefeNome"></b><div><i id="chefeVida"></i></div></div>
 <div id="fimMissao"><div class="cx"><b id="fimMissaoTitulo"></b><p id="fimMissaoTexto"></p><p id="fimMissaoConta"></p><div class="grade"><button class="bt" id="btDeNovo">Tentar de novo</button><button class="bt" id="btFimMenu">Menu principal</button></div></div></div>
 <div id="fimCena"><div class="cx">
   <div id="fimTexto">continua...</div>

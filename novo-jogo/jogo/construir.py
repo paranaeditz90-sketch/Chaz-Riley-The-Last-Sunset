@@ -38,6 +38,7 @@ ARQUIVOS = [
     'motor/morte.js',          # cartao de morte: quem, do que e o que teria salvado
     'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
     'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas
+    'motor/salvar.js',        # o save: capitulo da historia, tentativas contra chefe, aparelho e banco da pagina
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
@@ -69,6 +70,9 @@ ARQUIVOS = [
     'sistemas/sobrevivencia.js',  # folego, curativo, infeccao escondida, virar zumbi e as poses de quem nao ta bem
     'sistemas/andy.js',          # o primo do Chaz, atras dele na fase de teste
     'sistemas/dor.js',
+    'sistemas/chefe_corpo.js',   # o corpo do rato do esgoto (pecas da arte do LM)
+    'sistemas/chefe_esgoto.js',  # a galeria onde ele mora, as valvulas
+    'sistemas/chefe_rato.js',    # a luta: aviso, agarrao, finalizadores, dificuldade
     'sistemas/missao.js',     # a missao do carro: relogio, ceu, ondas, objetivo e as telas de fim
     'motor/laco.js',
 ]
@@ -102,6 +106,11 @@ def cutscene8b():
     with open(os.path.join(pasta, 'quadros.json'), encoding='utf-8') as f:
         quadros = json.load(f)
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in quadros.items()}
+
+
+def partes_rato():
+    pasta = caminho('assets/chefes/partes')   # ferramentas/cortar_rato.py
+    return {f[:-4]: data_uri(os.path.join(pasta, f)) for f in sorted(os.listdir(pasta)) if f.endswith('.png')}
 
 
 def main():
@@ -240,6 +249,8 @@ def main():
         'zumbis': zumbis,
         'missao': dados('missao.json'),
         'cut8b': cutscene8b(),
+        'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
+        'capitulos': dados('capitulos.json')['capitulos'],
     }
     js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'
     partes = ["(() => {", "'use strict';", '', js_dados]

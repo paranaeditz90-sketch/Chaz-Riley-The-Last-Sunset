@@ -1,0 +1,119 @@
+// Testes do chefe rato (sistemas/chefe_rato.js) e do save (motor/salvar.js): aviso antes do agarrao, soltar, socorro, os dois
+// finalizadores com cada personagem, vapor, as regras de cada dificuldade, e o save sobrevivendo a fechar e abrir o jogo.
+// Uso: node testes/testar_rato.js     (robo 20 = placar do robo, 20 lutas por dificuldade; robo 20 vapor = sem dar um tiro)
+const fs=require('fs'),vm=require('vm');
+const html=fs.readFileSync(require('path').join(__dirname,'..','saida','jogo.html'),'utf8');
+const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const noop=()=>{};
+const desenhos=[]; let gravando=false; const gravar=(...a)=>{ if(gravando) desenhos.push(a); };   // drawImage gravado pros testes de rosto
+const ctxProxy=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:(k==='drawImage'?gravar:noop), set:(t,k,v)=>{t[k]=v;return true}});
+function el(id){const o={id,style:{},textContent:'',innerHTML:'',children:[],
+ classList:{_s:new Set(),toggle(c,v){v===undefined?(this._s.has(c)?this._s.delete(c):this._s.add(c)):(v?this._s.add(c):this._s.delete(c))},add(c){this._s.add(c)},remove(c){this._s.delete(c)},contains(c){return this._s.has(c)}},
+ addEventListener:noop,getBoundingClientRect:()=>({left:0,top:id==='fala'?250:0,width:100,height:id==='controles'?130:80}),setPointerCapture:noop,getContext:ctxProxy,width:0,height:0,
+ appendChild(c){this.children.push(c)},get childElementCount(){return this.children.length}};
+ Object.defineProperty(o,'innerHTML',{get(){return ''},set(v){o.children=[]}}); return o;}
+const els={};
+const errs=[];
+const sandbox={console,Math,JSON,Date,Object,Array,Map,Set,Proxy,setTimeout,clearInterval,setInterval,
+ document:{getElementById:id=>els[id]||(els[id]=el(id)),createElement:()=>el('c'),createTextNode:t=>({t}),addEventListener:noop,documentElement:{requestFullscreen:null},body:el('body')},
+ navigator:{}, screen:{}, performance:{now:()=>0}, requestAnimationFrame:noop,
+ Image:class{set src(v){this._s=v;this.width=v.length>0?832:0;this.height=64;setTimeout(()=>this.onload&&this.onload(),0)}}};
+sandbox.window=sandbox; sandbox.innerWidth=915; sandbox.innerHeight=412; sandbox.devicePixelRatio=2.625; sandbox.addEventListener=noop;
+const guardado=JSON.parse(process.env.GUARDADO||'{}'); sandbox.localStorage={getItem:k=>k in guardado?guardado[k]:null,setItem:(k,v)=>{guardado[k]=String(v)},removeItem:k=>{delete guardado[k]}};
+const sonsTocados=[]; sandbox.aoSom=(e)=>sonsTocados.push(e);
+
+// abre o jogo de novo do zero (como fechar e abrir a pagina), com o que ficou guardado no aparelho
+function abrirDeNovo(guard,claude){ const s=Object.assign({},sandbox,{claude,localStorage:{getItem:k=>k in guard?guard[k]:null,setItem:(k,v)=>{guard[k]=String(v)}}}); delete s.jogo; for(const k in els) delete els[k]; s.window=s; vm.createContext(s); vm.runInContext(code,s); return s; }
+vm.createContext(sandbox);
+vm.runInContext(code,sandbox);
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+setTimeout(async()=>{
+ const J=sandbox.jogo, P=J.pers, E=J.ent, dt=1/120, C=J.chefe, CR=J.CR, A=J.arma, S=J.saude;
+ const semente=n=>{ let a=n>>>0; sandbox.Math.random=()=>{ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; };
+ const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
+ const seg=(s,f)=>{for(let i=0;i<Math.round(s*120);i++){f&&f(i);J.atualizar(dt); if(i%30===0) J.desenhar();}};
+ const solt=()=>{E.dirT=E.esqT=E.puloT=E.correrT=false;}, meio=e=>e.x+e.w/2;
+ let todos=[]; sandbox.aoEvento=null; const evs=()=>J.montarEstado().eventos, teve=t=>evs().some(e=>e.tipo===t);
+ // robo: so com os botoes, reage a cada 0,16 s. vapor=true: nao atira nem bate, so usa as valvulas
+ function robo(vapor){ let t=0; return ()=>{ t-=dt; if(t>0) return; t=0.16; const j=P[J.atual], r=C.rato, dx=r.x-meio(j), d=Math.abs(dx), lado=Math.sign(dx)||1, naFrente=lado===-r.olha; solt();
+   if(j.pego){ J.atirar(); return; } if(C.fim||S[j.id]&&S[j.id].morto>0) return;
+   const anda=(l,c)=>{ if(l>0) E.dirT=true; else E.esqT=true; E.correrT=c!==false; };
+   const ameaca=['fareja','levanta','ameaca','agarra'].includes(r.estado);
+   if(vapor){ const i=meio(j)<(J.ARENA.x0+J.ARENA.x1)/2?0:1, v=J.VALVULAS[i], pronta=C.valvulas[i].espera<=0;
+     const parede=lado>0?j.x-J.ARENA.x0:J.ARENA.x1-j.x; if((ameaca&&d<170||r.estado==='prepara'&&d<125)&&naFrente){ anda(d<95||parede<70?lado:-lado); return; }
+     const k=pronta?i:1-i, a=J.VALVULAS[k]; if(Math.abs(meio(j)-a.x)>14){ anda(a.x-meio(j)); return; } if(Math.abs(r.x-a.bico)<CR.vapor.largo-8) J.interagir(); return; }
+   if(ameaca&&naFrente){ if(r.estado==='ameaca'&&d>75&&A.cartuchos>0&&r.t<0.55){ if(j.olha!==lado) anda(lado,false); else J.atirar(); return; } if(d<165){ anda(d<80?lado:-lado); return; } }
+   if(r.estado==='prepara'&&naFrente&&d<130){ anda(-lado); return; }
+   const vp=J.valvulaPerto(); if(vp>=0&&Math.abs(r.x-J.VALVULAS[vp].bico)<CR.vapor.largo-8){ J.interagir(); return; }
+   if(d<130&&naFrente){ const parede=lado>0?j.x-J.ARENA.x0:J.ARENA.x1-j.x; if(parede>40){ anda(-lado); return; } anda(lado); return; }
+   if(j.olha!==lado){ anda(lado,false); t=0.05; return; } if(d<185||J.ARMA.tipo==='corpo'&&d<100) J.atirar(); else anda(lado,false); }; }
+ function luta(d,n,vapor){ semente(n); J.comecarChefe(d); const R=robo(vapor); let i=0; for(;i<120*240&&!C.fim;i++){ R(); J.atualizar(dt); } solt(); return {ganhou:!!(C.fim&&C.fim.ganhou),titulo:C.fim&&C.fim.titulo,t:Math.round(i/120),vida:Math.round(C.rato.vida),tempo:C.fim?'':'acabou o tempo',balas:A.cartuchos+(A.reserva||0)}; }
+ seg(5); if(J.cenaAtiva()) J.sairDaCena(true); seg(0.3);
+ if(process.argv[2]==='ver'){ if(process.argv[6]) luta(process.argv[3],1,true); semente(+process.argv[4]||1); J.comecarChefe(process.argv[3]); const R=robo(process.argv[5]==='vapor'); for(let i=0;i<120*60&&!C.fim;i++){ R(); J.atualizar(dt); if(i%60===0) console.log((i/120).toFixed(1),C.rato.estado,Math.round(C.rato.x-J.ARENA.x0),C.rato.olha,Math.round(C.rato.vida),'j',Math.round(meio(P[J.atual])-J.ARENA.x0),Math.round(J.saudeDe(P[J.atual]).vida),C.valvulas.map(v=>v.espera.toFixed(0)).join()); } return; }
+ if(process.argv[2]==='robo'){ const N=+process.argv[3]||10; for(const d of ['facil','medio','dificil','hardcore']){ let g=0,t=0,b=0,v=0; for(let n=1;n<=N;n++){ const r=luta(d,n,process.argv[4]==='vapor'); if(r.ganhou){g++;t+=r.t;b+=r.balas;} else { v+=r.vida; if(process.argv[5]) console.log(JSON.stringify([n,r,Math.round(meio(P[J.atual])-J.ARENA.x0),Math.round(C.rato.x-J.ARENA.x0),C.rato.estado,C.valvulas.map(v=>Math.round(v.espera)),evs().slice(-6).map(e=>e.tipo)])); } } console.log(d,'ganhou',g+'/'+N,'tempo',Math.round(t/g),'balas',Math.round(b/g),'vida dele quando perde',Math.round(v/(N-g))); } return; }
+
+ // ---- entrar guarda a fase de teste; o Andy nao entra ----
+ const antes={mapa:JSON.stringify(J.mapa),npcs:J.npcs.length,itens:J.itens.length,tem:J.maos.tem.join()};
+ semente(3); J.comecarChefe('medio'); ok(C.ativa&&C.rato.vida===CR.vida.medio&&A.reserva!==null,'a luta comeca, com municao contada'); ok(P.every(p=>p.y+p.h===256),'todos no chao da galeria');
+ seg(1); ok(J.andy.x===null,'Andy nao esta na luta'); ok(J.zumbis.length===0,'sem zumbi junto');
+ // ---- sempre avisa antes de agarrar ----
+ const r=()=>C.rato, por=(estado,o)=>{ r().estado=estado; r().t=0; r().fez=0; Object.assign(r(),o||{}); };
+ const lugar=(d,dist,i)=>{ J.comecarChefe(d||'medio'); const k=i||0; while(J.atual!==k) J.trocar(); for(const p of P) p.ajudaEm=1e9; const j=P[k]; por('anda',{x:85*16,olha:-1,agarraEm:99,mordeEm:99}); j.x=r().x-(dist||110)-j.w/2; j.olha=1; return j; };
+ let j=lugar('medio'); r().agarraEm=0; let ordem=[]; seg(4,()=>{ const e=r().estado; if(ordem[ordem.length-1]!==e) ordem.push(e); });
+ ok(ordem.join('>').includes('fareja>levanta>ameaca>agarra>segura'),'antes de agarrar: '+ordem.slice(0,6).join(' > '));
+ // ---- da pra sair: correr pra longe ou passar por baixo ----
+ j=lugar('medio'); r().agarraEm=0; seg(3,()=>{ if(['levanta','ameaca','agarra'].includes(r().estado)){ E.esqT=true; E.correrT=true; } }); solt(); ok(teve('rato_errou')&&!j.pego,'correr pra longe no aviso: ele erra');
+ // ---- barriga ----
+ j=lugar('medio',100); por('ameaca'); r().olha=-1; const v0=r().vida; J.atirar(); seg(0.5); const naBarriga=v0-r().vida; j=lugar('medio',100); const v1=r().vida; J.atirar(); seg(0.5); const noCorpo=v1-r().vida;
+ ok(naBarriga>noCorpo*1.6,'de pe, a barriga e o ponto fraco: '+naBarriga.toFixed(0)+' contra '+noCorpo.toFixed(0)); j=lugar('medio',100); por('ameaca'); for(let k=0;k<3;k++){ J.atirar(); A.espera=0; seg(0.1); } seg(0.2); ok(teve('rato_tonto')&&r().estado==='tonto','dano na barriga derruba antes do bote');
+ // ---- soltar ----
+ const pegar=(d,vida,i)=>{ const q=lugar(d,110,i); J.saudeDe(q).vida=vida||100; por('agarra'); r().t=0.1; for(let k=0;k<60&&!q.pego;k++) J.atualizar(dt); return q; };
+ j=pegar('medio'); ok(j.pego===r(),'agarrou'); for(let k=0;k<12&&j.pego;k++){ J.apertarBote(); seg(0.12); } ok(!j.pego&&S.chaz.vida>=90,'apertando sem parar se solta sem dano');
+ j=pegar('medio'); seg(3.6); ok(!j.pego&&S.chaz.vida>40&&!S.chaz.morto&&teve('rato_arremessou'),'nao soltou com vida boa: e arremessado, machuca, nao mata'); seg(2); ok(j.y+j.h===256,'e cai no chao');
+ j=pegar('medio',20); P[1].ajudaEm=0; P[1].x=j.x-120; seg(2); ok(!j.pego&&!S.chaz.morto&&teve('amigo_ajudou'),'um amigo atira na pata e solta');
+ j=pegar('medio',20); J.trocar(); const am=P[J.atual]; am.x=r().x-150; am.olha=1; seg(0.1); J.atirar(); seg(0.4); ok(!j.pego,'trocar de personagem e atirar nele tambem solta');
+ // ---- finalizadores: cada personagem, os dois jeitos ----
+ for(const [i,p] of P.entries()) for(const como of ['perna','cabeca']){ j=pegar('medio',20,i); C.rato.forcar=como; let bat=0; const n0=sonsTocados.length; seg(9.5); ok(S[p.id]&&S[p.id].morto>0&&S[p.id].causa==='rato_'+(como==='perna'?'batido':'cabeca')&&C.fim&&!C.fim.ganhou,p.nome+' morre: '+como+' / '+(C.fim&&C.fim.texto)); if(como==='perna'){ bat=sonsTocados.slice(n0).filter(s=>(s.nome||s.evento||s)==='rato_batida').length; ok(J.pedacos.length>=3,'estoura no chao em pedacos'); } }
+ j=pegar('medio',CR.final.vidaAte+5); C.rato.forcar='perna'; seg(4); ok(!S.chaz.morto,'com vida acima do limite nunca tem finalizador');
+ // ---- vapor: mata sem bala ----
+ j=lugar('medio'); j.x=J.VALVULAS[0].x-10; r().x=J.VALVULAS[0].bico; const v2=r().vida; ok(J.valvulaPerto()===0,'botao da valvula aparece do lado dela'); J.interagir(); seg(1); ok(v2-r().vida===CR.vapor.dano.medio&&r().estado==='tonto','vapor tira '+CR.vapor.dano.medio+' e deixa tonto'); ok(J.valvulaPerto()===-1,'depois a pressao tem que voltar');
+ let gv=null; for(let n=1;n<=15&&!gv;n++){ const q=luta('medio',n,true); if(q.ganhou) gv=q; } ok(gv&&gv.balas===14,'da pra ganhar so com o vapor, sem gastar bala: '+JSON.stringify(gv));
+ let gt=null; for(let n=1;n<=15&&!gt;n++){ const q=luta('medio',n); if(q.ganhou) gt=q; } ok(gt,'da pra ganhar atirando: '+JSON.stringify(gt));
+ const matar=()=>{ let q=P[J.atual]; for(const p of P) p.ajudaEm=1e9; J.saudeDe(q).vida=20; por('agarra',{x:85*16,olha:-1}); q.x=r().x-110; q.y=256-q.h; r().t=0.1; seg(3.6); const gravado=JSON.stringify(J.veSalvo()); seg(6.4); return {q,gravado}; };
+ // ---- facil e medio: a vontade ----
+ for(const d of ['facil','medio']){ for(let k=0;k<5;k++){ J.comecarChefe(d); matar(); } ok(C.fim&&els.btDeNovo.textContent==='Tentar de novo'&&!C.fim.conta,d+': tenta de novo a vontade'); }
+ // ---- dificil: 3, gravadas no comeco da luta ----
+ J.sairChefe(); J.comecarChefe('dificil'); ok(JSON.parse(guardado.chazRileySalvo).chefes.rato.usadas===1,'dificil: a tentativa e gravada quando a luta COMECA'); matar(); ok(C.fim.conta==='Tentativas: sobram 2 de 3','sobram 2');
+ J.comecarChefe('dificil'); matar(); J.comecarChefe('dificil'); ok(J.estadoChefe().tentativas.usadas===3,'terceira'); matar(); ok(C.fim.titulo==='Acabaram as tentativas'&&J.veSalvo().chefes.rato.usadas===0,'acabaram: volta pro comeco do capitulo');
+ J.comecarChefe('dificil'); J.comecarChefe('dificil'); J.comecarChefe('dificil'); J.comecarChefe('dificil'); ok(J.estadoChefe().tentativas.usadas===1&&C.plano.aviso,'fechou no meio da terceira: a proxima ja e do comeco do capitulo');
+ // ---- hardcore ----
+ J.sairChefe(); J.comecarChefe('hardcore'); let m=matar(); ok(!C.fim&&J.atual!==0&&S.chaz.morto>0,'hardcore: Chaz morreu, a luta segue com '+P[J.atual].nome); ok(JSON.parse(m.gravado).chefes.rato.mortos.includes('chaz'),'a morte ja estava gravada no meio do finalizador');
+ J.trocar(); ok(P[J.atual].id!=='chaz','trocar pula quem morreu');
+ { const s2=abrirDeNovo(guardado); await espera(80); const J2=s2.jogo; J2.comecarChefe('hardcore'); ok(J2.saude.chaz&&J2.saude.chaz.morto>0&&J2.atual!==0,'fechou e abriu: Chaz continua morto'); for(let i=0;i<60;i++) J2.atualizar(dt); J2.desenhar(); }
+ matar(); ok(!C.fim,'ainda tem um vivo'); matar(); ok(C.fim&&C.fim.titulo==='Fim','todos morreram: acabou a corrida'); J.comecarChefe('hardcore'); ok(P.every(p=>!(S[p.id]&&S[p.id].morto>0)),'corrida nova comeca com todos');
+ // ---- sair devolve tudo ----
+ J.sairMissao(); ok(JSON.stringify(J.mapa)===antes.mapa&&J.npcs.length===antes.npcs&&J.itens.length===antes.itens&&J.maos.tem.join()===antes.tem&&A.reserva===null,'sair devolve a fase de teste igual');
+ seg(1); J.comecarMissao('medio'); seg(0.2); J.sairMissao(); ok(!C.ativa,'a missao continua funcionando depois');
+
+ // ---- a historia: capitulos ----
+ ok(J.ORDEM_HISTORIA.every(id=>J.CAPITULOS.filter(c=>c.cenas.includes(id)).length===1),'toda cena da historia esta em um capitulo, uma vez');
+ J.comecarHistoria('dificil'); let h=J.veSalvo().historia; ok(h&&h.cena==='elevador'&&h.dif==='dificil','comecar a historia grava o capitulo 1');
+ J.comecarCena('rua',true); ok(J.veSalvo().historia.cena==='elevador','mesma parte do capitulo: nao regrava');
+ J.relacaoDe('chaz','lm').amizade=3; J.historia.foto='guardar'; J.historia.galoes=2; J.comecarCena('apartamento5',true); J.comecarCena('carro7',true); h=JSON.parse(guardado.chazRileySalvo).historia;
+ ok(h.cena==='carro7'&&h.estado.historia.foto==='guardar'&&h.estado.relacoes['chaz+lm'].amizade===3,'capitulo 3 gravado com escolhas e amizade');
+ { const s3=abrirDeNovo(Object.assign({},guardado)); await espera(80); const J3=s3.jogo; ok(els.btContinuar.hidden===false&&els.continuarOnde.textContent==='Cap. 3 · Difícil','menu: Continuar, '+els.continuarOnde.textContent); ok(J3.continuarHistoria()&&J3.estadoCena().id==='carro7'||J3.cena.id==='carro7','Continuar abre o capitulo 3'); ok(J3.historia.foto==='guardar'&&J3.relacaoDe('chaz','lm').amizade===3&&J3.DIF().dano===J.DADOS.zumbis.dificuldades.dificil.dano,'com as escolhas, a amizade e a dificuldade'); }
+ J.sairDaCena(false);
+ // ---- dado estragado nao quebra ----
+ for(const lixo of ['{','[]','{"v":1,"historia":{"quando":5,"cena":"__proto__","dif":"medio"}}','{"v":1,"historia":{"quando":"x"},"chefes":{"quando":9,"rato":{"usadas":-4,"mortos":["<b>"],"venceu":7}}}','{"v":99}']){ const s=abrirDeNovo({chazRileySalvo:lixo}); await espera(40); ok(s.jogo&&!s.jogo.veSalvo().historia,'guardado estragado e ignorado: '+lixo.slice(0,40)); }
+ { const L=J.limparSalvo({v:1,historia:{quando:5,cena:'carro7',dif:'medio',estado:{historia:{balas:999,foto:'<img>',mortos:['chaz','x']},relacoes:{'chaz+lm':{amizade:3},'a b':{amizade:1}}}}}).historia.estado; ok(L.historia.balas===null&&L.historia.foto===null&&L.historia.mortos.join()==='chaz'&&Object.keys(L.relacoes).join()==='chaz+lm','campo por campo: so passa o que faz sentido'); }
+
+ // ---- banco da pagina (window.claude de mentira) ----
+ const fazClaude=(ini,o)=>{ o=o||{}; const B={dados:ini,log:[],ao:0,max:0}; B.claude={use:async n=>{ if(o.demora) await espera(o.demora); if(o.nulo===n) return null; return n==='db'?{doc:c=>{ B.caminho=c; return {get:async()=>{ B.log.push('get'); await espera(5); if(o.erroLer) throw new Error('fora do ar'); return {exists:!!B.dados,data:()=>Object.freeze(B.dados)}; },set:async v=>{ B.ao++; B.max=Math.max(B.max,B.ao); B.log.push('set'); await espera(15); B.dados=JSON.parse(JSON.stringify(v)); B.ao--; }}; }}:{id:async()=>'pessoa1'}; }}; return B; };
+ { const B=fazClaude(null), g={}; abrirDeNovo(g,B.claude); await espera(90); ok(B.log.join()==='get'&&B.caminho==='data/users/pessoa1/jogo','sem jogo salvo: le o banco e nao escreve comeco vazio'); }
+ { const B=fazClaude(null,{demora:60}), g={}; const s=abrirDeNovo(g,B.claude); await espera(40); for(let k=0;k<3;k++) s.jogo.comecarChefe('dificil'); ok(!B.log.length&&JSON.parse(g.chazRileySalvo).chefes.rato.usadas===3,'banco demorando: grava no aparelho, sem escrever la'); await espera(260); ok(B.log[0]==='get'&&B.log.includes('set')&&B.dados.chefes.rato.usadas===3,'depois da leitura, manda: '+B.log.join()); s.jogo.comecarChefe('hardcore'); s.jogo.comecarChefe('dificil'); s.jogo.comecarChefe('dificil'); await espera(120); ok(B.max===1&&B.dados.chefes.rato.usadas===s.jogo.veSalvo().chefes.rato.usadas,'uma escrita por vez, e a ultima chega'); }
+ { const h2={v:1,historia:{quando:Date.now()+5000,cena:'sitio9',dif:'facil',estado:{historia:{foto:'jogar',mortos:[]},relacoes:{}}},chefes:null}, B=fazClaude(h2), g=Object.assign({},guardado); const s=abrirDeNovo(g,B.claude); await espera(100); ok(s.jogo.veSalvo().historia.cena==='sitio9'&&JSON.parse(g.chazRileySalvo).historia.cena==='sitio9'&&els.continuarOnde.textContent==='Cap. 4 · Fácil','o mais novo ganha: veio do banco'); ok(s.jogo.veSalvo().chefes&&B.dados.chefes,'parte por parte: os chefes do aparelho foram pro banco'); }
+ { const h3={v:1,historia:{quando:5,cena:'elevador',dif:'facil',estado:{}},chefes:null}, B=fazClaude(h3), g=Object.assign({},guardado); const s=abrirDeNovo(g,B.claude); await espera(120); ok(s.jogo.veSalvo().historia.cena==='carro7'&&B.dados.historia.cena==='carro7','o mais novo ganha: o do aparelho vai pro banco'); }
+ for(const n of ['db','user']){ const B=fazClaude(null,{nulo:n}), g={}; const s=abrirDeNovo(g,B.claude); await espera(60); s.jogo.comecarChefe('dificil'); ok(JSON.parse(g.chazRileySalvo).chefes.rato.usadas===1&&!B.log.length,'sem '+n+': continua gravando no aparelho'); }
+ { const B=fazClaude(null,{erroLer:true}), g={}; const s=abrirDeNovo(g,B.claude); await espera(60); s.jogo.comecarChefe('dificil'); await espera(40); ok(!B.log.includes('set')&&JSON.parse(g.chazRileySalvo).chefes.rato.usadas===1,'leitura falhou: nunca escreve no banco'); }
+ console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exit(errs.length?1:0);
+},50);

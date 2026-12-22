@@ -22,8 +22,9 @@ function calcularVista() {
   ajustarGiro();
   const dpr = window.devicePixelRatio || 1, cw = larguraCss(), ch = alturaCss();
   telaW = Math.round(cw * dpr); telaH = Math.round(ch * dpr);   // pixels de verdade do aparelho
-  const zoom = escalaDaCena(Math.max(1, Math.floor(Math.min(telaW / 240, telaH / 200)))) + (zoomBriga ? 1 : 0);   // dentro do AP a camera chega mais perto (sistemas/apartamento.js)
-  escala = Math.min(RENDER, zoom);
+  let zoom = escalaDaCena(Math.max(1, Math.floor(Math.min(telaW / 240, telaH / 200)))) + (zoomBriga ? 1 : 0);   // dentro do AP a camera chega mais perto (sistemas/apartamento.js)
+  if (chefeAtivo()) zoom = zoom > 2 ? zoom - 1 : zoom * 0.75;   // na luta com chefe a camera abre um degrau
+  escala = Math.min(RENDER, Math.ceil(zoom));
   larguraDisp = Math.round(telaW * escala / zoom); alturaDisp = Math.round(telaH * escala / zoom);
   if (tela.width !== larguraDisp || tela.height !== alturaDisp) { tela.width = larguraDisp; tela.height = alturaDisp; }
   vistaL = Math.ceil(larguraDisp / escala); vistaA = Math.ceil(alturaDisp / escala);
