@@ -5,6 +5,7 @@
 // Quadros (80x64, ferramentas/): a pessoa em <id>_bote.png (0-1 caindo, 2-5 presa, 6 morta, 7-8 empurrando e sentando);
 // o corredor em zumbi_corredor_bote.png (0-1 salto, 2 impacto, 3-6 por cima, 7 mordida final, 8-11 comendo).
 // <id>_bote_frente.png: o braco de perto da pessoa, por cima do corredor (quadros 1-5).
+// O golpe: <id>_bote_golpe.png (0-2 chute, 3-5 soco) e zumbi_corredor_arremesso.png (0 apanhando, 1-2 voando, 3 cai, 4 zonzo, 5-6 levanta).
 
 const BT = ZD.bote;
 const emBote = e => !!(e && e.pego);
@@ -114,7 +115,10 @@ function passoBote(dt) {
       }
     } else if (B.fase === 'golpe') {
       if (!B.bateu && B.t >= BT.golpeAcerta) { B.bateu = true; arremessar(z, e); }
-      if (B.bateu) { B.vy += 520 * dt; moverX(z, B.vx * dt); z.y = Math.min(B.chao - z.h, z.y + B.vy * dt); }
+      if (B.t >= BT.golpeSolta) {   // o pe (ou o punho) ainda esta nele ate aqui; depois ele voa
+        if (!B.voando) { B.voando = true; moverX(z, B.lado * 18); }
+        B.vy += 520 * dt; moverX(z, B.vx * dt); z.y = Math.min(B.chao - z.h, z.y + B.vy * dt);
+      }
       if (B.t >= BT.golpe) {   // a pessoa ja levantou; o corredor segue no ar
         if (e.pego === z) { e.pego = null; if (e.acao && e.acao.tipo === 'preso') e.acao = null; }
         B.fase = 'voo'; B.t = 0;
@@ -137,7 +141,7 @@ function quadrosBote(B) {
   if (B.fase === 'estouro') return [4, 7];   // a mordida que estoura
   if (B.fase === 'comendo') return [6, 8 + Math.floor(t * 4.5) % 4];
   const base = B.tipo === 'chute' ? 0 : 3;   // golpe: puxa, acerta, segue
-  return [base + (t < BT.golpeAcerta ? 0 : t < BT.golpe * 0.72 ? 1 : 2), null];
+  return [base + (t < BT.golpeAcerta ? 0 : t < BT.golpeSolta ? 1 : 2), null];
 }
 function desenharBotes(cx, cy) {
   for (const z of zumbis) {
@@ -160,9 +164,10 @@ function desenharBotes(cx, cy) {
     }
     sombraPe(fino(centro(e) - cx), fino(e.y + e.h - cy), 44, 0.3);
     if (B.fase === 'golpe') {
-      poe(folhas(e.id + 'BoteGolpe'), qv, centro(e), e.y + e.h);
-      if (!B.bateu) poe(folhas(zFolha), 4, centro(e), e.y + e.h);
-      else poe(folhas(zVoo), B.t < BT.golpeAcerta + 0.12 ? 0 : 1, centro(z) - B.lado * 6, z.y + z.h);
+      const sentado = B.t >= BT.golpeSenta, pessoa = () => poe(folhas(e.id + (sentado ? 'Bote' : 'BoteGolpe')), sentado ? 8 : qv, centro(e), e.y + e.h);
+      if (B.t < BT.golpeAcerta) { pessoa(); poe(folhas(zFolha), 4, centro(e), e.y + e.h); }
+      else if (B.t < BT.golpeSolta) { poe(folhas(zVoo), 0, centro(e), e.y + e.h); pessoa(); }   // no contato a pessoa vai POR CIMA: senao a cabeca dele esconde o punho e o pe
+      else { poe(folhas(zVoo), 1, centro(z), z.y + z.h); pessoa(); }
       continue;
     }
     poe(folhas(e.id + 'Bote'), qv, centro(e), e.y + e.h);

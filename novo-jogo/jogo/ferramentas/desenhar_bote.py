@@ -119,8 +119,17 @@ def desenha_vitima(pc, nome, P, so_braco=False):
         om, (j, e) = pt['ombro_' + lado], P['braco_' + lado]
         c = base if lado == 'perto' else esc
         r, rm = (LM.BRACO_R, LM.MAO_R) if lm else (dq.BRACO_R, dq.MAO_R)
+        if lado == 'perto':
+            rm = P.get('punho', rm)
         t.forma(m_capsula(om, j, r + .2) | m_capsula(j, e, r) | m_capsula(e, e, rm), c,
                 (om[0], om[1], 4) if lm and lado == 'perto' else None)
+        if lado == 'perto' and 'punho' in P:           # punho fechado: tres risquinhos dos nos dos dedos
+            l = math.hypot(e[0] - j[0], e[1] - j[1])
+            u = ((e[0] - j[0]) / l, (e[1] - j[1]) / l)
+            for z in (-2, 0, 2):
+                q = (e[0] - u[1] * z, e[1] + u[0] * z)
+                t.linha(soma(q, u, 1.4), soma(q, u, 2.6), LM.CLARO if lm else k)
+            return
         dedos(e, math.degrees(math.atan2(e[1] - j[1], e[0] - j[0])), k if lado == 'longe' or not lm else LM.SOMBRA, 2)
 
     def perna(lado):
@@ -283,6 +292,7 @@ VITIMA = [
 # ================================================================ corredor
 PELE = [cor(c) for c in D.PELE['corredor']]
 PANO, CALCA = [cor(c) for c in D.PANO], [cor(c) for c in D.CALCA]
+OLHO = [(214, 40, 36), (255, 214, 120)]
 KZ, OSSO = cor(D.K), cor(D.OSSO)
 NUCA = (28, 33)               # onde o pescoco entra na cabeca (ja virada pra esquerda)
 
@@ -356,9 +366,21 @@ def desenha_corredor(cabs, P):
             m = np.isin(spr, PELE) & (xx >= 33) & (yy >= 33 - (xx - 33) // 5 + xx % 3) & (yy <= 40)
             spr[m] = SG
             spr[m & ((xx * 3 + yy) % 7 == 0)] = SG2
+        if P.get('tonto'):                             # palpebra caida ate o meio do olho
+            yy, xx = np.indices(spr.shape)
+            m = np.isin(spr, [cor(c) for c in OLHO]) & (yy >= 14) & (yy <= 30) & (xx >= 20)
+            linhas = np.nonzero(m)[0]
+            meio = (linhas.min() + linhas.max()) // 2 + 1
+            spr[m & (yy < meio)] = PELE[2]
+            spr[m & (yy == meio)] = KZ
         spr = np.pad(spr[:, ::-1], 24)
         spr, piv = gira(spr, (NUCA[0] + 24, NUCA[1] + 24), g, KZ)
         x0, y0 = int(round(P['nuca'][0] - piv[0])), int(round(P['nuca'][1] - piv[1]))
+        if P.get('dobra'):                             # orelha rasgada: o que passaria da borda ou do chao dobra (nova borda)
+            yy, xx = np.indices(spr.shape)
+            fora = (xx + x0 > NL - 2 - yy // 2 % 3) | (yy + y0 >= CHAO)
+            spr[fora] = 0
+            spr = dq.limpa(spr, KZ)
         ys, xs = np.nonzero(spr)
         for nome, v in (('esq', x0 + xs.min()), ('cima', y0 + ys.min())):
             if v < 0:
