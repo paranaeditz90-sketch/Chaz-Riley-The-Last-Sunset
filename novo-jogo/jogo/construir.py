@@ -11,6 +11,7 @@ def ler(*p): return open(caminho(*p), encoding='utf-8').read()
 # ordem importa: cada arquivo pode usar o que veio antes
 ARQUIVOS = [
     'motor/base.js',
+    'motor/placa3d.js',      # os mesmos dois desenhistas pela placa de video (WebGL2); sem ela, vale o desenho por codigo
     'motor/revelar.js',      # a ultima conta de cada ponto dos dois desenhistas em 3D, por tabela
     'motor/fisica.js',
     'motor/mapa.js',

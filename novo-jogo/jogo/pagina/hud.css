@@ -188,7 +188,7 @@ body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,b
 #cut8b.on{display:block}
 #cut8b *{box-sizing:border-box}
 #c8s{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:#000}
-#cut8b #c8c{position:static;width:960px;height:540px;image-rendering:pixelated;display:block}
+#cut8b #c8c,#cut8b .tela3d{position:static;width:960px;height:540px;image-rendering:pixelated;display:block}
 #cut8b button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;min-width:0;min-height:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #cut8b button:focus-visible{outline:4px solid #ffd23e;outline-offset:4px}
 #cut8b [hidden]{display:none!important}
@@ -229,7 +229,7 @@ body.noMenu #cut8b{display:none!important}
 #palco.on{display:block}
 #palco *{box-sizing:border-box}
 #pls{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:#000}
-#palco #plc{position:static;width:960px;height:540px;image-rendering:pixelated;display:block}
+#palco #plc,#palco .tela3d{position:static;width:960px;height:540px;image-rendering:pixelated;display:block}
 #palco button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;min-width:0;min-height:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}
 #palco button:focus-visible{outline:4px solid #ffd23e;outline-offset:4px}
 #palco [hidden]{display:none!important}
