@@ -649,6 +649,7 @@ function desenharZumbis(cx, cy) {
   for (const z of zumbis) {
     if (z.salta) continue;   // desenhado junto com quem ele derrubou (sistemas/bote.js)
     if (z.virou) { desenharVirado(z, cx, cy); continue; }   // sistemas/sobrevivencia.js
+    if (z.morador) { desenharVizinhoVirado(z, cx, cy); continue; }   // sistemas/mundo.js
     if (z.rasteja) { desenharRastejante(z, cx, cy); continue; }
     const c = camadasZumbi(z, cx, cy), cima = porCima(z);
     c.braco(false);
@@ -663,7 +664,7 @@ function desenharMaosZumbis(cx, cy) {
   desenharPerigosFrente(cx, cy);
   desenharEfeitos(cx, cy);
   for (const z of zumbis) {
-    if (z.virou || (z.estado !== 'agarrando' && z.estado !== 'comendo')) continue;
+    if (z.virou || z.morador || (z.estado !== 'agarrando' && z.estado !== 'comendo')) continue;
     const c = camadasZumbi(z, cx, cy);
     if (porCima(z)) c.cabeca();
     if (!bracoPorBaixo(z)) c.braco(true);

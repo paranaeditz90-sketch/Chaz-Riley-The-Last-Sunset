@@ -7,7 +7,7 @@ const npcs = DADOS.fase.npcs.map(n => Object.assign({ id: n.id, nome: n.nome, ti
 
 // quem esta perto pra conversar
 function alvosConversa() {
-  if (missaoAtiva()) return [];   // na missao ninguem para pra conversar
+  if (missaoAtiva() || mundoAtivo()) return [];   // na missao ninguem para pra conversar
   const lista = npcs.map(n => ({ id: n.id, nome: n.nome, conversa: n.conversa, x: n.x, y: n.y, w: n.w, h: n.h }));
   // conversa "companheiro" so com a dupla de quem esta jogando (Chaz <-> Rilley); quem nao tem dupla nao puxa conversa
   const outro = parceiro();
@@ -34,6 +34,7 @@ function interagir() {
   if (abrirValvula() || chefeAtivo()) return;   // sistemas/chefe_rato.js
   if (empurrarZumbi()) return;   // zumbi colado: o botao vira Empurrar (sistemas/zumbis.js)
   if (emPerigo()) return;   // no meio do aperto nao se pega item sem querer
+  if (mundoInteragir()) return;   // modo Mundo (sistemas/mundo.js)
   if (itemPerto) { pegarItem(itemPerto); return; }
   if (movelPerto && !pertoDe) { abrirMovel(movelPerto); return; }   // armario do lado: abre (sistemas/acoes.js)   // item no chao do lado: pega (sistemas/itens.js)
   if (!pertoDe) return;

@@ -23,7 +23,8 @@ function atualizar(dt) {
   passoSobrevivencia(dt);
   passoMissao(dt);
   passoSofrer(dt);
-  if (!chefeAtivo()) passoAndy(dt);   // o Andy nunca entra em luta com chefe
+  passoMundo(dt);   // sistemas/mundo.js
+  if (!chefeAtivo() && !mundoAtivo()) passoAndy(dt);   // o Andy nunca entra em luta com chefe
   passoZoomBriga();
   passoFala(dt);
   calcularPerto();
@@ -125,4 +126,5 @@ window.jogo.hud = { sinaisHud, danosDe, pintarEstrago, HUD_ALVOS, humorHud, icon
 Object.assign(window.jogo, { terminarCutscene8b, missao, comecarMissao, sairMissao, estadoMissao, diretor, chamarBando, contarMunicao, pegarMunicao, DIF, fazerRuido, solido });   // missao, bandos e municao contada
 Object.assign(window.jogo, { chefe, esperto, poseDoRato, montarRato, rcCorpo, ondas: () => chefe.ondas, comecarChefe, sairChefe, estadoChefe, abrirValvula, valvulaPerto, CR, VALVULAS, ARENA, estadoSalvo, continuarHistoria, comecarHistoria, pularCena, comecarTeste, abrirInicio, limparSalvo, ligarBanco, relacoes, relacaoDe, ORDEM_HISTORIA, CAPITULOS, veSalvo: () => salvo, vista: () => ({ l: vistaL, a: vistaA, escala }) });   // chefe e save, pra teste
 Object.defineProperty(window.jogo, 'palco', { get: () => palcoAtual });   // cenas do palco (sistemas/palco.js), pra teste
+Object.assign(window.jogo, { mundo, comecarMundo, sairMundo, mundoTrocarTempo, estadoMundo, mundoInteragir, apiMundo: { muPessoa, muComecar, muPlanejar, muSentar, muPorPeca, muInfectado, muJogador, muFundos, muPreparar } });   // modo Mundo, pra teste
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

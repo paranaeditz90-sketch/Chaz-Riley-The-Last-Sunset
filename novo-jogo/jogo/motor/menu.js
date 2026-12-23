@@ -333,6 +333,7 @@ clique('btContinuarSalvo', () => sairCom(continuarHistoria));
 clique('btJogar', () => { podeSobrescrever = false; paginaInicio(temHistoriaSalva() ? 'pgSobrescrever' : 'pgPersonagem'); });
 clique('btSobrescrever', () => { podeSobrescrever = true; paginaInicio('pgPersonagem'); });
 clique('btTeste', () => sairCom(comecarTeste));
+clique('btMundo', () => sairCom(comecarMundo));   // sistemas/mundo.js
 clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
 clique('btCheiaInicio', () => el('btCheia').click());

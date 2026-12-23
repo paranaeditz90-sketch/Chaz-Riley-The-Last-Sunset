@@ -139,9 +139,10 @@ body.emCena #relacao{display:flex}
 .inicioPagina .tecla:nth-child(2){animation-delay:.04s}.inicioPagina .tecla:nth-child(3){animation-delay:.08s}.inicioPagina .tecla:nth-child(4){animation-delay:.12s}.inicioPagina .tecla:nth-child(5){animation-delay:.16s}
 @keyframes sobeTecla{0%{transform:translateY(calc(var(--p)*7));filter:brightness(.45)}100%{transform:none;filter:none}}
 .teclas{position:absolute;left:var(--kx);top:var(--ky);width:var(--kw);height:var(--kh);display:grid;gap:calc(var(--p)*2);grid-template-rows:100%;grid-template-columns:1.4fr 1.4fr 1fr 1.05fr}
-.teclas.cinco{grid-template-columns:1.1fr 1.15fr 1.75fr 1.1fr 1.2fr}
-.teclas.cinco.seis{grid-template-columns:1.45fr 1.3fr 1.05fr 1.35fr 1.05fr 1.15fr}
-.teclas.cinco.seis .tecla{font-size:calc(var(--f1)*.82)}
+.teclas.cinco{grid-template-columns:.95fr 1.1fr 1.05fr 1.75fr 1.05fr 1.2fr}
+.teclas.cinco .tecla{font-size:calc(var(--f1)*.86)}
+.teclas.cinco.seis{grid-template-columns:1.4fr 1.25fr 1fr .95fr 1.3fr 1fr 1.1fr}
+.teclas.cinco.seis .tecla{font-size:calc(var(--f1)*.74)}
 .tecla[hidden]{display:none}
 .teclas.quatro{grid-template-columns:var(--volta) repeat(4,calc((var(--sw) - var(--p)*6)/4)) 1fr}
 .teclas.duas{grid-template-columns:var(--volta) 1fr 1fr}
@@ -193,3 +194,11 @@ body.falaLegenda.emCena #falaNome::after{content:": "}
 body.falaLegenda.emCena #falaTexto{display:inline;color:#f6f1e6;padding:0;font-size:17px}
 body.falaLegenda.emCena #falaTexto .rubrica{color:#c9bca8}
 body.falaLegenda.emCena #opcoes{flex-direction:row;justify-content:center;margin-top:8px;text-shadow:none}
+
+/* ---------- modo Mundo (sistemas/mundo.js): no "antes" so andar, pular, correr e a acao; o botao do tempo fica em cima, no meio ---------- */
+#btTempo{display:none}
+body.noMundo #btTempo{display:flex;flex-direction:column;align-items:center;gap:2px;position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-width:132px;z-index:4}
+#btTempo b{font-weight:inherit}#btTempo small{opacity:.75;font-size:.8em;letter-spacing:1px}
+body.mundoAntes #btCorpo,body.mundoAntes #grupoHud,body.mundoAntes #atalhos,body.mundoAntes #btMochila,body.mundoAntes #atirar,body.mundoAntes #curativo,body.mundoAntes #trocarArma,body.noMundo #btEmocao{display:none!important}
+#topo,#controles{transition:opacity .7s}
+body.mundoQuieto #topo,body.mundoQuieto #controles{opacity:.12}

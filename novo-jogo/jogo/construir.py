@@ -85,6 +85,9 @@ ARQUIVOS = [
     'sistemas/chefe_esperto.js', # o que so o rato do hardcore sabe fazer
     'sistemas/chefe_rato.js',    # a luta: aviso, agarrao, finalizadores, dificuldade
     'sistemas/missao.js',     # a missao do carro: relogio, ceu, ondas, objetivo e as telas de fim
+    'sistemas/mundo_lugar.js',  # modo Mundo: a pintura do quarteirao, em qualquer idade (planos/mundo.md)
+    'sistemas/mundo_gente.js',  # modo Mundo: a rotina, a memoria e o desenho de quem mora la
+    'sistemas/mundo.js',        # modo Mundo: os dois tempos, relogio, luz, chuva, carros, o violao do Chaz
     'motor/laco.js',
 ]
 
@@ -124,6 +127,11 @@ def folhas_cena9():
     pasta = caminho('assets/cena9'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
     b = lambda n: data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]
     return {n: [fw, b(n)] + ([b(n + '_v')] if os.path.exists(os.path.join(pasta, n + '_v.png')) else []) for n, fw in q.items()}
+
+def folhas_mundo():
+    """Modo Mundo: dados/mundo.json e as folhas de assets/mundo (ferramentas/desenhar_moradores.py e desenhar_violao.py). O jogo so abre as imagens ao entrar no modo."""
+    pasta = caminho('assets/mundo'); m = json.load(open(os.path.join(pasta, 'moradores.json'), encoding='utf-8'))
+    return {'dados': dados('mundo.json'), 'quadros': m, 'folhas': {f[:-4]: data_uri(os.path.join(pasta, f)) for f in sorted(os.listdir(pasta)) if f.endswith('.png')}}
 
 def partes_rato():
     pasta = caminho('assets/chefes/partes')   # ferramentas/cortar_rato.py
@@ -275,6 +283,7 @@ def main():
         'cut8b': cutscene8b(),
         'cena9': folhas_cena9(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
+        'mundo': folhas_mundo(),
         'capitulos': dados('capitulos.json')['capitulos'],
     }
     js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'

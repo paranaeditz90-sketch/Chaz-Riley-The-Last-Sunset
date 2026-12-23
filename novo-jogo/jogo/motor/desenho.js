@@ -151,7 +151,7 @@ function desenhar() {
   const cx = fino(meio) - fino(meio - cam.x) + tr + dd.x, cy = fino(cam.y) + (tremor > 0 ? Math.round((Math.random() - 0.5) * 2) : 0) + dd.y;
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  const noChefe = chefeAtivo(); if (noChefe) desenharEsgoto(cx, cy); else {   // o fundo da luta com o rato (sistemas/chefe_esgoto.js)
+  const noChefe = chefeAtivo(); if (noChefe) desenharEsgoto(cx, cy); else if (mundoAtivo()) desenharMundoAtras(cx, cy); else {   // o fundo da luta com o rato (sistemas/chefe_esgoto.js)
   // ceu em faixas
   const faixas = ceuDaMissao() || CEU_DIA;   // na missao o ceu escurece com o relogio (sistemas/missao.js)
   // so se pinta o que vai aparecer: o ceu para onde o morro de longe fica cheio, o morro de longe para onde o de
@@ -184,7 +184,7 @@ function desenhar() {
   desenharRecorte(faseCanvas, cx, cy);
   }
   desenharManchas(cx, cy);   // sangue no chao (sistemas/zumbis.js)
-  if (!noChefe) {
+  if (!noChefe && !mundoAtivo()) {
   if (ALT - cy < vistaA) px(ctx, 0, ALT - cy, vistaL, vistaA - (ALT - cy), '#1b1310');
   // bandeira
   const bx = BANDEIRA_COL * T + 7 - cx, by = FASE.bandeira.chao * T - cy;
@@ -243,6 +243,7 @@ function desenhar() {
     const s = q.s ? (q.s > 1 && q.vida < 0.15 ? 1 : q.s) : (q.vida > 0.25 ? 2 : 1);
     px(ctx, fino(q.x - cx), fino(q.y - cy), s, s, q.cor || (q.vida > 0.2 ? '#e6dac6' : '#cbbca4'));
   }
+  if (mundoAtivo()) desenharMundoFrente(cx, cy);   // sistemas/mundo.js
   desenharEscuro(cx, cy);        // a noite chegando (sistemas/missao.js)
   desenharChegando(cx, cy);      // olhos no escuro, ! da investida e de que lado vem (sistemas/bando.js)
   desenharAvisos(cx, cy);   // texto curto em cima da cabeca

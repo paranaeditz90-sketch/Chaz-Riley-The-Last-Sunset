@@ -553,6 +553,27 @@
   "arma_quebra": {"arquivos": ["armas/arma_quebra.mp3"], "volume": 0.75, "variacao": 0.05},
   "chumbo_parede": {"arquivos": ["armas/chumbo_parede.mp3"], "volume": 0.35, "variacao": 0.15},
   "acerto_alvo": {"arquivos": ["armas/acerto_alvo.mp3"], "volume": 0.45, "variacao": 0.12},
-  "capsula": {"arquivos": ["armas/capsula.mp3"], "volume": 0.3, "variacao": 0.18}
- }
+  "capsula": {"arquivos": ["armas/capsula.mp3"], "volume": 0.3, "variacao": 0.18},
+    "_mundo": "modo Mundo (planos/mundo.md), sons/ferramentas/processar_mundo.py",
+    "mu_violao_sol": {"arquivos": ["mundo/violao_sol.mp3"], "volume": 0.7},
+    "mu_violao_re": {"arquivos": ["mundo/violao_re.mp3"], "volume": 0.7},
+    "mu_violao_si": {"arquivos": ["mundo/violao_si.mp3"], "volume": 0.7},
+    "mu_assobio": {"arquivos": ["mundo/papagaio_assobio.mp3"], "volume": 0.5, "canal": "voz"},
+    "mu_papagaio": {"arquivos": ["mundo/papagaio_grito.mp3"], "volume": 0.35, "canal": "voz", "variacao": 0.08},
+    "mu_pombo": {"arquivos": ["mundo/pombo_1.mp3", "mundo/pombo_2.mp3"], "volume": 0.4, "canal": "amb", "variacao": 0.08},
+    "urubu": {"arquivos": ["mundo/urubu.mp3"], "volume": 0.35, "canal": "amb", "variacao": 0.08},
+    "mu_domino": {"arquivos": ["mundo/domino_1.mp3", "mundo/domino_2.mp3", "mundo/domino_3.mp3"], "volume": 0.6, "variacao": 0.06},
+    "mu_vassoura": {"arquivos": ["mundo/vassoura.mp3"], "volume": 0.4, "variacao": 0.08},
+    "mu_martelo": {"arquivos": ["mundo/martelo_1.mp3", "mundo/martelo_2.mp3"], "volume": 0.45, "variacao": 0.06},
+    "mu_interfone": {"arquivos": ["mundo/interfone.mp3"], "volume": 0.5},
+    "mu_agua": {"arquivos": ["mundo/agua.mp3"], "volume": 0.5, "variacao": 0.05},
+    "mu_tempo": {"arquivos": ["mundo/tempo_passa.mp3"], "volume": 0.7},
+    "mu_linha": {"arquivos": [], "sintese": {"onda": "sine", "notas": [[425, 2.2]], "volume": 0.08}},
+    "amb_grilos": {"arquivos": ["mundo/amb_grilos.mp3"], "volume": 0.4, "canal": "amb", "loop": true},
+    "amb_sapos": {"arquivos": ["mundo/amb_sapos.mp3"], "volume": 0.5, "canal": "amb", "loop": true},
+    "mu_urso": {"arquivos": ["npc/urso_1_usfws.mp3", "npc/urso_2_usfws.mp3"], "volume": 0.35, "canal": "voz", "variacao": 0.06},
+    "mu_onca": {"arquivos": ["voz_gato/rilley_miau_1.mp3", "voz_gato/rilley_miau_2.mp3", "voz_gato/rilley_miau_3.mp3"], "volume": 0.4, "canal": "voz", "variacao": 0.05},
+    "mu_cao": {"arquivos": ["voz_cachorro/chaz_animado_3_pauliuw.mp3", "voz_cachorro/chaz_animado_4_pauliuw.mp3"], "volume": 0.4, "canal": "voz", "variacao": 0.06},
+    "mu_passo": {"arquivos": ["passos/passo_concrete_000.mp3", "passos/passo_concrete_001.mp3"], "volume": 0.16, "variacao": 0.12}
+  }
 }
