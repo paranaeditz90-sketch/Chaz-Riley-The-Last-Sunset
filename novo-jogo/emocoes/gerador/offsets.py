@@ -1,6 +1,8 @@
 # offsets.py: acha, em cada quadro de cada folha, quanto a cara andou em relacao ao parado quadro 0
 from PIL import Image
-S='/mnt/project-files/novo-jogo/jogo/assets/sprites/'
+import os
+N=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))+'/'   # novo-jogo/
+S=N+'jogo/assets/sprites/'
 CAIXA={'chaz':(22,22,45,35),'rilley':(21,23,44,33),'frankie':(19,22,44,35),'lm':(24,22,46,35)}
 def quadro(im,i): return im.crop((i*52,0,i*52+52,64))
 def achar(ref,fr,caixa,r=4):

@@ -1,11 +1,12 @@
 # falar.py: bocas de fala (meio e aberta) por personagem. Antes de desenhar, a area da boca volta ao original.
 from PIL import Image
 from desenho import Cara
+from offsets import S
 import importlib
 CAIXA={'chaz':(33,31,38,34),'rilley':(33,30,38,33),'frankie':(32,31,38,33),'lm':(35,32,39,35)}
 def _orig(nome, M):
     inv={v[:3]:k for k,v in M.CORES.items()}
-    im=Image.open(f'/mnt/project-files/novo-jogo/jogo/assets/sprites/{nome}_parado.png').convert('RGBA')
+    im=Image.open(S+f'{nome}_parado.png').convert('RGBA')
     x0,y0,x1,y1=CAIXA[nome]; c=Cara(M.CORES)
     for y in range(y0,y1+1):
         for x in range(x0,x1+1):

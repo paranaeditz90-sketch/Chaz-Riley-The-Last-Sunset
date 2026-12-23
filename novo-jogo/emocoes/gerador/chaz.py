@@ -1,5 +1,6 @@
 # chaz.py: as 5 emocoes do Chaz (e do Rilley, que tem cara parecida) feitas pixel a pixel
 from desenho import Cara
+from offsets import S
 CORES={'o':(14,10,34,255),'s':(40,48,218,255),'d':(26,28,150,255),'w':(242,226,232,255),
        'i':(131,80,232,255),'P':(70,34,150,255),'m':(74,12,44,255),'t':(226,98,146,255),
        'b':(150,84,214,255),'l':(110,190,255,255),'L':(222,244,255,255)}
@@ -23,7 +24,7 @@ def feliz():
 from PIL import Image
 _INV={v[:3]:k for k,v in CORES.items()}
 def _orig():
-    im=Image.open('/mnt/project-files/novo-jogo/jogo/assets/sprites/chaz_parado.png').convert('RGBA')
+    im=Image.open(S+'chaz_parado.png').convert('RGBA')
     d={}
     for y in range(18,34):
         for x in range(20,47):

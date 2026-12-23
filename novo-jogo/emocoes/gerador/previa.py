@@ -2,7 +2,7 @@
 import sys, importlib
 from PIL import Image, ImageDraw
 sys.path.insert(0, __file__.rsplit('/',1)[0])
-S='/mnt/project-files/novo-jogo/jogo/assets/sprites/'
+from offsets import S
 def folha(nome, modulo, saida, esc=6, recorte=None):
     m=importlib.import_module(modulo)
     base=Image.open(S+nome+'_parado.png').convert('RGBA').crop((0,0,52,64))
