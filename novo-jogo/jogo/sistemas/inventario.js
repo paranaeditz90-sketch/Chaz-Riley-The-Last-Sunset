@@ -117,13 +117,15 @@ let mochilaAberta = false;
 function passoInventario(dt) {
   for (const e of pers) {
     const c = e.comendo; if (!c) continue;
-    c.t += dt; e.vx = 0;
+    c.t += dt; if (e === pers[atual] && querSair(c)) { e.comendo = null; if (c.t > COMER * 0.4) { darFolego(e, 35); evento('comeu', { quem: e.id, item: c.id }); } else if (!c.solta) mochilaDa(c.id); continue; }   // andou: larga (mal comecou, volta pra mochila)
+    e.vx = 0;
     if (e.acao && e.acao.trava || presoPorZumbi(e)) { e.comendo = null; continue; }   // levou um golpe: a comida cai
     if (c.t >= COMER) { e.comendo = null; if (typeof darFolego === 'function') darFolego(e, 35); evento('comeu', { quem: e.id, item: c.id }); }
   }
 }
 // quadro do corpo enquanto come (lata na boca) ou mexe na mochila (agachado); null = o normal
 function poseInventario(e) {
+  const g = mundoGesto(e); if (g) return g;   // telefone, interfone, aceno... (sistemas/mundo.js)
   const d = DEF_PERS[e.id]; if (!d.pegar || e.pegando || presoPorZumbi(e) || (e.acao && e.acao.trava)) return null;
   if (e.comendo) return [d.pegar, 4, 1, 'pegar'];
   if (mochilaAberta && e === quemJoga() && e.noChao) return [d.pegar, 2, 1, 'pegar'];

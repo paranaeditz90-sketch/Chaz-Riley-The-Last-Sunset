@@ -50,7 +50,8 @@ function passoItens(dt) {
     const p = e.pegando, it = itens.find(i => i.id === p.item);
     p.t += dt / multPegar(e);   // braco ferido pega mais devagar (sistemas/ferimento.js)
     if (!p.naMao && quadroPegar(e) >= PEGAR.quadroNaMao) { p.naMao = true; if (it) { it.noChao = false; it.tVolta = it.volta; } }
-    if (p.t >= PEGAR.porQuadro * 5 + PEGAR.segura) {
+    const sai = e === pers[atual] && querSair(p); if (sai && !p.naMao) { e.pegando = null; continue; }   // andou antes de encostar: o item fica
+    if (p.t >= PEGAR.porQuadro * 5 + PEGAR.segura || sai) {
       e.pegando = null;
       if (it) {
         it.pegos++;

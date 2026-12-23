@@ -1116,6 +1116,7 @@ function desenharCena() {
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)
   enquadrarCena();   // a camera de cinema e as barras (sistemas/direcao.js)
   if (typeof tremerCena === 'function') tremerCena();   // tranco da camera (sistemas/cena5.js)
+  desenharCelularNaTela();   // sistemas/celular.js
   desenharFusao();
   transicaoPixel(cena.fade);
 }

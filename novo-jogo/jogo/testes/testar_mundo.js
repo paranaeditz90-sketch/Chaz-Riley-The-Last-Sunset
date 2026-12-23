@@ -74,7 +74,7 @@ setTimeout(async ()=>{
  // ---- as coisas de tocar ----
  const acao=()=>M.acao&&M.acao.rotulo; const limpa=()=>{ for(const q of M.gente) if(!(q.some>0)&&Math.abs(q.u-jog().u)<60&&q.id!==J.pers[J.atual].id){ q.u=jog().u+400; q.plano=q.vaga=null; } };
  const usa=(u,rot)=>{ poe(u); for(let i=0;i<240;i++){ limpa(); J.atualizar(dt); if(acao()===rot) break; } const certo=acao()===rot; if(certo) J.mundoInteragir(); return certo; };
- ok(usa(1832,'Regar')&&M.muda.regada,'rega a muda'); ok(usa(697,'Interfone')&&M.vizinha>0,'interfone: a vizinha aparece'); passa(4); ok(M.vizinha<=0,'e fecha a janela'); ok(usa(1690,'Telefone')&&M.telefone>0,'orelhao'); passa(3);
+ ok(usa(1832,'Regar')&&M.muda.regada,'rega a muda'); ok(usa(697,'Interfone')&&M.vizinha>0,'interfone: a vizinha aparece'); passa(4); ok(M.vizinha<=0,'e fecha a janela'); ok(usa(1690,'Telefone')&&M.gesto&&M.gesto.tipo==='telefone','orelhao'); passa(4); ok(!M.gesto,'e desliga sozinho');
  J.trocarPara(J.pers.findIndex(e=>e.id==='rilley')); A.muSentar('mureta',0); passa(2); ok(M.sentado&&M.sentado.nome==='mureta','senta na mureta'); J.ent.dirT=true; passa(.4); J.ent.dirT=false; passa(.2); ok(!M.sentado,'e levanta quando anda');
  const Q=M.gente.find(q=>q.id==='dona'); Object.assign(Q,{plano:null,papo:null,item:'sacola',u:1250,prof:0,some:0,assento:0,tEsbarra:0,alt:0}); Q.plano={nome:'casa',i:0,t:0,passo:['casa',20,50]}; poe(1236); { limpa(); Q.u=1250; const e=jog().e; e.vx=200; e.olha=1; J.atualizar(dt); }
  ok(M.caidas.some(f=>f.dono==='dona'),'esbarrar correndo derruba as compras'); passa(2); { const f=M.caidas.find(f=>f.dono==='dona'); if(f) ok(usa(f.u,'Ajudar')&&Q.ajudado,'e da pra ajudar a catar'); }
@@ -83,10 +83,25 @@ setTimeout(async ()=>{
  poe(D.rua.largura+50); passa(.5); ok(Math.abs(jog().u)<200,'da a volta no quarteirao ('+Math.round(jog().u)+')');
  poe(690); passa(1);
 
+ // ---- quem joga nunca fica preso: andar acaba com qualquer gesto na hora ----
+ const solta=()=>{ J.ent.dirT=J.ent.esqT=J.ent.puloT=false; passa(.1); }, anda=nome=>{ const x=jog().e.x; J.ent.dirT=true; passa(.35); solta(); return Math.abs(jog().e.x-x)>14; };
+ for(const [rot,u] of [['Telefone',1690],['Interfone',697],['Pegar refri',1346]]){ const fez=usa(u,rot); passa(.2); const preso=!!M.gesto||!!jog().e.comendo; const saiu=anda(rot); ok(fez&&preso&&saiu&&!M.gesto&&!jog().e.comendo,rot+': andou, largou, e o corpo anda junto'); }
+ J.apiMundo.muSentar('mureta',0); passa(.3); ok(anda('mureta')&&!M.sentado,'sentado: andar levanta');
+
+ // ---- as falas aprovadas ----
+ const AP=['De novo essa parte? Aprende o resto, menino.','Essa aí olha como quem tá cobrando dinheiro.','Café de novo? Tu bebe isso ou passa no pelo?','A banda de vocês ainda existe?','Olha o buraco. Faz oito meses que a prefeitura vem amanhã.','Aquele papagaio ainda assobia tua música. Só até a metade.','Trouxe daquele trigo de vocês? Do limpo?','Tem café. Não pergunta de quando.','Ainda cobrando todo mundo com o olho.','Teu amigo lá em cima não dorme, não?'];
+ ok(JSON.stringify(D.falas.lista.map(f=>f.texto))===JSON.stringify(AP),'as 10 falas aprovadas, palavra por palavra, e nenhuma outra');
+ ok(D.falas.lista.every(f=>D.moradores.some(m=>m.id===f.quem&&m.voz)&&(!f.sobre||['chaz','rilley','frankie'].includes(f.sobre))),'cada fala tem quem fala, com voz de bicho');
+ { const f=D.falas.lista.find(x=>x.id==='caixa_rilley'), c=quem('caixa'); const quieta=()=>{ M.fala=null; M.falou={}; M.tFala=0; for(const x of D.falas.lista) if(x.id!==f.id) M.falou[x.id]=J.tempo; Object.assign(c,{some:0,papo:null,atende:0,vx:0,u:1290,prof:-16,plano:{nome:'caixa',i:1,t:60,passo:['fica',null,60,60]},vaga:null}); };
+  J.trocarPara(J.pers.findIndex(e=>e.id==='rilley')); quieta(); poe(700); passa(3); ok(!M.fala,'longe, ninguem fala'); quieta(); poe(1260); passa(1); ok(M.fala&&M.fala.F.id==='caixa_rilley','Rilley perto do caixa: a fala vem'); ok(anda('fala'),'e da pra andar durante a fala'); passa(8); M.tFala=0; const n0=M.falou.caixa_rilley; poe(1260); passa(6); ok(M.falou.caixa_rilley===n0,'e nao repete logo'); }
+
  // ---- o pao decide quem vira ----
  for(const k in M.comeu) delete M.comeu[k]; Object.assign(M.comeu,{dona:true,estudante:true}); ok(J.mundoTrocarTempo()&&M.tempo==='depois3','troca pro "depois"'); passa(3);
  ok(M.destino.dona==='virou'&&M.destino.estudante==='virou'&&!quem('dona')&&!quem('estudante'),'quem comeu o pao virou'); ok(['domino1','caixa','repositor','vizinha'].every(id=>M.destino[id]!=='virou'||!M.comeu[id]),'e quem nao comeu pode estar vivo ('+Object.entries(M.destino).filter(([,v])=>v==='vivo').map(([k])=>k).join(', ')+')');
  ok(J.zumbis.some(z=>z.morador==='dona'||z.morador==='estudante'),'os vizinhos que viraram estao na rua, com a roupa deles');
+
+ ok(['vizinha','repositor','caixa','domino1'].every(id=>M.destino[id]==='vivo'),'quem nunca compra pao esta vivo no "depois"');
+ { M.gente.splice(M.gente.findIndex(q=>q.id==='domino1'),1); M.fala=null; M.falou={}; M.tFala=0; for(const x of D.falas.lista) if(x.quem!=='domino1') M.falou[x.id]=J.tempo; poe(1100); passa(5); ok(!M.fala,'quem nao esta mais la nao fala'); }
 
  // ---- o "depois" vive sozinho ----
  M.hora=8; let aguas=0, foraAntes={}, vmin=100; const fz={}; const R=passa(360,()=>{ if(!bomNumero()) nan++; if(M.hora>18) M.hora=7; for(const b of M.barr) vmin=Math.min(vmin,b.vida); for(const q of M.gente){ (fz[q.id]=fz[q.id]||new Set()).add(q.plano?q.plano.nome:'-'); if(q.fora&&!foraAntes[q.id]) aguas++; foraAntes[q.id]=q.fora; } });
@@ -103,7 +118,7 @@ setTimeout(async ()=>{
  { const e=jog().e; poe(1700); for(let k=0;k<12&&!((J.saude[e.id]||{}).morto>0);k++) J.machucar(e,'mordida',1,{dano:60}); const morreu=(J.saude[e.id]||{}).morto>0; passa(20,()=>!((J.saude[e.id]||{}).morto>0)); passa(.3); ok(morreu&&jog().u>306&&jog().u<1440,'quem cai la fora acorda do lado de dentro ('+Math.round(jog().u)+')'); }
 
  // ---- outra idade so nos dados ----
- J.sairMundo(); D.tempos.depois5=JSON.parse(JSON.stringify(D.tempos.depois3)); Object.assign(D.tempos.depois5,{nome:'5 anos depois',idade:5,vivos:[2,2],virados:[1,1]}); await entra('depois5'); passa(30); ok(M.tempo==='depois5'&&!nan&&bomNumero(),'"5 anos depois" entra so com dados'); ok(els.tempoPara.textContent===D.tempos.antes.nome,'o botao de tempo segue a ordem dos dados'); J.sairMundo(); delete D.tempos.depois5;
+ J.sairMundo(); D.tempos.depois5=JSON.parse(JSON.stringify(D.tempos.depois3)); Object.assign(D.tempos.depois5,{nome:'5 anos depois',idade:5,vivos:[2,2],virados:[1,1]}); await entra('depois5'); passa(30); ok(M.tempo==='depois5'&&!nan&&bomNumero(),'"5 anos depois" entra so com dados'); ok(els.tempoPara.textContent.endsWith(D.tempos.antes.nome),'o botao de tempo segue a ordem dos dados'); J.sairMundo(); delete D.tempos.depois5;
 
  // ---- sair devolve a fase de teste como estava ----
  J.comecarTeste(); await entra(); passa(5); J.mundoTrocarTempo(); passa(5); J.sairMundo(); ok(!M.ativo&&JSON.stringify(J.mapa)===antes.mapa&&J.npcs.length===antes.npcs&&J.itens.length===antes.itens,'sair devolve o mapa, a gente e os itens'); ok(!sandbox.document.body.classList.contains('noMundo')&&!sandbox.document.body.classList.contains('mundoDepois'),'e a tela'); passa(3); ok(J.pers.every(e=>!e.semCorpo),'o jogo segue depois'); await entra(); J.comecarHistoria('medio'); ok(!M.ativo&&J.cena.id==='origem','"Jogar" de dentro do Mundo sai do Mundo');

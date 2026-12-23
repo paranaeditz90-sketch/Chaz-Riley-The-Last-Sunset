@@ -546,6 +546,23 @@ function carroAberto6(meio, chaoY, C, op) {
   luzPonto(meio - 14, chaoY - 72, 118, '#d8c8b0', 5, 0.62);   // a luzinha do teto
   if (C.radio) luzPonto(meio + P[0], chaoY - 58, 40, '#60ffa0', 3, 1);
 }
+// O telhado da casa da roca, visto de frente e com caimento: 7 fiadas de telha da cumeeira ate o beiral. Quem senta nele fica no meio da agua, com telha
+// atras das costas e embaixo dos pes (antes era so uma tira fina, e o LM parecia voando por cima dela). Pintado uma vez so.
+let telhadoRoca = null;
+function telhadoDaRoca() {
+  if (telhadoRoca) return telhadoRoca; const W = 138, A = 40, c = novoCanvas(W, A), g = c.getContext('2d'), p = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+  for (let k = 0; k < 7; k++) {   // de cima pra baixo: cada fiada cobre a debaixo, mais larga e mais clara perto do beiral
+    const y = 4 + k * 5, rec = Math.round((6 - k) * 1.7), x0 = 2 + rec, x1 = W - 2 - rec; p(x0 - 1, y, x1 - x0 + 2, 6, '#4a2018');
+    for (let x = x0 + (k % 2 ? -3 : 0); x < x1; x += 7) { const a = Math.max(x0, x), b = Math.min(x1, x + 6), n = hash(x, k, 611), cor = n < 0.14 ? '#74382a' : n < 0.4 ? '#8a4a32' : n < 0.86 ? '#a05a3c' : '#b06a46'; if (b <= a) continue; p(a, y, b - a, 5, cor); p(a, y, b - a, 1, misturar(cor, '#f0b080', 0.32)); if (b - a > 3) { p(a, y + 1, 1, 4, misturar(cor, '#f0b080', 0.16)); p(b - 1, y + 1, 1, 4, misturar(cor, '#3a1820', 0.35)); p(a + 1, y + 5, b - a - 2, 1, misturar(cor, '#3a1820', 0.45)); } }
+  }
+  for (let x = 12; x < W - 12; x += 9) { p(x, 1, 9, 5, '#4a2018'); p(x, 1, 8, 4, '#8a4a32'); p(x, 1, 8, 1, '#c88058'); }   // a cumeeira
+  p(0, A - 2, W, 2, '#3a2018'); for (let x = 5; x < W; x += 16) p(x, A - 3, 4, 3, '#5a3c24');   // o beiral e as pontas dos caibros
+  for (let i = 0; i < 16; i++) { const y = 8 + Math.floor(hash(i, 1, 612) * 26), x = 14 + Math.floor(hash(i, 2, 612) * (W - 28)); p(x, y, 2 + Math.floor(hash(i, 3, 612) * 4), 1, i % 3 ? '#6a6a3c' : '#5c3426'); }   // limo e telha velha
+  return telhadoRoca = c;
+}
+function sombraNaTelha(x, y, olha, sentado) {   // onde o corpo encosta: escura e curta embaixo do quadril, e uma lasca embaixo do pe
+  x = Math.round(x); ctx.globalAlpha = 0.5; if (sentado) { px(ctx, x - 13, y - 3, 25, 3, '#2a0f16'); px(ctx, x - 10, y, 21, 1, '#2a0f16'); px(ctx, olha > 0 ? x + 8 : x - 18, y - 1, 11, 3, '#2a0f16'); } else px(ctx, x - 11, y - 2, 22, 3, '#2a0f16'); ctx.globalAlpha = 0.22; px(ctx, x - 17, y - 6, 33, 5, '#2a0f16'); ctx.globalAlpha = 1;
+}
 function desenharSitio6() {
   const C = c6(), W = vistaL, H = vistaA;
   const camX = atualizarCamX(-96, 172), ox = -camX, chaoY = topoDoLugar(150) + 118;
@@ -569,7 +586,8 @@ function desenharSitio6() {
   const r = (x, y, w, h, cor) => px(ctx, ox + x, chaoY - y, w, h, cor);
   r(-74, 50, 110, 50, '#c8a882'); r(-74, 50, 110, 2, '#8a6a4a'); for (let i = 0; i < 18; i++) r(-70 + Math.floor(hash(i, 4, 67) * 100), 6 + Math.floor(hash(i, 5, 67) * 40), 4, 2, '#b89470');
   r(-60, 32, 22, 18, '#4a3424'); r(-58, 30, 18, 14, '#2a2430'); r(-50, 30, 2, 14, '#4a3424'); r(-12, 36, 22, 36, '#5a3c24'); r(-9, 33, 16, 33, '#6e4a2c'); r(5, 18, 2, 3, '#e0c27a');
-  r(-84, 56, 130, 7, '#8a4a32'); r(-78, 60, 118, 4, '#a05a3c'); for (let x = -82; x < 44; x += 7) r(x, 55, 3, 5, '#74382a');
+  { const T = telhadoDaRoca(); ctx.drawImage(T, ox - 88, chaoY - 88); }
+  for (const a of [cena.atores.lm, cena.atores.rilley]) if (a && a.dy < -44) sombraNaTelha(ox + a.x, chaoY + a.dy, a.olha, a.sentado);
   // a escada de madeira
   for (const x of [38, 50]) r(x, 62, 2, 62, '#8a6238'); for (let y = 8; y < 62; y += 8) r(38, y, 14, 2, '#a87a48');
   // o balde

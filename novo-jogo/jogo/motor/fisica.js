@@ -34,6 +34,9 @@ function moverY(e, dy) {
   }
 }
 
+// quem joga quer sair do que esta fazendo? Andar ou pular acaba com qualquer coisa que nao seja luta: o controle nunca fica preso. A direcao que ja
+// vinha apertada quando a coisa comecou so conta depois de solta (ou de um instante), senao nada comecaria andando
+function querSair(o) { if (!ent.dir && !ent.pulo) { o.solto = true; return false; } return !!o.solto || o.t > 0.42; }
 function passoPers(e, dt, controlado) {
   const livre = controlado && !dialogo.ativo && !e.pegando && !presoPorZumbi(e) && !(e.acao && e.acao.trava);   // pegando item ou agarrado por zumbi: fica parado
   const dir = livre ? ent.dir : 0;

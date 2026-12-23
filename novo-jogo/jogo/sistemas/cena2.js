@@ -318,11 +318,7 @@ function desenharCelularOlhando(dx, dy, f) {
   const x = f > 0 ? dx + 35 : dx + QL - 35 - 6, y = dy + 36;
   px(ctx, x - 1, y - 1, 8, 12, '#1b1310'); px(ctx, x, y, 6, 10, '#2c3038'); px(ctx, x + 1, y + 1, 4, 7, '#9fd6ff');
   px(ctx, x + 2, y + 9, 2, 1, '#6c727c');
-  brilhoPonto(x + 3, y + 4, 9, '#9fd6ff', 0.2, 2);
-  // a hora no alto da tela (provisorio: o jogo nao tem zoom no celular)
-  const hora = (cena.def.rua || {}).hora || '18:00', w = larguraTexto(hora) + 6, ey = y - 4, ex = f > 0 ? x + 12 : x - 6 - w - 4;
-  px(ctx, f > 0 ? x + 8 : x + 6, ey + 5, 4, 2, '#1b1310');                       // pontinha apontando pro celular
-  px(ctx, ex - 1, ey - 1, w + 2, 10, '#1b1310'); px(ctx, ex, ey, w, 8, '#14202a'); escreverPx(ctx, hora, ex + 3, ey + 2, '#9fd6ff');
+  brilhoPonto(x + 3, y + 4, 9, '#9fd6ff', 0.2, 2);   // a hora aparece no celular grande (sistemas/celular.js)
 }
 function desenharEscopetaNaMao(dx, dy, f, quem) {   // segurada com as duas patas, o cano um pouco pra baixo (sistemas/arma.js)
   desenharArmaNoAtor(ctx, 'escopeta', quem, dx + QL / 2, dy + 63, f, tremorDaArma(cena.atores[quem] || {}, 10));

@@ -39,6 +39,7 @@ function novoAtor(id, def) {
 function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, sem corte), 'funde' (fusao) ou nada (sai do preto)
   const emenda = modo === 'emenda', funde = modo === 'funde' ? guardarFusao(0.9) : null;
   const def = CENAS[id]; if (!def || !def.passos) return false;
+  prepararCelular(def);   // sistemas/celular.js
   const deixada = continuar && cena.ativa ? cena : null;   // a cena de onde veio o corte
   if (dialogo.ativo && !dialogo.cena) fecharConversa();
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
@@ -174,7 +175,7 @@ function proximoPasso() {
   }
   if (a === 'celular') {
     const antes = cena.cel.estado;
-    cena.cel.quem = p.quem || cena.cel.quem; cena.cel.estado = p.estado; cena.cel.t = 0; cena.cel.quemLiga = p.quemLiga || cena.cel.quemLiga;
+    cena.cel.quem = p.quem || cena.cel.quem; cena.cel.estado = p.estado; cena.cel.t = 0; cena.cel.olhou = antes === 'olhando'; cena.cel.hora = p.hora || null; if (p.estado === 'olhando') som('mochila'); cena.cel.quemLiga = p.quemLiga || cena.cel.quemLiga;
     if (p.estado === 'tocando') { som('celular_toque'); cena.cel.proxToque = 1.5; evento('celular_tocou', { de: cena.cel.quemLiga, quem: p.quem }); }
     if (p.estado === 'atendido') { som('celular_atende'); evento('celular_atendido', { quem: p.quem }); }
     if (p.estado === 'guardado' && antes === 'atendido') { som('celular_desliga'); evento('celular_desligou', { quem: cena.cel.quem }); }
