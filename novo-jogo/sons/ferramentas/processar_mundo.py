@@ -8,13 +8,13 @@ def le(pasta, n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', 
 def corta(x, a, b, entra=.008, sai=.06):
     y = x[int(a * SR):int(b * SR)].copy(); e, s = int(entra * SR), int(sai * SR); y[:e] *= np.linspace(0, 1, e); y[-s:] *= np.linspace(1, 0, s) ** 1.5; return y
 def passa_alta(x, f): F = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(np.fft.rfft(x) * (1 / (1 + (f / np.maximum(F, 1)) ** 6)), len(x))
-def salva(nome, x, pico=.6, kb=64):
-    x = x / (np.max(np.abs(x)) + 1e-9) * pico; arq = os.path.join(SAIDA, nome + '.mp3')
+def salva(nome, x, pico=.6, kb=56):   # nome com barra: outra pasta de sons
+    x = x / (np.max(np.abs(x)) + 1e-9) * pico; arq = os.path.join(SAIDA, '..', nome + '.mp3') if '/' in nome else os.path.join(SAIDA, nome + '.mp3'); os.makedirs(os.path.dirname(arq), exist_ok=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '%dk' % kb, arq], input=(x * 32767).astype('<i2').tobytes(), check=True); print(nome, round(len(x) / SR, 2), 's', os.path.getsize(arq) // 1024, 'KB')
 def loop(nome, x, a, dura, pico, corte=200, mistura=1.0):
     """o fim entra por baixo do comeco (crossfade de potencia igual) e sobra 0,1 s de margem de cada lado, como sistemas/som.js espera"""
     x = passa_alta(x, corte); m, n = int(mistura * SR), int(dura * SR); s = x[int(a * SR):int(a * SR) + n + m].copy(); k = np.linspace(0, np.pi / 2, m); y = s[:n].copy(); y[:m] = y[:m] * np.sin(k) + s[n:] * np.cos(k)
-    g = int(MARGEM * SR); salva(nome, np.concatenate([y[-g:], y, y[:g]]), pico, 56); L['periodos']['mundo/' + nome + '.mp3'] = dura
+    g = int(MARGEM * SR); salva(nome, np.concatenate([y[-g:], y, y[:g]]), pico, 40); L['periodos'][(nome if '/' in nome else 'mundo/' + nome) + '.mp3'] = dura
 def corda(f, d, forca=1.0, brilho=0.5):
     n = int(SR * d); per = SR / f - 0.5; q = int(per); fr = per - q; ex = rng.uniform(-1, 1, q + 1); a = 0.18 + 0.5 * brilho * forca
     for _ in range(2):
@@ -33,10 +33,14 @@ if __name__ == '__main__':
     x = le(P, 705348); salva('domino_1', passa_alta(corta(x, .88, 1.1, .003), 200), .6); salva('domino_2', passa_alta(corta(x, 1.18, 1.44, .003), 200), .6); salva('domino_3', passa_alta(corta(x, .28, .48, .003), 200), .5)
     salva('vassoura', passa_alta(corta(le(P, 541702), .08, .62, .03, .1), 250), .45); x = le(P, 707525); salva('martelo_1', corta(x, .98, 1.5, .002, .15), .6); salva('martelo_2', corta(x, 1.68, 2.2, .002, .15), .6)
     salva('interfone', corta(le(P, 150441), .5, 1.25, .004, .02), .4); salva('agua', passa_alta(corta(le(P, 427392), 1.5, 3.4, .1, .5), 150), .5); salva('urubu', corta(le(P, 188041), 0, .5), .5)
-    loop('amb_grilos', le(P, 746365), 4, 9, .4, 900); loop('amb_sapos', le(P, 323628), 5, 9, .5, 250)
-    for n, f in (('sol', 196.0), ('re', 293.66), ('si', 493.88)): salva('violao_' + n, violao(f, 3.2), .62, 72)
+    loop('amb_grilos', le(P, 746365), 4, 7, .4, 900); loop('amb_sapos', le(P, 323628), 5, 7, .5, 250)
+    for n, f in (('sol', 196.0), ('re', 293.66), ('si', 493.88)): salva('violao_' + n, violao(f, 2.8), .62, 56)
     # o tempo passando: as tres cordas de tras pra frente, uma por cima da outra, e o vento subindo
     y = np.zeros(int(SR * 2.4))
     for f, t in ((196.0, 0), (293.66, .25), (493.88, .5)): c = violao(f, 2.4 - t)[::-1]; y[:len(c)] += c * .5
     r = rng.normal(0, 1, len(y)); F = np.fft.rfftfreq(len(r), 1 / SR); r = np.fft.irfft(np.fft.rfft(r) * np.exp(-((np.log(np.maximum(F, 1)) - np.log(700)) / .5) ** 2), len(r)); y += r / np.max(np.abs(r)) * .35 * np.linspace(0, 1, len(r)) ** 2; s = int(SR * .12); y[-s:] *= np.linspace(1, 0, s); salva('tempo_passa', y, .6)
+    # Como aconteceu (sistemas/origem.js): a mosca, o ovo, o sino da padaria e o moinho (este, sintetizado: pedra rodando, com o tranco de cada volta)
+    loop('origem/mosca', le(P, 721120), 6.4, 4, .5, 120, .5); salva('origem/mosca_vai', passa_alta(corta(le(P, 711426), .12, .7, .02, .2), 120), .55); salva('origem/ovo', passa_alta(corta(le(P, 495118), 0, .3, .002, .12), 200), .4); salva('origem/sino', passa_alta(corta(le(P, 192761), 0, .8, .003, .3), 400), .4)
+    n = int(SR * 5); r = rng.normal(0, 1, n); F = np.fft.rfftfreq(n, 1 / SR); r = np.fft.irfft(np.fft.rfft(r) * np.exp(-((np.log(np.maximum(F, 1)) - np.log(330)) / .55) ** 2), n); r /= np.max(np.abs(r)); t = np.arange(n) / SR; volta = (t % 1.5) / 1.5
+    loop('origem/moinho', r * (.45 + .55 * np.exp(-((volta - .3) / .16) ** 2)) + rng.normal(0, 1, n) * .02, 0, 3, .5, 150, .5)
     json.dump(L, open(arq, 'w', encoding='utf-8'), indent=1, ensure_ascii=False, sort_keys=True)

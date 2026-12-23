@@ -22,7 +22,7 @@ function muVagas(nome) { return DM.vagas[nome + ':' + mundo.tempo] || DM.vagas[n
 function muLivre(nome, i, menos) { const v = muVagas(nome)[i]; return v && !mundo.gente.some(q => q !== menos && q.vaga && q.vaga.nome === nome && q.vaga.i === i && muVisivel(q)) && !(mundo.sentado && mundo.sentado.nome === nome && mundo.sentado.i === i); }
 function muReserva(q, nome) {
   const l = muVagas(nome), livres = l.map((v, i) => i).filter(i => muLivre(nome, i, q)); if (!livres.length) return null;
-  const i = nome === 'ponto' || nome === 'filaCaixa' ? livres[0] : livres.sort((a, b) => Math.abs(l[a][0] - q.u) - Math.abs(l[b][0] - q.u))[Math.random() < .7 ? 0 : livres.length - 1], v = l[i];
+  const i = nome === 'ponto' || nome === 'filaCaixa' ? livres[0] : nome === 'padaria' ? Math.max(0, ...l.map((v, k) => livres.includes(k) ? 0 : k + 1)) % l.length : livres.sort((a, b) => Math.abs(l[a][0] - q.u) - Math.abs(l[b][0] - q.u))[Math.random() < .7 ? 0 : livres.length - 1], v = l[i];
   return { nome, i, u: v[0], prof: v[1], olha: v[2], pose: v[3], assento: v[4] || 0 };
 }
 
@@ -32,7 +32,7 @@ function muCabe(a) { const D = DM.atividades[a]; return !D.cap || mundo.gente.fi
 function muPlanejar(q) {
   const h = mundo.hora; let l = muRotina(q).filter(r => muNaHora(r.h, h) && muCabe(r.faz)); if (!l.length) l = [{ faz: muIdade() ? 'abrigo' : 'casa', peso: 1 }];
   const cobre = mundo.chuva > .3 && !q.guarda;
-  const peso = r => { const p = DM.atividades[r.faz].passos[0]; let v = r.peso * (q.ultimas[0] === r.faz && !DM.atividades[r.faz].repete ? .25 : 1); if (p[0] === 'ir') { const n = muVagas(p[1]); if (!n.some((x, i) => muLivre(p[1], i, q))) return 0; if (cobre && !muCoberto(n[0][0])) v *= .12; } return v; };
+  const peso = r => { const p = DM.atividades[r.faz].passos[0]; let v = r.peso * (q.ultimas[0] === r.faz && !DM.atividades[r.faz].repete ? .25 : 1); if (p[0] === 'ir' || p[0] === 'fila') { const n = muVagas(p[1]); if (!n.some((x, i) => muLivre(p[1], i, q))) return 0; if (cobre && !muCoberto(n[0][0])) v *= .12; } return v; };
   let soma = 0; const ps = l.map(r => { const v = peso(r); soma += v; return v; }); let x = Math.random() * soma, k = ps.findIndex(v => (x -= v) < 0); if (k < 0) k = 0;
   muComecar(q, l[k].faz);
 }
@@ -43,7 +43,9 @@ function muProximo(q) {
   if (P.i >= D.passos.length) { if (D.repete && Math.random() < D.repete && muRotina(q).some(r => r.faz === P.nome && muNaHora(r.h, mundo.hora))) { P.i = 1; P.t = 0; } else { muLargar(q); return; } }
   const p = P.passo = D.passos[P.i];
   if (p[0] === 'ir') { const v = muReserva(q, p[1]); if (!v) { if (q.item === 'caixote' || q.item === 'vassoura') q.item = null; muLargar(q); return; } q.vaga = v; q.assento = 0; }
+  else if (p[0] === 'fila') { const v = muReserva(q, p[1]); if (!v) { muLargar(q); return; } q.vaga = v; q.assento = 0; P.t = 0; }
   else if (p[0] === 'fica') P.t = muSorteio(p[2], p[3]);
+  else if (p[0] === 'come') { P.t = muSorteio(p[1], p[2]); q.assento = 0; }
   else if (p[0] === 'item') { q.item = p[1]; if (p[1]) muSomPerto('mochila', q.u, .5); muProximo(q); }
   else if (p[0] === 'som') { muSomPerto(p[1], q.u, .8); muProximo(q); }
   else if (p[0] === 'peca') { muPorPeca(q); P.t = .9; }
@@ -61,7 +63,15 @@ function muPassoPlano(q, dt) {
   if (!q.plano) { q.descanso = (q.descanso === undefined ? Math.random() * 1.5 : q.descanso) - dt; q.vx = 0; if (q.descanso <= 0) { q.descanso = undefined; muPlanejar(q); } return; }
   const P = q.plano, p = P.passo; if (!p) return;
   if (p[0] === 'ir') { if (muAndar(q, q.vaga.u, q.vaga.prof, dt)) { q.olha = q.vaga.olha; q.assento = q.vaga.assento; muProximo(q); } return; }
+  if (p[0] === 'fila') {   // anda conforme a fila anda; na frente, quem atende entrega
+    const V = muVagas(p[1]); if (q.vaga.i > 0 && muLivre(p[1], q.vaga.i - 1, q)) { const i = q.vaga.i - 1; Object.assign(q.vaga, { i, u: V[i][0], prof: V[i][1] }); } if (!muAndar(q, q.vaga.u, q.vaga.prof, dt)) return; q.olha = q.vaga.olha; q.pose = 'parado'; if (q.vaga.i > 0) { P.t = 0; return; }
+    const quem = mundo.gente.find(x => x.vaga && x.vaga.nome === 'atrasBalcao' && muVisivel(x) && !x.vx); P.t += dt * (quem ? 1 : .3); if (P.t > .4 && !P.pediu) { P.pediu = true; muCara(q, 'fala', .8); q.gesto = .8; q.gestoPose = 'fala'; muVoz(q); } if (P.t > 1.6 && !P.deu) { P.deu = true; if (quem) { quem.gesto = .8; quem.gestoPose = 'segura'; muCara(quem, 'feliz', 1.2); quem.olha = 1; } }
+    if (P.t > 2.4) { q.item = p[2]; muSomPerto('mochila', q.u, .4); muCara(q, 'feliz', 1); P.pediu = P.deu = false; muProximo(q); } return;
+  }
   q.vx = 0;
+  if (p[0] === 'come') {   // sai de lado, comendo. Quem termina o pao entra na conta de quem vira
+    if (!P.onde) P.onde = q.u + (Math.random() < .5 ? 1 : -1) * muSorteio(50, 130); if (muAndar(q, P.onde, 3, dt)) { q.pose = 'segura'; q.vx = 0; } if (q.item !== 'pao') { muLargar(q); return; } P.t -= dt; if (Math.floor(P.t * 1.4) % 2 === 0 && !q.cara) muCara(q, 'fala', .5); if (P.t <= 0) { q.item = null; q.comeu = true; mundo.comeu[q.id] = true; muCara(q, 'feliz', 1.2); muProximo(q); } return;
+  }
   if (p[0] === 'fica') { q.pose = p[1] || (q.vaga ? q.vaga.pose : 'parado'); if (q.vaga && !q.papo) q.olha = q.vaga.olha; P.t -= dt; muBarulhinho(q, dt); if (P.t <= 0) muProximo(q); return; }
   if (p[0] === 'peca') { q.pose = 'mesa'; if (q.vaga) q.olha = q.vaga.olha; P.t -= dt; if (P.t <= 0) muProximo(q); return; }
   if (p[0] === 'casa') { if (!P.foi) { q.vaga = null; q.assento = 0; if (muAndar(q, 662, -13, dt)) { P.foi = true; q.some = P.t; q.emCasa = true; } } else { q.emCasa = false; q.item = null; muProximo(q); } return; }
@@ -137,7 +147,8 @@ function muEsbarrar(dt) {
     const d = q.u - J.u; if (Math.abs(d) > 15 || Math.sign(e.vx) !== Math.sign(d) || Math.abs(e.vx) < 120) continue;
     q.tEsbarra = 3; q.tomba = .5; q.tombaDir = Math.sign(e.vx); q.olha = -Math.sign(e.vx) || q.olha; e.vx *= .3; muSomPerto('empurrao', q.u, .5); muCara(q, 'susto', .6); q.irritada = .6; muFato('esbarrao', 'raiva', -1, e.id, q.u); q.simpatia[e.id] = (q.simpatia[e.id] || 0) - 1.5;
     if (q.papo) q.papo.falas = 0;
-    if (q.item === 'sacola' || q.item === 'pao') { q.item = null; q.catando = 1; for (let i = 0; i < 4; i++) mundo.caidas.push({ u: q.u, prof: q.prof + 2 + Math.random() * 6, alt: 18, vx: Math.sign(e.vx) * muSorteio(20, 90), va: muSorteio(40, 110), cor: muEscolhe(['#e8782c', '#c8342c', '#f2c23c']), dono: q.id, t: 0 }); }
+    if (q.item === 'pao') { q.item = null; mundo.caidas.push({ u: q.u, prof: 4, alt: 18, vx: Math.sign(e.vx) * 60, va: 70, cor: '#d89848', pao: true, t: 0 }); }   // o pao foi pro chao: esse ninguem come
+    if (q.item === 'sacola') { q.item = null; q.catando = 1; for (let i = 0; i < 4; i++) mundo.caidas.push({ u: q.u, prof: q.prof + 2 + Math.random() * 6, alt: 18, vx: Math.sign(e.vx) * muSorteio(20, 90), va: muSorteio(40, 110), cor: muEscolhe(['#e8782c', '#c8342c', '#f2c23c']), dono: q.id, t: 0 }); }
     return;
   }
 }

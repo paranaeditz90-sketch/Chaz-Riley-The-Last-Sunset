@@ -88,6 +88,7 @@ ARQUIVOS = [
     'sistemas/mundo_lugar.js',  # modo Mundo: a pintura do quarteirao, em qualquer idade (planos/mundo.md)
     'sistemas/mundo_gente.js',  # modo Mundo: a rotina, a memoria e o desenho de quem mora la
     'sistemas/mundo.js',        # modo Mundo: os dois tempos, relogio, luz, chuva, carros, o violao do Chaz
+    'sistemas/origem.js',       # Como aconteceu: a abertura sem fala (usa a rua e a gente do modo Mundo)
     'motor/laco.js',
 ]
 
@@ -257,7 +258,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {}))
 
     D = {
         'imagens': imagens,

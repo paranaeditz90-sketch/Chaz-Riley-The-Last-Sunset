@@ -319,7 +319,7 @@ function pularCena() {
 function comecarHistoria(d) {
   sairMissao(); if (cena.ativa) sairDaCena(false);
   zerarHistoria(); naHistoria = true; mudarDificuldade(d); fecharInicio();   // motor/salvar.js
-  comecarCena(CENA_INICIO);
+  comecarCena('origem');   // a abertura (sistemas/origem.js), que corta pra CENA_INICIO
 }
 function comecarTeste() { sairMissao(); naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
 

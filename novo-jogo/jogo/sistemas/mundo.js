@@ -26,20 +26,22 @@ function muEntrar(t) {
   mundo.guardado = Object.assign(guardarFase(), { mapa: mapa.map(l => l.slice()), contada: municaoContada, amigos: companheirosLigados });
   for (let y = 0; y < LINS; y++) for (let x = 0; x < COLS; x++) mapa[y][x] = y >= 16 ? 2 : 0;
   Object.assign(mundo, { ativo: true, tempo: t || 'antes', hora: muEscolhe(DM.relogio.comecos), dia: 1, chuva: 0, chove: 0, tClima: muSorteio(30, 90), fatos: [], caidas: [], carros: [], tCarro: 1, onibus: null, tOnibus: muSorteio(8, 24), sentado: null, acao: null, silencio: 0, aceno: 0, quieto: 0, passagem: null, tProcura: 1,
-    mesa: { pecas: [] }, muda: { regada: false, colhida: 0 }, papagaio: { u: 733, y: 160, base: [733, 160], t: 6, canta: null, voa: 0, olha: 1 }, musica: { estado: 'pausa', t: -1.2, i: 0, bate: 2, acorde: 0, cabeca: 2, tentativas: 0, inteiras: 0, juntos: 0 }, vizinha: 0, vizinhaRaiva: 0, telefone: 0, sombraDe: null, mortos: {}, visitas: { antes: 0 } });
+    mesa: { pecas: [] }, muda: { regada: false, colhida: 0 }, papagaio: { u: 733, y: 160, base: [733, 160], t: 6, canta: null, voa: 0, olha: 1 }, musica: { estado: 'pausa', t: -1.2, i: 0, bate: 2, acorde: 0, cabeca: 2, tentativas: 0, inteiras: 0, juntos: 0 }, vizinha: 0, vizinhaRaiva: 0, telefone: 0, sombraDe: null, mortos: {}, comeu: {} });
+  if (Math.random() < .85) mundo.comeu.padeiro = true;   // ele come do que faz
   if (Math.random() < .2) { mundo.chove = 1; mundo.chuva = .6; }
   for (let i = 0; i < 4; i++) muPorPeca(null);
-  muSortearDestino(); zumbisLigados = false; atual = quem; muMontar(true);
+  mundo.ordem = mundo.quantos = null; muSortearDestino(); zumbisLigados = false; atual = quem; muMontar(true);
   document.body.classList.add('noMundo'); atualizarHud(); evento('mundo_comecou', { tempo: mundo.tempo, hora: +mundo.hora.toFixed(1) });
 }
-// quem do "antes" continua vivo: sorteado uma vez por rodada (e igual cada vez que se troca de tempo)
+// quem do "antes" continua vivo. A ordem e sorteada uma vez por rodada; quem comeu o pao da padaria virou (e daquele trigo: sistemas/origem.js).
+// O jogo nao conta isso pra ninguem. Refeito a cada ida pro "depois": o que mudou no "antes" muda quem esta la
 function muSortearDestino() {
-  const l = DM.moradores.map(m => m.id).sort(() => Math.random() - .5), D = Object.values(DM.tempos).find(t => t.vivos) || { vivos: [5, 5], virados: [2, 2] }, v = Math.round(muSorteio(...D.vivos)), z = Math.round(muSorteio(...D.virados));
-  mundo.destino = {}; l.forEach((id, i) => { mundo.destino[id] = i < v ? 'vivo' : i < v + z ? 'virou' : 'sumiu'; });
+  if (!mundo.ordem) mundo.ordem = DM.moradores.map(m => m.id).sort(() => Math.random() - .5); const comeu = mundo.ordem.filter(id => mundo.comeu[id]), l = mundo.ordem.filter(id => !mundo.comeu[id]), D = Object.values(DM.tempos).find(t => t.vivos) || { vivos: [5, 5], virados: [2, 2] }, [v, z] = mundo.quantos = mundo.quantos || [Math.round(muSorteio(...D.vivos)), Math.round(muSorteio(...D.virados))];
+  mundo.destino = {}; for (const id of comeu) mundo.destino[id] = 'virou'; l.forEach((id, i) => { mundo.destino[id] = i < v ? 'vivo' : i < v + z - comeu.length ? 'virou' : 'sumiu'; });
 }
 // monta as pessoas, as aves e os infectados do tempo atual. primeira: acabou de entrar no modo
 function muMontar(primeira) {
-  const D = muDado(), onde = primeira ? 690 : muJogador().u, olha = pers[atual].olha; soltarTudo(); fecharPaineis(); limparCampo(); mundo.sentado = null; mundo.caidas = []; mundo.carros = []; mundo.onibus = null; mundo.gente = []; mundo.agito = 0; mundo.sangue = [];
+  if (muIdade()) muSortearDestino(); const D = muDado(), onde = primeira ? 690 : muJogador().u, olha = pers[atual].olha; soltarTudo(); fecharPaineis(); limparCampo(); mundo.sentado = null; mundo.caidas = []; mundo.carros = []; mundo.onibus = null; mundo.gente = []; mundo.agito = 0; mundo.sangue = [];
   for (const l of [npcs, alvos, moveis, itens]) trocarLista(l, []);
   if (!D.idade) {
     companheirosLigados = false; municaoContada = false; mundo.barr = [];
@@ -175,7 +177,7 @@ function muPassoSentado(dt) {
 // ---------- as coisas de tocar ----------
 function muAcharAcao() {
   const J = muJogador(), e = J.e, u = J.u, antes = !muIdade(); if (mundo.passagem || !J.chao && !(e.y + e.h < MU.chao - 60) || e.pegando || e.comendo) return null; const s = mundo.sentado; if (s) return s.nome === 'domino' ? { rotulo: 'Jogar', faz: () => { muPorPeca(muPessoa(e.id)); mundo.aceno = .4; } } : null;
-  if (!J.chao) return null; const fruta = mundo.caidas.find(f => f.alt <= 0 && Math.abs(f.u - u) < 18 && muPessoa(f.dono)); if (fruta) return { rotulo: 'Ajudar', faz: () => { mundo.caidas.splice(mundo.caidas.indexOf(fruta), 1); const q = muPessoa(fruta.dono); mundo.aceno = .5; som('pegar', { quem: e.id }); q.ajudado = true; q.simpatia[e.id] = (q.simpatia[e.id] || 0) + 1.2; if (!mundo.caidas.some(f => f.dono === q.id)) muFato('ajuda', 'coracao', 1, e.id, q.u); } };
+  if (!J.chao) return null; const fruta = mundo.caidas.find(f => !f.pao && f.alt <= 0 && Math.abs(f.u - u) < 18 && muPessoa(f.dono)); if (fruta) return { rotulo: 'Ajudar', faz: () => { mundo.caidas.splice(mundo.caidas.indexOf(fruta), 1); const q = muPessoa(fruta.dono); mundo.aceno = .5; som('pegar', { quem: e.id }); q.ajudado = true; q.simpatia[e.id] = (q.simpatia[e.id] || 0) + 1.2; if (!mundo.caidas.some(f => f.dono === q.id)) muFato('ajuda', 'coracao', 1, e.id, q.u); } };
   const l = [], poe = (d, max, rotulo, faz) => { d = Math.abs(d); if (d < max) l.push({ d, rotulo, faz }); };
   for (const q of mundo.gente) if (muVisivel(q) && !muControlado(q) && !q.pego && q.medo <= 0 && q.prof > -14 && !(q.atende > 0) && q.alt < 4) poe(q.u - u, 30, 'Acenar', () => muAcenar(q));
   if (antes) {

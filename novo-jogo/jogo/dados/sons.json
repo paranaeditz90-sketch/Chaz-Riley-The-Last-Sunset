@@ -574,6 +574,12 @@
     "mu_urso": {"arquivos": ["npc/urso_1_usfws.mp3", "npc/urso_2_usfws.mp3"], "volume": 0.35, "canal": "voz", "variacao": 0.06},
     "mu_onca": {"arquivos": ["voz_gato/rilley_miau_1.mp3", "voz_gato/rilley_miau_2.mp3", "voz_gato/rilley_miau_3.mp3"], "volume": 0.4, "canal": "voz", "variacao": 0.05},
     "mu_cao": {"arquivos": ["voz_cachorro/chaz_animado_3_pauliuw.mp3", "voz_cachorro/chaz_animado_4_pauliuw.mp3"], "volume": 0.4, "canal": "voz", "variacao": 0.06},
+    "_origem": "Como aconteceu, a abertura (sistemas/origem.js)",
+    "or_mosca": {"arquivos": ["origem/mosca.mp3"], "volume": 0.7, "loop": true},
+    "or_mosca_vai": {"arquivos": ["origem/mosca_vai.mp3"], "volume": 0.6},
+    "or_ovo": {"arquivos": ["origem/ovo.mp3"], "volume": 0.5, "variacao": 0.12},
+    "or_sino": {"arquivos": ["origem/sino.mp3"], "volume": 0.4, "variacao": 0.03},
+    "or_moinho": {"arquivos": ["origem/moinho.mp3"], "volume": 0.7, "canal": "amb", "loop": true},
     "mu_passo": {"arquivos": ["passos/passo_concrete_000.mp3", "passos/passo_concrete_001.mp3"], "volume": 0.16, "variacao": 0.12}
   }
 }

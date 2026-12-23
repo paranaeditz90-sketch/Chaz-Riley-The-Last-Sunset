@@ -108,6 +108,9 @@ def chapeu(t, esp, qual, cor, C, gasto=0):
         T.pinta(T.tubo((x - 13, y + 6, 1.7), (x - 15, y + 10, 1.2)), 'a')
     elif qual == 'fone':
         T.risco([(x - 12, y + 8), (x - 11, y + 1), (x - 6, y - 4), (x + 5, y - 5), (x + 12, y - 1), (x + 14, y + 4)], 'k'); T.risco([(x - 6, y - 3), (x + 5, y - 4)], 'A'); T.pinta(T.tubo((x - 11, y + 11, 3), (x - 11, y + 15, 3)), 'a'); T.dentro(T.tubo((x - 13, y + 11, 1), (x - 13, y + 15, 1)), 'A', 'a')
+    elif qual == 'palha':     # chapeu de palha, aba larga
+        T.pinta(T.poli((x - 9, y + 3, 1), (x - 8, y - 3), (x, y - 6), (x + 8, y - 3), (x + 10, y + 3, 1)), 'a'); T.dentro(T.tubo((x - 8, y + 1, 1.6), (x - 4, y + 1, 1)), 'A', 'a'); T.dentro(T.tubo((x - 8, y + 1.6, .9), (x + 9, y + 1.6, .9)), 'k', 'a'); T.pinta(T.poli((x - 19, y + 5), (x - 8, y + 2.6), (x + 10, y + 2.6), (x + 21, y + 5), (x + 8, y + 7.4), (x - 8, y + 7.4)), 'a'); T.dentro(T.tubo((x - 14, y + 6, .8), (x + 14, y + 6, .8)), 'A', 'a')
+        for i in range(-15, 18, 5): T.px(x + i, y + 4, 'L')
     elif qual == 'faixa':
         T.pinta(T.poli((x - 16, y + 5, 1), (x - 4, y + 2.6), (x + 12, y + 3.4, 1), (x + 12, y + 6, 1), (x - 4, y + 5.4), (x - 16, y + 8, 1)), 'a')
     elif qual == 'bobes':     # rolinhos no cabelo
@@ -143,12 +146,12 @@ class Corpo:
         for y, x in zip(ys, xs):
             d = dy + (abana if x < x0 + (x1 - x0) * .5 else 0)
             if 0 <= y + d < H: T.t[y + d, x] = o[y, x]
-    def manga(s, perto): return s.roupa in ('camisa', 'moletom', 'xadrez', 'social', 'vestido', 'listrada')
+    def manga(s, perto): return s.roupa in ('camisa', 'moletom', 'xadrez', 'social', 'vestido', 'listrada', 'jardineira')
     def braco(s, T, om, cot, mao, perto=True):
         c = 'p' if perto else 'l'; m = T.tubo((*om, 3.1), (*cot, 2.8), (*mao, 2.9)); T.pinta(m, c, sem=T.tubo((om[0] + .5, om[1] - .5, 2.4), (om[0] + 1, om[1] - .5, 2.4)) if perto and not s.manga(1) else None)
         if perto: T.dentro(T.tubo((om[0] - 2.4, om[1] + 1, 1), (cot[0] - 1.6, cot[1] + 1.6, 1.1), (mao[0] - 1, mao[1] + 2.4, 1)), 's', 'p')
         if s.manga(1):
-            longa = s.roupa in ('moletom', 'social'); k = .8 if longa else .55; ate = (om[0] + (cot[0] - om[0]) * (1 if longa else k), om[1] + (cot[1] - om[1]) * (1 if longa else k)); cor = {'vestido': 'r', 'social': 'q'}.get(s.roupa, 'r')
+            longa = s.roupa in ('moletom', 'social'); k = .8 if longa else .55; ate = (om[0] + (cot[0] - om[0]) * (1 if longa else k), om[1] + (cot[1] - om[1]) * (1 if longa else k)); cor = {'vestido': 'r', 'social': 'q', 'jardineira': 'q'}.get(s.roupa, 'r')
             pts = [(*om, 3.1), (*ate, 3)] + ([(cot[0] + (mao[0] - cot[0]) * .7, cot[1] + (mao[1] - cot[1]) * .7, 2.8)] if longa else [])
             mm = T.tubo(*pts) & m; T.t[mm] = s.C[cor if perto else {'r': 'R', 'q': 'Q'}[cor]]
             if perto: T.dentro(T.tubo((om[0] - 2.4, om[1] + 1, 1), (ate[0] - 1.8, ate[1] + 1, 1)), {'r': 'R', 'q': 'Q'}[cor], cor)
@@ -162,6 +165,7 @@ class Corpo:
         if s.esp == 'onca':
             T.px(round(j[0]) - 2, round(j[1]), 'o'); T.px(round(j[0]) + 1, round(j[1]) + 1, 'o')
             for i in (0, 2, 4): T.px(round(x) + i, round(y) - 1, 'b')
+        if s.roupa == 'jardineira': T.t[m & (T.t != s.C['o']).any(-1) & (np.arange(H)[:, None] < y - 3)] = s.C['r' if perto else 'R']
         if s.roupa == 'social': T.t[m & (T.t != s.C['o']).any(-1) & (np.arange(H)[:, None] < y - 3)] = h('3a3f58') if perto else h('2c3046')
     def camadas(s, tronco, perna):   # de vestido a perna de perto passa por baixo da barra
         for f in ((perna, tronco) if s.roupa == 'vestido' else (tronco, perna)): f()
@@ -185,6 +189,9 @@ class Corpo:
                 for x in (19, 24, 29, 34): T.dentro(T.tubo((X(x, 36), 36 + dy, .4), (x, 49 + dy, .4)), 'q')
             if R == 'social': T.pinta(T.poli((X(29, 38), 37 + dy, 1), (X(32, 38), 37 + dy, 1), (32.6, 46 + dy, 1), (31, 48 + dy, 1), (29.4, 46 + dy, 1)), 'r')
             if R == 'moletom': T.dentro(T.tubo((25, 48 + dy, 1.4), (33, 48 + dy, 1.4)), 'R'); T.risco([(X(28, 38), 38 + dy), (X(28, 41), 41 + dy)], 'f'); T.risco([(X(31, 38), 38 + dy), (X(31, 40), 40 + dy)], 'f')
+        elif R == 'jardineira':   # camisa clara e macacao por cima, com duas alcas
+            veste(faixa(0, 47), 'q', 'Q'); veste(faixa(45, 56)); a = T.poli((X(22, 40), 40 + dy, 1), (X(34, 40), 40 + dy, 1), (35.6, 47 + dy, 1), (20.6, 47 + dy, 1)); T.pinta(a, 'r')
+            T.risco([(X(22, 36), 36 + dy), (X(23, 40), 40 + dy)], 'R'); T.risco([(X(33, 36), 36 + dy), (X(33, 40), 40 + dy)], 'R'); T.px(X(23, 41), 41 + dy, 'y'); T.px(X(33, 41), 41 + dy, 'y'); T.risco([(26, 43 + dy), (31, 43 + dy)], 'R')
         elif R == 'vestido':
             sa = T.poli((X(15, 38), 36.5 + dy), (X(34, 37), 36.5 + dy), (37, 45 + dy), (40, 55 + dy, 1), (11, 55 + dy, 1), (13.6, 46 + dy)); T.pinta(sa, 'r'); T.dentro(T.tubo((15, 40 + dy, 1.8), (13, 54 + dy, 2)), 'R', 'r'); T.dentro(T.tubo((13, 54.6 + dy, .7), (39, 54.6 + dy, .7)), 'z', 'r')
             for (x, y) in ((20, 41), (27, 39), (33, 43), (18, 48), (25, 46), (31, 50), (22, 52), (36, 51), (15, 52)): T.px(X(x, y), y + dy, 'q'); T.px(X(x, y) + 1, y + dy, 'q')
@@ -249,9 +256,9 @@ def grava(a, arq):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--contato'); A = ap.parse_args(); os.makedirs(SAI, exist_ok=True)
-    G = json.load(open(os.path.join(AQUI, '..', 'dados', 'mundo.json'), encoding='utf-8'))['moradores']; meta, conta = {'quadros': NOMES, 'caras': CARAS, 'cabeca': [], 'perto': {}, 'longe': {}}, []
+    G = json.load(open(os.path.join(AQUI, '..', 'dados', 'mundo.json'), encoding='utf-8')); G = G['moradores'] + G.get('figurantes', []); meta, conta = {'quadros': NOMES, 'caras': CARAS, 'cabeca': [], 'perto': {}, 'longe': {}}, []
     for P in G:
-        for g in (0, 1):
+        for g in (0, 1) if P['id'] != 'agricultor' else (0,):   # o agricultor so existe na abertura
             o, Q = folha(P, g); Image.fromarray(o).save(os.path.join(SAI, P['id'] + ('_d' if g else '') + '.png'), optimize=True); conta.append((P, g, o, Q))
         meta['cabeca'] = [q[2] for q in Q]; meta['perto'][P['especie']] = [[round(v) for v in q[3]] for q in Q]; meta['longe'][P['especie']] = [[round(v) for v in q[4]] for q in Q]; E = ESP[P['especie']]; C = cores(P['especie'], P.get('pelo'))
         num = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]; o1, o2 = E['olho']   # pro infectado que ja foi vizinho (sistemas/mundo.js): que cor e pele, onde fica o olho e a boca

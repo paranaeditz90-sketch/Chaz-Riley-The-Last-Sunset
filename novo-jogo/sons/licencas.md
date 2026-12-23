@@ -365,3 +365,15 @@ Voz só de bicho, nada abaixo de 150 Hz. **Nada foi escolhido de ouvido**: o LM 
 | violao_sol, violao_re, violao_si, tempo_passa | 2 a 3 | sintetizados do zero por `ferramentas/processar_mundo.py` | nosso | não |
 
 Prévias públicas em MP3 (não os originais), páginas conferidas em 23/12/2026. **Nada foi escolhido de ouvido**: o LM precisa ouvir.
+
+## Como aconteceu, a abertura (origem/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| mosca (loop) | 4 | Freesound 721120, cognito perceptu | CC0 | não |
+| mosca_vai | 0.6 | Freesound 711426, csigusz_foxoup | CC0 | não |
+| ovo | 0.3 | Freesound 495118, nebulasnails | CC0 | não |
+| sino (porta da padaria) | 0.8 | Freesound 192761, ryuuzan | CC0 | não |
+| moinho (loop) | 3 | sintetizado do zero por `ferramentas/processar_mundo.py` | nosso | não |
+
+Páginas conferidas em 23/12/2026. **Nada foi escolhido de ouvido.**
