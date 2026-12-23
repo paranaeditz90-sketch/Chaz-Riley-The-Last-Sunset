@@ -84,3 +84,5 @@ Olho do pânico parado; um carro só; perseguição da 8B em tempo real (câmera
 - ERRO pendente de sim do LM: "Minha menina tá lá em cima" contradiz a foto (Andy, menino). Proposto: "Meu menino tá lá em cima."
 - Ninguém ouviu os sons; nada testado em celular real. `testar_rato.js` falha às vezes (sorteio).
 - Mundo + prólogo "Como aconteceu": JUNTADOS (`planos/mundo.md` tem as perguntas pro LM). Nenhum agente rodando.
+
+- 23/12 tarde: consertos do Mundo juntados (paredes, IA, orelhao, violao, telhado, celular, dez falas). Falta o relatorio dos engasgos (Sonnet). Ideia futura em `ideia_pos_jogo.md`.
