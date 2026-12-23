@@ -35,7 +35,7 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 ## Em andamento (agentes desta sessão; numa conversa nova eles não avisam)
 
 - `ad4111106f49a42e7`: Cena 9 (cinema), com trilha original. Worktree `.claude/worktrees/agent-ad4111106f49a42e7`.
-- `a26d343a214b7e674`: rostos de pânico e choro e poses de atuação. Worktree `.claude/worktrees/agent-a26d343a214b7e674`.
+- `a26d343a214b7e674`: TERMINOU e foi juntado (rostos de pânico e choro, poses nas cenas 2, 5 a 8). Escolhas de atuação pro LM aprovar: Frankie chorando no volante e Chaz chorando com a foto.
 
 ## Esperando o LM
 
@@ -63,3 +63,10 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - "Chaz tem uma banda com Frankie. E Chaz tem um violao. Combina bastante."
 - Proposta (ainda sem resposta): a musica da banda vira o tema do jogo; tocada no AP antes do surto, interrompida pelo alerta; volta depois faltando pedaco. Sem minigame de ritmo, sem fala nova.
 - Falta saber o que a Frankie faz na banda.
+
+## O que o TikTok @brucebronze mostra (visto em 23/12 por análise automática do vidIQ, pode errar)
+
+- "ARE YOU A ROCK STAR?!": quase sem fala, o texto aparece na tela. A cachorra vermelha e branca (bate com a Frankie) cobra do Chaz a guitarra emprestada há uma semana, sai com guitarra e amplificador e chama pro ensaio da banda. Ela é seca, impaciente, chama ele de "dweeb" e derrete com filhote. Ele é sem graça e desculpado.
+- Legenda do criador: o instrumento favorito do Chaz é a kalimba.
+- Enquadramento: porta, pata da visita em primeiro plano, altura do olho (o mesmo que o LM gosta).
+- Proposta sem resposta: Chaz leva uma kalimba (cabe na mochila, não copia o TLOU2) e a guitarra é da Frankie. O LM tinha dito que o Chaz tem um violão.
