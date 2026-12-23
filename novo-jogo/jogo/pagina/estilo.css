@@ -146,6 +146,8 @@ body.emCena #relacao{display:flex}
 .tecla[hidden]{display:none}
 .teclas.quatro{grid-template-columns:var(--volta) repeat(4,calc((var(--sw) - var(--p)*6)/4)) 1fr}
 .teclas.duas{grid-template-columns:var(--volta) 1fr 1fr}
+.teclas.seis{grid-template-columns:var(--volta) repeat(5,minmax(0,1fr))}   /* opcoes: som, tela, camera, falas e FPS numa fileira so */
+.teclas.seis .tecla{white-space:normal;font-size:calc(var(--f1)*.62);line-height:1.15;text-align:center;padding-left:var(--p);padding-right:var(--p)}
 .teclas.uma{grid-template-columns:var(--volta) 1fr 5fr 1fr}
 .tecla{--c:#e6d9d6;--b:#fff8ee;--s:#a693ac;--e:#75648a;--t:#33244e;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;margin:0;padding:0 0 calc(var(--p)*5);border:0;border-radius:0;font:400 var(--f1)/.8 Jersey10,ui-monospace,Menlo,Consolas,monospace;color:var(--t);white-space:nowrap;cursor:pointer;touch-action:manipulation;
 background:linear-gradient(var(--b),var(--b)) calc(var(--p)*2) 0/calc(100% - var(--p)*4) var(--p) no-repeat,linear-gradient(var(--e),var(--e)) 0 100%/100% var(--p) no-repeat,linear-gradient(var(--s),var(--s)) 0 100%/100% calc(var(--p)*5) no-repeat,linear-gradient(var(--b),var(--b)) 0 0/var(--p) 100% no-repeat,linear-gradient(var(--s),var(--s)) 100% 0/var(--p) 100% no-repeat,var(--c);

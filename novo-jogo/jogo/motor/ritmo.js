@@ -8,12 +8,12 @@ let mostraFps = false;
 try { mostraFps = window.localStorage.getItem('mostrarFps') === '1'; } catch (e) {}
 const fpsEl = document.getElementById('fps'), MF = { antes: 0, n: 0, t: 0, pior: 0, piores: [] };
 function opcaoFps() {
-  const b = document.getElementById('btFps'); if (b) b.textContent = 'Mostrar FPS: ' + (mostraFps ? 'sim' : 'não');
+  for (const [id, rotulo] of [['btFps', 'FPS: '], ['btFpsJogo', 'Mostrar FPS: ']]) { const b = document.getElementById(id); if (b) b.textContent = rotulo + (mostraFps ? 'sim' : 'não'); }
   if (fpsEl) { fpsEl.hidden = !mostraFps; if (!mostraFps) fpsEl.textContent = ''; } MF.antes = 0; MF.n = MF.t = MF.pior = 0; MF.piores = [];
 }
 {
-  const b = document.getElementById('btFps');
-  if (b) b.addEventListener('click', ev => { ev.preventDefault(); mostraFps = !mostraFps; try { window.localStorage.setItem('mostrarFps', mostraFps ? '1' : '0'); } catch (e) {} opcaoFps(); som('botao'); });
+  for (const id of ['btFps', 'btFpsJogo']) { const b = document.getElementById(id);
+    if (b) b.addEventListener('click', ev => { ev.preventDefault(); mostraFps = !mostraFps; try { window.localStorage.setItem('mostrarFps', mostraFps ? '1' : '0'); } catch (e) {} opcaoFps(); som('botao'); }); }
 }
 opcaoFps();
 document.addEventListener('visibilitychange', () => { MF.antes = 0; });   // o tempo fora do jogo nao e quadro lento

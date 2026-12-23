@@ -133,7 +133,7 @@ try { direcaoLigada = window.localStorage.getItem('cameraCinema') !== '0'; falaL
 function opcoesDeCinema() {
   document.body.classList.toggle('falaLegenda', falaLegenda);
   const a = document.getElementById('btCamera'), b = document.getElementById('btLegenda');
-  if (a) a.textContent = 'Câmera das cenas: ' + (direcaoLigada ? 'cinema' : 'parada');
+  if (a) a.textContent = 'Câmera: ' + (direcaoLigada ? 'cinema' : 'parada');
   if (b) b.textContent = 'Falas: ' + (falaLegenda ? 'legenda' : 'caixa');
 }
 for (const [id, muda] of [['btCamera', () => { direcaoLigada = !direcaoLigada; try { window.localStorage.setItem('cameraCinema', direcaoLigada ? '1' : '0'); } catch (e) {} }],

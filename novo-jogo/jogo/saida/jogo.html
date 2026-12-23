@@ -154,6 +154,8 @@ body.emCena #relacao{display:flex}
 .tecla[hidden]{display:none}
 .teclas.quatro{grid-template-columns:var(--volta) repeat(4,calc((var(--sw) - var(--p)*6)/4)) 1fr}
 .teclas.duas{grid-template-columns:var(--volta) 1fr 1fr}
+.teclas.seis{grid-template-columns:var(--volta) repeat(5,minmax(0,1fr))}   /* opcoes: som, tela, camera, falas e FPS numa fileira so */
+.teclas.seis .tecla{white-space:normal;font-size:calc(var(--f1)*.62);line-height:1.15;text-align:center;padding-left:var(--p);padding-right:var(--p)}
 .teclas.uma{grid-template-columns:var(--volta) 1fr 5fr 1fr}
 .tecla{--c:#e6d9d6;--b:#fff8ee;--s:#a693ac;--e:#75648a;--t:#33244e;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;margin:0;padding:0 0 calc(var(--p)*5);border:0;border-radius:0;font:400 var(--f1)/.8 Jersey10,ui-monospace,Menlo,Consolas,monospace;color:var(--t);white-space:nowrap;cursor:pointer;touch-action:manipulation;
 background:linear-gradient(var(--b),var(--b)) calc(var(--p)*2) 0/calc(100% - var(--p)*4) var(--p) no-repeat,linear-gradient(var(--e),var(--e)) 0 100%/100% var(--p) no-repeat,linear-gradient(var(--s),var(--s)) 0 100%/100% calc(var(--p)*5) no-repeat,linear-gradient(var(--b),var(--b)) 0 0/var(--p) 100% no-repeat,linear-gradient(var(--s),var(--s)) 100% 0/var(--p) 100% no-repeat,var(--c);
@@ -531,13 +533,13 @@ body.noMenu #palco{display:none!important}
   </div>
   <div id="pgOpcoes" class="inicioPagina">
     <div class="visor"><b>Opções</b></div>
-    <div class="teclas duas">
+    <div class="teclas seis">
       <button id="voltarOpc" class="tecla volta">Voltar</button>
       <button id="btSomInicio" class="tecla">Som: tudo</button>
       <button id="btCheiaInicio" class="tecla">Tela cheia</button>
-      <button id="btCamera" class="tecla">Câmera das cenas: cinema</button>
+      <button id="btCamera" class="tecla">Câmera: cinema</button>
       <button id="btLegenda" class="tecla">Falas: caixa</button>
-      <button id="btFps" class="tecla">Mostrar FPS: não</button>
+      <button id="btFps" class="tecla">FPS: não</button>
     </div>
   </div>
   <div id="pgCreditos" class="inicioPagina">
@@ -613,6 +615,7 @@ body.noMenu #palco{display:none!important}
     <button class="bt" id="btEstado">Estado</button>
     <button class="bt" id="btSom">Som: tudo</button>
     <button class="bt" id="btCheia">Tela cheia</button>
+    <button class="bt" id="btFpsJogo">Mostrar FPS: não</button>
   </div>
 </div>
 <div id="mochilaPainel" class="painel">
@@ -5907,12 +5910,12 @@ let mostraFps = false;
 try { mostraFps = window.localStorage.getItem('mostrarFps') === '1'; } catch (e) {}
 const fpsEl = document.getElementById('fps'), MF = { antes: 0, n: 0, t: 0, pior: 0, piores: [] };
 function opcaoFps() {
-  const b = document.getElementById('btFps'); if (b) b.textContent = 'Mostrar FPS: ' + (mostraFps ? 'sim' : 'não');
+  for (const [id, rotulo] of [['btFps', 'FPS: '], ['btFpsJogo', 'Mostrar FPS: ']]) { const b = document.getElementById(id); if (b) b.textContent = rotulo + (mostraFps ? 'sim' : 'não'); }
   if (fpsEl) { fpsEl.hidden = !mostraFps; if (!mostraFps) fpsEl.textContent = ''; } MF.antes = 0; MF.n = MF.t = MF.pior = 0; MF.piores = [];
 }
 {
-  const b = document.getElementById('btFps');
-  if (b) b.addEventListener('click', ev => { ev.preventDefault(); mostraFps = !mostraFps; try { window.localStorage.setItem('mostrarFps', mostraFps ? '1' : '0'); } catch (e) {} opcaoFps(); som('botao'); });
+  for (const id of ['btFps', 'btFpsJogo']) { const b = document.getElementById(id);
+    if (b) b.addEventListener('click', ev => { ev.preventDefault(); mostraFps = !mostraFps; try { window.localStorage.setItem('mostrarFps', mostraFps ? '1' : '0'); } catch (e) {} opcaoFps(); som('botao'); }); }
 }
 opcaoFps();
 document.addEventListener('visibilitychange', () => { MF.antes = 0; });   // o tempo fora do jogo nao e quadro lento
@@ -13742,7 +13745,7 @@ try { direcaoLigada = window.localStorage.getItem('cameraCinema') !== '0'; falaL
 function opcoesDeCinema() {
   document.body.classList.toggle('falaLegenda', falaLegenda);
   const a = document.getElementById('btCamera'), b = document.getElementById('btLegenda');
-  if (a) a.textContent = 'Câmera das cenas: ' + (direcaoLigada ? 'cinema' : 'parada');
+  if (a) a.textContent = 'Câmera: ' + (direcaoLigada ? 'cinema' : 'parada');
   if (b) b.textContent = 'Falas: ' + (falaLegenda ? 'legenda' : 'caixa');
 }
 for (const [id, muda] of [['btCamera', () => { direcaoLigada = !direcaoLigada; try { window.localStorage.setItem('cameraCinema', direcaoLigada ? '1' : '0'); } catch (e) {} }],
