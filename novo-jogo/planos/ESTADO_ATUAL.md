@@ -86,3 +86,4 @@ Olho do pânico parado; um carro só; perseguição da 8B em tempo real (câmera
 - Mundo + prólogo "Como aconteceu": JUNTADOS (`planos/mundo.md` tem as perguntas pro LM). Nenhum agente rodando.
 
 - 23/12 tarde: consertos do Mundo juntados (paredes, IA, orelhao, violao, telhado, celular, dez falas). Falta o relatorio dos engasgos (Sonnet). Ideia futura em `ideia_pos_jogo.md`.
+- DECIDIDO pelo LM (23/12): o desenho 3D (8B e Cena 9) vai pra placa de vídeo ("Placa de vídeo, não sei como tu faz"). Fazer DEPOIS do agente dos consertos seguros de FPS (`a2346838907d7ab4c`, mesmos arquivos), de preferência continuando ele: WebGL na mesma resolução 480x270, desenho antigo como reserva, comparar quadro a quadro, medir antes e depois.
