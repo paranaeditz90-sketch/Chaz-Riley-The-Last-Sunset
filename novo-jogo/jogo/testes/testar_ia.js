@@ -27,13 +27,13 @@ setTimeout(async ()=>{
  const ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
  const mao=()=>({dir:0,ate:0});   // quem joga: para, anda, vira, corre, pula. Sorteado, mas igual pra mesma semente
  function joga(h,t,parado){ if(t>=h.ate){ const r=Math.random(); h.dir=r<parado?0:Math.random()<.5?-1:1; h.corre=Math.random()<.4; h.ate=t+(h.dir?.3+Math.random()*2.6:1+Math.random()*4.5); if(Math.random()<.12) h.pula=true; } E.dirT=h.dir>0; E.esqT=h.dir<0; E.corre=E.correr=!!h.corre; if(h.pula){ h.pula=false; if(J.pers[J.atual].noChao) J.pers[J.atual].vy=-230; } }
- // os limites sao de olho: 5 viradas em 3 s, 5 idas e vindas em 6 s no mesmo pedaco 2,2 s um dentro do outro. Na luta so conta virar: ir e voltar ali e o jogo de pernas
+ // os limites sao de olho: 5 viradas em 3 s, 5 idas e vindas em 6 s no mesmo pedaco 2,2 s um dentro do outro. Na luta so conta virar, e o limite e 7: levar golpe dos dois lados vira mesmo
  // olha cada um a cada passo e guarda o que fica feio de ver
  const luta=a=>a.faz==='lutar'||(a.faz==='tratar'&&!!a.e.ia.foge);
  function vigia(){ const V={}, P={}, R={treme:[],junto:[],parede:[]};
   R.passo=(t,atores,naParede)=>{
    for(const a of atores){ const v=V[a.id]||(V[a.id]={olha:a.olha,viras:[],x:a.x,sent:0,ref:a.x,idas:[]});
-    if(a.olha!==v.olha){ v.olha=a.olha; v.viras.push(t); v.viras=v.viras.filter(q=>t-q<3); if(v.viras.length>=5&&!(t-v.avisou<3)){ v.avisou=t; R.treme.push(a.id+' vira '+v.viras.length+'x em 3 s ('+Math.round(t)+' s, '+Math.round(a.x)+', '+a.faz+')'); } }
+    if(a.olha!==v.olha){ v.olha=a.olha; v.viras.push(t); v.viras=v.viras.filter(q=>t-q<3); if(v.viras.length>=(luta(a)?7:5)&&!(t-v.avisou<3)){ v.avisou=t; R.treme.push(a.id+' vira '+v.viras.length+'x em 3 s ('+Math.round(t)+' s, '+Math.round(a.x)+', '+a.faz+')'); } }
     // vai e volta no mesmo lugar: anda 6 px pra um lado, 6 pro outro, sem sair do lugar
     const d=a.x-v.ref; if(Math.abs(d)>6){ const s=Math.sign(d); if(v.sent&&s!==v.sent&&!luta(a)) v.idas.push([t,a.x]); v.sent=s; v.ref=a.x; } else if(v.sent&&Math.sign(d)===v.sent) v.ref=a.x;
     v.idas=v.idas.filter(([q,x])=>t-q<6&&Math.abs(x-a.x)<70); if(v.idas.length>=5&&!(t-v.avisou2<6)){ v.avisou2=t; R.treme.push(a.id+' vai e volta '+v.idas.length+'x em 6 s ('+Math.round(t)+' s, '+Math.round(a.x)+', '+a.faz+')'); }

@@ -48,7 +48,7 @@ function andarPara(p, lado, corre, max) {   // o atrito da fisica come uns 11; p
   if (pula) p.vy = -Math.sqrt(2 * G * FIS.multCorte * pula);
 }
 function recuarDe(p, z, olhando, pra) {   // anda pra longe sem cair em buraco; false = encurralado. pra: o lado ja escolhido
-  const lado = pra || Math.sign(centro(p) - centro(z)) || -p.olha; if (p.noChao && terreno(p, lado) !== 0) return false;
+  const lado = pra || Math.sign(centro(p) - centro(z)) || -p.olha; if (p.noChao && (terreno(p, lado) !== 0 || perigoNaFrente(p, lado))) return false;
   p.vx = lado * (olhando || !podeCorrer(p) ? IA.andar : IA.correr) * Math.min(1, multVel(p)); p.olha = olhando ? -lado : lado;
   return true;
 }

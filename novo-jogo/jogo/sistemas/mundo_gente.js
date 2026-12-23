@@ -21,7 +21,7 @@ function muJogador() { const e = pers[atual]; return { e, u: centro(e) - MU.x0, 
 function muVagas(nome) { return DM.vagas[nome + ':' + mundo.tempo] || DM.vagas[nome] || []; }
 // duas vagas diferentes podem ser quase no mesmo ponto (vigiar e consertar): quem chegou primeiro segura o pedaco inteiro. Porta onde se some nao conta
 const MU_PERTO = 24;
-function muTomado(u, menos, prof) { return mundo.gente.some(q => q !== menos && muVisivel(q) && !muControlado(q) && Math.abs((q.vaga ? q.vaga.prof : q.prof) - (prof || 0)) < 8 && (q.vaga ? !muEscura(q.vaga.u, q.vaga.prof) && Math.abs(q.vaga.u - u) < MU_PERTO : !q.vx && Math.abs(q.u - u) < MU_PERTO && !(q.prof < MU_LINHA))) || (mundo.sentado ? Math.abs(mundo.sentado.u - u) < MU_PERTO : Math.abs(muJogador().u - u) < 16 && Math.abs(pers[atual].vx) < 5); }
+function muTomado(u, menos, prof) { return mundo.gente.some(q => q !== menos && muVisivel(q) && !muControlado(q) && Math.abs((q.vaga ? q.vaga.prof : q.prof) - (prof || 0)) < 5 && (q.vaga ? !muEscura(q.vaga.u, q.vaga.prof) && Math.abs(q.vaga.u - u) < MU_PERTO : !q.vx && Math.abs(q.u - u) < MU_PERTO && !(q.prof < MU_LINHA))) || (mundo.sentado ? Math.abs(mundo.sentado.u - u) < MU_PERTO : Math.abs(muJogador().u - u) < 16 && Math.abs(pers[atual].vx) < 5); }
 function muLivre(nome, i, menos) { const v = muVagas(nome)[i]; return !!v && (muEscura(v[0], v[1]) || !muTomado(v[0], menos, v[1])); }
 function muReserva(q, nome) {
   const l = muVagas(nome), livres = l.map((v, i) => i).filter(i => muLivre(nome, i, q)); if (!livres.length) return null;
@@ -82,10 +82,10 @@ function muEspera(q, u, dt) {
   if (d < 22 || muParadoEm(q.u, q)) { q.esp = 0; muLargar(q); q.descanso = 0; return true; } q.vx = 0; q.esp = (q.esp || 0) + dt; if (q.esp > 4) { q.esp = 0; muLargar(q); } return true;
 }
 function muPassoPlano(q, dt) {
-  if (!q.plano) { q.descanso = (q.descanso === undefined ? (muParadoEm(q.u, q) ? 0 : Math.random() * 1.5) : q.descanso) - dt; q.vx = 0; if (q.descanso <= 0) { q.descanso = undefined; muPlanejar(q); } return; }
+  if (!q.plano) { q.descanso = (q.descanso === undefined ? (muParadoEm(q.u, q) ? 0 : Math.random() * 1.5) : q.descanso) - dt; q.vx = 0; if (q.descanso <= 0) { q.descanso = undefined; muPlanejar(q); } if (!q.plano && q.prof > MU_LINHA && muParadoEm(q.u, q)) { if (q.descanso === undefined) q.descanso = .5; muPasso(q, q.u + (mundo.gente.indexOf(q) % 2 ? 6 : -6), q.prof, dt); } return; }   // sem nada pra fazer e em cima de alguem: sai andando
   const P = q.plano, p = P.passo; if (!p) return;
   if ((p[0] === 'ir' || p[0] === 'fila') && !q.vaga) { muLargar(q); return; }
-  if (p[0] === 'ir') { if (!muEscura(q.vaga.u, q.vaga.prof) && muEspera(q, q.vaga.u, dt)) return; if (muAndar(q, q.vaga.u, q.vaga.prof, dt)) { q.olha = q.vaga.olha; q.assento = q.vaga.assento; muProximo(q); } return; }
+  if (p[0] === 'ir') { if (q.vaga.prof >= MU_LINHA && muEspera(q, q.vaga.u, dt)) return; if (muAndar(q, q.vaga.u, q.vaga.prof, dt)) { q.olha = q.vaga.olha; q.assento = q.vaga.assento; muProximo(q); } return; }
   if (p[0] === 'fila') {   // anda conforme a fila anda; na frente, quem atende entrega
     const V = muVagas(p[1]); if (q.vaga.i > 0 && muLivre(p[1], q.vaga.i - 1, q)) { const i = q.vaga.i - 1; Object.assign(q.vaga, { i, u: V[i][0], prof: V[i][1] }); } if (muEspera(q, q.vaga.u, dt) || !muAndar(q, q.vaga.u, q.vaga.prof, dt)) return; q.olha = q.vaga.olha; q.pose = 'parado'; if (q.vaga.i > 0) { P.t = 0; return; }
     const quem = mundo.gente.find(x => x.vaga && x.vaga.nome === 'atrasBalcao' && muVisivel(x) && !x.vx); P.t += dt * (quem ? 1 : .3); if (P.t > .4 && !P.pediu) { P.pediu = true; muCara(q, 'fala', .8); q.gesto = .8; q.gestoPose = 'fala'; muVoz(q); } if (P.t > 1.6 && !P.deu) { P.deu = true; if (quem) { quem.gesto = .8; quem.gestoPose = 'segura'; muCara(quem, 'feliz', 1.2); quem.olha = 1; } }

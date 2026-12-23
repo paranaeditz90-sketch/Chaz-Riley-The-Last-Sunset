@@ -272,7 +272,7 @@ function muPerigo(q, dt) {
     const b = mundo.barr, l = -Math.sign(z - q.u) || 1, fila = mundo.gente.filter(o => muVisivel(o)).indexOf(q) * 26, canto = l > 0 ? b[b.length - 1].u - 46 - fila : b[0].u + 46 + fila;
     if ((canto - q.u) * l > 3) { muAndar(q, canto, 0, dt, true); return true; } q.vx = 0; q.pose = 'susto'; q.olha = -l; return true;
   }
-  q.corria = false;
+  q.corria = false; if (muParadoEm(q.u, q)) { muAndar(q, q.u + (mundo.gente.indexOf(q) % 2 ? 6 : -6), -3, dt, true); if (q.medo <= 0) { q.fugindo = false; q.pose = null; } return true; }   // parou assustado em cima de outro: abre espaco
   q.vx = 0; q.pose = 'susto'; q.olha = zp ? Math.sign(muUz(zp) - q.u) || q.olha : q.olha; if (q.medo <= 0) { q.fugindo = false; q.pose = null; } return true;
 }
 function muPular(q, para, dt, fuga) {   // por cima da barricada da direita: sobe agarrado, passa a perna e desce
