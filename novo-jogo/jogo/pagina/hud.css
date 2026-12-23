@@ -82,9 +82,9 @@
 .redondo.on>.placa,.redondo.on>.tremor>.placa,#direcional div.on>.placa{filter:brightness(1.35)}
 #curativo.on>.placa{filter:none}
 #correr.on::after{content:"";position:absolute;inset:0;border:12px solid transparent;border-image:var(--m-ligado) 24/12px stretch;image-rendering:pixelated;pointer-events:none}
-#falar,#acaoCena{position:absolute;right:0;bottom:calc(100% + 14px);pointer-events:auto;touch-action:manipulation;box-sizing:border-box;min-height:46px;min-width:148px;border:12px solid transparent;border-image:var(--m-creme) 24 fill/12px stretch;background:none;color:#241236;font:400 22px/20px var(--letra);padding:0 8px;white-space:nowrap;display:none;image-rendering:pixelated}
-#falar::after,#acaoCena::after{content:"";position:absolute;left:6px;bottom:-25px;width:22px;height:16px;background:var(--m-rabo) 0 0/100% 100% no-repeat;image-rendering:pixelated}
-#falar.on,body.emCena.cenaJogavel #acaoCena.on{display:block}
+#falar,#acaoCena,#p3agir{position:absolute;right:0;bottom:calc(100% + 14px);pointer-events:auto;touch-action:manipulation;box-sizing:border-box;min-height:46px;min-width:148px;border:12px solid transparent;border-image:var(--m-creme) 24 fill/12px stretch;background:none;color:#241236;font:400 22px/20px var(--letra);padding:0 8px;white-space:nowrap;display:none;image-rendering:pixelated}
+#falar::after,#acaoCena::after,#p3agir::after{content:"";position:absolute;left:6px;bottom:-25px;width:22px;height:16px;background:var(--m-rabo) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+#falar.on,#p3agir.on,body.emCena.cenaJogavel #acaoCena.on{display:block}
 #trocarArma{display:none}
 /* ---------- paineis: menu, mochila, corpo ---------- */
 .painel{position:fixed;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top));max-width:440px;box-sizing:border-box;margin:0 auto;display:none;flex-direction:column;gap:10px;background:none;color:var(--lilas);border:12px solid transparent;border-image:var(--m-painel) 24 fill/12px stretch;padding:4px 6px;z-index:5;max-height:calc(100% - 80px);overflow:auto;font-family:var(--letra);image-rendering:pixelated}
@@ -257,3 +257,37 @@ body.noMenu #palco{display:none!important}
 /* Opcoes > Mostrar FPS (motor/ritmo.js): na beirada da esquerda, entre os cartoes do grupo e as setas */
 #fps{position:fixed;left:calc(3px + env(safe-area-inset-left));top:57%;z-index:29;pointer-events:none;white-space:pre;font:400 14px/14px var(--letra);color:#ffe9a0;background:rgba(8,6,14,.62);padding:3px 5px}
 #fps[hidden]{display:none}
+/* ---------- sitio 3D (sistemas/proto3d.js): os botoes por cima do palco, com as placas de sempre ---------- */
+#p3{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;font-family:var(--letra);color:var(--creme);-webkit-user-select:none;user-select:none;touch-action:none}
+#p3 [hidden],#p3[hidden],#p3nao[hidden]{display:none!important}
+#p3 button{background:none;border:0;padding:0;margin:0;min-width:0;min-height:0;box-shadow:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;pointer-events:auto}
+#p3jogo,#p3toque{position:absolute;inset:0}
+#p3toque{pointer-events:auto;touch-action:none}
+#p3carrega{position:absolute;left:0;right:0;top:50%;margin-top:-10px;text-align:center;font-size:22px;line-height:20px;color:#8d7ba6}
+#p3anel{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;box-sizing:border-box;border:4px solid rgba(242,235,248,.4);background:rgba(21,10,34,.28);opacity:.55}
+#p3anel.on{opacity:1}
+#p3bola{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;box-sizing:border-box;background:#6b5a86;border:4px solid #150a22;box-shadow:inset 0 0 0 3px #cbbfe0}
+#p3mira{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:rgba(255,246,204,.9);box-shadow:0 0 0 2px rgba(14,8,20,.75)}
+#p3saude{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;font-size:19px;line-height:15px;text-transform:uppercase;text-shadow:var(--contorno)}
+#p3saude em{font-style:normal}
+#p3saude span{width:132px;height:14px;box-sizing:border-box;background:#22163a;border:2px solid #150a22;box-shadow:0 0 0 2px #7a6995;padding:2px}
+#p3vida{display:block;height:100%;background:linear-gradient(#ff6470 50%,#d11a33 50%);transition:width .25s steps(5)}
+#p3cantos{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px}
+#p3 #p3bolsa{width:70px;height:48px}#p3 #p3sair{width:48px;height:48px}
+#p3bolsa .ic{position:relative;width:36px;height:36px}
+#p3sair b{position:relative;font:400 28px/24px var(--letra);text-shadow:var(--contorno)}
+#p3botoes{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#p3 #p3visao,#p3 #p3recarga{width:70px;height:62px}#p3 #p3atirar{width:108px;height:86px}
+#p3visao .miolo{gap:3px}#p3visao small{font-size:17px;line-height:13px}
+#p3recarga .ic{position:relative}
+#p3atirar .miolo{gap:0}#p3atirar small{line-height:14px}#p3 #p3balas{font-size:17px;color:#ffd9c9}
+#p3atirar.vazio .miolo{opacity:.5}
+#p3 #p3agir{position:static;margin-bottom:12px;pointer-events:auto;border:12px solid transparent;border-image:var(--m-creme) 24 fill/12px stretch;color:#241236;padding:0 8px;min-height:46px;min-width:148px;position:relative}
+#p3 .ap{transform:translateY(3px)}#p3 .ap>.placa{filter:brightness(1.35)}
+body.noProto #btPularCena{display:none!important}
+body.emCena.noProto #mochilaPainel.aberto{display:flex;z-index:6}
+body.emCena.noProto #toast.on{display:block;bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+body.noProto #mochilaDar,body.noProto #mochilaDarMunicao{display:none!important}
+body.noMenu #p3{display:none!important}
+#p3nao{position:fixed;inset:0;z-index:13;display:flex;align-items:center;justify-content:center;background:rgba(12,8,24,.86);font:400 22px/22px var(--letra);color:#f3ead8;text-align:center}
+#p3nao div{max-width:440px;padding:0 20px}

@@ -11,7 +11,7 @@ const dentro9c = (x, y, z) => z > 0.1 && z < 6.5 && x > -8.95 && x < 8.95 && y <
 // Gerador: cada "yield" e um pedacinho (perto de 1 ms). Tudo de uma vez travava o celular 1 a 2 s na entrada da cena; agora quem
 // chama (adiantarSitio9, em cena9_cinema.js) faz aos poucos durante o fim da 8B, e o que faltar no preto antes da cena.
 function* montarLugar9c(P) {
-  const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0, carroVel: 0, carroVazio: 0, semCarro: false }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
+  const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0, carroVel: 0, carroVazio: 0, semCarro: false, semTeto: null, semPrato: false }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
   const faixas = [], textura = (w, h, f, luz) => P.textura(w, h, f, luz, faixas);
   function* folga() { while (faixas.length) { const t = faixas.shift(); for (let y = 0; y < t.h; y += 8) { t.faixa(y, Math.min(t.h, y + 8)); yield; } } yield; }
   // ---------- luz de dentro: o azul da madrugada pelas janelas e portas, a lampada quente da cozinha ----------
@@ -228,12 +228,14 @@ vec3 chao(float X, float Q, float d){
   const mFora = [1, 1, 1], mTelha = [1, 1, 1], UM = { um: 1 }, PORTE = [0.42, 0.29, 0.18];
   const postes = () => { for (const x of POSTES9) P.bloco(x - 0.06, 0, -1.66, x + 0.06, 2.72, -1.54, PORTE, mFora); };
   const folhaPorta = (x, lado, a) => { const m = P.cam.z > 0.1 ? [0.62, 0.6, 0.66] : [amb[0] * 1.6, amb[1] * 1.35, amb[2] * 1.05]; P.chapa([x, 2.2, 0.12], [Math.cos(a) * 1.4 * lado, 0, Math.sin(a) * 1.4], [0, -2.2, 0], T.porta, { m }); };
+  // S.semTeto = [x, z] de quem se joga: visto de cima (sistemas/proto3d.js), a casa abre. Sem telhado nem forro, e a parede que ficaria na frente dele vira um toco
+  const TOCO = { um: 1, pts: [[0, 0.88], [1, 0.88], [1, 1], [0, 1]] }, corte = (x, z) => { const q = S.semTeto; return !q || (x === null ? (z - q[1]) * P.C.c : (x - q[0]) * P.C.s) > 0 ? UM : TOCO; };
   function interior() {
     const c = P.chapa, z = K9.zF, H = K9.H;
-    c([-9, H, z], [18, 0, 0], [0, -H, 0], T.fundo, UM); c([9, H, 0.2], [-18, 0, 0], [0, -H, 0], T.dentroFrente, UM); c([-8.9, H, 0], [0, 0, z], [0, -H, 0], T.lados[0], UM); c([8.9, H, z], [0, 0, -z], [0, -H, 0], T.lados[1], UM);
-    c([-9, 0.005, z], [18, 0, 0], [0, 0, -z], T.chaoC); c([-9, H, 0], [18, 0, 0], [0, 0, z], T.forro);
+    c([-9, H, z], [18, 0, 0], [0, -H, 0], T.fundo, corte(null, z)); c([9, H, 0.2], [-18, 0, 0], [0, -H, 0], T.dentroFrente, corte(null, 0.2)); c([-8.9, H, 0], [0, 0, z], [0, -H, 0], T.lados[0], corte(-8.9)); c([8.9, H, z], [0, 0, -z], [0, -H, 0], T.lados[1], corte(8.9));
+    c([-9, 0.005, z], [18, 0, 0], [0, 0, -z], T.chaoC); if (!S.semTeto) c([-9, H, 0], [18, 0, 0], [0, 0, z], T.forro);
     const [a, b, t] = K9.vao;
-    K9.div.forEach((x, i) => { c([x - 0.12, H, z], [0, 0, -z], [0, -H, 0], T.div[i][0], UM); c([x + 0.12, H, 0], [0, 0, z], [0, -H, 0], T.div[i][1], UM); c([x - 0.12, t, a], [0.24, 0, 0], [0, -t, 0], [0.4, 0.29, 0.2]); c([x - 0.12, t, b], [0.24, 0, 0], [0, -t, 0], [0.3, 0.21, 0.15]); c([x - 0.12, t, a], [0.24, 0, 0], [0, 0, b - a], [0.22, 0.15, 0.1]); });
+    K9.div.forEach((x, i) => { const k = corte(x); c([x - 0.12, H, z], [0, 0, -z], [0, -H, 0], T.div[i][0], k); c([x + 0.12, H, 0], [0, 0, z], [0, -H, 0], T.div[i][1], k); if (k !== UM) return; c([x - 0.12, t, a], [0.24, 0, 0], [0, -t, 0], [0.4, 0.29, 0.2]); c([x - 0.12, t, b], [0.24, 0, 0], [0, -t, 0], [0.3, 0.21, 0.15]); c([x - 0.12, t, a], [0.24, 0, 0], [0, 0, b - a], [0.22, 0.15, 0.1]); });
     P.bloco(-8.7, 0, 5.4, -6.8, 0.95, 6.6, { f: T.sofa, x: [0.3, 0.17, 0.16] });
     P.bloco(-4.78, 0, 5.72, -3.83, 0.5, 6.4, { f: T.mesinha, c: [0.4, 0.29, 0.2], x: [0.3, 0.21, 0.14] }); P.bloco(-4.74, 0.5, 5.78, -3.88, 1.28, 6.35, { f: T.tvCaixa, x: [0.14, 0.12, 0.14] }); c([-4.68, 1.22, 5.77], [0.62, 0, 0], [0, -0.6, 0], S.tv ? T.chiado[P.T * 15 & 3] : T.tvMorta, { um: 1, e: 1, m: S.tv ? [1, 1.05, 1.2] : undefined });
     for (const [x, h] of [[-4.5, 0.36], [-4.2, 0.42]]) P.bloco(x, 1.28, 6, x + 0.03, 1.28 + h, 6.03, [0.35, 0.35, 0.4]);
@@ -246,17 +248,19 @@ vec3 chao(float X, float Q, float d){
   }
   function exterior() {
     const c = P.chapa, a = amb; mFora[0] = a[0]; mFora[1] = a[1]; mFora[2] = a[2]; const td = S.dia * S.dia; mTelha[0] = a[0] * (1 + td * 0.25); mTelha[1] = a[1] * (1 + td * 0.1); mTelha[2] = a[2];
-    if (P.cam.z < 0.1) c([-9, 3.3, 0], [18, 0, 0], [0, -3.3, 0], T.frente, { um: 1, m: mFora });
-    for (const [x0, y0, x1, y1] of K9.furos) { c([x0, y1, 0], [0, 0, 0.2], [0, y0 - y1, 0], [0.36, 0.26, 0.19]); c([x1, y1, 0], [0, 0, 0.2], [0, y0 - y1, 0], [0.28, 0.2, 0.15]); c([x0, y1, 0], [x1 - x0, 0, 0], [0, 0, 0.2], [0.2, 0.14, 0.1]); if (y0) c([x0, y0, 0], [x1 - x0, 0, 0], [0, 0, 0.2], [0.44, 0.33, 0.24]); }
+    if (P.cam.z < 0.1) c([-9, 3.3, 0], [18, 0, 0], [0, -3.3, 0], T.frente, S.semTeto ? { um: 1, m: mFora, pts: TOCO.pts } : { um: 1, m: mFora });
+    if (!S.semTeto) for (const [x0, y0, x1, y1] of K9.furos) { c([x0, y1, 0], [0, 0, 0.2], [0, y0 - y1, 0], [0.36, 0.26, 0.19]); c([x1, y1, 0], [0, 0, 0.2], [0, y0 - y1, 0], [0.28, 0.2, 0.15]); c([x0, y1, 0], [x1 - x0, 0, 0], [0, 0, 0.2], [0.2, 0.14, 0.1]); if (y0) c([x0, y0, 0], [x1 - x0, 0, 0], [0, 0, 0.2], [0.44, 0.33, 0.24]); }
     folhaPorta(-7.6, 1, S.portaA * 1.72); folhaPorta(8, -1, S.portaC * 1.72); c([-9, 0.012, 0], [18, 0, 0], [0, 0, -1.7], T.cimento, { m: mFora });
+    if (S.semTeto) { galinheiro(); cercas(); return; }
     if (P.cam.y < 2.9) c([-9.4, telha9c(-1.7) - 0.03, -1.7], [18.8, 0, 0], [0, 0.6, 1.7], [0.34 * a[0], 0.24 * a[1], 0.2 * a[2]]);   // o forro da varanda
     postes(); if (dentro9c(P.cam.x, P.cam.y, P.cam.z)) { cercas(); if (S.escada) escada(S.escada); return; }
     for (const d of [1, -1]) c([-9 * d, 4.5, d > 0 ? 6.6 : 0], [0, 0, -6.6 * d], [0, -4.5, 0], T.oitao, { um: 1, m: mFora, pts: [[0.5, 0], [1, 0.256], [1, 1], [0, 1], [0, 0.256]] });
     c([-9.4, 4.5, 3.3], [18.8, 0, 0], [0, -1.75, -5], T.telha, { m: mTelha }); c([9.4, 4.5, 3.3], [-18.8, 0, 0], [0, -1.365, 3.9], T.telha, { m: [mTelha[0] * 0.8, mTelha[1] * 0.8, mTelha[2] * 0.9] });
     P.bloco(-9.4, 4.44, 3.2, 9.4, 4.56, 3.4, [0.66, 0.38, 0.27], mTelha); P.bloco(-9.4, 2.62, -1.72, 9.4, 2.74, -1.68, [0.44, 0.24, 0.17], mFora); if (P.cam.z > 6.6) c([9, 3.2, 6.68], [-18, 0, 0], [0, -3.2, 0], [0.6, 0.48, 0.36], { m: mFora });
-    { const [x0, z0, x1, z1, h] = K9.galinheiro; P.bloco(x0, 0, z0, x1, h, z1, { f: T.coop, x: [0.38, 0.27, 0.18] }, mFora); P.bloco(x0 - 0.2, h, z0 - 0.3, x1 + 0.2, h + 0.12, z1 + 0.2, [0.52, 0.28, 0.2], mFora); }
+    galinheiro();
     cercas(); if (S.escada) escada(S.escada);
   }
+  function galinheiro() { const [x0, z0, x1, z1, h] = K9.galinheiro; P.bloco(x0, 0, z0, x1, h, z1, { f: T.coop, x: [0.38, 0.27, 0.18] }, mFora); P.bloco(x0 - 0.2, h, z0 - 0.3, x1 + 0.2, h + 0.12, z1 + 0.2, [0.52, 0.28, 0.2], mFora); }
   const CS = [0.4, 0.29, 0.19];
   function cercas() {
     for (let i = 0; i < 26; i++) { const z = -13 - i * 2.4, e = estrada9c(z), e2 = estrada9c(z - 2.4); for (const l of [-2.3, 2.3]) { P.bloco(e + l - 0.05, 0, z - 0.05, e + l + 0.05, 1.05, z + 0.05, CS, mFora); for (const y of [0.88, 0.5]) P.chapa([e + l, y, z], [e2 - e, 0, -2.4], [0, -0.06, 0], CS, { m: mFora }); } }
@@ -269,12 +273,12 @@ vec3 chao(float X, float Q, float d){
   S.coisas = () => {
     const c = P.cam, casaDentro = dentro9c(c.x, c.y, c.z), k = S.dia, d = sm(k);
     amb[0] = mix(0.4, 1.02, d); amb[1] = mix(0.41, 0.84, d); amb[2] = mix(0.62, 0.72, d); P.nevoa[0] = mix(0.24, 0.86, d); P.nevoa[1] = mix(0.2, 0.64, d); P.nevoa[2] = mix(0.34, 0.5, d); P.nevoa[3] = mix(0.0005, 0.00016, d); solEl = mix(-0.075, 0.115, cl((k - 0.45) / 0.55));
-    S.faisca = 0.55 + 0.45 * Math.abs(Math.sin(P.T * 23) * Math.sin(P.T * 7)); if (casaDentro || (c.y < 2.9 && c.z < 0.2 && c.z > -15.5)) interior(); exterior();
+    S.faisca = 0.55 + 0.45 * Math.abs(Math.sin(P.T * 23) * Math.sin(P.T * 7)); if (casaDentro || S.semTeto || (c.y < 2.9 && c.z < 0.2 && c.z > -15.5)) interior(); exterior();
   };
   S.figuras = () => {
     const c = P.cam, casaDentro = dentro9c(c.x, c.y, c.z), T_ = P.T, [lx, ly, lz] = K9.lampada, Q = P.PXU;
-    if (casaDentro || (c.z > -8 && c.y < 2.9)) {
-      P.poe('prato' + Math.round(S.pano * 3), 0, 5.3, K9.mesa[4] - 0.06, 3.42, 34 * Q * 0.62, { sombra: 0, luz: 0.8 }); P.poe('chaleira', 0, 6.75, 0.95, 6, 16 * Q, { sombra: 0 }); if (S.naMesa) P.poe('bilhetinho', 0, 5.83, K9.mesa[4] - 0.02, 3.6, 6 * Q, { sombra: 0 });
+    if (casaDentro || S.semTeto || (c.z > -8 && c.y < 2.9)) {
+      if (!S.semPrato) P.poe('prato' + Math.round(S.pano * 3), 0, 5.3, K9.mesa[4] - 0.06, 3.42, 34 * Q * 0.62, { sombra: 0, luz: 0.8 }); P.poe('chaleira', 0, 6.75, 0.95, 6, 16 * Q, { sombra: 0 }); if (S.naMesa) P.poe('bilhetinho', 0, 5.83, K9.mesa[4] - 0.02, 3.6, 6 * Q, { sombra: 0 });
       P.poe('lampadinha', 0, K9.lampC[0], 2.02, K9.lampC[2], 14 * Q, { sombra: 0, brilha: 1 }); if (c.x > 1.5 || casaDentro) P.brilho(K9.lampC[0], K9.lampC[1] - 0.04, K9.lampC[2], 0.95, [0.5, 0.36, 0.17], 0.55);
       if (S.tv) P.brilho(-4.37, 0.92, 5.7, 1.5, [0.2, 0.25, 0.42], 0.6 * S.faisca);
       if (casaDentro) for (let i = 0; i < 26; i++) { const f = K9.furos[i % 5], a = i * 1.7, z = 0.5 + (i * 0.71 + T_ * 0.03) % 3.4; P.ponto((f[0] + f[2]) / 2 + Math.sin(T_ * 0.21 + a) * 0.6, 1.75 - z * 0.25 + Math.sin(T_ * 0.3 + a * 2) * 0.35, z, [0.13, 0.12, 0.13], 0.008); }   // poeira na luz das janelas
@@ -283,7 +287,7 @@ vec3 chao(float X, float Q, float d){
     P.poe('lampadinha', 0, lx, ly - 0.12, lz, 14 * Q, { sombra: 0, brilha: 1 }); P.brilho(lx, ly, lz - 0.05, 0.75, [0.62, 0.44, 0.2], 0.75 * (1 - 0.1 * Math.abs(Math.sin(T_ * 9) * Math.sin(T_ * 2.3))));
     for (let i = 0; i < 2; i++) { const a = T_ * (3.1 + i) + i * 2; P.poe('mariposa', 0, lx + Math.sin(a) * 0.17, ly + Math.cos(a * 1.7) * 0.12, lz - 0.12 - Math.cos(a) * 0.1, 2 * Q, { sombra: 0, meio: 1, brilha: 1, luz: 0.8 }); }
     for (const [x, z, n, a] of ARV) P.poe('arvore' + n, 0, x, 0, z, a, { sombra: a * 0.36, vento: 0.35 }); MATO.forEach(([x, z, a], i) => { if (Math.abs(z - c.z) < 34) P.poe('mato' + i % 2, 0, x, 0, z, a, { sombra: 0, vento: 0.5 }); });
-    if (Math.cos(P.C.a) < 0.7) for (const [x, z, a, v] of TRIGO) P.poe('trigo' + v, 0, x, 0, z, a, { sombra: 0, vento: 0.9, luz: 0.66 + 0.1 * S.dia });
+    if (P.emPe || Math.cos(P.C.a) < 0.7) for (const [x, z, a, v] of TRIGO) P.poe('trigo' + v, 0, x, 0, z, a, { sombra: 0, vento: 0.9, luz: 0.66 + 0.1 * S.dia });
     P.poe('balde', 0, 5.75, 0, -1.2, 18 * Q); if (!S.semCarro) P.poe('carro', S.carroVel ? (S.carroX * 2.6 | 0) % 6 : S.carroVazio ? 6 : 0, S.carroX, S.carroVel ? Math.abs(Math.sin(S.carroX * 3)) * 0.03 : 0, K9.carro[1], P.A.carro.h * Q * 1.12, { flip: 1, sombra: 2 });
     if (S.carroVel) for (let i = 0; i < 9; i++) { const v = (T_ * 0.8 + i / 9) % 1, x = S.carroX + 2 + v * 2.6, z = -8.4 + (i % 3) * 0.2; P.depois(P.proj(x, 0.3, z)[2], () => { const p = P.proj(x, 0.15 + v * 0.7, z); if (p[2] > 0.3) P.clarao(p[0], p[1], P.F * (0.25 + v * 0.6) / p[2], [0.3, 0.23, 0.17], (1 - v) * 0.55); }); }   // poeira da estrada
     if (S.farol > 0) P.brilho(S.carroX - 2.05, 0.62, -8.6, 1.5, [0.95, 0.8, 0.5], 0.8 * S.farol);

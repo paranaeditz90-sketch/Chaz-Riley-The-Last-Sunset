@@ -70,6 +70,9 @@ ARQUIVOS = [
     'sistemas/cena9_lugar.js', # o sitio da mae do LM em 3D, por fora e por dentro (pro palco)
     'sistemas/escada_decisao.js', # Cena 6: atirar ou nao no urso, filmado no palco por cima do ombro do LM
     'sistemas/cena9_cinema.js', # Cena 9 (cinema): a mesma cena filmada no palco, sem corte. So no botao dela
+    'sistemas/proto3d_folhas.js', # o sitio em 3D jogavel: monta os quadros do LM armado e do infectado
+    'sistemas/proto3d_gente.js',  # o sitio em 3D jogavel: por onde se passa, os amigos que seguem, o infectado
+    'sistemas/proto3d.js',        # o sitio em 3D jogavel (prototipo do 2D em 3D): visoes, toque, escopeta, mochila
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -134,6 +137,11 @@ def folhas_cena9():
     pasta = caminho('assets/cena9'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
     b = lambda n: data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]
     return {n: [fw, b(n)] + ([b(n + '_v')] if os.path.exists(os.path.join(pasta, n + '_v.png')) else []) for n, fw in q.items()}
+
+def folhas_proto3d():
+    """O sitio em 3D jogavel: as patas do LM em primeira pessoa e ele de costas armado (ferramentas/desenhar_patas_3d.py e desenhar_lm_3d.py)"""
+    pasta = caminho('assets/proto3d'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
+    return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
 
 def folhas_escada6():
     pasta = caminho('assets/escada6'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_escada.py
@@ -272,7 +280,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {})); cenas.update(dados('proto3d.json')['cenas'])
 
     D = {
         'imagens': imagens,
@@ -298,6 +306,7 @@ def main():
         'cut8b': cutscene8b(),
         'cena9': folhas_cena9(),
         'escada6': folhas_escada6(),
+        'proto3d': dict(dados('proto3d.json'), folhas=folhas_proto3d()),
         'costas': folhas_costas(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'mundo': folhas_mundo(),

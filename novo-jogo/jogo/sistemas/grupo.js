@@ -14,7 +14,7 @@ let kitAgora = null, mochila, maos, guardadas, arma, ARMA;
 function usarKit(k) { kitAgora = k; ({ mochila, maos, guardadas, arma, ARMA } = k); }
 usarKit(kits[pers[0].id]);
 // na luta com chefe o grupo divide uma mochila so: a municao de la e contada pro grupo inteiro (sistemas/chefe_rato.js)
-function kitDe(e) { return chefeAtivo() ? kits[pers[0].id] : kits[e.id]; }
+function kitDe(e) { return proto3dAtivo() ? proto3d.kit : chefeAtivo() ? kits[pers[0].id] : kits[e.id]; }
 
 let lugarReal = -1;   // durante o comoSe: quem o jogador controla de verdade
 const quemJoga = () => pers[lugarReal >= 0 ? lugarReal : atual];
