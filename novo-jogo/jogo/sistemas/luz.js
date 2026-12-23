@@ -34,7 +34,7 @@ function luzComecar(ambiente, borda) {
     brilhoCv = novoCanvas(w, h); brilhoG = brilhoCv.getContext('2d');
     luzG.imageSmoothingEnabled = false; brilhoG.imageSmoothingEnabled = false;
   }
-  LUZ.fontes = []; LUZ.ambiente = ambiente || '#ffffff'; LUZ.borda = borda || null;
+  LUZ.fontes = []; LUZ.brilhou = false; LUZ.ambiente = ambiente || '#ffffff'; LUZ.borda = borda || null;
   luzG.globalCompositeOperation = 'source-over'; luzG.fillStyle = LUZ.ambiente; luzG.fillRect(0, 0, w, h);
   brilhoG.globalCompositeOperation = 'source-over'; brilhoG.clearRect(0, 0, w, h);
   luzG.globalCompositeOperation = 'lighten';    // luzes que se cruzam ficam com a mais forte
@@ -82,6 +82,7 @@ function luzRet(x, y, w, h, cor, passos) {
 }
 // raio de luz no ar (cone que sai da lampada), somado por cima: forca 0..1 de cada degrau
 function brilhoCone(cx, y0, y1, a, b, cor, forca, passos) {
+  LUZ.brilhou = true;
   passos = passos || 3;
   for (let i = 0; i < passos; i++) {
     const k = 1 - i / passos;
@@ -92,6 +93,7 @@ function brilhoCone(cx, y0, y1, a, b, cor, forca, passos) {
 }
 // feixe inclinado (luz de janela entrando de lado): paralelogramo de (x0,y0,w) ate deslocar dx em h linhas
 function brilhoFeixe(x0, y0, w, h, dx, cor, forca, passos) {
+  LUZ.brilhou = true;
   passos = passos || 3;
   for (let i = 0; i < passos; i++) {
     const enc = i * w / (passos * 2.2);
@@ -101,12 +103,14 @@ function brilhoFeixe(x0, y0, w, h, dx, cor, forca, passos) {
   brilhoG.globalAlpha = 1;
 }
 function brilhoPonto(x, y, raio, cor, forca, passos) {
+  LUZ.brilhou = true;
   passos = passos || 3;
   for (let i = 0; i < passos; i++) { brilhoG.globalAlpha = forca / passos; discoPx(brilhoG, x, y, raio * (1 - i / passos), raio * (1 - i / passos), cor); }
   brilhoG.globalAlpha = 1;
 }
 // poeirinha flutuando dentro de uma area de luz (deterministico: nao guarda nada)
 function poeiraLuz(x, y, w, h, n, cor, t, semente) {
+  LUZ.brilhou = true;
   brilhoG.fillStyle = cor;
   for (let i = 0; i < n; i++) {
     const vx = (hash(i, semente, 1) - 0.5) * 4, vy = 1.5 + hash(i, semente, 2) * 3;
@@ -126,8 +130,7 @@ function luzAplicar(vinheta) {
   ctx.imageSmoothingEnabled = false;
   ctx.globalCompositeOperation = 'multiply';
   ctx.drawImage(luzCv, 0, 0);
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.drawImage(brilhoCv, 0, 0);
+  if (LUZ.brilhou) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(brilhoCv, 0, 0); }   // sem brilho nenhum, nao passa a folha vazia pela tela toda
   ctx.globalCompositeOperation = 'source-over';
   if (vinheta !== false) desenharVinheta(vinheta || 0.5);
   ctx.restore();

@@ -1092,7 +1092,7 @@ function desenharApartamento() {
 }
 
 // ---------- ponto de entrada ----------
-function desenharCena() {
+function desenharLugar() {
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -1118,6 +1118,10 @@ function desenharCena() {
   else if (c === 'sitio9') desenharSitio9();   // sistemas/cena9.js
   else if (c === 'casa9') desenharCasa9();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
+}
+function desenharCena() {
+  comecarQuadroPerto();   // com a camera perto, o lugar vai direto pra folha dela (sistemas/camadas.js)
+  desenharLugar();
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)
   enquadrarCena();   // a camera de cinema e as barras (sistemas/direcao.js)

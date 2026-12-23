@@ -82,7 +82,7 @@ function planoDaCena() {
   return aberto();
 }
 function enquadrarCena() {
-  if (!cena.ativa || !cena.def) return;
+  if (!cena.ativa || !cena.def) { soltarQuadroPerto(); return; }
   const D = cena.dir || (cena.dir = { z: 0, x: vistaL / 2, y: vistaA / 2, barras: cena.fade > 0 || cena.funde ? 1 : 0, t: cena.t, alvo: null, tFala: -9 });
   const dt = Math.max(0, Math.min(0.1, cena.t - D.t)); D.t = cena.t;
   const L = (DC.lugares || {})[cena.def.cenario] || {}, joga = (cena.c2 && cena.c2.jog) || (cena.luta && cena.luta.ativa);
@@ -99,6 +99,7 @@ function enquadrarCena() {
     D.x += (ax - D.x) * k; D.y += (ay - D.y) * k; D.z += (A.z - D.z) * k; D.alvo = A;
     if (D.z > 1.004) quadroPerto(D.z, D.x, D.y, A.y === null ? vistaA / 2 : livre * 0.54);
   } else D.alvo = null;
+  if (soltarQuadroPerto()) desenharLugar();   // a camera abriu neste quadro: o lugar vai pra tela mesmo
   if (!L.semBarras) {
     D.barras += ((joga || (dialogo.ativo && dialogo.escolha) || !direcaoLigada ? 0 : 1) - D.barras) * (1 - Math.exp(-3.2 * dt));
     if (D.barras > 0.02) { const h = Math.round(vistaA * 0.085 * suave(Math.min(1, D.barras))); if (h > 0) { px(ctx, 0, 0, vistaL, h, '#000000'); px(ctx, 0, vistaA - h, vistaL, h + 1, '#000000'); } }
@@ -106,8 +107,9 @@ function enquadrarCena() {
 }
 // como o aproximar(), mas o ponto (cx, cy) cai na altura "alvoY" da tela (acima da caixa de fala) e nunca mostra fora do quadro
 function quadroPerto(z, cx, cy, alvoY) {
-  const foto = fotografar(1), W = ctx.canvas.width, H = ctx.canvas.height, sw = W / z, sh = H / z;
+  const W = telaCtx.canvas.width, H = telaCtx.canvas.height, sw = W / z, sh = H / z;
   const sx = Math.max(0, Math.min(W - sw, cx * escala - sw / 2)), sy = Math.max(0, Math.min(H - sh, cy * escala - alvoY * escala / z));
+  const foto = folhaDePerto(sx, sy, sw, sh);   // sistemas/camadas.js
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(foto, sx, sy, sw, sh, 0, 0, W, H); ctx.restore();
 }

@@ -48,6 +48,7 @@ ARQUIVOS = [
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
     'sistemas/luz.js',
+    'sistemas/camadas.js',    # o que nao se mexe fica guardado pronto; por quadro so o pedaco que se mexe
     'sistemas/movimento.js',  # movimento natural em cima dos sprites (mola da cabeca, esticar, rabo, respirar)
     'sistemas/sentado.js',    # ator sentado montado por codigo a partir do quadro de pe (sofa, banco do onibus)
     'sistemas/veiculos.js',   # onibus, ambulancia e carros (carroceria pronta em canvas; so roda, porta e luz ao vivo)
