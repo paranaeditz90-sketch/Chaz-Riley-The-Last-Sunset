@@ -9,7 +9,7 @@ const estrada9c = z => 3.2 + 0.1 * z + 14.8 * Math.exp((z + 10) / 11) + 4.5 * Ma
 const dentro9c = (x, y, z) => z > 0.1 && z < 6.5 && x > -8.95 && x < 8.95 && y < 2.95;
 
 function montarLugar9c(P) {
-  const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0, carroVel: 0, carroVazio: 0 }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
+  const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0, carroVel: 0, carroVazio: 0, semCarro: false }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
   // ---------- luz de dentro: o azul da madrugada pelas janelas e portas, a lampada quente da cozinha ----------
   const L3 = [0, 0, 0], F3 = [0, 0, 0];
   const luzCasa = (x, y, z) => {
@@ -217,7 +217,7 @@ function montarLugar9c(P) {
     for (let i = 0; i < 2; i++) { const a = T_ * (3.1 + i) + i * 2; P.poe('mariposa', 0, lx + Math.sin(a) * 0.17, ly + Math.cos(a * 1.7) * 0.12, lz - 0.12 - Math.cos(a) * 0.1, 2 * Q, { sombra: 0, meio: 1, brilha: 1, luz: 0.8 }); }
     for (const [x, z, n, a] of ARV) P.poe('arvore' + n, 0, x, 0, z, a, { sombra: a * 0.36, vento: 0.35 }); MATO.forEach(([x, z, a], i) => { if (Math.abs(z - c.z) < 34) P.poe('mato' + i % 2, 0, x, 0, z, a, { sombra: 0, vento: 0.5 }); });
     if (Math.cos(P.C.a) < 0.7) for (const [x, z, a, v] of TRIGO) P.poe('trigo' + v, 0, x, 0, z, a, { sombra: 0, vento: 0.9, luz: 0.66 + 0.1 * S.dia });
-    P.poe('balde', 0, 5.75, 0, -1.2, 18 * Q); P.poe('carro', S.carroVel ? (S.carroX * 2.6 | 0) % 6 : S.carroVazio ? 6 : 0, S.carroX, S.carroVel ? Math.abs(Math.sin(S.carroX * 3)) * 0.03 : 0, K9.carro[1], P.A.carro.h * Q * 1.12, { flip: 1, sombra: 2 });
+    P.poe('balde', 0, 5.75, 0, -1.2, 18 * Q); if (!S.semCarro) P.poe('carro', S.carroVel ? (S.carroX * 2.6 | 0) % 6 : S.carroVazio ? 6 : 0, S.carroX, S.carroVel ? Math.abs(Math.sin(S.carroX * 3)) * 0.03 : 0, K9.carro[1], P.A.carro.h * Q * 1.12, { flip: 1, sombra: 2 });
     if (S.carroVel) for (let i = 0; i < 9; i++) { const v = (T_ * 0.8 + i / 9) % 1, x = S.carroX + 2 + v * 2.6, z = -8.4 + (i % 3) * 0.2; P.depois(P.proj(x, 0.3, z)[2], () => { const p = P.proj(x, 0.15 + v * 0.7, z); if (p[2] > 0.3) P.clarao(p[0], p[1], P.F * (0.25 + v * 0.6) / p[2], [0.3, 0.23, 0.17], (1 - v) * 0.55); }); }   // poeira da estrada
     if (S.farol > 0) P.brilho(S.carroX - 2.05, 0.62, -8.6, 1.5, [0.95, 0.8, 0.5], 0.8 * S.farol);
     S.galinhas.forEach((q, i) => { const t = T_ + i * 1.7; P.poe('galinha', q.v ? 4 + (T_ * 7 | 0) % 2 : (t * 0.45) % 2 < 1 ? (t * 2 | 0) % 2 : 2 + (t * 5 | 0) % 2, q.x, -P.A.galinha.pe * Q, q.z, 32 * Q, { flip: q.v < 0 || (!q.v && i % 2), sombra: 0.22, piso: 0 }); });
