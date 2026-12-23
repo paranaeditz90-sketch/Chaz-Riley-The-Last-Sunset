@@ -583,18 +583,19 @@ function trigo6() {
 }
 function desenharSitio6() {
   const C = c6(), W = vistaL, H = vistaA;
+  if (C.preto) { px(ctx, 0, 0, W, H, '#000000'); desenharTitulo6(C); cena.luzDoLugar = 'amanhecer no sitio'; return; }   // acabou: nao pinta o sitio embaixo do preto
   const camX = atualizarCamX(-96, 172), ox = -camX, chaoY = topoDoLugar(150) + 118, sol = Math.round(W * 0.76), nG = historia.galoes || 0, vinheta = 0.25;
   const r = (x, y, w, h, cor) => px(ctx, ox + x, chaoY - y, w, h, cor);
   const escada = () => { for (const x of [38, 50]) r(x, 62, 2, 62, '#8a6238'); for (let y = 8; y < 62; y += 8) r(38, y, 14, 2, '#a87a48'); };
   const ambiente = '#d8c8c0', luzes = () => { luzPonto(sol, chaoY - 40, 120, '#ffc070', 5, 0.8); };
   C.carroTela = { x: ox + 228, y: chaoY }; cena.vidaOrigem = { ox, chaoY };
-  const pronto = fundoParado([camX, chaoY, nG].join(), ambiente, () => fundoSitio6(ox, chaoY, camX, sol, nG, r, escada), luzes, vinheta);   // sistemas/camadas.js
+  const pronto = fundoParado([camX, chaoY, nG].join(), ambiente, () => fundoSitio6(ox, chaoY, camX, sol, nG, r, escada), luzes, vinheta, C.titulo && C.titulo.t <= C.titulo.seg + 1.6);   // sistemas/camadas.js
   const at = cena.atores, lm = at.lm, ri = at.rilley, fr = at.frankie, vento = [];
   for (let i = 0; i < 5; i++) vento.push([Math.round(((cena.t * (3 + i) + i * 90) % (W + 120)) - 60), i * 3]);
   if (pronto) {
     const caixas = [[ox - 195, chaoY - 40, 92, 42], [ox - 24, chaoY - 31, 48, 34]];   // o trigo e a galinha
     for (const k in at) { const a = at[k]; if (!a.oculto) caixas.push([ox + a.x - 44, chaoY + a.dy - 82, 88, 88]); }
-    remendos(caixas);
+    remendos(caixas, vento.map(([x, y]) => [x, chaoY - 12 + y, 56, 3]));
   } else { luzComecar(ambiente); fundoSitio6(ox, chaoY, camX, sol, nG, r, escada); }
   ctx.drawImage(trigo6(), ox - 194, chaoY - 40);
   let pisa = false; for (const a of [lm, ri]) if (a && a.dy < -44) { sombraNaTelha(ox + a.x, chaoY + a.dy, a.olha, a.sentado); pisa = true; }
@@ -627,7 +628,6 @@ function desenharSitio6() {
     acenderRemendos(); const F = faixaAcesa('nevoa6', chaoY - 12, 15, '#f0e8ff');
     nevoa((x, y) => { const a = Math.max(0, x), b = Math.min(W, x + 56); if (b > a) ctx.drawImage(F, a, y, b - a, 3, a, chaoY - 12 + y, b - a, 3); });
   } else { nevoa((x, y) => px(ctx, x, chaoY - 12 + y, 56, 3, '#f0e8ff')); luzes(); luzAplicar(vinheta); }
-  if (C.preto) px(ctx, 0, 0, W, H, '#000000');
   desenharTitulo6(C);
   cena.luzDoLugar = 'amanhecer no sitio';
 }

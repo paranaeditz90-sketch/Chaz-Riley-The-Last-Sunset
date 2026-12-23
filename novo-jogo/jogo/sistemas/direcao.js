@@ -111,7 +111,7 @@ function quadroPerto(z, cx, cy, alvoY) {
   const sx = Math.max(0, Math.min(W - sw, cx * escala - sw / 2)), sy = Math.max(0, Math.min(H - sh, cy * escala - alvoY * escala / z));
   const foto = folhaDePerto(sx, sy, sw, sh);   // sistemas/camadas.js
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(foto, sx, sy, sw, sh, 0, 0, W, H); ctx.restore();
+  porDePerto(foto, sx, sy, sw, sh); ctx.restore();
 }
 
 // ---------- fusao entre dois lugares ----------

@@ -220,7 +220,7 @@ function desenharSentado(c, a, d, nome, q, dx, dy, yPe, dyAnim, sx) {
   const cx0 = dx + (a.olha < 0 ? QL - 1 - A.cx : A.cx), yS = dy + P.quadril + 2;
   c.globalAlpha = 0.22; px(c, cx0 - (a.olha < 0 ? 16 : 8), yS, 24, 2, '#10101c'); c.globalAlpha = 1;
   const cv = sentCanvas(a, '');
-  sentMontar(cv, img, q, a.olha, P, A, E);
+  if (!mesmaPose(cv, img, q + '|' + a.olha + '|' + nome + '|' + E.ext + '|' + E.sobe + '|' + E.resp)) sentMontar(cv, img, q, a.olha, P, A, E);
   c.drawImage(cv, dx - SENT_PAD, dy - SENT_PAD);
   a.sentEstado = E;
   return true;
@@ -232,7 +232,7 @@ function desenharBordaSentado(a, img, nome, q, dx, dy, sx, sy, dyAnim, d) {
   const f = folhaBorda(img, nome + (a.olha < 0 ? '<' : '>'), L.lado, L.cor); if (!f) return;
   const P = sentParams(a.sprite || a.id), A = sentAnalisar(nome, imgs[nome], P), E = Object.assign({}, a.sentEstado || sentEstado(a, d, dyAnim, P, A), { soFatias: true });
   const cv = sentCanvas(a, 'B');
-  sentMontar(cv, f, q, a.olha, P, A, E);
+  if (!mesmaPose(cv, f, q + '|' + a.olha + '|' + nome + '|' + E.ext + '|' + E.sobe + '|' + E.resp)) sentMontar(cv, f, q, a.olha, P, A, E);
   ctx.globalAlpha = L.forca; ctx.drawImage(cv, dx - SENT_PAD, dy - SENT_PAD); ctx.globalAlpha = 1;
 }
 
