@@ -1,6 +1,7 @@
 # novas.py: as emocoes de atuacao das cenas, "panico" e "chorando", e o "assustado" que se le de longe.
-# Panico: olho arregalado e redondo, iris encolhida, sobrancelha em pe, boca aberta. Nao pisca. A 2a coluna e a mesma cara
-#   tremendo (iris e canto da boca 1 px pro lado): o jogo alterna as duas (sistemas/rostos.js).
+# Panico: olho arregalado e redondo, iris encolhida e PARADA, sobrancelha em pe, boca aberta. Nao pisca. A 2a coluna e a mesma cara
+#   com o queixo batendo (so o canto da boca, 1 px). O LM viu a iris tremer e achou vesgo (23/12/2026): iris nunca mexe sozinha.
+#   Quem treme e a cabeca inteira, e desce uma gota de suor frio pela tempora (SUOR: x, de, ate); os dois em sistemas/rostos.js.
 # Chorando: palpebra caida, agua no olho e as lagrimas descendo ate o queixo. A 2a coluna e de olho fechado (o soluco).
 # Assustado: a mesma iris do neutro (licao do Chaz), o olho mais aberto e a sobrancelha de aflicao. Nada de caixa branca com pontinho.
 # LAGRIMAS diz por onde cada lagrima desce (x, de, ate): o jogo faz a gota correr por ali (vai pro rostos.json).
@@ -9,6 +10,7 @@ from desenho import Cara
 
 SOMBRA_P={'chaz':(70,34,150,255),'rilley':(70,34,150,255),'lm':(37,26,32,255),'frankie':(58,17,24,255)}
 LAGRIMAS={'chaz':[[25,30,34],[41,30,33]],'rilley':[[25,29,33],[39,28,32]],'lm':[[26,31,35],[42,31,34]],'frankie':[[24,28,33],[40,28,32]]}
+SUOR={'chaz':[20,13,27],'rilley':[19,13,26],'lm':[21,15,29],'frankie':[18,11,26]}
 
 def _mapa(c, x0, y0, linhas):
     for j,l in enumerate(linhas):
@@ -49,9 +51,8 @@ def panico(n, treme=False):
     if n=='frankie':   # sobrancelha dela sobe junto
         c.h('r',18,26,28); c.h('R',18,38,39); c.h('e',15,26,28); c.h('e',16,24,25); c.h('e',16,38,39); c.h('e',17,40,41)
     _mapa(c,*P['perto']); _mapa(c,*P['longe'])
-    d=1 if treme else 0
-    if n=='frankie': _mapa(c,P['iris'][0]+d,P['iris'][1],['Wkk','kkk','kkk']); _mapa(c,P['iris2'][0]+d,P['iris2'][1],['Wk','kk','kk'])
-    else: _mapa(c,P['iris'][0]+d,P['iris'][1],IRIS); _mapa(c,P['iris2'][0]-d,P['iris2'][1],IRIS2)
+    if n=='frankie': _mapa(c,*P['iris'],['Wkk','kkk','kkk']); _mapa(c,*P['iris2'],['Wk','kk','kk'])
+    else: _mapa(c,*P['iris'],IRIS); _mapa(c,*P['iris2'],IRIS2)
     for p in P['sobr']: c.p('o',p)
     for k,x,y in P.get('extra',[]): c.p(k,(x,y))
     boca={'chaz':['..oo..','.ommo.','ommmmo','oooooo'],'rilley':['..oo..','.ommo.','ommmmo','.oooo.'],

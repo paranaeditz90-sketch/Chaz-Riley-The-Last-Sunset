@@ -1,5 +1,5 @@
 {
- "_sobre": "Gerado por novo-jogo/emocoes/gerador/exportar.py, nao editar a mao. Cada personagem tem uma folha de rostos: pra cada emocao, 2 colunas (cara normal, cara com o olho original pro quadro piscando), depois as bocas de fala meio e aberta. quadros[folha][i] = [dx, dy, pisca]: quanto a cara andou em relacao ao parado quadro 0, e se o quadro e de piscar. Rilley e Frankie: a 2a coluna e o olho da emocao meio fechado, e depois das bocas vem uma coluna por emocao com o olho fechado (pisca 2). panico e chorando (novas.py): a 2a coluna e a cara tremendo e o soluco de olho fechado, que o jogo alterna sozinho. lagrimas = [x, de, ate] por onde cada lagrima desce.",
+ "_sobre": "Gerado por novo-jogo/emocoes/gerador/exportar.py, nao editar a mao. Cada personagem tem uma folha de rostos: pra cada emocao, 2 colunas (cara normal, cara com o olho original pro quadro piscando), depois as bocas de fala meio e aberta. quadros[folha][i] = [dx, dy, pisca]: quanto a cara andou em relacao ao parado quadro 0, e se o quadro e de piscar. Rilley e Frankie: a 2a coluna e o olho da emocao meio fechado, e depois das bocas vem uma coluna por emocao com o olho fechado (pisca 2). panico e chorando (novas.py): a 2a coluna e o queixo batendo (os olhos iguais) e o soluco de olho fechado, que o jogo alterna sozinho. lagrimas = [x, de, ate] por onde cada lagrima desce; suor = o mesmo pra gota de suor frio do panico.",
  "emocoes": [
   "feliz",
   "triste",
@@ -27,6 +27,11 @@
      30,
      33
     ]
+   ],
+   "suor": [
+    20,
+    13,
+    27
    ],
    "quadros": {
     "parado": [
@@ -265,6 +270,11 @@
      32
     ]
    ],
+   "suor": [
+    19,
+    13,
+    26
+   ],
    "quadros": {
     "parado": [
      [
@@ -502,6 +512,11 @@
      32
     ]
    ],
+   "suor": [
+    18,
+    11,
+    26
+   ],
    "quadros": {
     "parado": [
      [
@@ -738,6 +753,11 @@
      31,
      34
     ]
+   ],
+   "suor": [
+    21,
+    15,
+    29
    ],
    "quadros": {
     "parado": [

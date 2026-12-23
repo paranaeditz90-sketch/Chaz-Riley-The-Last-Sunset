@@ -85,13 +85,30 @@ function quadroOlhos(o, tipo) {
   return -1;
 }
 
-// panico nao pisca: a iris treme (as duas colunas se alternam). Chorando: chora de olho aberto e fecha o olho no soluco.
+// panico nao pisca e o olho fica PARADO (iris tremendo parece vesgo): o queixo bate, a cabeca inteira treme e o suor escorre. Chorando: chora de olho aberto e fecha o olho no soluco.
 const faseDe = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 97; return h / 97; };   // cada um no seu tempo
 function solucando(id) { return (tempo / 3 + faseDe(id)) % 1 > 0.66; }
+// o arrepio do panico: a cabeca toda vai 1 px pro lado e volta, em rajadas que nao se repetem iguais. 0 ou 1
+function tremorPanico(id) {
+  if (emocaoDe(id) !== 'panico') return 0;
+  const f = faseDe(id) * 6.28, forte = Math.sin(tempo * 2.3 + f) + Math.sin(tempo * 3.7 + f * 2) > -0.55;
+  return forte ? Math.floor(tempo / 0.075 + f) % 2 : 0;
+}
+// a gota de suor frio: nasce na testa, cresce, escorre pela tempora do lado de ca e pinga do queixo. X, Y = canto do quadro da cara
+const GOTA = [[0, 0, 1], [0, 1, 1], [-1, 2, 3], [-1, 3, 3], [0, 4, 1]];
+const suorEm = id => (tempo / 2.1 + faseDe(id)) % 1.25;
+function suorFrio(c, id, X, Y, olha, ang) {
+  const S = (ROSTOS.personagens[id] || {}).suor, t = suorEm(id); if (!S || t >= 1) return;
+  const [x, de, ate] = S, cx = X + (olha < 0 ? QL - 1 - x : x), k = Math.max(0, (t - 0.22) / 0.78), y = Y + tortoEm(id, x, ang) + de + Math.floor(k * k * (ate - de)), n = t < 0.1 ? 2 : t < 0.2 ? 1 : 0;
+  c.globalAlpha = t > 0.9 ? (1 - t) * 10 : 1;
+  for (const [a, b, l] of GOTA.slice(n)) px(c, cx + a, y + b, l, 1, '#6ebeff');
+  px(c, cx - (olha < 0 ? 0 : 1), y + 3, 1, 1, '#def4ff'); px(c, cx, y + 2, 1, 1, '#def4ff');
+  c.globalAlpha = 1;
+}
 // que coluna da folha mostra a emocao neste instante. pisca = o terceiro numero de dados/rostos.json
 function colunaEmocao(id, em, pisca) {
   const ie = ROSTOS.emocoes.indexOf(em);
-  if (em === 'panico') return ie * 2 + (Math.floor(tempo / 0.11 + faseDe(id) * 7) % 3 === 0 ? 1 : 0);
+  if (em === 'panico') return ie * 2 + (tremorPanico(id) ? 1 : 0);
   if (em === 'chorando') return ie * 2 + (pisca || solucando(id) ? 1 : 0);
   // quadro de piscar (feliz nao pisca): 1 = meio fechado (Chaz e LM: olho original), 2 = fechado (Rilley e Frankie, depois das bocas)
   return em === 'feliz' || !pisca ? ie * 2 : pisca === 2 ? ROSTOS.emocoes.length * 2 + ROSTOS.bocas.length + ie : ie * 2 + 1;
@@ -145,6 +162,7 @@ function desenharRosto(c, id, tipo, q, x, y, olha) {
   const ox = olha < 0 ? -off[0] : off[0], oy = off[1];
   if (em !== 'neutro') c.drawImage(img, colunaEmocao(id, em, off[2]) * QL, 0, QL, QA, x + ox, y + oy, QL, QA);
   if (em === 'chorando') lagrimasCorrendo(c, id, x + ox, y + oy, olha, ang);
+  if (em === 'panico') suorFrio(c, id, x + ox, y + oy, olha, ang);
   if (boca && !(em === 'panico' && boca === 'aberta')) c.drawImage(img, (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL, 0, QL, QA, x + ox, y + oy, QL, QA);   // no panico a boca ja esta aberta
   const folhaOlho = olho >= 0 && folha(id + 'Olhar');
   if (folhaOlho) c.drawImage(folhaOlho, olho * QL, 0, QL, QA, x + ox, y + oy, QL, QA);
@@ -155,5 +173,6 @@ function desenharRostoRetrato(c, id, sx, sy, w, h, dx) {
   const R = ROSTOS.personagens[id]; if (!R || !imgs[R.folha]) return;
   const em = emocaoDe(id), boca = bocaDe(id, true);
   if (em !== 'neutro') c.drawImage(imgs[R.folha], colunaEmocao(id, em, 0) * QL + sx, sy, w, h, dx, 0, w, h);
+  if (em === 'panico') suorFrio(c, id, dx - sx, -sy, 1, 0);
   if (boca && !(em === 'panico' && boca === 'aberta')) c.drawImage(imgs[R.folha], (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL + sx, sy, w, h, dx, 0, w, h);
 }

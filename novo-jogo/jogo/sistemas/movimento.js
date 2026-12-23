@@ -142,12 +142,18 @@ function desenharVivoBorda(c, f, q, dx, dy, V, olha) {
 }
 
 // ---------- quem chama ----------
+// panico: a cabeca inteira (olhos, orelhas, boca) vai 1 px pro lado e volta (tremorPanico, sistemas/rostos.js). O corpo e os pes ficam
+function comArrepio(e, V) {
+  const t = tremorPanico(e.id); if (!t) return V;
+  if (V) return Object.assign({}, V, { cabX: V.cabX + t });
+  return { cabX: t, cabY: 0, tron: 0, est: 0, rabo: [0, 0], corpo: corpoDe(e.id), v: e.viv || (e.viv = novoViv(e.id)) };
+}
 // personagem da fase (desenho.js). tipo = tipo da folha: no pulo a folha ja tem quadro de agachar/esticar, entao o tronco mexe menos.
 function vivoPers(e, tipo) {
   const sd = typeof saude !== 'undefined' ? saude[e.id] : null;   // sistemas/dor.js
   if ((sd && sd.morto > 0) || e.pegando || tipo === 'pegar' || POSES_MAL[tipo] || (typeof poseAgarrao === 'function' && poseAgarrao(e))) return null;
   const V = movimentoVivo(e, { temPulo: !!DEF_PERS[e.id].pulo, x: e.x + e.w / 2, y: e.y + e.h, vx: e.vx, vy: e.vy, noChao: e.noChao, olha: e.olha, anim: e.anim, emocao: e.emocao, tipo, quadro: e.quadro, fator: tipo === 'pulo' || tipo === 'correr' ? 0 : 1 });
-  return V;
+  return comArrepio(e, V);
 }
 // ator de cena (cenarios.js). pulo = quanto ele esta no ar agora (px, o pulinho do susto e do grito)
 function vivoAtor(a, d, tipo, pulo) {

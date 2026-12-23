@@ -481,7 +481,7 @@ function desenharEscada6() {
   cena.luzDoLugar = 'escada no escuro: a lanterna do celular e a TV de uma porta aberta';
 }
 function desenharGaragem6() {
-  const C = c6(), meio = Math.round(vistaL / 2) - 4, chaoY = topoDoLugar(130) + 100, A = C.arranca;
+  const C = c6(), meio = Math.round(vistaL / 2) - 4, chaoY = topoDoLugar(146) + 114, A = C.arranca;
   luzComecar('#3c3e52');
   px(ctx, 0, 0, vistaL, vistaA, '#1c1b22');
   for (let x = -10; x < vistaL; x += 46) { px(ctx, x, chaoY - 100, 10, 100, '#2a2933'); px(ctx, x, chaoY - 26, 10, 3, '#8a7a2a'); }
@@ -491,38 +491,38 @@ function desenharGaragem6() {
     px(ctx, gx + 24, chaoY - 78, 6, 78, '#4a4c56');
     if (!A.bateu) for (let i = 0; i < 6; i++) { px(ctx, gx + i * 4, chaoY - 70, 2, 70, '#8a8e98'); if (i === 0) { px(ctx, gx, chaoY - 62, 22, 2, '#8a8e98'); px(ctx, gx, chaoY - 24, 22, 2, '#8a8e98'); } }
     else for (let i = 0; i < 9; i++) { const t = A.tb, bx = gx + i * 3 + t * (60 + i * 22), by = chaoY - 8 - (i % 4) * 18 - t * (90 - i * 12) + t * t * 220; if (by < chaoY) px(ctx, Math.round(bx), Math.round(by), 2, 14, '#8a8e98'); else px(ctx, Math.round(bx), chaoY - 2, 14, 2, '#6a6e78'); }
-    desenharCarroV(Math.round(x), chaoY, 1, '#a8382e', A.t * 14);
+    desenharCarroV(Math.round(x), chaoY, 1, COR_CARRO, A.t * 14);
     luzPonto(Math.round(x) + 60, chaoY - 14, 60, '#ffe9a8', 4, 0.6);
     luzAplicar(0.5); return;
   }
-  carroAberto6(meio, chaoY, C);
+  carroAberto6(meio, chaoY, C, { farol: C.radio || cena.i > 5 ? 0.55 : 0 });   // o farol acende quando o carro liga
   luzAplicar(0.5);
   cena.luzDoLugar = 'dentro do carro, na garagem escura';
 }
-// o carro aberto de lado: fundo de dentro, bancos, gente, porta por cima (tambem nas Cenas 7 e 8). atras = o que vai entre os bancos e as pessoas
-function carroAberto6(meio, chaoY, C, atras, giro) {
-  const r = (x, y, w, h, cor) => px(ctx, meio + x, chaoY - y, w, h, cor);
-  r(-100, 92, 200, 64, '#17151c');
-  for (const x of [-72, -34, 12, 50]) { r(x - 6, 60, 12, 34, '#3a3540'); r(x - 4, 66, 8, 7, '#46404c'); }
-  const cad = imgs.cadeirinha; if (cad) ctx.drawImage(cad, meio - 96, chaoY - 72);
+// dentro do carro, na garagem e nas Cenas 7 e 8: o mesmo hatch vermelho de fora, aberto (sistemas/veiculos.js, desenharCarroAberto).
+// op: atras (o que vai entre os bancos e as pessoas), dentro (o que vai na frente delas, mas atras da porta), giro das rodas, farol (0 a 1), freia
+function carroAberto6(meio, chaoY, C, op) {
+  const o = op || {}, V = ABERTO.volante, P = ABERTO.painel, r = (x, y, w, h, cor) => px(ctx, meio + x, chaoY - y, w, h, cor);
   cena.vidaOrigem = { ox: meio, chaoY };
-  if (atras) atras();
-  for (const a of atoresEmOrdem()) desenharAtor(a, meio + a.x, chaoY);
-  // volante, painel com o radio
-  r(86, 52, 3, 20, '#2a2830'); r(82, 56, 10, 3, '#14121a'); r(92, 48, 12, 16, '#2a2830'); r(94, 45, 8, 5, C.radio ? (Math.floor(cena.t * 6) % 2 ? '#70ffb0' : '#30c880') : '#1a2a22');
-  // lataria, teto, colunas, rodas
-  r(-108, 34, 218, 32, '#a8382e'); r(-108, 34, 218, 2, '#d8604e'); r(-108, 16, 218, 14, '#7a241c'); r(-40, 26, 12, 3, '#d8c8c0'); r(34, 26, 12, 3, '#d8c8c0'); r(-4, 34, 2, 26, '#7a241c');
-  r(-100, 98, 190, 7, '#a8382e'); r(-100, 98, 190, 2, '#d8604e'); r(-102, 92, 7, 58, '#8a2c24'); r(-6, 92, 5, 58, '#8a2c24');
-  for (let i = 0; i < 30; i++) r(88 + Math.round(i * 0.7), 92 - i * 2, 6, 2, '#8a2c24');
-  r(106, 26, 6, 7, '#fff2b0');
-  for (const x of [-72, 68]) { const cx = meio + x, cy = chaoY - 10; for (let y = -10; y <= 10; y++) { const w = Math.round(Math.sqrt(100 - y * y)); px(ctx, cx - w, cy + y, w * 2, 1, '#121016'); } px(ctx, cx - 4, cy - 4, 8, 8, '#8a8e98'); px(ctx, cx - 1, cy - 1, 2, 2, '#3a3c44'); if (giro !== undefined) px(ctx, cx - 1 + Math.round(Math.cos(giro) * 6), cy - 1 + Math.round(Math.sin(giro) * 6), 2, 2, '#5a5c66'); }
+  desenharCarroAberto(meio, chaoY, COR_CARRO, o.giro || 0, () => {
+    const cad = imgs.cadeirinha; if (cad) ctx.drawImage(cad, meio + ABERTO.cadeirinha[0], chaoY + ABERTO.cadeirinha[1]);
+    if (o.atras) o.atras();
+    // de tras pra frente: quem esta mais a frente no carro e desenhado antes, senao a cabeca dele tapa a cara de quem vem atras. Andando, cada um balanca no seu tempo
+    for (const a of atoresEmOrdem().sort((m, n) => n.x - m.x)) desenharAtor(a, meio + a.x, chaoY + (o.vel > 4 && Math.sin(cena.t * 6.3 + a.x * 0.11) + Math.sin(cena.t * 9.7 + a.x * 0.31) > 1.25 ? 1 : 0));
+    // o radio aceso no painel; o volante de lado, e a pata de quem dirige nele
+    if (C.radio) { const on = Math.floor(cena.t * 6) % 2; r(P[0] - 3, 59, 8, 4, '#10141a'); r(P[0] - 2, 58, 6, 2, on ? '#70ffb0' : '#30c880'); }
+    const fr = cena.atores.frankie, vira = o.vel > 4 ? Math.round(Math.sin(cena.t * 1.3) + Math.sin(cena.t * 0.47)) : 0, vx = meio + V[0], vy = chaoY + V[1];
+    for (let i = 0; i < 17; i++) { px(ctx, vx - 5 + Math.round(i * 0.55), vy + 8 - i, 3, 1, '#0e0c13'); if (i > 1 && i < 15) px(ctx, vx - 4 + Math.round(i * 0.55), vy + 8 - i, 1, 1, '#4a4456'); }
+    if (fr && !fr.oculto && fr.x > 20) desenharBraco(ctx, 'frankie', coresPata('frankie'), false, [meio + fr.x + 3, chaoY - 41], [vx + 4, vy + 4 + vira], 1);
+    if (o.dentro) o.dentro();
+  }, { farol: o.farol, freia: o.freia });
   if (C.radio) {
     ctx.fillStyle = '#e8ffe8'; ctx.font = '700 11px system-ui,sans-serif';
-    for (let i = 0; i < 4; i++) { const k = (C.radio.t * 0.9 + i * 0.25) % 1; ctx.globalAlpha = 1 - k; ctx.fillText(i % 2 ? '\u266a' : '\u266b', meio + 88 - i * 6 - k * 14, chaoY - 66 - k * 30); }
+    for (let i = 0; i < 4; i++) { const k = (C.radio.t * 0.9 + i * 0.25) % 1; ctx.globalAlpha = 1 - k; ctx.fillText(i % 2 ? '\u266a' : '\u266b', meio + 72 + i * 5 + k * 12, chaoY - 72 - k * 30); }
     ctx.globalAlpha = 1;
   }
-  luzPonto(meio - 20, chaoY - 72, 130, '#d8c8b0', 5, 0.7);
-  if (C.radio) luzPonto(meio + 92, chaoY - 46, 40, '#60ffa0', 3, 1);
+  luzPonto(meio - 14, chaoY - 72, 118, '#d8c8b0', 5, 0.62);   // a luzinha do teto
+  if (C.radio) luzPonto(meio + P[0], chaoY - 58, 40, '#60ffa0', 3, 1);
 }
 function desenharSitio6() {
   const C = c6(), W = vistaL, H = vistaA;

@@ -13,14 +13,14 @@ import novas
 J=N+'jogo/'
 A=N+'emocoes/animacoes/'
 EMOCOES=['feliz','triste','bravo','assustado','surpreso','panico','chorando']
-ATUACAO={'panico':novas.panico,'chorando':novas.chorando}   # a 2a coluna nao e piscada: e a cara tremendo e o soluco de olho fechado
+ATUACAO={'panico':novas.panico,'chorando':novas.chorando}   # a 2a coluna nao e piscada: e o queixo batendo (a iris fica parada) e o soluco de olho fechado
 FOLHAS=['parado','andar','correr','pulo','pegar']
 VAZIO=Image.new('RGBA',(52,64),(0,0,0,0))
 out={'_sobre':'Gerado por novo-jogo/emocoes/gerador/exportar.py, nao editar a mao. Cada personagem tem uma folha de rostos: '
      'pra cada emocao, 2 colunas (cara normal, cara com o olho original pro quadro piscando), depois as bocas de fala meio e aberta. '
      'quadros[folha][i] = [dx, dy, pisca]: quanto a cara andou em relacao ao parado quadro 0, e se o quadro e de piscar. '
      'Rilley e Frankie: a 2a coluna e o olho da emocao meio fechado, e depois das bocas vem uma coluna por emocao com o olho fechado (pisca 2). '
-     'panico e chorando (novas.py): a 2a coluna e a cara tremendo e o soluco de olho fechado, que o jogo alterna sozinho. lagrimas = [x, de, ate] por onde cada lagrima desce.',
+     'panico e chorando (novas.py): a 2a coluna e o queixo batendo (os olhos iguais) e o soluco de olho fechado, que o jogo alterna sozinho. lagrimas = [x, de, ate] por onde cada lagrima desce; suor = o mesmo pra gota de suor frio do panico.',
      'emocoes':EMOCOES,'bocas':['meio','aberta'],'personagens':{}}
 def cara_de(n,M,e): return novas.assustado(n) if e=='assustado' else M.EMOCOES[e]()
 for n in CAIXA:
@@ -50,6 +50,6 @@ for n in CAIXA:
                 if a[2] and a[3]>=0.75*m: a[2]=2
         q[f]=[a[:3] for a in q[f]]
         print(n,f,[(a,b,c) for a,b,c in q[f]])
-    out['personagens'][n]={'folha':n+'Rostos','lagrimas':novas.LAGRIMAS[n],'quadros':q}
+    out['personagens'][n]={'folha':n+'Rostos','lagrimas':novas.LAGRIMAS[n],'suor':novas.SUOR[n],'quadros':q}
 json.dump(out,open(J+'dados/rostos.json','w'),ensure_ascii=False,indent=1)
 print('ok')

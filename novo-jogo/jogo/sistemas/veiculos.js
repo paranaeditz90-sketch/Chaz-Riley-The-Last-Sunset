@@ -91,7 +91,7 @@ function arteRoda(r, tipo) {
       if (d > aro - 0.8) cor = luz > 0.25 ? '#eef0f2' : luz > -0.35 ? '#a9aeb8' : '#6b707b';
       else if (tipo === 'carro') {
         const v = Math.PI * 2 / 5, m = ((a % v) + v) % v, lado = Math.min(m, v - m) * d;
-        cor = d < aro * 0.28 ? (d < 1 ? '#5b606b' : '#c6cad2') : lado < 1.15 ? (luz > 0 ? '#dfe2e8' : '#a2a7b2') : '#1d1b20';
+        cor = d < aro * 0.28 ? (d < 1 ? '#5b606b' : '#c6cad2') : lado < Math.max(1.15, aro * 0.16) ? (luz > 0 ? '#dfe2e8' : '#a2a7b2') : '#1d1b20';
       } else {
         const n = tipo === 'onibus' ? 6 : 4, v = Math.PI * 2 / n, m = ((a % v) + v) % v, rf = aro * 0.66;
         const furo = Math.hypot(d - rf, Math.min(m, v - m) * rf) < (tipo === 'onibus' ? 1.5 : 1.3);
@@ -487,4 +487,106 @@ function desenharCarroV(x, y, lado, cor, giro) {   // x = meio do carro na tela,
   luzPintar(lado > 0 ? fx - 4 : fx - 3, y - 24, 7, 5, '#ffffff'); luzPintar(tx - 3, y + C.lanterna[1], 6, C.lanterna[3], '#ffd8d0');
   haloV(fx + lado * 2, y - 21, 9, '#fff6c0', 0.6); haloV(tx, y - 25, 7, '#ff3020', 0.45);
   fachoFarol(x + lado * C.farol, y - 20, lado, 40, '#ffe9a8', 0.4); luzPonto(x + lado * (C.farol + 24), y - 1, 30, '#f0dca0', 3, 0.22);
+}
+
+// ---------- O CARRO ABERTO ----------
+// O MESMO hatch da rua, do posto e da roca (CARROS.hatch), visto de perto, pra quando a cena se passa dentro dele (garagem, Cenas 7 e 8).
+// Tudo que faz o carro ser aquele carro vem na mesma ordem e com os mesmos tons do arteCarro: ombro claro, vinco, faixa preta, lanterna em pe
+// com o re claro, farol que dobra a quina, roda de 5 raios, aerofolio, retrovisor, macanetas e antena. Mudou la, muda aqui.
+// Sao duas folhas: "fundo" (o lado de la da cabine, com os vidros vazados: a rua passa atras das pessoas) e "frente" (a lataria de ca, com
+// as janelas vazadas). Quem esta dentro e desenhado entre as duas. zero = (meio do carro, chao); y pra cima e negativo.
+const ABERTO = {
+  x0: -131, x1: 138, rodas: [-85, 90], r: 19, farol: 137, coluna: -11, cinto: -48,
+  corpo: [[-125, -13], [-131, -24], [-131, -42], [-130, -53, -122, -56], [-108, -86], [-104, -95, -88, -95], [-20, -100, 24, -95], [39, -93, 49, -85], [77, -53], [112, -51, 127, -41], [138, -36, 138, -24], [136, -13]],
+  vidros: [[[-111, -50], [-97, -85], [-94, -87], [-15, -89], [-15, -50]], [[-7, -50], [-7, -89], [23, -88], [35, -87, 42, -80], [67, -50]]],
+  traseiro: [[-124, -56], [-112, -84], [-105, -86], [-117, -56]], frente: [[48, -81], [53, -80], [76, -53], [71, -52]],
+  lampada: [[114, -44], [124, -42], [139, -34], [139, -30], [122, -35]],
+  painel: [62, -56], volante: [57, -58], cadeirinha: [-113, -87]
+};
+function arteCarroAberto(cor) {
+  return arteV('aberto' + cor, () => {
+    const C = ABERTO, { x0, x1, rodas, r } = C, W = x1 - x0 + 12, X = x0 - 6, nova = () => folhaV(W + 12, 124, 12 - x0, 112);
+    const claro = misturar(cor, '#ffffff', 0.32), brilho = misturar(cor, '#ffffff', 0.62), meio = misturar(cor, '#1a1030', 0.22), esc = misturar(cor, '#1a1030', 0.45), fundo = misturar(cor, '#120a1c', 0.68), borr = '#15131b';
+    const menor = (v, d) => { const cx = v.reduce((s, q) => s + q[q.length - 2], 0) / v.length, cy = v.reduce((s, q) => s + q[q.length - 1], 0) / v.length; return v.map(q => q.map((n, i) => n + (i % 2 ? (n > cy ? -d : d) : (n > cx ? -d : d)))); };
+    const desce = (v, d) => v.map(q => q.map((n, i) => i % 2 ? n + d : n));
+
+    // ---- o lado de la: forro, portas de longe, vidros vazados, bancos ----
+    const B = nova();
+    B.p([[-125, -20], [-127, -52], [-109, -86], [-104, -92, -88, -92], [-20, -97, 24, -92], [37, -90, 47, -83], [76, -52], [76, -20]], '#221f2b');
+    B.modo('source-atop');
+    B.r(X, -98, W, 9, '#322e3c'); B.r(X, -89, W, 1, '#15121c');                                  // forro do teto
+    B.r(X, -56, W, 40, '#1b1822'); B.r(X, -56, W, 1, '#3a3546'); B.r(X, -55, W, 1, '#2b2735');    // porta de la
+    B.modo('destination-out');
+    for (const v of [[[-118, -58], [-107, -82], [-101, -84], [-101, -58]], [[-96, -58], [-96, -85], [-22, -86], [-22, -58]], [[-14, -58], [-14, -86], [24, -85], [33, -84, 40, -78], [57, -58]]]) B.p(v, '#000');
+    B.p([[46, -80], [51, -80], [74, -53], [63, -58]], '#000');                                     // o para-brisa
+    B.modo('source-over');
+    B.alfa(0.34); B.p([[-118, -58], [-107, -82], [-97, -86], [-22, -87], [24, -86], [35, -84, 42, -78], [74, -53], [58, -57]], '#0b0d1a'); B.alfa(1);   // o vidro de la escurece a rua
+    for (const x of [-80, 6]) { B.r(x, -88, 13, 1, '#5a5466'); B.r(x, -87, 1, 2, '#5a5466'); B.r(x + 12, -87, 1, 2, '#5a5466'); }   // alcas do teto
+    B.r(31, -91, 12, 3, '#3d3848'); B.r(31, -91, 12, 1, '#565064');                                // quebra-sol
+    // bancos: encosto reclinado com costura; o encosto de cabeca vem logo em cima, preso em duas hastes curtas
+    const banco = (x, tom) => {
+      const [k, l, s] = tom ? ['#38323f', '#4b4453', '#28232f'] : ['#443d4c', '#5d5567', '#302a37'];
+      for (const h of [-6, 0]) B.r(x + h, -73, 1, 4, '#8d8794');
+      B.p([[x - 9, -20], [x - 15, -64], [x - 13, -70, x - 5, -70], [x + 6, -70, x + 8, -64], [x + 15, -20]], borr); B.p([[x - 8, -20], [x - 14, -64], [x - 12, -69, x - 5, -69], [x + 5, -69, x + 7, -64], [x + 14, -20]], k);
+      B.p([[x - 13, -64], [x - 11, -68, x - 5, -68], [x - 2, -68], [x - 7, -66, x - 8, -62], [x - 3, -20], [x - 7, -20]], l); B.p([[x + 2, -66], [x + 6, -64], [x + 13, -20], [x + 8, -20]], s); B.r(x - 4, -66, 1, 40, s);
+      B.p([[x - 11, -72], [x - 12, -80], [x - 11, -84, x - 6, -84], [x + 2, -84, x + 4, -81], [x + 5, -72]], borr);
+      B.p([[x - 10, -73], [x - 11, -80], [x - 10, -83, x - 6, -83], [x + 1, -83, x + 3, -80], [x + 4, -73]], k); B.r(x - 9, -82, 9, 1, l); B.r(x - 10, -80, 1, 7, l); B.r(x + 1, -80, 2, 7, s);
+    };
+    banco(-90, 1); banco(-56, 1); banco(16, 1); banco(-17, 0);
+    B.r(-19, -84, 2, 30, '#17141d'); B.r(-19, -66, 3, 3, '#8d8794');                               // cinto pendurado na coluna
+    B.p([[53, -48], [56, -55], [62, -59], [73, -55], [77, -48]], borr); B.p([[55, -48], [57, -54], [62, -58], [72, -54], [75, -48]], '#2d2936'); B.p([[57, -54], [62, -58], [72, -54], [70, -54], [62, -57]], '#4a4456');   // painel
+
+    // ---- o lado de ca ----
+    const F = nova();
+    F.p(C.corpo, cor);
+    F.modo('source-atop');
+    F.p(C.corpo, brilho); F.p(desce(C.corpo, 2), claro); F.p(desce(C.corpo, 5), cor);              // a luz acompanha a curva do teto e do capo
+    F.r(X, -47, 76 - X, 1, brilho); F.r(X, -46, 90 - X, 3, claro); F.trama(X, -43, W, claro); F.trama(X, -42, W, claro);   // ombro da lataria
+    F.trama(X, -36, W, meio); F.r(X, -35, W, 1, esc); F.r(X, -34, W, 1, misturar(cor, '#ffffff', 0.14)); F.r(X, -33, W, 9, meio);   // vinco
+    F.trama(X, -25, W, esc); F.trama(X, -24, W, esc); F.r(X, -23, W, 14, esc);
+    F.p([[x1 - 19, -40], [x1 + 3, -38], [x1 + 3, -8], [x1 - 11, -8]], esc); F.p([[x0 - 3, -51], [x0 + 4, -51], [x0 + 6, -8], [x0 - 3, -8]], esc);
+    F.p([[-106, -87], [-103, -88], [-115, -57], [-118, -56]], claro); F.r(C.coluna - 2, -89, 1, 40, claro); F.r(C.coluna + 3, -89, 1, 40, esc);   // luz na quina das colunas
+    // janelas: moldura de borracha, friso e o vidro vazado
+    for (const v of C.vidros) F.p(menor(v, -2), borr);
+    const ceu = (v, y, h) => { F.p(v, '#4a5680'); F.g.save(); F.g.beginPath(); F.g.rect(X, y, W, h); F.g.clip(); F.p(v, '#5d6c9c'); F.g.restore(); };
+    F.p(C.traseiro, borr); ceu(menor(C.traseiro, 1.2), -84, 9); F.p(menor(C.frente, -1), borr); ceu(C.frente, -82, 10);
+    F.r(-110, -48, 94, 1, '#6d6a74'); F.r(-8, -48, 74, 1, '#6d6a74');
+    // portas, macanetas, tampa do tanque, friso preto
+    const fresta = (x, a, b) => { F.r(x, a, 2, b - a, fundo); F.r(x + 2, a, 1, b - a, claro); };
+    fresta(C.coluna, -47, -14); fresta(62, -47, -14); fresta(-104, -47, -33);
+    for (const hx of [C.coluna - 18, 39]) { F.r(hx - 1, -42, 14, 6, meio); F.r(hx, -41, 12, 4, fundo); F.r(hx, -41, 12, 1, borr); F.r(hx + 1, -40, 11, 2, claro); F.r(hx + 1, -40, 11, 1, brilho); F.r(hx + 14, -40, 2, 2, fundo); }
+    F.r(-119, -44, 9, 9, fundo); F.r(-118, -43, 7, 7, cor); F.r(-118, -43, 7, 1, claro); F.r(-112, -40, 1, 2, fundo);
+    F.r(rodas[0] + 26, -24, rodas[1] - rodas[0] - 52, 4, '#26222c'); F.r(rodas[0] + 26, -24, rodas[1] - rodas[0] - 52, 1, '#4c4754'); F.r(X, -15, W, 8, '#26222c'); F.r(X, -15, W, 1, fundo);
+    // para-choques, milha, farol que dobra a quina com o pisca laranja, lanterna
+    F.p([[x1 - 19, -22], [x1 + 3, -22], [x1 + 3, -8], [x1 - 19, -8]], '#26222c'); F.r(x1 - 19, -22, 24, 1, '#4c4754'); F.r(x0 - 3, -22, 20, 14, '#26222c'); F.r(x0 - 3, -22, 20, 1, '#4c4754'); F.r(x1 - 11, -18, 8, 4, borr); F.r(x1 - 10, -17, 6, 2, '#e8dcae');
+    F.p([[x1 - 30, -46], [x1 - 14, -44], [x1 + 3, -35], [x1 + 3, -28], [x1 - 21, -34]], borr); F.p(C.lampada, '#fff8dc'); F.p([[x1 - 28, -45], [x1 - 24, -45], [x1 - 16, -36], [x1 - 20, -36]], '#f08a2c');
+    F.p([[x1 - 12, -40], [x1 - 6, -38], [x1 - 5, -35], [x1 - 11, -36]], '#d8d2c0'); F.r(x1 - 10, -39, 3, 2, '#ffffff');
+    F.r(x0 - 2, -57, 13, 23, borr); F.p([[x0 - 1, -35], [x0 - 1, -56], [x0 + 8, -56], [x0 + 10, -48], [x0 + 9, -35]], '#d8342c'); F.r(x0, -56, 8, 2, '#ff8a78'); F.trama(x0, -53, 9, '#ff8a78'); F.r(x0 - 1, -43, 11, 4, '#f0b8a0'); F.r(x0 - 1, -39, 11, 1, borr); F.r(x0 - 1, -47, 11, 1, '#8e1e1a');
+    for (const rx of rodas) { F.d(rx, -r + 1, r + 5, claro); F.d(rx, -r + 2, r + 5, fundo); F.d(rx, -r + 3, r + 3, '#0c0910'); }
+    F.modo('source-over');
+    F.r(-111, -96, 17, 3, esc); F.r(-111, -96, 17, 1, claro); F.r(-106, -93, 6, 2, fundo);   // aerofolio
+    F.modo('destination-out'); for (const v of C.vidros) F.p(v, '#000'); F.modo('source-over');
+    for (const [i, bx] of [[0, -82], [0, -46], [1, 18]]) {   // reflexo fino por cima de quem esta dentro
+      F.g.save(); F.g.beginPath(); F.g.rect(C.vidros[i][0][0], -87, 90, 36); F.g.clip(); F.alfa(0.07); F.p([[bx, -88], [bx + 9, -88], [bx - 7, -50], [bx - 16, -50]], '#d5def7'); F.p([[bx + 12, -88], [bx + 14, -88], [bx - 2, -50], [bx - 4, -50]], '#d5def7'); F.alfa(1); F.g.restore();
+    }
+    F.p([[64, -58], [73, -59], [76, -56], [75, -49], [65, -49]], borr); F.p([[65, -57], [72, -58], [75, -55], [74, -51], [66, -51]], meio); F.r(66, -57, 7, 1, claro); F.r(65, -49, 5, 2, borr);   // retrovisor
+    F.contorno('#17111c');
+    F.p([[-96, -108], [-94, -108], [-86, -95], [-88, -95]], '#17111c');                              // antena
+    F.modo('destination-over'); F.r(x0 + 22, -12, x1 - x0 - 44, 6, '#100c14'); F.sombra(x0, x1, 0, 0.8);
+    return { fundo: B, frente: F };
+  });
+}
+// x = meio do carro na tela, y = chao. dentro(): desenha as pessoas e o que mais estiver na cabine (some atras da porta e nunca sai pelo vidro)
+function desenharCarroAberto(x, y, cor, giro, dentro, op) {
+  const C = ABERTO, A = arteCarroAberto(cor), o = op || {};
+  porArte(A.fundo, x, y);
+  ctx.save(); ctx.beginPath(); [[-122, -40], [-122, -54], [-106, -92], [-20, -96], [30, -94], [50, -82], [74, -52], [74, -40]].forEach(([a, b], i) => i ? ctx.lineTo(x + a, y + b) : ctx.moveTo(x + a, y + b)); ctx.closePath(); ctx.clip();
+  dentro(); ctx.restore();
+  porArte(A.frente, x, y);
+  for (const rx of C.rodas) desenharRodaV(x + rx, y - C.r, C.r, giro || 0, 'carro');
+  // as mesmas luzes do carro visto de fora (desenharCarroV). A luz do farol tem a forma do farol
+  const f = o.farol === undefined ? 1 : o.farol, fx = x + C.farol, forma = (pts, k) => { luzG.globalCompositeOperation = 'source-over'; poliPx(luzG, pts.map(q => [Math.round(x) + q[0], Math.round(y) + q[1]]), k); luzG.globalCompositeOperation = 'lighten'; };
+  if (f > 0) { forma(C.lampada, misturar(LUZ.ambiente, '#ffffff', f)); haloV(fx - 4, y - 36, 17, '#fff6c0', 0.5 * f); fachoFarol(fx + 1, y - 34, 1, 90, '#ffe9a8', 0.42 * f); luzPonto(fx + 46, y - 2, 58, misturar(LUZ.ambiente, '#f0dca0', f), 3, 0.22); }
+  const re = o.freia ? 1 : 0.35 + 0.4 * f;
+  forma([[C.x0, -35], [C.x0, -56], [C.x0 + 8, -56], [C.x0 + 10, -48], [C.x0 + 9, -35]], misturar(LUZ.ambiente, '#ffd8d0', re)); haloV(x + C.x0 + 2, y - 46, o.freia ? 18 : 13, '#ff3020', 0.55 * re);
 }

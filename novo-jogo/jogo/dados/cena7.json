@@ -126,22 +126,22 @@
    },
    "atores": {
     "chaz": {
-     "x": -56,
+     "x": -68,
      "olha": 1,
      "sentado": true
     },
     "rilley": {
-     "x": -18,
+     "x": -34,
      "olha": 1,
      "sentado": true
     },
     "lm": {
-     "x": 28,
+     "x": 4,
      "olha": 1,
      "sentado": true
     },
     "frankie": {
-     "x": 66,
+     "x": 37,
      "olha": 1,
      "sentado": true
     }
@@ -363,22 +363,22 @@
    },
    "atores": {
     "chaz": {
-     "x": -56,
+     "x": -68,
      "olha": 1,
      "sentado": true
     },
     "rilley": {
-     "x": -18,
+     "x": -34,
      "olha": 1,
      "sentado": true
     },
     "lm": {
-     "x": 28,
+     "x": 4,
      "olha": 1,
      "sentado": true
     },
     "frankie": {
-     "x": 66,
+     "x": 37,
      "olha": 1,
      "sentado": true
     }
@@ -531,7 +531,7 @@
    },
    "atores": {
     "chaz": {
-     "x": 60,
+     "x": 34,
      "olha": 1,
      "sentado": true
     }
@@ -675,22 +675,22 @@
    },
    "atores": {
     "chaz": {
-     "x": -56,
+     "x": -68,
      "olha": 1,
      "sentado": true
     },
     "rilley": {
-     "x": -18,
+     "x": -34,
      "olha": 1,
      "sentado": true
     },
     "lm": {
-     "x": 28,
+     "x": 4,
      "olha": 1,
      "sentado": true
     },
     "frankie": {
-     "x": 66,
+     "x": 37,
      "olha": 1,
      "sentado": true
     }
