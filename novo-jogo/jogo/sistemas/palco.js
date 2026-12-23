@@ -67,10 +67,19 @@ function criarPalco() {
   let leve = 0; const clipA = [], clipB = [];
   const paraCam = (x, y, z) => { const zr = x * C.s + z * C.c; return [x * C.c - z * C.s, y * C.cp - zr * C.sp, y * C.sp + zr * C.cp]; };
   const QUAD = [[0, 0], [1, 0], [1, 1], [0, 1]], UM3 = [1, 1, 1];
+  let placa = null;   // a placa de video, so enquanto pintaPlaca() trabalha (motor/placa3d.js): as pecas vao pra ela em vez dos vetores R, G, B e Z
+  function chapaNaPlaca(a0, a1, a2, tex, o) {   // o mesmo corte perto da camera, levando junto o ponto da textura
+    const pts = o.pts || QUAD, PERTO = 0.06, A = [], Q = []; for (const [u, v] of pts) A.push([a0[0] + a1[0] * u + a2[0] * v, a0[1] + a1[1] * u + a2[1] * v, a0[2] + a1[2] * u + a2[2] * v, u, v]);
+    const poe = (x, y, d, u, v) => Q.push([W / 2 + F * x / d, H / 2 - F * y / d, d, u, v]);
+    for (let i = 0; i < A.length; i++) { const p = A[i], q = A[(i + 1) % A.length]; if (p[2] > PERTO) poe(p[0], p[1], p[2], p[3], p[4]); if ((p[2] > PERTO) !== (q[2] > PERTO)) { const k = (PERTO - p[2]) / (q[2] - p[2]); poe(mix(p[0], q[0], k), mix(p[1], q[1], k), PERTO, mix(p[3], q[3], k), mix(p[4], q[4], k)); } }
+    if (Q.length < 3) return; const cor = Array.isArray(tex), s = o.soma || 0, m = o.m || UM3;
+    placa.nevoa(P.nevoa); placa.chapa(Q, tex, (o.rep ? o.rep[0] : 1) * (cor ? 1 : tex.w), (o.rep ? o.rep[1] : 1) * (cor ? 1 : tex.h), s ? [m[0] * s, m[1] * s, m[2] * s] : m, (o.rep ? 1 : 0) | (o.e || !P.nevoa[3] ? 2 : 0) | (s ? 4 : 0));
+  }
   function chapa(canto, U, V, tex, o = {}) {
     const a0 = paraCam(canto[0] - cam.x, canto[1] - cam.y, canto[2] - cam.z), a1 = paraCam(U[0], U[1], U[2]), a2 = paraCam(V[0], V[1], V[2]);
     const nx = a1[1] * a2[2] - a1[2] * a2[1], ny = a1[2] * a2[0] - a1[0] * a2[2], nz = a1[0] * a2[1] - a1[1] * a2[0], K = nx * a0[0] + ny * a0[1] + nz * a0[2];
     if (Math.abs(K) < 1e-7 || (o.um && K > 0)) return;
+    if (placa) { chapaNaPlaca(a0, a1, a2, tex, o); return; }
     const pts = o.pts || QUAD, PERTO = 0.06, A = clipA, Q = clipB; A.length = Q.length = 0;
     for (const [u, v] of pts) A.push([a0[0] + a1[0] * u + a2[0] * v, a0[1] + a1[1] * u + a2[1] * v, a0[2] + a1[2] * u + a2[2] * v]);
     for (let i = 0; i < A.length; i++) { const p = A[i], q = A[(i + 1) % A.length]; if (p[2] > PERTO) Q.push([W / 2 + F * p[0] / p[2], H / 2 - F * p[1] / p[2]]); if ((p[2] > PERTO) !== (q[2] > PERTO)) { const k = (PERTO - p[2]) / (q[2] - p[2]); Q.push([W / 2 + F * mix(p[0], q[0], k) / PERTO, H / 2 - F * mix(p[1], q[1], k) / PERTO]); } }
@@ -150,12 +159,13 @@ function criarPalco() {
     P.folha(id + 'Caras', c, 52, v); A[id + 'Caras'].emo = ['', ...emocoes];
   };
   // ---------- boneco 2D no mundo ----------
-  let lista = []; const D255 = new Float64Array(256).map((_, v) => v / 255), TX_ = new Int32Array(W);
+  let lista = []; const D255 = new Float64Array(256).map((_, v) => v / 255), TX_ = new Int32Array(W), ZERO3 = [0, 0, 0];
   function boneco(n, q, x, y, z, alt, o) {
     const a = A[n]; if (!a) return; const p = proj(x, y + (o.meio ? 0 : alt / 2), z); if (p[2] < 0.22) return;
     const e = F * alt / p[2], esc = e / a.h, w = a.fw * esc, x0 = p[0] - w / 2, y0 = p[1] - e / 2, dz = (o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), al = o.alfa === undefined ? 1 : o.alfa;
     const l = o.brilha ? UM3 : P.lugar && P.lugar.luz ? P.lugar.luz(x, y + (o.meio ? 0 : alt * 0.5), z) : UM3, k0 = o.luz || 1, nv = P.nevoa, f = 1 / (1 + p[2] * p[2] * nv[3]), lr = l[0] * k0 * f, lg = l[1] * k0 * f, lb = l[2] * k0 * f, nr = nv[0] * (1 - f), ng = nv[1] * (1 - f), nb = nv[2] * (1 - f);
     const fr = ((q | 0) % a.n + a.n) % a.n * a.fw, d = o.flip && a.v ? a.v : a.d, vira = o.flip && !a.v, borda = o.borda, corta = o.corta ? a.h * (1 - o.corta) : a.h, aw = a.w, fw = a.fw, folga = cam.rol ? 8 : 0, s0 = Math.max(0, Math.ceil(x0 - 2)), s1 = Math.min(W, x0 + w + 2), y9 = Math.min(H - BAR + folga, y0 + e), reto = !o.vento;
+    if (placa) { placa.boneco(d, a.w, a.h, fr, fw, x0, y0, esc, dz, corta, [lr, lg, lb], [nr, ng, nb], al, (vira ? 1 : 0) | (borda ? 8 : 0), borda || ZERO3, o.vento ? o.vento * esc : 0, P.T * 3, a.h * 0.45, 0.2); return; }
     if (reto) for (let sx = s0; sx < s1; sx++) TX_[sx] = Math.floor((sx + 0.5 - x0) / esc);   // sem vento a coluna do desenho e a mesma em toda linha
     for (let sy = Math.max(BAR - folga, Math.ceil(y0 - 0.5)); sy < y9; sy++) {
       const ty = (sy + 0.5 - y0) / esc | 0; if (ty < 0 || ty >= corta) continue; const bal = o.vento ? Math.sin(P.T * 3 + ty * 0.35) * o.vento * (ty < a.h * 0.45 ? 1 : 0.2) * esc : 0;
@@ -168,13 +178,13 @@ function criarPalco() {
       }
     }
   }
-  const sombra = P.sombra = (x, z, r, y = 0, f = 0.5) => { const p = proj(x, y + 0.01, z); if (p[2] < 0.3) return; const w = F * r / p[2], h = Math.max(1, w * cl(Math.abs(cam.y - y) / p[2], 0.08, 1)); for (let sy = Math.max(0, p[1] - h | 0); sy < Math.min(H, p[1] + h); sy++) for (let q = Math.max(0, p[0] - w | 0); q < Math.min(W, p[0] + w); q++) { const a = (q - p[0]) / w, b = (sy - p[1]) / h, s = a * a + b * b; if (s < 1) { const i = sy * W + q; if (Math.abs(Z[i] - p[2]) < 0.7 + r) { const k = s < 0.55 ? f : f + (1 - f) * 0.45; R[i] *= k; G[i] *= k; B[i] *= k; } } } };
+  const sombra = P.sombra = (x, z, r, y = 0, f = 0.5) => { const p = proj(x, y + 0.01, z); if (p[2] < 0.3) return; const w = F * r / p[2], h = Math.max(1, w * cl(Math.abs(cam.y - y) / p[2], 0.08, 1)); if (placa) { placa.sombra(p[0], p[1], w, h, p[2], 0.7 + r, f, f, f, 0.55); return; } for (let sy = Math.max(0, p[1] - h | 0); sy < Math.min(H, p[1] + h); sy++) for (let q = Math.max(0, p[0] - w | 0); q < Math.min(W, p[0] + w); q++) { const a = (q - p[0]) / w, b = (sy - p[1]) / h, s = a * a + b * b; if (s < 1) { const i = sy * W + q; if (Math.abs(Z[i] - p[2]) < 0.7 + r) { const k = s < 0.55 ? f : f + (1 - f) * 0.45; R[i] *= k; G[i] *= k; B[i] *= k; } } } };
   // poe na fila (de longe pra perto). o: {flip, frente, luz, meio, alfa, vento, borda, corta, brilha, prof: a altura que vale pra decidir quem esta na frente (as pecas do mesmo corpo usam a mesma), sombra: raio (0 = sem), piso: altura do chao}
   P.poe = (n, q, x, y, z, alt, o = {}) => { const p = proj(x, y, z); if (p[2] < 0.1) return; if (o.sombra !== 0 && !o.meio && !(o.alfa < 0.5)) lista.push([p[2] + 50, () => sombra(x, z, o.sombra || alt * 0.27, o.piso === undefined ? y : o.piso)]); lista.push([(o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), () => boneco(n, q, x, y, z, alt, o)]); };
   // brilho somado (lampada, sol, farol). prof: some se tiver coisa na frente
-  P.brilho = (x, y, z, raio, cor, f = 1) => lista.push([0.01, () => { const p = proj(x, y, z); if (p[2] < 0.2) return; const cx = cl(p[0] | 0, 0, W - 1), cy = cl(p[1] | 0, 0, H - 1); if (p[0] > -40 && p[0] < W + 40 && Z[cy * W + cx] < p[2] - 0.35) return; P.clarao(p[0], p[1], F * raio / p[2], cor, f); }]);
-  P.clarao = (cx, cy, r, cor, f) => { for (let y = Math.max(0, cy - r | 0); y < Math.min(H, cy + r); y++) for (let x = Math.max(0, cx - r | 0); x < Math.min(W, cx + r); x++) { const s = ((x - cx) ** 2 + (y - cy) ** 2) / (r * r); if (s < 1) { const k = (1 - s) ** 2 * f, i = y * W + x; R[i] += cor[0] * k; G[i] += cor[1] * k; B[i] += cor[2] * k; } } };
-  P.ponto = (x, y, z, cor, tam = 0.02) => lista.push([proj(x, y, z)[2], () => { const p = proj(x, y, z); if (p[2] < 0.2) return; const n = Math.max(1, Math.round(F * tam / p[2])); for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const X = (p[0] | 0) + k, Y = (p[1] | 0) + j; if (X >= 0 && X < W && Y >= 0 && Y < H && Z[Y * W + X] > p[2]) { const i = Y * W + X; R[i] += cor[0]; G[i] += cor[1]; B[i] += cor[2]; } } }]);
+  P.brilho = (x, y, z, raio, cor, f = 1) => lista.push([0.01, () => { const p = proj(x, y, z); if (p[2] < 0.2) return; if (placa) { const r = F * raio / p[2], g = cam.rol ? 8 : 0; placa.bola(0, p[0], p[1], r, r, cor, f, p[0] > -40 && p[0] < W + 40 ? p[2] - 0.35 : -1, BAR - g, H - BAR + g); return; } const cx = cl(p[0] | 0, 0, W - 1), cy = cl(p[1] | 0, 0, H - 1); if (p[0] > -40 && p[0] < W + 40 && Z[cy * W + cx] < p[2] - 0.35) return; P.clarao(p[0], p[1], F * raio / p[2], cor, f); }]);
+  P.clarao = (cx, cy, r, cor, f) => { if (placa) { placa.bola(0, cx, cy, r, r, cor, f); return; } for (let y = Math.max(0, cy - r | 0); y < Math.min(H, cy + r); y++) for (let x = Math.max(0, cx - r | 0); x < Math.min(W, cx + r); x++) { const s = ((x - cx) ** 2 + (y - cy) ** 2) / (r * r); if (s < 1) { const k = (1 - s) ** 2 * f, i = y * W + x; R[i] += cor[0] * k; G[i] += cor[1] * k; B[i] += cor[2] * k; } } };
+  P.ponto = (x, y, z, cor, tam = 0.02) => lista.push([proj(x, y, z)[2], () => { const p = proj(x, y, z); if (p[2] < 0.2) return; const n = Math.max(1, Math.round(F * tam / p[2])); if (placa) { placa.ponto('ponto', p[0] | 0, p[1] | 0, n, p[2], cor[0], cor[1], cor[2]); return; } for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const X = (p[0] | 0) + k, Y = (p[1] | 0) + j; if (X >= 0 && X < W && Y >= 0 && Y < H && Z[Y * W + X] > p[2]) { const i = Y * W + X; R[i] += cor[0]; G[i] += cor[1]; B[i] += cor[2]; } } }]);
   P.depois = (d, f) => lista.push([d, f]);
   // ---------- atores ----------
   // {id, x, y, z, rumo: pra onde olha no mundo (angulo, igual yaw), cara, costas: folha de costas, manca, gesto: [folha, quadro] ou funcao(falando) que devolve isso, extra: funcao que desenha o que vai junto}
@@ -208,7 +218,19 @@ function criarPalco() {
     }
   }
   const REV = { W, H, BAR, claro: 1, cor: 1, quente: 0, rol: 0 };
+  // o mesmo quadro pela placa: as mesmas pecas, na mesma ordem do pinta() de baixo
+  function pintaPlaca(G3, L) {
+    placa = G3; G3.comeca(); prep(); lista = []; G3.limpaPalco(); L.coisas(); G3.nevoa(P.nevoa); G3.fundoDoLugar(L, cam, C, AT, CO);
+    for (const k in P.atores) desenhaAtor(P.atores[k]);
+    if (L.figuras) L.figuras();
+    lista.sort((a, b) => b[0] - a[0]).forEach(l => l[1]());
+    if (L.luzes) L.luzes();
+    const df = Math.round(P.desfoca * 4); if (df > 0) G3.borra(df, 1 - 0.55 * P.desfoca);
+    let papel = null; if (P.sobre) { if (!cvSobre) { cvSobre = tela(W, H); gSobre = cvSobre.getContext('2d', { willReadFrequently: true }); } gSobre.clearRect(0, 0, W, H); P.sobre(gSobre); papel = cvSobre; }
+    REV.claro = (1 - P.escuro) * 1.12; REV.cor = P.cor; REV.quente = P.quente; REV.rol = cam.rol; REV.papel = papel; G3.revela(REV);
+  }
   function pinta() {
+    const G3 = P.lugar && P.lugar.placa && placa3d(); if (G3) try { if (G3.lugarPronto(P.lugar)) { pintaPlaca(G3, P.lugar); placa = null; G3.mostra(tela2); return; } } catch (e) { placa = null; G3.falhou(e); } if (placaUnica) placaUnica.esconde(tela2);
     prep(); lista = []; Z.fill(1e9); const L = P.lugar; if (!L) return;
     L.coisas(); ceuEChao(L);
     for (const k in P.atores) desenhaAtor(P.atores[k]);

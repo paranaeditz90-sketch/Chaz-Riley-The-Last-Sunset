@@ -71,6 +71,7 @@ function montarEscada3D(P) {
     }
   };
   S.chao = (x, z, t, o) => { o[0] = o[1] = 0.02; o[2] = 0.03; }; S.ceu = (a, e, o) => { o[0] = 0.02; o[1] = 0.02; o[2] = 0.035; };
+  S.placa = { texturas: () => ({}), valores: () => ({}), glsl: 'vec3 chao(float X, float Q, float t){ return vec3(.02, .02, .03); } vec3 ceu(float az, float el){ return vec3(.02, .02, .035); }' };   // o mesmo, na placa de video (motor/placa3d.js)
   S.passo = dt => { S.t += dt; const f = Math.abs(Math.sin(S.t * 5.3) * Math.sin(S.t * 1.7)); S.tv += (f - S.tv) * Math.min(1, dt * 14); };
   return S;
 }

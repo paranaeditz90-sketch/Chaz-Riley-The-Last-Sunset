@@ -197,6 +197,33 @@ function* montarLugar9c(P) {
     let lr = amb[0] * 1.02, lg = amb[1] * 1.02, lb = amb[2]; if (d < 26 && Q > -9) { const a = (X - K9.lampada[0]) ** 2 + (Q + 0.3) ** 2, e = (X - K9.portaC) ** 2 + (Q + 0.2) ** 2, t = 0.95 / (1 + a * 0.22) + 0.55 / (1 + e * 0.4); lr += t; lg += t * 0.7; lb += t * 0.3; }
     o[0] = r * lr; o[1] = g * lg; o[2] = b * lb;
   };
+  // o mesmo ceu e o mesmo chao de S.ceu e S.chao, na linguagem da placa de video (motor/placa3d.js). Mudou um, muda o outro
+  S.placa = {
+    texturas() {
+      const junta = (n, f) => { const d = new Float32Array(n * 4); for (let i = 0; i < n; i++) f(d, i * 4, i); return d; }, ceu = q => junta(SW * SH, (d, j, i) => { d[j] = ceus[q][i * 3]; d[j + 1] = ceus[q][i * 3 + 1]; d[j + 2] = ceus[q][i * 3 + 2]; d[j + 3] = morro[i]; });
+      return { ceu0: [SW, SH, 4, ceu(0)], ceu1: [SW, SH, 4, ceu(1)], mapa: [MW, MH, 3, mapa9], rui: [256, 256, 4, junta(65536, (d, j, i) => { d[j] = N1[i]; d[j + 1] = N2[i]; d[j + 2] = N3[i]; })] };
+    },
+    valores: () => ({ dia: S.dia, solEl, amb: [amb[0], amb[1], amb[2]] }),
+    glsl: `
+uniform float dia, solEl; uniform vec3 amb;
+float sm(float k){ k = clamp(k, 0., 1.); return k * k * (3. - 2. * k); }
+float estrada(float z){ return 3.2 + .1 * z + 14.8 * exp((z + 10.) / 11.) + 4.5 * sin((z + 10.) * .085) * (1. - exp((z + 10.) / 12.)) * exp((z + 10.) / 160.); }
+vec3 ceu(float az, float el){
+  int x = int(az / 6.283185307179586 * ${SW}.) % ${SW}; if (x < 0) x += ${SW}; ivec2 p = ivec2(x, clamp(int(el * 250.), 0, ${SH - 1})); vec4 a = texelFetch(ceu0, p, 0); vec3 c = a.rgb + (texelFetch(ceu1, p, 0).rgb - a.rgb) * dia;
+  float h = (el - solEl) * (el - solEl), d = az - ${K9.sol}; d -= floor(d / 6.28319 + .5) * 6.28319; if (solEl > -.05 && a.a < .5 && d * d + h < .0016) c = vec3(1.25, 1.05, .66); return c;
+}
+vec3 chaoLonge(float X, float Q){
+  float n = texelFetch(rui, ivec2(int(X * 9.) & 255, int(Q * 9.) & 255), 0).y, n1 = texelFetch(rui, ivec2(int(X * 2.2) & 255, int(Q * 2.2) & 255), 0).x, n3 = texelFetch(rui, ivec2(int(X * 8.) & 255, int(Q * 8.) & 255), 0).z;
+  float r = .36 + .16 * (n1 - .5) + .12 * (n - .5) + .1 * (n3 - .5); vec3 c = vec3(r, r * 1.05, r * .55);
+  float quintal = sm((11. - abs(X - 2.)) / 3.) * sm((Q + 11.5) / 3.), ch = abs(Q + 8.5) < 1.7 && X > -4. && X < 17. ? 1. : 0., e = Q < -9. ? abs(X - estrada(Q)) : 9., longe = clamp((-11. - Q) / 8., 0., 1.), l = 1.25 + n * .3 + longe * .55;
+  float terra = clamp(max(max(clamp((n1 - .62) * 5., 0., 1.) * .5, quintal * (.55 + n1 * .6)), max(ch, e < l ? 1. : e < l + .4 ? .5 : 0.)), 0., 1.), t = .62 + .12 * (n - .5) + .12 * (n3 - .5), claro = 1. + longe * .42; c = mix(c, vec3(t, t * .77, t * .54) * claro, terra);
+  if (Q < -9. ? abs(e - .7) < .2 : ch > 0. && abs(abs(Q + 8.5) - .7) < .2) c *= vec3(.8, .78, .78); if (Q < -9. && e < .28) c = vec3(mix(c.rg, vec2(.4), .5), c.b * .8); return c;
+}
+vec3 chao(float X, float Q, float d){
+  int x = int((X + ${MX}.) * 8.), y = int((Q + ${-MZ0}.) * 8.); vec3 c = x >= 0 && x < ${MW} && y >= 0 && y < ${MH} ? texelFetch(mapa, ivec2(x, y), 0).rgb : chaoLonge(X, Q), l = amb * vec3(1.02, 1.02, 1.);
+  if (d < 26. && Q > -9.) { float a = (X + ${-K9.lampada[0]}) * (X + ${-K9.lampada[0]}) + (Q + .3) * (Q + .3), e = (X - ${K9.portaC}) * (X - ${K9.portaC}) + (Q + .2) * (Q + .2), t = .95 / (1. + a * .22) + .55 / (1. + e * .4); l += t * vec3(1., .7, .3); } return c * l;
+}`,
+  };
   // ---------- tudo que e parede, telhado e movel ----------
   const mFora = [1, 1, 1], mTelha = [1, 1, 1], UM = { um: 1 }, PORTE = [0.42, 0.29, 0.18];
   const postes = () => { for (const x of POSTES9) P.bloco(x - 0.06, 0, -1.66, x + 0.06, 2.72, -1.54, PORTE, mFora); };
@@ -266,6 +293,8 @@ function* montarLugar9c(P) {
     const c = P.cam, p = P.proj(c.x + Math.sin(K9.sol) * 90, c.y + solEl * 90, c.z + Math.cos(K9.sol) * 90); if (solEl > -0.03 && p[2] > 1 && !dentro9c(c.x, c.y, c.z)) { const f = cl((solEl + 0.02) * 12); P.clarao(p[0], p[1], 170, [0.42, 0.24, 0.1], f * 0.62); P.clarao(p[0], p[1], 46, [0.5, 0.36, 0.16], f * 0.6); }
     if (S.clarao > 0) P.clarao(P.W * 0.62, P.H * 0.42, 420, [1.3, 0.95, 0.6], S.clarao);
   };
+  // ja manda pra placa de video as paredes e o ceu, um por vez, pra nao pesar no primeiro quadro
+  const todas = x => (Array.isArray(x) ? x.flatMap(todas) : x && x.d ? [x] : []), G3 = placa3d(); if (G3) { G3.lugarPronto(S); yield; for (const t of Object.values(T).flatMap(todas)) { G3.guardaParede(t); yield; } }
   S.passo = dt => { for (const q of S.galinhas) if (q.v) { q.x += q.v * dt; if (q.ate !== undefined && (q.v > 0 ? q.x > q.ate : q.x < q.ate)) q.v = 0; } };
   return S;
 }
