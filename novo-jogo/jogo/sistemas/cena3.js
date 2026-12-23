@@ -107,7 +107,9 @@ function desenharTV(ox, chaoY, cfg) {
 // ---------- caneca de cafe na mao (Rilley) ----------
 function desenharCaneca(dx, dy, f, a) {
   const t = a.tCaneca || 0, ciclo = t % 3.6, gole = ciclo > 2.6 ? Math.sin((ciclo - 2.6) / 1.0 * Math.PI) : 0;   // de tempos em tempos leva ate a boca
-  const x = dx + (f > 0 ? 37 : QL - 1 - 37) - 2, y = dy + 48 - Math.round(gole * 20);
+  canecaPx(dx + (f > 0 ? 37 : QL - 1 - 37) - 2, dy + 48 - Math.round(gole * 20), f, t);
+}
+function canecaPx(x, y, f, t) {   // so a caneca, com a fumaca (tambem no telhado do sitio, sistemas/cena6.js)
   px(ctx, x, y, 6, 6, '#e9e4d8'); px(ctx, x, y, 6, 1, '#ffffff'); px(ctx, x + 1, y + 1, 4, 1, '#3a2216'); px(ctx, x, y + 5, 6, 1, '#c9c2b2');
   px(ctx, f > 0 ? x + 6 : x - 2, y + 1, 2, 3, '#e9e4d8'); px(ctx, f > 0 ? x + 7 : x - 2, y + 2, 1, 1, '#14141a');   // alca
   for (let k = 0; k < 2; k++) {   // fumaca

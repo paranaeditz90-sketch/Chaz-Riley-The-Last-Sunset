@@ -426,15 +426,21 @@ function desenharRua() {
   luzComecar(LC.ambiente || '#7d7296');
   LUZ.borda = { lado: -1, cor: '#8a7ab8', forca: 0.4 };   // luz fria do ceu bate de cima dos dois lados
   // ceu e predios longe (andam devagar: ficam mais longe)
-  px(ctx, 0, 0, vistaL, vistaA, '#1a1830');
+  const O = X(0), larga = (nome, faz) => camada(nome, ini, fim, O, faz);   // sistemas/camadas.js
+  camadaDaTela('ceu', () => {
+  px(ctx, 0, 0, vistaL, hz + 8, '#1a1830');   // daqui pra baixo a rua cobre
   luzPintar(0, 0, vistaL, hz + 6, LC.ceu || '#a49ac8');
   ceuFaixasPaleta(CEU_FRIO, vistaL, hz, 120);
-  for (let b = Math.floor(camX * 0.55 / 34) - 1, fimB = b + Math.ceil(vistaL / 34) + 3; b <= fimB; b++) {
-    const sx = fino(b * 34 - camX * 0.55), w = 24 + Math.floor(hash(b, 1, 73) * 12), h = 22 + Math.floor(hash(b, 2, 73) * 50);
+  });
+  camada('predios', ini * 0.55, fim * 0.55, fino(-camX * 0.55), (o, X) => {
+  for (let b = Math.floor(-o / 34) - 1, fimB = b + Math.ceil(vistaL / 34) + 3; b <= fimB; b++) {
+    const sx = X(b * 34), w = 24 + Math.floor(hash(b, 1, 73) * 12), h = 22 + Math.floor(hash(b, 2, 73) * 50);
     px(ctx, sx, hz - h, w, h + 8, b % 2 ? '#2a2646' : '#322c50'); px(ctx, sx, hz - h, w, 1, '#4a4272');
     for (let jy = hz - h + 4; jy < hz - 4; jy += 5) for (let jx = 3; jx < w - 3; jx += 5) if (hash(b * 13 + jx, jy - hz, 78) < 0.16) px(ctx, sx + jx, jy, 2, 2, '#e8b86a');
   }
+  });
   // lojas do outro lado da rua (andam junto com a calcada). A esquina abre uma rua transversal.
+  larga('lojas', (o, X, camX) => {
   let wx = -90;
   for (let i = 0; wx < fim + 220; i++) {
     let w = 52 + Math.floor(hash(i, 1, 71) * 40);
@@ -474,16 +480,18 @@ function desenharRua() {
   // calcada do outro lado, rua, faixa tracejada, meio-fio
   px(ctx, 0, calcFundo, vistaL, estrada - calcFundo, '#6a6070'); px(ctx, 0, calcFundo, vistaL, 1, '#8a8090');
   px(ctx, 0, estrada, vistaL, meioFio - estrada, '#2c2834');
-  for (let y = estrada + 1; y < meioFio; y += 6) for (let x = ((y * 7 + Math.round(camX)) % 11 + 11) % 11; x < vistaL; x += 11) if (hash(x + Math.round(camX), y, 80) < 0.3) px(ctx, x, y, 2, 1, '#38323f');
+  for (let y = estrada + 1; y < meioFio; y += 6) for (let x = ((y * 7 - Math.round(camX)) % 11 + 11) % 11; x < vistaL; x += 11) if (hash(x + Math.round(camX), y, 80) < 0.3) px(ctx, x, y, 2, 1, '#38323f');
   for (let k = Math.floor((camX - 20) / 34) * 34; k < camX + vistaL + 34; k += 34) px(ctx, X(k), estrada + 13, 16, 2, '#d8c27a');
   px(ctx, 0, meioFio - 1, vistaL, 1, '#1a1722');
   { const sx = X(esq);   // faixa de pedestres atravessando a rua
     for (let k = 0; k < 6; k++) { const x = sx + 2 + k * 9; if (x < vistaL && x + 5 > 0) px(ctx, x, estrada + 1, 5, meioFio - estrada - 2, '#cfcad8'); } }
+  });
   if (typeof vidaRua === 'function') vidaRua(estrada, meioFio);   // um carro passando (sistemas/vida.js)
   // onibus (faixa de tras da rua) e ambulancia
   if (B.estado !== 'foi') { const bx = X(B.x); if (bx + ONIBUS_RUA.frente < vistaL + 60 && bx + ONIBUS_RUA.tras > -20) desenharOnibusRua(bx, baseVia, t, B); }
   const A = C.amb;
   if (A && A.estado !== 'foi') { const ax = X(A.x); if (ax + AMB.x0 < vistaL + 70 && ax + AMB.x1 > -100) desenharAmbulancia(ax, baseVia - 1, cena.t, A.x / AMB.r); }
+  larga('calcada', (o, X, camX) => {
   // calcada de perto (onde o pessoal anda): meio-fio, chao com juntas
   px(ctx, 0, meioFio, vistaL, 3, '#8e8696'); px(ctx, 0, meioFio + 3, vistaL, 4, '#6a6270');
   px(ctx, 0, meioFio + 7, vistaL, vistaA, '#7c7482');
@@ -514,6 +522,7 @@ function desenharRua() {
     for (let k = 0; k < 3; k++) { px(ctx, bx, baseCalc - 25 + k * 4, 28, 3, '#7a5a3a'); px(ctx, bx, baseCalc - 25 + k * 4, 28, 1, '#9a7a52'); }
     px(ctx, bx, baseCalc - 13, 28, 3, '#6a4a2e'); px(ctx, bx, baseCalc - 13, 28, 1, '#8a6a42');
     px(ctx, bx + 3, baseCalc - 10, 2, 10, '#2a2020'); px(ctx, bx + 23, baseCalc - 10, 2, 10, '#2a2020'); }
+  });
   for (const a of atoresEmOrdem()) desenharAtor(a, X(a.x), pes);
   luzAplicar(0.55);
   aplicarZoom(X, pes);
@@ -529,6 +538,8 @@ function desenharMercado() {
   const oy = topoDoLugar(130), pes = oy + 112, chaoFundo = oy + 100;
   luzComecar(LC.ambiente || '#c4bcc8');
   px(ctx, 0, 0, vistaL, vistaA, '#1a1618');
+  const O = X(0), larga = (nome, faz) => camada(nome, ini, fim, O, faz);   // sistemas/camadas.js
+  larga('mercado', (o, X, camX) => {
   // parede do fundo, faixa decorativa e piso
   px(ctx, 0, oy + 8, vistaL, chaoFundo - oy - 8, '#d8d2c4');
   px(ctx, 0, oy + 14, vistaL, 3, '#c84a3a'); px(ctx, 0, oy + 17, vistaL, 1, '#a83a2e');
@@ -538,6 +549,7 @@ function desenharMercado() {
   for (let x = -((camX % 20) + 20) % 20; x < vistaL; x += 20) px(ctx, x, chaoFundo, 1, vistaA, '#948f88');
   // teto com os tubos de luz (um deles pisca)
   px(ctx, 0, 0, vistaL, oy + 8, '#3c3846'); px(ctx, 0, 0, vistaL, Math.max(0, oy - 14), '#322e3c'); px(ctx, 0, oy - 4, vistaL, 1, '#4a4656'); px(ctx, 0, oy + 8, vistaL, 1, '#2a2632');
+  });
   const tubos = [];
   for (let k = Math.floor((camX - 60) / 130); k <= Math.ceil((camX + vistaL) / 130); k++) {
     const x = X(k * 130 + 60), v = k === 3 ? (hash(Math.floor(t * 14), 3, 5) < 0.16 ? 0.35 : 1) : 1;
@@ -560,6 +572,7 @@ function desenharMercado() {
     px(ctx, x + 1, y - h + 3, w - 2, Math.max(3, h - 7), tipo === 2 ? '#e8dcc0' : '#f4f0e0');   // faixa do rotulo
     px(ctx, x + 2, y - h + 4, Math.max(1, w - 4), 2, cor);
   };
+  larga('gondolas', (o, X, camX) => {
   for (let g = Math.floor((camX - 10) / 64) - 1; g <= Math.ceil((camX + vistaL) / 64); g++) {
     const gx = g * 64 + 4, sx = X(gx);
     const ehArroz = gx + 60 > arrozX - 70 && gx < arrozX + 70, ehGel = gx + 64 > gelX - 30 && gx < gelX + 30;
@@ -618,6 +631,7 @@ function desenharMercado() {
     px(ctx, gx - gw / 2, gt + 3, pw, 1, '#f4fbff'); px(ctx, gx - gw / 2 + pw - 1, gt + 3, 1, gh - 4, '#8aa6b0'); px(ctx, gx - gw / 2 + pw - 3, gt + 34, 1, 14, '#6a7078');
     luzPonto(gx, gt + 30, 60 + 24 * gel, LC.geladeira || '#bfe8ff', 4, 1);
     if (gel > 0.05) { brilhoPonto(gx, gt + 40, 30, '#bfe8ff', 0.18 * gel, 3); for (let k = 0; k < 5; k++) { ctx.globalAlpha = 0.2 * gel; px(ctx, gx - 22 + Math.round(hash(k, 1, 96) * 36) + Math.round(Math.sin(t * 1.4 + k) * 3), chaoFundo - 6 - Math.round(((t * 7 + k * 5) % 22)), 7, 2, '#f4fbff'); } ctx.globalAlpha = 1; } }
+  });
   // luz dos tubos
   for (const [x, v] of tubos) { luzPonto(x, oy + 8, 74, misturar(LC.ambiente || '#c4bcc8', LC.tubo || '#eaf4ff', 0.8 * v), 5, 0.7); brilhoPonto(x, oy + 8, 22, '#f4fbff', 0.1 * v, 2); }
   luzPintar(0, oy + 8, vistaL, chaoFundo - oy - 8, misturar(LC.ambiente || '#c4bcc8', LC.tubo || '#eaf4ff', 0.22));

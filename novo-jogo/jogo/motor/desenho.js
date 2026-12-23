@@ -3,7 +3,7 @@
 
 // ---------- desenho ----------
 const tela = document.getElementById('tela');
-const ctx = tela.getContext('2d', { alpha: false });   // a tela nunca e transparente: o navegador compoe mais barato
+let ctx = tela.getContext('2d', { alpha: false });   // let: sistemas/camadas.js troca por uma folha enquanto pinta nela. A tela nunca e transparente: o navegador compoe mais barato
 const CHAO_BAIXO = Math.max(...DADOS.fase.terreno.filter(t => t.tipo === 'chao').map(t => t.linha));   // abaixo disso so tem terra: nao precisa pintar ceu nem morro
 function novoCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }

@@ -188,6 +188,7 @@ function desenharDuto() {
   const lm = cena.atores.lm, camX = atualizarCamX(-10, W), ox = -camX;
   const chaoY = topoDoLugar(96) + 66, teto = chaoY - 46;
   luzComecar('#4c5470');
+  camada('duto', -10, W, ox, (ox, X, camX) => {   // sistemas/camadas.js
   px(ctx, 0, 0, vistaL, vistaA, '#0a0a10');
   // concreto em volta, com canos e fios
   for (let y = 0; y < vistaA; y += 9) for (let x = -(((camX % 18) + 18) % 18) - (Math.floor(y / 9) % 2) * 9; x < vistaL; x += 18) px(ctx, x, y, 17, 8, hash(Math.round(x + camX), y, 62) < 0.2 ? '#17161e' : '#131219');
@@ -199,6 +200,7 @@ function desenharDuto() {
     px(ctx, sx, teto - 6, 4, 58, '#58606a'); px(ctx, sx + 4, teto, 1, 46, '#1f242c');
     for (let k = 0; k < 6; k++) px(ctx, sx + 1, teto - 3 + k * 10, 2, 2, '#8a949e');
   }
+  });
   // a saida de ventilacao no piso, com a luz la de baixo e sombra passando
   const gx = ox + G;
   if (!C.ceder) {
@@ -225,6 +227,8 @@ function desenharCorredor6() {
   const camX = atualizarCamX(-10, L + 10), ox = -camX, chaoY = topoDoLugar(Hc + 14) + 6 + Hc;
   const pisca = Math.sin(cena.t * 23) + Math.sin(cena.t * 7.7) > 1.4 ? 0.45 : 1;
   luzComecar('#8a8ca0');
+  const ex = ox + 405;
+  camada('corredor6', -10, L + 10, ox, ox => {   // sistemas/camadas.js
   px(ctx, 0, 0, vistaL, vistaA, '#17121a');
   px(ctx, ox, chaoY - Hc, L, Hc, '#b9b4a2'); px(ctx, ox, chaoY - 40, L, 40, '#7f8a7e'); px(ctx, ox, chaoY - 42, L, 2, '#5e685e'); px(ctx, ox, chaoY - Hc, L, 5, '#6e6a5c');
   for (let i = 0; i < 70; i++) px(ctx, ox + Math.floor(hash(i, 1, 63) * L), chaoY - 4 - Math.floor(hash(i, 2, 63) * (Hc - 12)), 1 + (i % 3), 1, 'rgba(60,54,44,.45)');
@@ -246,6 +250,7 @@ function desenharCorredor6() {
   brilhoPonto(ex, chaoY - 91, 18, '#60e090', 0.35, 3);
   // o buraco do duto no teto, com a tampa pendurada
   px(ctx, ox + 56, chaoY - Hc, 34, 6, '#08080c'); px(ctx, ox + 88, chaoY - Hc + 4, 4, 18, '#8a949e'); for (let k = 0; k < 4; k++) px(ctx, ox + 88, chaoY - Hc + 7 + k * 4, 4, 1, '#3a4048');
+  });
   // lampadas
   for (const x of [130, 300]) { px(ctx, ox + x - 14, chaoY - Hc + 5, 28, 3, pisca > 0.6 || x > 200 ? '#fff6dc' : '#6a6450'); luzPonto(ox + x, chaoY - Hc + 12, 110, '#e8e4cc', 5, 0.8); }
   luzPonto(ex, chaoY - 80, 60, '#80d0a0', 3, 1);
@@ -284,6 +289,7 @@ function desenharFogueira() {
   const ly = Math.round(30 + desce * 0.35);   // lua
   for (let r = 7; r > 0; r--) px(ctx, W - 36 - r, ly - Math.round(Math.sqrt(49 - (r - 1) * (r - 1))), r * 2, Math.round(Math.sqrt(49 - (r - 1) * (r - 1))) * 2, '#eceac8');
   brilhoPonto(W - 36, ly, 22, '#c8d0ff', 0.2, 4);
+  camadaDaTela('clareira', () => {   // sistemas/camadas.js
   // morros e pinheiros
   for (let x = 0; x < W; x++) { const h = Math.round(34 + Math.sin(x * 0.045 + 1) * 10 + Math.sin(x * 0.13) * 3); px(ctx, x, chaoY - h, 1, h, '#0d1a26'); }
   for (let i = 0; i < 16; i++) { const x = Math.floor(hash(i, 5, 64) * (W + 40)) - 20, h = 26 + Math.floor(hash(i, 6, 64) * 26); if (Math.abs(x - meio) < 30) continue; for (let y = 0; y < h; y += 3) { const w = Math.round((y / h) * 9) + 1; px(ctx, x - w, chaoY - h + y, w * 2, 3, '#081018'); } }
@@ -291,6 +297,7 @@ function desenharFogueira() {
   for (let i = 0; i < 60; i++) { const x = Math.floor(hash(i, 7, 64) * W); px(ctx, x, chaoY - 2, 1, 2, '#2c4432'); px(ctx, x + 2, chaoY + 3 + Math.floor(hash(i, 8, 64) * 18), 2, 1, '#2a3a2a'); }
   // troncos onde eles sentam
   for (const x of [-70, -34, 34, 70]) { px(ctx, meio + x - 11, chaoY - 10, 22, 10, '#4a3020'); px(ctx, meio + x - 10, chaoY - 10, 20, 2, '#6a4a30'); px(ctx, meio + x - 11, chaoY - 8, 3, 6, '#8a6a48'); }
+  });
   cena.vidaOrigem = { ox: meio, chaoY };
   for (const a of atoresEmOrdem()) desenharAtor(a, meio + a.x, chaoY);
   // os espetos com a carne
@@ -456,9 +463,11 @@ function desenharEscada6() {
   const t = C.tiro, fk = cena.atores.frankie, oy = base - Math.round(t && fk ? fk.dy + 14 : C.camY || 0);   // no tiro a camera corta pra Frankie (o plano perto e do sistemas/direcao.js)
   ctx.save();
   luzComecar('#4a4c66');
+  camada('parede', -40, L, ox, ox => {   // sistemas/camadas.js
   px(ctx, -200, -200, vistaL + 400, vistaA + 400, '#2b2a33');
   for (let y = -40; y < vistaA + 60; y += 12) px(ctx, -100, y + ((Math.round(-C.camY) % 12) + 12) % 12, vistaL + 200, 1, '#24232c');
   for (let i = 0; i < 60; i++) px(ctx, ox + Math.floor(hash(i, 1, 66) * (L + 80)) - 40, oy - 100 + Math.floor(hash(i, 2, 66) * 220), 2 + (i % 3), 1, '#211f28');
+  });
   // porta aberta do 3o andar: a TV azul, a mesa com o prato ainda soltando vapor
   const dx = ox + 96;
   px(ctx, dx - 24, oy - 80, 48, 80, '#4a3a2a'); px(ctx, dx - 20, oy - 76, 40, 76, '#10131f');
@@ -469,12 +478,14 @@ function desenharEscada6() {
   for (let i = 0; i < 3; i++) { const k = (cena.t * 0.5 + i * 0.33) % 1; ctx.globalAlpha = 0.5 * (1 - k); px(ctx, dx + 6 + i * 3 + Math.round(Math.sin(k * 6 + i) * 2), oy - 30 - Math.round(k * 14), 1, 3, '#e8e8f0'); ctx.globalAlpha = 1; }
   px(ctx, dx + 20, oy - 78, 9, 78, '#7a5232');
   ctx.fillStyle = '#c8c0a8'; ctx.font = '700 18px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('3', ox + 40, oy - 70); ctx.fillText('2', ox + 282, oy - 14); ctx.textAlign = 'left';
+  camada('degraus', -40, L, ox, ox => {
   // chao e degraus
   for (let x = -60; x < L + 60; x += 4) {
     const h = Math.round(dyEscada(x) / 8) * 8;
     px(ctx, ox + x, oy + h, 4, 160, '#3d3a44'); px(ctx, ox + x, oy + h, 4, 2, '#77737f');
   }
-  for (let x = -40; x < L + 40; x += 2) { const y = oy + dyEscada(x) - 34; px(ctx, ox + x, y, 2, 2, '#5a4632'); if (x % 24 === 0) px(ctx, ox + x, y + 2, 2, 32, '#3a2e24'); }
+  for (let x = -40; x < L + 40; x += 2) { const y = oy + Math.round(dyEscada(x)) - 34; px(ctx, ox + x, y, 2, 2, '#5a4632'); if (x % 24 === 0) px(ctx, ox + x, y + 2, 2, 32, '#3a2e24'); }
+  });
   cena.vidaOrigem = { ox, chaoY: oy };
   if (U) {   // o urso vem de baixo
     const img = U.olhaDir ? espelho.ursoEscada : imgs.ursoEscada, pe = oy + dyEscada(U.x); U.telaX = ox + U.x; U.telaY = pe;
@@ -560,50 +571,67 @@ function telhadoDaRoca() {
   for (let i = 0; i < 16; i++) { const y = 8 + Math.floor(hash(i, 1, 612) * 26), x = 14 + Math.floor(hash(i, 2, 612) * (W - 28)); p(x, y, 2 + Math.floor(hash(i, 3, 612) * 4), 1, i % 3 ? '#6a6a3c' : '#5c3426'); }   // limo e telha velha
   return telhadoRoca = c;
 }
-function sombraNaTelha(x, y, olha, sentado) {   // onde o corpo encosta: escura e curta embaixo do quadril, e uma lasca embaixo do pe
+function sombraNaTelha(x, y, olha, sentado, fim) {   // fim: onde o telhado acaba (a sombra nao cai no ceu)
+  const px = (c, a, b, w, h, cor) => { w = Math.min(a + w, fim) - a; if (w > 0) { c.fillStyle = cor; c.fillRect(a, b, w, h); } };
+    // onde o corpo encosta: escura e curta embaixo do quadril, e uma lasca embaixo do pe
   x = Math.round(x); ctx.globalAlpha = 0.5; if (sentado) { px(ctx, x - 13, y - 3, 25, 3, '#2a0f16'); px(ctx, x - 10, y, 21, 1, '#2a0f16'); px(ctx, olha > 0 ? x + 8 : x - 18, y - 1, 11, 3, '#2a0f16'); } else px(ctx, x - 11, y - 2, 22, 3, '#2a0f16'); ctx.globalAlpha = 0.22; px(ctx, x - 17, y - 6, 33, 5, '#2a0f16'); ctx.globalAlpha = 1;
+}
+// O trigo balanca um ponto pra cada lado. Fica numa folha pequena, e so os pes que mudaram de lado sao pintados de novo.
+const TRIGO6 = { cv: null, v: null };
+function trigo6() {
+  const T = TRIGO6, N = 28, muda = []; if (!T.cv) { T.cv = novoCanvas(92, 40); T.v = new Int8Array(N * 3).fill(9); }
+  for (let j = 0; j < 3; j++) for (let i = 0; i < N; i++) { const v = Math.round(Math.sin(cena.t * 1.3 + i * 0.35 + j) * 1.2), k = j * N + i; if (v !== T.v[k]) { T.v[k] = v; muda.push(i); } }
+  if (!muda.length) return T.cv;
+  const g = T.cv.getContext('2d'); muda.sort((a, b) => a - b);
+  for (let m = 0; m < muda.length;) {   // trechos seguidos de uma vez so
+    const de = muda[m]; let ate = de; while (m < muda.length && muda[m] <= ate + 3) ate = muda[m++];
+    const x0 = Math.max(0, de * 3 - 1), l = (ate - de) * 3 + 9; g.save(); g.beginPath(); g.rect(x0, 0, l, 40); g.clip(); g.clearRect(x0, 0, l, 40);
+    for (let j = 0; j < 3; j++) for (let i = Math.max(0, de - 3); i < Math.min(N, ate + 4); i++) {
+      const x = 2 + i * 3 + j % 2 + Math.floor(hash(i, j, 59) * 2), y = 32 + j * 3, h = 15 + Math.floor(hash(i, j + 4, 59) * 6), v = T.v[j * N + i];
+      px(g, x, y - h, 1, h, (i + j) % 3 ? '#a8843c' : '#8a7638'); px(g, x + (v > 0 ? 0 : -1) + v, y - h - 5, 2, 6, (i + j) % 2 ? '#dcb65c' : '#c99f46'); px(g, x + v, y - h - 6, 1, 2, '#efd68a');
+    }
+    g.restore();
+  }
+  return T.cv;
+}
+// Rilley leva duas canecas (a mesma da Parte 3), uma em cada pata, do chao ate o telhado; o LM pega a da frente
+function canecasDaRilley(D, C, lm, passando) {
+  const a = cena.atores.rilley, f = a.olha, X = x => f > 0 ? D.dx + x : D.dx + QL - 6 - x, anda = a.anim === 'andar' ? a.quadro % 4 < 2 ? 1 : 0 : 0, deu = lm && lm.caneca || passando;
+  canecaPx(X(16), D.dy + 47 + anda, -f, cena.t + 1.7);
+  if (!deu && !C.seguraCano) canecaPx(X(35), D.dy + 48 - anda, f, cena.t);
+}
+// subindo a escada: de costas, as patas nos degraus, e as canecas pela alca na pata de fora. So vira de lado quando ja pisou na telha
+const naEscada = a => { const S = cena.c6 && cena.c6.subida; return !!S && cena.atores[S.quem] === a && !!imgs.rilleyCostas && (S.fase === 1 || (S.fase === 2 && a.x > 35)); };
+function subindoEscada6(a, sx, chaoY) {
+  const y = Math.round(chaoY + a.dy), x = fino(sx) - 32, q = 1 + (Math.floor(-a.dy / 7) & 3); a.telaX = sx; a.telaY = y;
+  ctx.drawImage(imgs.rilleyCostas, q * 64, 0, 64, QA, x, y - 63, 64, QA);
+  canecaPx(x + 44, y - 21 - (q & 1), 1, cena.t); canecaPx(x + 49, y - 18 - (q & 1), 1, cena.t + 1.7);
 }
 function desenharSitio6() {
   const C = c6(), W = vistaL, H = vistaA;
-  const camX = atualizarCamX(-96, 172), ox = -camX, chaoY = topoDoLugar(150) + 118;
-  luzComecar('#d8c8c0');
-  const ceu = ['#3a4a7a', '#5a5e8e', '#8a6c94', '#c07c80', '#e8966a', '#f8b868'];
-  for (let i = 0; i < ceu.length; i++) px(ctx, 0, Math.floor((chaoY - 30) * i / ceu.length), W, Math.ceil((chaoY - 30) / ceu.length) + 1, ceu[i]);
-  const sol = Math.round(W * 0.76); for (let y = -9; y <= 0; y++) { const w = Math.round(Math.sqrt(81 - y * y)); px(ctx, sol - w, chaoY - 40 + y, w * 2, 1, '#ffe8a0'); }
-  for (let x = 0; x < W; x++) { const wx = x + camX * 0.3; px(ctx, x, chaoY - 40 - Math.round(Math.sin(wx * 0.03) * 8 + Math.sin(wx * 0.11) * 3), 1, 50, '#4a5a48'); }
-  px(ctx, 0, chaoY - 8, W, H - chaoY + 8, '#8a6a48'); px(ctx, 0, chaoY - 8, W, 1, '#a88a60'); px(ctx, 0, chaoY, W, 1, '#7a5a3c');
-  for (let i = 0; i < 50; i++) { const x = ox + Math.floor(hash(i, 1, 67) * 320) - 110; px(ctx, x, chaoY - 6 + Math.floor(hash(i, 2, 67) * 26), 2, 1, i % 3 ? '#6a7a3a' : '#a89070'); }
-  // cerca remendada
-  for (let x = -100; x < 200; x += 16) { const torto = Math.round(hash(x, 3, 67) * 3); px(ctx, ox + x, chaoY - 26 + torto, 3, 20 - torto, '#6a4a30'); }
-  px(ctx, ox - 100, chaoY - 22, 300, 2, '#7a5a3a'); px(ctx, ox - 100, chaoY - 14, 300, 2, '#7a5a3a'); px(ctx, ox + 132, chaoY - 24, 18, 14, '#5a6a72'); px(ctx, ox + 134, chaoY - 22, 14, 1, '#8a9aa2');
-  // o trigo deles, do lado da casa: a familia do LM sempre plantou e moeu ali mesmo (o mesmo canteiro da Cena 9, sistemas/cena9_lugar.js)
-  px(ctx, ox - 194, chaoY - 9, 88, 9, '#7a5c3a');
-  for (let j = 0; j < 3; j++) for (let i = 0; i < 28; i++) {
-    const x = ox - 192 + i * 3 + j % 2 + Math.floor(hash(i, j, 59) * 2), y = chaoY - 8 + j * 3, h = 15 + Math.floor(hash(i, j + 4, 59) * 6), v = Math.round(Math.sin(cena.t * 1.3 + i * 0.35 + j) * 1.2);
-    px(ctx, x, y - h, 1, h, (i + j) % 3 ? '#a8843c' : '#8a7638'); px(ctx, x + (v > 0 ? 0 : -1) + v, y - h - 5, 2, 6, (i + j) % 2 ? '#dcb65c' : '#c99f46'); px(ctx, x + v, y - h - 6, 1, 2, '#efd68a');
-  }
-  // a casa: parede de barro, janela, porta e o telhado onde o LM fica
+  if (C.preto) { px(ctx, 0, 0, W, H, '#000000'); desenharTitulo6(C); cena.luzDoLugar = 'amanhecer no sitio'; return; }   // acabou: nao pinta o sitio embaixo do preto
+  const camX = atualizarCamX(-96, 172), ox = -camX, chaoY = topoDoLugar(150) + 118, sol = Math.round(W * 0.76), nG = historia.galoes || 0, vinheta = 0.25;
   const r = (x, y, w, h, cor) => px(ctx, ox + x, chaoY - y, w, h, cor);
-  r(-74, 50, 110, 50, '#c8a882'); r(-74, 50, 110, 2, '#8a6a4a'); for (let i = 0; i < 18; i++) r(-70 + Math.floor(hash(i, 4, 67) * 100), 6 + Math.floor(hash(i, 5, 67) * 40), 4, 2, '#b89470');
-  r(-60, 32, 22, 18, '#4a3424'); r(-58, 30, 18, 14, '#2a2430'); r(-50, 30, 2, 14, '#4a3424'); r(-12, 36, 22, 36, '#5a3c24'); r(-9, 33, 16, 33, '#6e4a2c'); r(5, 18, 2, 3, '#e0c27a');
-  { const T = telhadoDaRoca(); ctx.drawImage(T, ox - 88, chaoY - 88); }
-  for (const a of [cena.atores.lm, cena.atores.rilley]) if (a && a.dy < -44) sombraNaTelha(ox + a.x, chaoY + a.dy, a.olha, a.sentado);
-  // a escada de madeira
-  for (const x of [38, 50]) r(x, 62, 2, 62, '#8a6238'); for (let y = 8; y < 62; y += 8) r(38, y, 14, 2, '#a87a48');
-  // o balde
-  r(62, 12, 12, 12, '#7a828c'); r(61, 13, 14, 2, '#a8b0ba'); r(63, 16, 10, 1, '#5a626c');
-  for (let i = 0; i < (historia.galoes || 0); i++) desenharGalao(ox + 82 + i * 13, chaoY - 1, true);   // a gasolina que sobrou do posto (Cena 8)
-  // o carro do urso, parado desde aquela noite: poeira na lataria, mato crescendo em volta das rodas
-  { const cx = ox + 228; C.carroTela = { x: cx, y: chaoY };
-    if (cx > -80 && cx < vistaL + 80) {
-      desenharCarroV(cx, chaoY + 2, -1, COR_CARRO, 0, { vazio: true, apagado: true });
-      ctx.globalAlpha = 0.2; for (let i = 0; i < 46; i++) px(ctx, cx - 54 + Math.floor(hash(i, 1, 58) * 106), chaoY - 9 - Math.floor(hash(i, 2, 58) * 20), 2 + i % 3, 1, '#d8b890'); ctx.globalAlpha = 1;
-      for (let i = 0; i < 26; i++) { const mx = cx - 58 + Math.floor(hash(i, 3, 58) * 118), h = 3 + Math.floor(hash(i, 4, 58) * 8) * (Math.abs(Math.abs(mx - cx) - 37) < 13 ? 1 : 0.4); px(ctx, mx, chaoY + 3 - h, 1, h + 1, i % 3 ? '#5a6a34' : '#8a8a4a'); } } }
+  const escada = () => { for (const x of [38, 50]) r(x, 62, 2, 62, '#8a6238'); for (let y = 8; y < 62; y += 8) r(38, y, 14, 2, '#a87a48'); };
+  const ambiente = '#d8c8c0', luzes = () => { luzPonto(sol, chaoY - 40, 120, '#ffc070', 5, 0.8); };
+  C.carroTela = { x: ox + 228, y: chaoY }; cena.vidaOrigem = { ox, chaoY };
+  const pronto = fundoParado([camX, chaoY, nG].join(), ambiente, () => fundoSitio6(ox, chaoY, camX, sol, nG, r, escada), luzes, vinheta, C.titulo && C.titulo.t <= C.titulo.seg + 1.6);   // sistemas/camadas.js
+  const at = cena.atores, lm = at.lm, ri = at.rilley, fr = at.frankie, vento = [];
+  for (let i = 0; i < 5; i++) vento.push([Math.round(((cena.t * (3 + i) + i * 90) % (W + 120)) - 60), i * 3]);
+  if (pronto) {
+    const caixas = [[ox - 195, chaoY - 40, 92, 42], [ox - 24, chaoY - 31, 48, 34]];   // o trigo e a galinha
+    for (const k in at) { const a = at[k]; if (!a.oculto) caixas.push([ox + a.x - 44, chaoY + a.dy - 82, 88, 88]); }
+    remendos(caixas, vento.map(([x, y]) => [x, chaoY - 12 + y, 56, 3]));
+  } else { luzComecar(ambiente); fundoSitio6(ox, chaoY, camX, sol, nG, r, escada); }
+  ctx.drawImage(trigo6(), ox - 194, chaoY - 40);
+  let pisa = false; for (const a of [lm, ri]) if (a && a.dy < -44 && !naEscada(a)) { sombraNaTelha(ox + a.x, chaoY + a.dy, a.olha, a.sentado, ox + 46); pisa = true; }
+  if (pisa) escada();   // a sombra passa por tras da escada
   // banco e tabua da mandioca
-  const fr = cena.atores.frankie;
   if (fr) r(fr.x - 12, 11, 24, 11, '#6a4a2e');
-  cena.vidaOrigem = { ox, chaoY };
-  for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
+  if (!lm || !lm.caneca) C.tPassa = null; else if (C.tPassa == null) C.tPassa = cena.t;
+  const kPassa = lm && lm.caneca ? (cena.t - C.tPassa) / 0.6 : 1, passa = kPassa >= 0 && kPassa < 1 ? kPassa : null; if (passa !== null) lm.caneca = false;   // no meio do caminho entre os dois
+  for (const a of atoresEmOrdem()) if (naEscada(a)) subindoEscada6(a, ox + a.x, chaoY); else { const D = desenharAtor(a, ox + a.x, chaoY); if (a === ri && D) canecasDaRilley(D, C, lm, passa !== null); }
+  if (passa !== null) { lm.caneca = true; if (ri) { const k = suave(passa); canecaPx(Math.round(ox + entre(ri.x - 14, lm.x + 9, k)), Math.round(chaoY + lm.dy - 15 - Math.sin(k * Math.PI) * 5), 1, cena.t); } }
   if (fr) {   // tabua, mandioca e a faca subindo e descendo
     r(fr.x + 10, 15, 20, 3, '#c8a070'); r(fr.x + 12, 19, 12, 4, '#6a3a2a'); r(fr.x + 22, 19, 5, 4, '#f0e8d0');
     const corta = Math.abs(Math.sin(cena.t * 4)); r(fr.x + 20, 22 + Math.round(corta * 6), 8, 2, '#d8dce4'); r(fr.x + 16, 22 + Math.round(corta * 6), 4, 3, '#3a2a1e');
@@ -612,25 +640,47 @@ function desenharSitio6() {
   // a galinha magra, ciscando
   const g = imgs.galinha, ciclo = (cena.t * 0.45) % 3, gq = ciclo < 1 ? Math.floor(cena.t * 2) % 2 : ciclo < 2 ? 2 + Math.floor(cena.t * 5) % 2 : 4 + Math.floor(cena.t * 6) % 2;
   if (g) ctx.drawImage(g, gq * 32, 0, 32, 32, fino(ox + 10 - (ciclo > 2 ? (ciclo - 2) * 14 : 0)) - 16, chaoY - 30, 32, 32);
-  // LM e Rilley no telhado: escopeta, canecas
-  const lm = cena.atores.lm, ri = cena.atores.rilley;
+  // LM e Rilley no telhado: a escopeta, e a pata dela no cano
   if (lm && C.armaColo) desenharArmaPeca(ctx, 'escopeta', ox + lm.x + 6, chaoY + lm.dy - 14, lm.olha, { ang: 0 });
   else if (lm) { desenharArmaPeca(ctx, 'escopeta', ox + lm.x + lm.olha * 16, chaoY + lm.dy - 24, lm.olha, { ang: -20 }); }
   if (lm && ri && ri.sentado) {
-    const cy = chaoY + lm.dy - 18;
     if (C.seguraCano) { const x = ox + lm.x + lm.olha * 24; px(ctx, x - 3, chaoY + lm.dy - 30, 7, 6, '#1b1310'); px(ctx, x - 2, chaoY + lm.dy - 29, 5, 4, '#7a1424'); }
-    else {   // as duas canecas sobem com Rilley; uma passa pro LM
-      const k = C.caneca ? Math.min(1, C.caneca.t) : 0;
-      objeto6(6, entre(ox + ri.x - 14, ox + lm.x + 14, k), cy + 6); objeto6(6, ox + ri.x + 10 - 22 * k, cy + 6);
-    }
   }
-  // nevoa baixa da manha
-  for (let i = 0; i < 5; i++) { const x = ((cena.t * (3 + i) + i * 90) % (W + 120)) - 60; ctx.globalAlpha = 0.16; px(ctx, Math.round(x), chaoY - 12 + i * 3, 56, 3, '#f0e8ff'); ctx.globalAlpha = 1; }
-  luzPonto(sol, chaoY - 40, 120, '#ffc070', 5, 0.8);
-  luzAplicar(0.25);
-  if (C.preto) px(ctx, 0, 0, W, H, '#000000');
+  // nevoa baixa da manha: com o fundo pronto ela passa por cima ja com a luz do lugar
+  const nevoa = pinta => { ctx.globalAlpha = 0.16; for (const [x, y] of vento) pinta(x, y); ctx.globalAlpha = 1; };
+  if (pronto) {
+    acenderRemendos(); const F = faixaAcesa('nevoa6', chaoY - 12, 15, '#f0e8ff');
+    nevoa((x, y) => { const a = Math.max(0, x), b = Math.min(W, x + 56); if (b > a) ctx.drawImage(F, a, y, b - a, 3, a, chaoY - 12 + y, b - a, 3); });
+  } else { nevoa((x, y) => px(ctx, x, chaoY - 12 + y, 56, 3, '#f0e8ff')); luzes(); luzAplicar(vinheta); }
   desenharTitulo6(C);
   cena.luzDoLugar = 'amanhecer no sitio';
+}
+function fundoSitio6(ox, chaoY, camX, sol, nG, r, escada) {   // tudo que nao se mexe: ceu, morro, chao, cerca, casa, telhado, escada, balde, galoes e o carro
+  const W = vistaL, H = vistaA, ceu = ['#3a4a7a', '#5a5e8e', '#8a6c94', '#c07c80', '#e8966a', '#f8b868'];
+  for (let i = 0; i < ceu.length; i++) px(ctx, 0, Math.floor((chaoY - 30) * i / ceu.length), W, Math.ceil((chaoY - 30) / ceu.length) + 1, ceu[i]);
+  for (let y = -9; y <= 0; y++) { const w = Math.round(Math.sqrt(81 - y * y)); px(ctx, sol - w, chaoY - 40 + y, w * 2, 1, '#ffe8a0'); }
+  for (let x = 0; x < W; x++) { const wx = x + camX * 0.3; px(ctx, x, chaoY - 40 - Math.round(Math.sin(wx * 0.03) * 8 + Math.sin(wx * 0.11) * 3), 1, 50, '#4a5a48'); }
+  px(ctx, 0, chaoY - 8, W, H - chaoY + 8, '#8a6a48'); px(ctx, 0, chaoY - 8, W, 1, '#a88a60'); px(ctx, 0, chaoY, W, 1, '#7a5a3c');
+  for (let i = 0; i < 50; i++) { const x = ox + Math.floor(hash(i, 1, 67) * 320) - 110; px(ctx, x, chaoY - 6 + Math.floor(hash(i, 2, 67) * 26), 2, 1, i % 3 ? '#6a7a3a' : '#a89070'); }
+  // cerca remendada
+  for (let x = -100; x < 200; x += 16) { const torto = Math.round(hash(x, 3, 67) * 3); px(ctx, ox + x, chaoY - 26 + torto, 3, 20 - torto, '#6a4a30'); }
+  px(ctx, ox - 100, chaoY - 22, 300, 2, '#7a5a3a'); px(ctx, ox - 100, chaoY - 14, 300, 2, '#7a5a3a'); px(ctx, ox + 132, chaoY - 24, 18, 14, '#5a6a72'); px(ctx, ox + 134, chaoY - 22, 14, 1, '#8a9aa2');
+  // o canteiro do trigo, do lado da casa: a familia do LM sempre plantou e moeu ali mesmo (o mesmo da Cena 9, sistemas/cena9_lugar.js)
+  px(ctx, ox - 194, chaoY - 9, 88, 9, '#7a5c3a');
+  // a casa: parede de barro, janela, porta e o telhado onde o LM fica
+  r(-74, 50, 110, 50, '#c8a882'); r(-74, 50, 110, 2, '#8a6a4a'); for (let i = 0; i < 18; i++) r(-70 + Math.floor(hash(i, 4, 67) * 100), 6 + Math.floor(hash(i, 5, 67) * 40), 4, 2, '#b89470');
+  r(-60, 32, 22, 18, '#4a3424'); r(-58, 30, 18, 14, '#2a2430'); r(-50, 30, 2, 14, '#4a3424'); r(-12, 36, 22, 36, '#5a3c24'); r(-9, 33, 16, 33, '#6e4a2c'); r(5, 18, 2, 3, '#e0c27a');
+  ctx.drawImage(telhadoDaRoca(), ox - 88, chaoY - 88);
+  escada();
+  // o balde
+  r(62, 12, 12, 12, '#7a828c'); r(61, 13, 14, 2, '#a8b0ba'); r(63, 16, 10, 1, '#5a626c');
+  for (let i = 0; i < nG; i++) desenharGalao(ox + 82 + i * 13, chaoY - 1, true);   // a gasolina que sobrou do posto (Cena 8)
+  // o carro do urso, parado desde aquela noite: poeira na lataria, mato crescendo em volta das rodas
+  { const cx = ox + 228;
+    if (cx > -80 && cx < vistaL + 80) {
+      desenharCarroV(cx, chaoY + 2, -1, COR_CARRO, 0, { vazio: true, apagado: true });
+      ctx.globalAlpha = 0.2; for (let i = 0; i < 46; i++) px(ctx, cx - 54 + Math.floor(hash(i, 1, 58) * 106), chaoY - 9 - Math.floor(hash(i, 2, 58) * 20), 2 + i % 3, 1, '#d8b890'); ctx.globalAlpha = 1;
+      for (let i = 0; i < 26; i++) { const mx = cx - 58 + Math.floor(hash(i, 3, 58) * 118), h = 3 + Math.floor(hash(i, 4, 58) * 8) * (Math.abs(Math.abs(mx - cx) - 37) < 13 ? 1 : 0.4); px(ctx, mx, chaoY + 3 - h, 1, h + 1, i % 3 ? '#5a6a34' : '#8a8a4a'); } } }
 }
 function desenharTitulo6(C) {   // titulo sobre o preto, que depois vai embora
   const T = C.titulo; if (!T || T.t > T.seg + 1.6) return;

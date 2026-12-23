@@ -121,6 +121,12 @@ function comporFatiado(cv, fonte, q, olha, V) {
     }
   }
 }
+// a pose que ja esta montada nessa folhinha e a mesma? So vale nas cenas: fora delas a folha do corpo muda por dentro (sangue, curativo)
+function mesmaPose(cv, fonte, chave) {
+  if (!cenaAtiva()) { cv.pose = null; return false; }
+  if (cv.pose === chave && cv.fonte === fonte) return true; cv.pose = chave; cv.fonte = fonte; return false;
+}
+const chavePose = (q, olha, V) => q + '|' + olha + '|' + V.cabX + '|' + V.cabY + '|' + V.tron + '|' + V.est + '|' + V.rabo[0] + '|' + V.rabo[1] + '|' + (V.dor ? 1 : 0);
 function canvasVivo(V, chave) {
   const e = V.v;
   if (!e[chave]) e[chave] = novoCanvas(QL + PAD_VIVO * 2, QA + PAD_VIVO * 2);
@@ -130,14 +136,14 @@ function canvasVivo(V, chave) {
 function desenharVivo(c, img, q, dx, dy, V, olha) {
   if (!V) { c.drawImage(img, q * QL, 0, QL, QA, dx, dy, QL, QA); return; }
   const cv = canvasVivo(V, 'cv');
-  comporFatiado(cv, img, q, olha, V);
+  if (!mesmaPose(cv, img, chavePose(q, olha, V))) comporFatiado(cv, img, q, olha, V);
   c.drawImage(cv, dx - PAD_VIVO, dy - PAD_VIVO);
 }
 // a borda de luz (sistemas/luz.js) passa pela mesma fatia, pra nao ficar fora do corpo
 function desenharVivoBorda(c, f, q, dx, dy, V, olha) {
   if (!V) { c.drawImage(f, q * QL, 0, QL, QA, dx, dy, QL, QA); return; }
   const cv = canvasVivo(V, 'cvB');
-  comporFatiado(cv, f, q, olha, V);
+  if (!mesmaPose(cv, f, chavePose(q, olha, V))) comporFatiado(cv, f, q, olha, V);
   c.drawImage(cv, dx - PAD_VIVO, dy - PAD_VIVO);
 }
 

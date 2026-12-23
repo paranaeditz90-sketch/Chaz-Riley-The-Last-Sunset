@@ -275,6 +275,11 @@ function aproximar(z, cx, cy) {
 }
 
 // ---------- ELEVADOR (corte do predio: escada a esquerda, poco no meio, corredores e a rua a direita) ----------
+// uma linha de pontinhos, um sim um nao (a passagem de uma faixa do ceu pra outra): e um pedaco de uma tira pronta
+function pontilhado(x, y, w, fase, cor) {
+  const A = arteV('pontos' + cor, () => { const cv = novoCanvas(2050, 1), g = cv.getContext('2d'); g.fillStyle = cor; for (let i = 0; i < 2050; i += 2) g.fillRect(i, 0, 1, 1); return { cv }; });
+  for (let d = 0; d < w; d += 2048) ctx.drawImage(A.cv, fase & 1, 0, Math.min(2048, w - d), 1, x + d, y, Math.min(2048, w - d), 1);
+}
 const CEU_TARDE = ['#2b2350', '#4a2d62', '#7a3a6e', '#b04c6c', '#e0684f', '#f59a4e', '#ffc46b'];
 // ceu do por do sol em faixas, terminando em "hz" (linha do horizonte, na altura do olho)
 function ceuFaixas(x, w, hz, altura, pal) {
@@ -284,7 +289,7 @@ function ceuFaixas(x, w, hz, altura, pal) {
   for (let i = 0; i < nb; i++) {
     const y0 = Math.round(topo + altura * i / nb), y1 = Math.round(topo + altura * (i + 1) / nb);
     px(ctx, x, y0, w, y1 - y0, pal[i]);
-    if (i + 1 < nb) for (let xx = (y1 & 1); xx < w; xx += 2) px(ctx, x + xx, y1 - 1, 1, 1, pal[i + 1]);
+    if (i + 1 < nb) pontilhado(x, y1 - 1, w, y1 & 1, pal[i + 1]);
   }
 }
 // a rua vista do terreo: ceu, sol baixo, predios longe, calcada, poste aceso
@@ -361,7 +366,10 @@ function desenharElevador() {
   luzComecar(amb);
 
   px(ctx, 0, 0, vistaL, vistaA, '#1a1513');   // estrutura do predio
-  desenharRuaElevador(xr + 6, gy, hz, X, LC, t, xcF + 6, gy - AND + 10);
+  const daRua = (nome, faz) => camada(nome, -60, 960, fino(-camX), (o, X) => faz(X, X(hall.portaRua || 400), X(fimCorr)));   // sistemas/camadas.js
+  daRua('rua', (X, xr, xcF) => {
+    desenharRuaElevador(xr + 6, gy, hz, X, LC, t, xcF + 6, gy - AND + 10);
+  });
   // poco: concreto com as marcas da forma, correndo junto com a subida
   px(ctx, esqFim, 0, corrX - esqFim, vistaA, '#221c19');
   for (let n = Math.floor((gy - vistaA) / 25) - 1, fim = Math.ceil(gy / 25) + 1; n <= fim; n++) {
@@ -373,6 +381,8 @@ function desenharElevador() {
 
   const primeiro = Math.floor((E.y - (vistaA - chaoY) - 40) / AND), ultimo = Math.ceil((E.y + chaoY + 40) / AND);
   const luzCorr = cena.luzes.corredor ? cena.luzes.corredor.v : 1;
+  camada('andares', -60, 960, fino(-camX), (o, X, camX) => {   // com o elevador parado, os andares sao uma folha so
+    const corrX = X(W + parede + vao), esqFim = X(-parede - vao), xr = X(hall.portaRua || 400), xb = X(hall.botao || 182), xcF = X(fimCorr);
   for (let i = Math.max(0, primeiro); i <= ultimo; i++) {
     const y = gy - i * AND, topoC = y - altCorr;
     const paradoAqui = parado && i === andarAqui;
@@ -531,6 +541,7 @@ function desenharElevador() {
     px(ctx, nx - 2, ny - 2, larguraTexto(nome) * 2 + 4, 14, '#2a1d16');
     ctx.save(); ctx.translate(nx, ny); ctx.scale(2, 2); escreverPx(ctx, nome, 0, 0, '#f3ead8'); ctx.restore();
   }
+  });
   // trilhos e cabos (passam rapido pra dar sensacao de subida)
   for (const rx of [ox - 8, ox + totalW + 4]) {
     px(ctx, rx, 0, 4, vistaA, '#4d5056'); px(ctx, rx + 1, 0, 1, vistaA, '#6b6f76');
@@ -547,6 +558,7 @@ function desenharElevador() {
   luzPintar(dentroX, oy + teto, W, Hc, misturar(amb, corCab, 0.62));
   luzPonto(lampX, oy + teto + 2, 90, corCab, 6, 0.75);
   luzSemRecorte();
+  camada('cabine', 0, W, dentroX, dentroX => {
   px(ctx, dentroX, oy + teto, W, Hc, '#767a80');
   for (let k = 0; k < W; k += 32) { px(ctx, dentroX + k, oy + teto, 1, Hc, '#5a5e64'); px(ctx, dentroX + k + 1, oy + teto, 1, Hc, '#8c9198'); }
   for (let k = 0; k < W; k += 3) if (hash(k, 3, 1) < 0.5) px(ctx, dentroX + k, oy + teto + 2 + Math.floor(hash(k, 4, 1) * (Hc - 30)), 1, 3, '#80858c');
@@ -558,6 +570,7 @@ function desenharElevador() {
   px(ctx, dentroX + 50, oy + teto + 16, 60, 30, '#4a525c'); px(ctx, dentroX + 51, oy + teto + 17, 58, 28, '#7c8896');
   px(ctx, dentroX + 51, oy + teto + 17, 58, 6, '#8e9aa8');
   for (let k = 0; k < 4; k++) px(ctx, dentroX + 56 + k * 4, oy + teto + 20 + k * 5, 10, 1, '#b4c0cc');
+  }, 0);
   // mostrador de andar
   const andar = andarTexto(E.andar);
   const mw = Math.max(18, larguraTexto(andar) + 12), mx = dentroX + Math.round((W - mw) / 2), my = oy + teto + 3;
@@ -604,7 +617,7 @@ function paisagem(X, Y, Wd, Hd, t, desl) {
   for (let i = 0; i < nb; i++) {
     const y0 = Y + Math.round(alt * i / nb), y1 = Y + Math.round(alt * (i + 1) / nb);
     px(ctx, X, y0, Wd, y1 - y0, CEU_TARDE[i]);
-    if (i + 1 < nb) for (let xx = 0; xx < Wd; xx += 2) { px(ctx, X + xx + ((y1 >> 0) & 1), y1 - 1, 1, 1, CEU_TARDE[i + 1]); px(ctx, X + xx + 1, y1, 1, 1, CEU_TARDE[i]); }
+    if (i + 1 < nb) pontilhado(X, y1 - 1, Wd + 1, (y1 >> 0) & 1, CEU_TARDE[i + 1]);
   }
   // nuvens compridas (andam devagarinho)
   for (let k = 0; k < 4; k++) {
@@ -630,15 +643,18 @@ function paisagem(X, Y, Wd, Hd, t, desl) {
   // montanhas longe (paradas), com o vale onde o sol se esconde
   const picos = [[-0.1, 0.30], [0.12, 0.36], [0.30, 0.42], [0.46, 0.10], [0.62, 0.46], [0.82, 0.34], [1.05, 0.40]];
   const hMont = xx => { const f = xx / Wd; let h = 0; for (let k = 0; k + 1 < picos.length; k++) { const [a, ha] = picos[k], [b, hb] = picos[k + 1]; if (f >= a && f <= b) { const u = (f - a) / (b - a); const m = Math.min(ha, hb) * 0.45; h = u < 0.5 ? ha + (m - ha) * (u * 2) : m + (hb - m) * ((u - 0.5) * 2); } } return h * Hd * 0.62; };
-  for (let xx = 0; xx < Wd; xx++) {
-    const h = Math.round(hMont(xx) + hash(xx, 7, 2) * 2);
-    px(ctx, X + xx, horiz - h, 1, h, '#4a2f5e'); px(ctx, X + xx, horiz - h, 1, 1, '#7a4a72');
-  }
-  // morros perto (correm devagar)
-  for (let xx = 0; xx < Wd; xx++) {
-    const wx = xx + desl * 0.25;
-    const h = Math.round(Hd * (0.06 + 0.035 * Math.sin(wx / 23) + 0.02 * Math.sin(wx / 9 + 1)));
-    px(ctx, X + xx, horiz - h, 1, h, '#3a2a48'); px(ctx, X + xx, horiz - h, 1, 1, '#5a3a58');
+  const M = arteV('montes' + Wd + '|' + Hd, () => {
+    const alto = Math.ceil(Hd * 0.62) + 4, cv = novoCanvas(Math.max(1, Math.ceil(Wd)), alto), g = cv.getContext('2d');
+    for (let xx = 0; xx < Wd; xx++) { const h = Math.round(hMont(xx) + hash(xx, 7, 2) * 2); px(g, xx, alto - h, 1, h, '#4a2f5e'); px(g, xx, alto - h, 1, 1, '#7a4a72'); }
+    return { cv, alto };
+  });
+  ctx.drawImage(M.cv, X, horiz - M.alto);
+  // morros perto (correm devagar): colunas vizinhas da mesma altura saem juntas
+  for (let xx = 0, de = 0, antes = null; xx <= Wd; xx++) {
+    const wx = xx + desl * 0.25, h = xx < Wd ? Math.round(Hd * (0.06 + 0.035 * Math.sin(wx / 23) + 0.02 * Math.sin(wx / 9 + 1))) : NaN;
+    if (h === antes) continue;
+    if (antes !== null) { px(ctx, X + de, horiz - antes, xx - de, antes, '#3a2a48'); px(ctx, X + de, horiz - antes, xx - de, 1, '#5a3a58'); }
+    de = xx; antes = h;
   }
   // campo (corre rapido) com cerca e postes com fio
   px(ctx, X, horiz, Wd, Y + Hd - horiz, '#8a7a3a');
@@ -652,7 +668,8 @@ function paisagem(X, Y, Wd, Hd, t, desl) {
   for (let xx = -((baseP % vaoP) + vaoP) % vaoP - vaoP; xx < Wd + vaoP; xx += vaoP) postes.push(xx);
   for (let k = 0; k + 1 < postes.length; k++) {   // fio caido entre um poste e o outro
     const a = postes[k], b = postes[k + 1];
-    for (let xx = Math.max(0, a); xx < Math.min(Wd, b); xx++) { const u = (xx - a) / (b - a); px(ctx, X + xx, topoP + 3 + Math.round(u * (1 - u) * 4 * Hd * 0.05), 1, 1, '#2a1f24'); }
+    const yF = xx => { const u = (xx - a) / (b - a); return Math.round(u * (1 - u) * 4 * Hd * 0.05); }, f = Math.min(Wd, b);
+    for (let xx = Math.max(0, a), de = xx, y = yF(xx); xx < f; xx++) { const p = xx + 1 < f ? yF(xx + 1) : NaN; if (p !== y) { px(ctx, X + de, topoP + 3 + y, xx + 1 - de, 1, '#2a1f24'); de = xx + 1; y = p; } }
   }
   for (const xx of postes) if (xx > -4 && xx < Wd) { px(ctx, X + xx, topoP, 3, peP - topoP, '#2a1f1a'); px(ctx, X + xx - 4, topoP + 2, 11, 2, '#2a1f1a'); }
 }
@@ -971,6 +988,16 @@ function desenharApartamento() {
   luzComecar(amb);
   // fora: o predio cortado, no lusco-fusco (tijolo, lajes dos andares, janelas dos vizinhos)
   const andarH = teto + Hc + piso;
+  const vizinhos = (ox, a, faz) => {   // as janelas do predio no andar a
+    const wy = oy + a * andarH + teto + 26;
+    for (let c = -4; c <= 10; c++) {
+      const wx = ox + c * 70 + 16;
+      if (a === 0 && wx + 46 > ox - parede && wx - 3 < ox + L + parede) continue;   // ali e o apartamento deles
+      if (wx > vistaL || wx + 34 < 0) continue;
+      faz(wx, wy, c, hash(c, a, 82) < 0.4);
+    }
+  };
+  camada('fachada', -parede - 4, L + parede + 4, ox, (ox, X, camX) => {   // sistemas/camadas.js
   px(ctx, 0, 0, vistaL, vistaA, '#4a3640');
   for (let y = -12; y < vistaA; y += 6) {
     const lin = Math.floor((y - oy + 600) / 6);
@@ -981,21 +1008,20 @@ function desenharApartamento() {
     const ya = oy + a * andarH;
     if (ya + andarH < -4 || ya > vistaA) continue;
     px(ctx, 0, ya + andarH - piso, vistaL, piso, '#5e4a52'); px(ctx, 0, ya + andarH - piso, vistaL, 1, '#7a6470');   // laje
-    for (let c = -4; c <= 10; c++) {
-      const wx = ox + c * 70 + 16, wy = ya + teto + 26;
-      if (a === 0 && wx + 46 > ox - parede && wx - 3 < ox + L + parede) continue;   // ali e o apartamento deles
-      if (wx > vistaL || wx + 34 < 0) continue;
-      const n = hash(c, a, 82), acesa = n < 0.4;
+    vizinhos(ox, a, (wx, wy, c, acesa) => {
       px(ctx, wx - 2, wy - 2, 34, 28, '#2e2228'); px(ctx, wx, wy, 30, 24, acesa ? '#ffcf7a' : '#33304a');
       if (!acesa) px(ctx, wx, wy, 30, 6, '#4a4466');   // vidro pegando o ceu
       px(ctx, wx + 14, wy, 2, 24, '#2e2228'); px(ctx, wx - 3, wy + 24, 36, 2, '#7a6470');
       if (acesa) { px(ctx, wx, wy, 6, 24, '#c8506a'); luzPintar(wx, wy, 30, 24, '#ffffff'); luzPonto(wx + 15, wy + 30, 26, '#ffd890', 4, 0.5); }
       if (hash(c, a, 83) < 0.3) { px(ctx, wx + 34, wy + 10, 10, 8, '#8a8a8a'); px(ctx, wx + 35, wy + 11, 8, 1, '#b0b0b0'); }   // ar-condicionado
-      if (typeof vidaFachada === 'function') vidaFachada(wx, wy, c, a, acesa);   // sistemas/vida.js
-    }
+    });
   }
+  });
+  if (typeof vidaFachada === 'function') for (let a = -2; a <= 2; a++) if (oy + (a + 1) * andarH >= -4 && oy + a * andarH <= vistaA) vizinhos(ox, a, (wx, wy, c, acesa) => vidaFachada(wx, wy, c, a, acesa));   // quem passa na janela (sistemas/vida.js)
   luzPintar(ox, oy + teto, L, Hc, amb);
   luzRecorte(ox, oy + teto, L, Hc);   // daqui pra baixo a luz e so do comodo
+  const jx = ox + 150, jy = chaoY - 90, jw = 48, jh = 40, noite = cfg.ceu === 'noite';
+  camada('comodos', -parede - 4, L + parede + 4, ox, ox => {
   // parede do fundo (papel listrado), rodape
   px(ctx, ox, oy + teto, L, Hc, '#d8c7a6');
   for (let x = 0; x < L; x += 8) px(ctx, ox + x, oy + teto, 3, Hc - 24, '#cfbd9a');
@@ -1003,10 +1029,9 @@ function desenharApartamento() {
   px(ctx, ox, chaoY - 24, L, 24, '#a88a64'); px(ctx, ox, chaoY - 25, L, 2, '#7a6040'); px(ctx, ox, chaoY - 4, L, 4, '#6a5034');
   apParedeFundo(ox, chaoY, Hc);   // cozinha, corredor e quarto (sistemas/apartamento.js)
   // janela com o ceu do fim de tarde (o sol acabou de baixar)
-  const jx = ox + 150, jy = chaoY - 90, jw = 48, jh = 40;
+  const jx = ox + 150;
   px(ctx, jx - 3, jy - 3, jw + 6, jh + 6, '#6a4a2e');
   ctx.save(); ctx.beginPath(); ctx.rect(jx, jy, jw, jh); ctx.clip();
-  const noite = cfg.ceu === 'noite';
   const ceu = noite ? ['#0c1026', '#10142e', '#151a38', '#1b2144', '#232a50', '#2e3460'] : ['#2a2c52', '#3a2d5e', '#6a3a6e', '#a84c6c', '#e0684f', '#ff9a5a'];
   for (let i = 0; i < ceu.length; i++) px(ctx, jx, jy + Math.round(jh * i / ceu.length), jw, Math.ceil(jh / ceu.length), ceu[i]);
   if (hash(1, 1, 1) >= 0) { px(ctx, jx + 30, jy + 5, 1, 1, '#fff3c8'); px(ctx, jx + 9, jy + 3, 1, 1, '#c8c8f0'); }
@@ -1028,6 +1053,7 @@ function desenharApartamento() {
   const ix = ox + (cfg.interruptor || 46);
   px(ctx, ix - 2, chaoY - 46, 5, 7, '#e8e2d0'); px(ctx, ix - 1, chaoY - 45, 3, 5, '#c8c0aa'); px(ctx, ix, chaoY - (lt > 0.5 ? 45 : 42), 1, 2, '#6a6458');
   apCozinha(ox, chaoY, Hc, lt); apCorredor(ox, chaoY, Hc, lt); apQuarto(ox, chaoY, Hc, noite); apParedes(ox, chaoY, Hc);
+  });
   // porta de entrada (parede do fundo): corredor aceso la fora
   const pw = AP.larguraPorta, ph = AP.porta, pdx = ox + pxPorta - pw / 2, pdy = chaoY - ph;
   px(ctx, pdx - 3, pdy - 3, pw + 6, ph + 3, '#5a3c24');
@@ -1082,17 +1108,21 @@ function desenharApartamento() {
   ctx.restore();
   // corte: teto, chao (madeira) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
+  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#8a5a36'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#a8744a');
   for (let x = 0; x < L; x += 18) px(ctx, ox + x, chaoY + 1, 1, piso - 1, '#6a4428');
+  });
   if (typeof lutaNoChao === 'function') lutaNoChao(ox, chaoY);
+  camada('piso', -parede - 4, L + parede + 4, ox, ox => {
   apPiso(ox, chaoY, piso);
+  });
   px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   luzAplicar(0.6);
   cena.luzDoLugar = lt >= 1 ? 'luz do teto acesa (a Rilley acendeu)' : lt > 0 ? 'luz do teto acendendo' : 'apartamento escuro: so o resto do por do sol pela janela' + (aberta > 0 ? ' e a luz do corredor pela porta' : '');
 }
 
 // ---------- ponto de entrada ----------
-function desenharCena() {
+function desenharLugar() {
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -1118,6 +1148,10 @@ function desenharCena() {
   else if (c === 'sitio9') desenharSitio9();   // sistemas/cena9.js
   else if (c === 'casa9') desenharCasa9();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
+}
+function desenharCena() {
+  comecarQuadroPerto();   // com a camera perto, o lugar vai direto pra folha dela (sistemas/camadas.js)
+  desenharLugar();
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)
   enquadrarCena();   // a camera de cinema e as barras (sistemas/direcao.js)
