@@ -39,6 +39,8 @@ Da esquerda pra direita, nos dois tempos:
   sorteia. Voltou pro "antes", a pessoa está lá, viva, comprando pão. O jogo não comenta. Esbarrar em quem está comendo derruba o pão, e esse
   ninguém come: dá pra mudar quem sobra sem o jogo explicar que dá. O urso do dominó, a caixa, o repositor e a vizinha nunca compram, então sempre sobra gente.
   Chaz, Rilley e Frankie nunca comem desse pão (Rilley só toma café ali).
+- **Lugar de cada um**: ninguém passa da linha da parede a não ser por uma porta (padaria, prédio, atrás do caixa, mercado no "depois"), e quem vai parar
+  num ponto respeita quem já está lá. Compra-se na calçada, na frente das bancas. Andar acaba com qualquer gesto na hora.
 - **Cuidado de quem ficou**: antes de pular a barricada a pessoa olha; infectado perto ou virado pra ela, espera ou desiste. Cerca gasta vira urgência.
 
 ### Os quatro
@@ -98,7 +100,7 @@ O que segura a cena: ele não é vilão, é alguém devendo. A família do LM pl
 3. **O urso da escada**: quer que ele passe no "antes", com o carro vermelho e a sacola? O jogador sabe quem é, ninguém ali sabe.
 4. **O violão do Chaz**: um print dele tocando (o vídeo do TikTok não abre aqui). Desenhei um violão de madeira clara e a pose por minha conta.
 5. **A banda**: a frase que o Chaz treina é o motivo da Cena 9. Fica sendo a música da banda, ou é outra?
-6. Falas: nenhuma entrou. Se quiser que os moradores falem, me dá o jeito de um ou dois e eu mostro antes.
+6. Falas: entraram as 10 que o LM aprovou em 23/12, palavra por palavra (`dados/mundo.json`, `falas`). Mais alguma, só mostrando antes.
 7. **O pão decide quem vira** no Mundo: foi ideia minha, em cima da tua. Fica?
 8. **A abertura**: ver se o agricultor (onça de chapéu de palha e jardineira) tem a cara que tu imaginou, e se o tempo está bom.
 9. **Os sons** (violão, mosca, moinho, sino, papagaio): nenhum foi ouvido num aparelho de verdade. O teu ouvido decide.
