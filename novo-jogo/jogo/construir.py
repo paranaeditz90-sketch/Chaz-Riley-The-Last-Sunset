@@ -60,6 +60,7 @@ ARQUIVOS = [
     'sistemas/cutscene8b.js',   # a cutscene da 8B aprovada pelo LM, com a chegada e a corrida antes (renderizador proprio, desenhos dele)
     'sistemas/cena8b.js',     # Cena 8B: liga a cutscene na historia (quem cai, galoes, confianca)
     'sistemas/cena9.js',      # Cena 9: a roca, a casa vazia, o bilhete e o telhado (usa cena6, cena7 e as folhas da 8B)
+    'sistemas/atuacao.js',    # o corpo dos personagens nas cenas: susto, patas na boca, mao tremendo, agachado, o abraco
     'sistemas/direcao.js',    # a camera das cenas de historia: enquadra quem fala, barras, fusao entre lugares
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
@@ -142,6 +143,10 @@ def main():
     for quem in ('chaz', 'rilley', 'frankie', 'lm'):   # olhos vivos (sistemas/rostos.js)
         if os.path.exists(os.path.join(pasta_spr, quem + '_olhar.png')): pers['sprites'][quem + 'Olhar'] = 'assets/sprites/' + quem + '_olhar.png'
         if os.path.exists(os.path.join(pasta_spr, quem + '_careta.png')): pers['sprites'][quem + 'Careta'] = 'assets/sprites/' + quem + '_careta.png'   # caretas de dor (sistemas/sofrer.js)
+    for quem in ('chaz', 'rilley', 'frankie', 'lm'):   # o corpo atuando nas cenas (sistemas/atuacao.js)
+        pers['sprites'][quem + 'Atuacao'] = 'assets/sprites/' + quem + '_atuacao.png'
+        pers['sprites'][quem + 'AtuacaoFrente'] = 'assets/sprites/' + quem + '_atuacao_frente.png'
+    pers['sprites']['abracoChazLm'] = 'assets/sprites/abraco_chaz_lm.png'
     # menu inicial (motor/menu.js): os quatro sentados olhando pro ceu, quadros de 80 px
     for quem in ('chaz', 'rilley', 'frankie', 'lm'):
         a = os.path.join(pasta_spr, quem + '_estrelas.png')
@@ -169,7 +174,7 @@ def main():
         if not os.path.exists(a): sys.exit('falta a imagem ' + arq)
         imagens[nome] = data_uri(a)
         if nome.startswith('andy'): numero3[nome] = [None] * (Image.open(a).width // ql); continue   # sem "3": o focinho creme enganava a busca
-        if nome.endswith(('Olhar', 'Careta')): numero3[nome] = [None] * (Image.open(a).width // ql); continue
+        if nome.endswith(('Olhar', 'Careta', 'AtuacaoFrente', 'ChazLm')): numero3[nome] = [None] * (Image.open(a).width // ql); continue
         if nome.endswith('Estrelas'): numero3[nome] = caixas_do_3(a, 80, qa); continue
         if nome.endswith('BoteFrente'): numero3[nome] = [None] * (Image.open(a).width // 80); continue   # so o braco
         if nome.endswith('BoteGolpe'): numero3[nome] = caixas_do_3(a, 80, qa, 24); continue
@@ -250,6 +255,7 @@ def main():
         'cenas': cenas,
         'relacoes': cena5.get('relacoes', {}),
         'rostos': dados('rostos.json'),
+        'atuacao': dados('atuacao.json'),   # as poses das cenas (ferramentas/desenhar_atuacao.py)
         'direcao': dados('direcao.json'),   # a camera das cenas
         'corpoMapa': dados('corpo_mapa.json'),   # onde fica cada parte do corpo em cada quadro (ferramentas/mapear_corpo.py)
         'sons': sons,

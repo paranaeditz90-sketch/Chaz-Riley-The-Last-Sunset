@@ -137,14 +137,17 @@ function desenharAtor(a, sx, pes) {
     if (f) ctx.drawImage(f, a.fixo[1] * LQ, 0, LQ, QA, fino(sx) - LQ / 2, yPe - 62, LQ, QA);
     return null;
   }
+  if (abracando(a)) { desenharAbraco(a, sx, yPe); return null; }   // Cena 2: os dois num desenho so (sistemas/atuacao.js)
   if (a.silhueta) { if (!a.sentado) sombraPe(fino(sx), yPe, 18, 0.28); desenharSilhueta(a, sx, pes); return null; }
   const d = DEF_ATOR[a.sprite || a.id]; if (!d) return null;
   let nome, q, dyAnim, tipo;
-  if (a.anim === 'pegando' && d.pegar) { nome = d.pegar; q = Math.min(4, Math.floor((a.tPegar || 0) / 0.1)); dyAnim = 1; tipo = 'pegar'; }
+  const emPose = temPose(a);   // susto, patas na boca, agachado... (sistemas/atuacao.js)
+  if (emPose) { nome = a.id + 'Atuacao'; q = quadroPose(a); dyAnim = 1; tipo = 'pose'; }
+  else if (a.anim === 'pegando' && d.pegar) { nome = d.pegar; q = Math.min(4, Math.floor((a.tPegar || 0) / 0.1)); dyAnim = 1; tipo = 'pegar'; }
   else if (a.anim === 'correr' && d.correr) { nome = d.correr; q = a.quadro % (d.quadrosCorrer || 8); dyAnim = 0; tipo = 'correr'; }
   else if ((a.anim === 'andar' || a.anim === 'correr') && !d.desliza) { nome = d.andar; q = a.quadro % (d.quadrosAndar || 8); dyAnim = 0; tipo = 'andar'; if (a.manca && !a.arma && imgs[a.id + 'Manca']) { nome = a.id + 'Manca'; dyAnim = (DADOS.pesPose || {})[nome] || 0; tipo = 'manca'; } }   // manca: chegou machucado da 8B (Cena 9)
   else { nome = d.parado; q = (Math.floor(a.tParado / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado; dyAnim = 1; tipo = 'parado'; }
-  if (a.arma && !a.sentado) nome = folhaComArma(nome, true) || nome;   // segurando a arma: corpo sem os bracos, eles vao ate ela (sistemas/arma.js)
+  if (a.arma && !a.sentado && !emPose) nome = folhaComArma(nome, true) || nome;   // segurando a arma: corpo sem os bracos, eles vao ate ela (sistemas/arma.js)
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
   const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / (a.puloSeg || 0.22)) * Math.PI) * (a.puloAlt || 3)) : 0;   // pulinho do grito (3 px) ou pulo de brincadeira (puloAlt)
   const dx = fino(sx) - QL / 2 + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);
@@ -156,10 +159,11 @@ function desenharAtor(a, sx, pes) {
     [0.34, 0.18, 0.08].forEach((al, k) => { ctx.globalAlpha = al; ctx.drawImage(img, q * QL, 0, QL, QA, dx - dir * (k + 1) * 3, dy, QL, QA); });
     ctx.globalAlpha = 1;
   }
-  const V = img && !poseSentada(a) ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
+  const V = img && !emPose && !poseSentada(a) ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
   if (a.arma === 'machado') machadoAtras(a, dx, dy); else if (a.arma === 'bracos') bracosAtras(a, dx, dy);   // o braco de longe e o machado levantado ficam atras do corpo (sistemas/cena6.js)
   if (img && !desenharSentado(ctx, a, d, nome, q, dx, dy, yPe, dyAnim, sx)) desenharVivo(ctx, img, q, dx, dy, V, a.olha);   // sentado: pernas dobradas, rabo caido (sistemas/sentado.js)
   if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando
+  if (emPose) frenteDaPose(a, dx, dy, q);
   if (a.mochila) desenharMochila(dx, dy, a.olha);
   if (img && poseSentada(a)) desenharBordaSentado(a, img, nome, q, dx, dy, fino(sx), yPe - 30, dyAnim, d);
   else if (img) desenharBorda(img, nome, a.olha, q, dx, dy, fino(sx), yPe - 30, V);

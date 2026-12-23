@@ -30,9 +30,15 @@ function planoDaCena() {
     const q = C && C.jog && quemNaTela(C.jog.quem);
     return L.jogando && q ? { x: q.telaX + (q.olha || 1) * 16, y: q.telaY - 34, z: L.jogando, rapidez: 1.6, nome: 'jogando' } : aberto(1.6);
   }
-  if (cena.c6 && cena.c6.tiro) { const q = quemNaTela('frankie'); if (q) return { x: q.telaX + 8, y: q.telaY - 38, z: base * 1.9, rapidez: 60, nome: 'tiro' }; }   // o LM pediu: a camera mostra a Frankie
+  if (cena.c6 && cena.c6.tiro) { const q = quemNaTela('frankie'); if (q) return { x: q.telaX + 8, y: q.telaY - 34, z: base * 1.9, rapidez: 60, nome: 'tiro' }; }   // o LM pediu: a camera mostra a Frankie
   if (dialogo.ativo && dialogo.escolha) {   // a escolha: a camera vai chegando no LM enquanto ele pensa
     const q = quemNaTela('lm'); if (q) return { x: q.telaX, y: q.telaY - 40, z: base * (P.escolha || 1.5), rapidez: 0.45, nome: 'escolha' };
+  }
+  if (C && C.abraco) { const p = quemNaTela(C.abraco.a), q = quemNaTela(C.abraco.b); if (p && q) return { x: (p.telaX + q.telaX) / 2, y: p.telaY - 34, z: base * (P.abraco || 1.7), rapidez: 2.2, nome: 'abraco' }; }
+  const passo = cena.def.passos[cena.i], foco = passo && passo.acao === 'esperar' && passo.foco;   // no silencio a camera escolhe um rosto (sistemas/atuacao.js)
+  if (foco) {
+    let quem = foco, t = cena.tPasso; if (Array.isArray(foco)) { quem = foco[foco.length - 1][0]; for (const [id, seg] of foco) { if (t < seg) { quem = id; break; } t -= seg; } }
+    const q = quemNaTela(quem); if (q) return { x: q.telaX + (q.olha || 1) * 8, y: q.telaY - (q.sentado ? 30 : 34), z: Math.min(base * (P.foco || 1.7), L.max || 9), rapidez: 0.7, nome: 'foco', linha: 'foco' + cena.i + quem, so: true };
   }
   const F = cena.falando;
   if (F && dialogo.ativo) {
@@ -42,7 +48,7 @@ function planoDaCena() {
     let z = L.fala || P.fala || 1.25, rapidez = P.rapidez || 1.5, nome = 'fala';
     if (F.efeito === 'grito') { z = P.grito || 1.5; rapidez = 6; nome = 'grito'; }
     else if (calado) { z = P.silencio || 1.55; rapidez = 0.55; nome = 'silencio'; }
-    else if (emo === 'triste' || emo === 'assustado') { z = P.pesado || 1.42; rapidez = 0.8; nome = 'pesado'; }
+    else if (['triste', 'assustado', 'panico', 'chorando'].includes(emo)) { z = P.pesado || 1.42; rapidez = 0.8; nome = 'pesado'; }
     else if (emo === 'bravo') { z = P.bravo || 1.36; rapidez = 2.4; nome = 'bravo'; }
     // quem ouve entra no quadro: o que falou antes, ou o mais perto na direcao do olhar
     const q = falam[0], outros = Object.keys(cena.atores).filter(id => !falam.includes(cena.atores[id])).map(quemNaTela).filter(Boolean);

@@ -79,7 +79,7 @@ function movimentoVivo(e, d) {
     v.cabX = limitarViv(v.cabX, -4, 4); v.cabY = limitarViv(v.cabY, -3, 4); v.est = limitarViv(v.est, -3, 3);
     // rabo: a fase anda mais rapido quanto mais rapido ele se mexe; triste/assustado nao abana
     const parado = Math.abs(v.vx) < 6 && d.noChao;
-    const quieto = d.emocao === 'triste' || d.emocao === 'assustado';
+    const quieto = ['triste', 'assustado', 'panico', 'chorando'].includes(d.emocao);
     if (andando && !quieto) v.rabo = v.passo;   // andando o rabo abana no ritmo dos passos
     else v.rabo += dt * (quieto ? 0.4 : (parado ? 1.6 : 5.5) * (d.emocao === 'feliz' ? 1.5 : 1));
     v.quieto = quieto;

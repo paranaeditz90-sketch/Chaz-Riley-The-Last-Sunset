@@ -272,6 +272,7 @@ function abrirFalaCena(p) {
   // emocao: a de quem fala (fica ate outra fala ou acao mudar); emocoes: {id: emocao} de outros atores
   if (p.emocao) mudarEmocao(p.fala, p.emocao, 'cena');
   for (const k in p.emocoes || {}) mudarEmocao(k, p.emocoes[k], 'cena');
+  posesDaFala(p);   // o corpo de quem fala e de quem ouve (sistemas/atuacao.js)
   const reg = { n: cena.falasVistas.length + 1, t: +tempo.toFixed(2), falante: (FALANTES[p.fala] || {}).nome || p.fala, falanteId: p.fala,
     texto: p.texto, falado, rubricas: rubricas.map(r => r.texto) };
   if (p.via) reg.via = p.via;

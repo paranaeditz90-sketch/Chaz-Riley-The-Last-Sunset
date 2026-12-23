@@ -151,6 +151,22 @@
      "acao": "montarCena7"
     },
     {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "chorando",
+     "_encenacao": "ela dirige chorando quieta; ninguem comenta"
+    },
+    {
+     "acao": "emocao",
+     "quem": "chaz",
+     "emocao": "triste"
+    },
+    {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "triste"
+    },
+    {
      "acao": "esperar",
      "seg": 2.6,
      "rubrica": "*Mesma noite. Dentro do carro. Só o barulho do pneu. Chaz com o braço por cima da cadeirinha, sem perceber.*"
@@ -158,7 +174,8 @@
     {
      "fala": "frankie",
      "texto": "Pra onde?",
-     "para": false
+     "para": false,
+     "emocao": "triste"
     },
     {
      "fala": "lm",
@@ -554,7 +571,8 @@
      "fala": "chaz",
      "texto": "...",
      "para": false,
-     "emocao": "triste"
+     "emocao": "chorando",
+     "_encenacao": "a familia do urso: ele chora ate o LM gritar"
     },
     {
      "fala": "lm",

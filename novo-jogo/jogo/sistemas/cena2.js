@@ -1,7 +1,7 @@
 // CENA 2: o que a Cena 2 do roteiro precisa alem do que ja tinha em cena.js e cenarios.js.
 //   - trecho jogavel dentro de uma cena (o jogador anda com o LM na rua e com o Chaz no mercado)
 //   - rua 18:00 (onibus indo embora, ambulancia passando com sirene) e mercado (carrinhos, geladeira)
-//   - zoom de camera, o Chaz pegando a lata, abraco provisorio, escopeta na mao, cafe no apartamento
+//   - zoom de camera, o Chaz pegando a lata, abraco, escopeta na mao, cafe no apartamento
 // O roteiro em si fica em dados/cena2.json (palavra por palavra do LM). Aqui so tem o "como".
 // cena.js chama os ganchos daqui: acaoExtra, passoExtra, estadoCenaExtra, aoSairDaCena.
 
@@ -77,14 +77,14 @@ function acaoExtra(p) {
     cena.esperando = { tipo: 'pegar' }; return true;
   }
   if (a === 'abraco') {
-    // provisorio: ainda nao tem sprite de abraco. Os dois ficam colados, felizes, com pulinho e coracao.
+    // o abraco e um desenho so dos dois (abraco_chaz_lm.png, sistemas/atuacao.js)
     const A = cena.atores[p.a], B = cena.atores[p.b];
     if (!A || !B) { proximoPasso(); return true; }
     A.olha = B.x >= A.x ? 1 : -1; B.olha = -A.olha;
-    for (const q of [A, B]) { q.pulo = 0.22; q.abraco = 0.9; mudarEmocao(q.id, 'feliz', 'cena'); cena.efeitos.push({ tipo: 'coracao', quem: q.id, t: 0 }); }
+    for (const q of [A, B]) { q.alvoX = null; mudarEmocao(q.id, 'feliz', 'cena'); cena.efeitos.push({ tipo: 'coracao', quem: q.id, t: 0 }); }
     C.abraco = { t: 0, a: p.a, b: p.b };
-    som('abraco'); evento('cena_abraco', { a: p.a, b: p.b, provisorio: 'sem sprite de abraco' });
-    cena.esperando = { tipo: 'tempo', seg: 0.9 }; return true;
+    som('abraco'); evento('cena_abraco', { a: p.a, b: p.b });
+    cena.esperando = { tipo: 'tempo', seg: ABRACO_SEG }; return true;
   }
   if (a === 'escopeta' && at) {
     at.arma = true; at.mochila = false;
@@ -92,6 +92,7 @@ function acaoExtra(p) {
     cena.esperando = { tipo: 'tempo', seg: p.seg || 0.4 }; return true;
   }
   if (a === 'cafe') { proximoPasso(); return true; }   // o cafe ja fica pingando no apartamento da cena (cafe: true)
+  if (acaoAtuacao(p)) return true;      // pose, recuar, olhos (sistemas/atuacao.js)
   if (typeof acaoCena3 === 'function' && acaoCena3(p)) return true;   // tv, caneca (sistemas/cena3.js)
   if (typeof acaoCena4 === 'function' && acaoCena4(p)) return true;   // bater, relacao, zoomTV (sistemas/cena4.js)
   return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p)) || (typeof acaoCena7 === 'function' && acaoCena7(p)) || (typeof acaoCena8b === 'function' && acaoCena8b(p)) || (typeof acaoCena9 === 'function' && acaoCena9(p));   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
@@ -119,6 +120,7 @@ function passoExtra(dt) {
   if (typeof passoCena4 === 'function') passoCena4(dt);   // batidas, aviso de amizade e zoom da TV (sistemas/cena4.js)
   if (typeof passoCena5 === 'function') passoCena5(dt);   // alerta, tiros, porta e luta (sistemas/cena5.js)
   if (typeof passoCena7 === 'function') passoCena7(dt);   // avenida, posto e foto (sistemas/cena7.js)
+  passoAtuacao(dt);   // poses e passos pra tras (sistemas/atuacao.js)
   if (typeof passoCena9 === 'function') passoCena9(dt);   // a roca (sistemas/cena9.js)
   if (typeof passoCena6 === 'function') passoCena6(dt);   // barricada, duto, tombo e fogueira (sistemas/cena6.js)
 }
@@ -207,9 +209,7 @@ function passoPegar(dt, C) {
 function passoAbraco(dt, C) {
   const B = C.abraco; if (!B) return;
   B.t += dt;
-  for (const k of [B.a, B.b]) { const q = cena.atores[k]; if (q) { q.abraco = Math.max(0, q.abraco - dt); if (!B.quica && B.t >= 0.45) q.pulo = 0.22; } }
-  if (B.t >= 0.45) B.quica = true;
-  if (B.t >= 1) C.abraco = null;
+  if (B.t >= ABRACO_SEG) C.abraco = null;
 }
 function aoSairDaCena() {
   sirenePara();
@@ -339,8 +339,9 @@ function desenharExtraAtor(a, dx, dy, q) {
   if (a.carrinho) desenharCarrinho(dx, dy, f, a);
   if (a.anim === 'pegando' && C && C.pegar) {
     if ((a.tPegar || 0) >= PEGAR.porQuadro * PEGAR.quadroNaMao) { const [hx, hy] = PEGAR.mao[q] || PEGAR.mao[0]; desenharLataVermelha(dx + (f < 0 ? QL - 1 - hx : hx), dy + hy); }
-  } else if (a.lata) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
-  if (a.mirando) desenharArmaNoAtor(ctx, 'escopeta', a.id, dx + QL / 2, dy + 63, f, {});   // apontada (Cena 6)
+  } else if (a.lata && !temPose(a)) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
+  if (temPose(a)) { /* a pose ja diz o que as patas fazem (sistemas/atuacao.js) */ }
+  else if (a.mirando) { const tr = a.treme ? Math.sin(cena.t * 41) + Math.sin(cena.t * 67) : 0; desenharArmaNoAtor(ctx, 'escopeta', a.id, dx + QL / 2, dy + 63, f, a.treme ? { ang: tr > 0.7 ? 5 : tr < -0.9 ? -5 : 0, coice: tr > 1.2 ? 1 : 0 } : {}); }   // apontada (Cena 6); treme depois do tiro
   else if (a.arma === 'machado') machadoFrente(a, dx, dy);
   else if (a.arma === 'bracos') bracosFrente(a, dx, dy);
   else if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f, a.id);   // na luta ele aponta (sistemas/cena5.js)

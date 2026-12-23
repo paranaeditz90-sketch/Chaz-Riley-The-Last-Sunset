@@ -37,7 +37,7 @@ PANICO={
              longe=(37,22,['.oooo.','owwwwo','owwwwo','owwwwo','owwwwo','owwwo.','.ooo..']),
              iris=(28,24),iris2=(40,24),sobr=[(24,19),(25,19),(26,18),(27,18),(28,18)],extra=[('o',21,24),('o',20,23)],boca=(33,30)),
  'lm':dict(perto=(24,21,['...oooooo...','.ookkkkkkoo.','.okkkkkkkko.','okkkkkkkkkko','okkkkkkkkkko','okkkkkkkkkko','okkkkkkkkkko','okkkkkkkkkko','.okkkkkkkko.','.ookkkkkkoo.','...oooooo...']),
-             longe=(39,22,['..ooo.','.okkko','okkkko','okkkko','okkkko','okkkko','okkkko','.okkko','..oko.','..oo..']),
+             longe=(39,22,['..ooo.','.okkko','okkkko','okkkko','okkkko','okkkko','okkkko','.okko.','..oo..']),
              iris=(30,25),iris2=(42,25),sobr=[(27,19),(28,19),(29,18),(30,18),(31,17)],boca=(35,32)),
  'frankie':dict(perto=(21,18,['..oooooo..','.oooooooo.','.oWWWWWWo.','oWWWWWWWWo','oWWWWWWWWo','oWWWWWWWWo','oWWWWWWWWo','oWWWWWWWWo','.oWWWWWWo.','.mWWWWWWm.','..mmmmmm..']),
              longe=(37,19,['.ooooo','oWWWWW','oWWWWW','oWWWWW','oWWWWW','oWWWWW','oWWWWW','mWWWWW','.eeeee']),

@@ -212,31 +212,51 @@
     {
      "fala": "lm",
      "texto": "ok... Ok?!.. calma",
-     "emocao": "assustado"
+     "emocao": "panico",
+     "pose": "maos",
+     "_encenacao": "a pata tremendo depois da luta (segura a arma pra baixo com a outra)"
+    },
+    {
+     "acao": "recuar",
+     "quem": "chaz",
+     "ate": 200,
+     "_encenacao": "ele da um passo pra tras"
     },
     {
      "fala": "chaz",
      "texto": "MANO...",
-     "emocao": "assustado"
+     "emocao": "panico",
+     "pose": "boca"
     },
     {
      "fala": "frankie_rilley",
      "texto": "...",
-     "para": false
+     "para": false,
+     "emocoes": {
+      "frankie": "panico",
+      "rilley": "assustado"
+     }
     },
     {
      "fala": "frankie",
      "texto": "Que merda aconteceu aqui? Tu matou todo mundo LM!",
      "efeito": "grito",
      "emocao": "bravo",
-     "para": "lm"
+     "para": "lm",
+     "emocoes": {
+      "rilley": "assustado"
+     }
     },
     {
      "fala": "lm",
      "texto": "ELES TAVAM COM SANGUE, EU NAO CONFIO NELES.",
      "efeito": "grito",
      "emocao": "bravo",
-     "para": "frankie"
+     "para": "frankie",
+     "pose": "",
+     "poses": {
+      "chaz": ""
+     }
     },
     {
      "fala": "rilley",
@@ -284,7 +304,9 @@
      "fala": "chaz",
      "texto": "Mano... esse aí morava aqui do lado.",
      "emocao": "assustado",
-     "para": false
+     "para": false,
+     "pose": "boca",
+     "_encenacao": "a pata na boca"
     },
     {
      "fala": "lm",
@@ -295,22 +317,25 @@
     {
      "fala": "chaz",
      "texto": "Já olhei, porra.",
-     "emocao": "triste",
-     "para": false
+     "emocao": "chorando",
+     "para": false,
+     "pose": "",
+     "_encenacao": "o vizinho"
     },
     {
      "fala": "rilley",
      "texto": "Mochila. Água, comida, o que der.",
      "emocao": "neutro",
      "emocoes": {
-      "lm": "neutro"
-     }
+      "lm": "triste"
+     },
+     "_encenacao": "o LM sai andando com o peso do que fez: a cara fica quando o jogador volta a mandar nele, e ele anda mais devagar"
     },
     {
-     "acao": "chao",
+     "acao": "pose",
      "quem": "frankie",
-     "folha": "frankieQueda",
-     "quadro": 7
+     "pose": "sentada",
+     "_encenacao": "no chao, uma pata raspando a unha da outra"
     },
     {
      "fala": "frankie",
@@ -326,7 +351,9 @@
     {
      "fala": "frankie",
      "texto": "Tô indo. Tô indo...",
-     "para": false
+     "para": false,
+     "emocao": "chorando",
+     "_encenacao": "chora sem fazer barulho"
     },
     {
      "acao": "levantar",
@@ -377,7 +404,12 @@
     {
      "fala": "lm",
      "texto": "Sério?",
-     "para": "rilley"
+     "para": "rilley",
+     "emocao": "neutro",
+     "emocoes": {
+      "chaz": "neutro",
+      "frankie": "triste"
+     }
     },
     {
      "fala": "rilley",
@@ -1127,7 +1159,13 @@
     {
      "acao": "tiro6",
      "seg": 2.6,
-     "rubrica": "*Tiro. A câmera não mostra ele. Mostra Frankie.*"
+     "rubrica": "*Tiro. A câmera não mostra ele. Mostra Frankie.*",
+     "_encenacao": "todo mundo encolhe com o estouro; a Frankie abre o olho, ve, e poe as patas na boca"
+    },
+    {
+     "acao": "pose",
+     "quem": "chaz",
+     "pose": "boca"
     },
     {
      "acao": "cair",
@@ -1137,13 +1175,21 @@
     {
      "fala": "lm",
      "texto": "...Ele tava vindo.",
-     "emocao": "neutro",
-     "para": false
+     "emocao": "assustado",
+     "para": false,
+     "_encenacao": "ainda com a arma apontada, o cano tremendo"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "chorando"
     },
     {
      "acao": "esperar",
      "seg": 2.4,
-     "rubrica": "*Ninguém responde.*"
+     "rubrica": "*Ninguém responde.*",
+     "foco": [["frankie", 1.4], ["lm", 9]],
+     "_encenacao": "o silencio e a resposta: a Frankie chorando, e o LM esperando alguem falar"
     },
     {
      "fala": "lm",
@@ -1177,6 +1223,11 @@
      "delta": -1
     },
     {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "panico"
+    },
+    {
      "acao": "esperar",
      "seg": 1.0
     },
@@ -1184,6 +1235,34 @@
      "acao": "olhar",
      "quem": "rilley",
      "para": 1
+    },
+    {
+     "acao": "emocao",
+     "quem": "rilley",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "olhos",
+     "quem": "rilley",
+     "para": "baixo",
+     "seg": 0.9,
+     "_encenacao": "o olho faz a rubrica: olha o braco dele, olha a escada pra cima"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.95,
+     "foco": "rilley"
+    },
+    {
+     "acao": "olhos",
+     "quem": "rilley",
+     "para": "cima",
+     "seg": 0.8
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.85,
+     "foco": "rilley"
     },
     {
      "acao": "andar",
@@ -1198,6 +1277,17 @@
      "rubrica": "*LM abre a escopeta. Vazia.*"
     },
     {
+     "acao": "pose",
+     "quem": "lm",
+     "pose": "maos",
+     "_encenacao": "a arma pra baixo e a pata tremendo"
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.7,
+     "foco": "lm"
+    },
+    {
      "acao": "andar",
      "quem": "chaz",
      "ate": 334
@@ -1208,15 +1298,16 @@
      "para": -1
     },
     {
-     "acao": "chao",
+     "acao": "pose",
      "quem": "chaz",
-     "folha": "chazQueda",
-     "quadro": 9
+     "pose": "agachado",
+     "_encenacao": "um joelho no chao do lado do urso"
     },
     {
      "fala": "chaz",
      "texto": "*agachado do lado do urso* ...tem uma chave aqui.",
-     "para": false
+     "para": false,
+     "emocao": "triste"
     },
     {
      "acao": "olharPara",
@@ -1234,6 +1325,11 @@
      "acao": "esperar",
      "seg": 1.8,
      "rubrica": "*Ninguém diz que sim. Frankie pega a chave.*"
+    },
+    {
+     "acao": "olhar",
+     "quem": "frankie",
+     "para": 1
     },
     {
      "acao": "andar",
@@ -1297,6 +1393,22 @@
    "passos": [
     {
      "acao": "montarCarro"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "chorando",
+     "_encenacao": "a cara que cada um trouxe da escada"
+    },
+    {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "assustado"
+    },
+    {
+     "acao": "emocao",
+     "quem": "chaz",
+     "emocao": "triste"
     },
     {
      "acao": "esperar",

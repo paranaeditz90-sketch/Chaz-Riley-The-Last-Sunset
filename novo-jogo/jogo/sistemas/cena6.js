@@ -334,11 +334,11 @@ function acaoFuga6(p) {
   const dura = () => { cena.esperando = { tipo: 'tempo', seg: p.seg || 1 }; return true; };
   const segue = () => { proximoPasso(); return true; };
   if (a === 'chao' && at) { at.fixo = [p.folha, p.quadro]; at.anim = 'parado'; return segue(); }
-  if (a === 'levantar' && at) { at.fixo = null; return segue(); }
+  if (a === 'levantar' && at) { at.fixo = null; at.pose = null; return segue(); }
   if (a === 'juntar' && at) {   // o jogador anda ate o ponto marcado; chegando, a conversa de la comeca
     C.juntar = { quem: p.quem, x: p.ponto, ir: p.ir };
     at.controlado = true; at.arma = false; at.alvoX = null; at.vel = 0; at.sentado = false;
-    c2().jog = { quem: p.quem, ate: 1e9, de: 60, dica: true, x0: at.x, andou: false, t: 0 }; ent.pedido = false;
+    c2().jog = { quem: p.quem, ate: 1e9, de: 60, dica: true, x0: at.x, andou: false, t: 0, velMax: abalado(at) ? 58 : undefined }; ent.pedido = false;   // abalado: anda devagar (sistemas/atuacao.js)
     cena.esperando = { tipo: 'jogavel' }; return true;
   }
   if (a === 'canal') { C.canal = { t: 0, seg: p.seg || 3, n: -1 }; return dura(); }
@@ -355,16 +355,17 @@ function acaoFuga6(p) {
   if (a === 'tiro6') {   // a camera nao mostra ele: mostra a Frankie
     C.tiro = { t: 0 }; som('tiro', { tiro: 'cena6' }); tremer(5);
     if (C.urso) { C.urso.estado = 'fixo'; C.urso.q = 6; }
-    mudarEmocao('frankie', 'assustado', 'cena'); mudarEmocao('rilley', 'assustado', 'cena'); mudarEmocao('chaz', 'assustado', 'cena');
+    for (const k of ['frankie', 'rilley', 'chaz']) { mudarEmocao(k, 'panico', 'cena'); porPose(k, 'susto'); }   // o corpo encolhe (sistemas/atuacao.js)
+    const l = cena.atores.lm; if (l) l.treme = 1;
     return dura();
   }
   if (a === 'cair') {
-    C.tiro = null; if (C.urso) { C.urso.q = 7; C.urso.estado = 'fixo'; }
+    C.tiro = null; porPose('rilley', null); if (C.urso) { C.urso.q = 7; C.urso.estado = 'fixo'; }
     const x = C.urso ? C.urso.x : 300;
     C.objs = [{ q: 1, x: x - 10, vx: 26, t: 0 }, { q: 3, x: x - 4, vx: 40, t: 0, rola: true }, { q: 4, x: x - 14, vx: 44, t: 0.15, rola: true }];
     som('aterrissar'); som('mochila', {}); return dura();
   }
-  if (a === 'semBala' && at) { at.mirando = false; som('sem_municao'); return dura(); }
+  if (a === 'semBala' && at) { at.mirando = false; at.treme = 0; som('sem_municao'); return dura(); }
   if (a === 'montarCarro') { C.radio = null; C.arranca = null; return segue(); }
   if (a === 'radio') { C.radio = { t: 0, prox: 0.5 }; som('porta_fecha', {}); return dura(); }
   if (a === 'desligarRadio') { C.radio = null; som('chave'); if (at) at.pulo = 0.2; return dura(); }
@@ -406,7 +407,7 @@ function passoFuga6(dt) {
     }
     for (const nome in cena.atores) { const q = cena.atores[nome]; q.dy = dyEscada(q.x); }
     if (lm) C.camY += (dyEscada(lm.x) - C.camY) * Math.min(1, dt * 3);
-    if (C.tiro) C.tiro.t += dt;
+    if (C.tiro) { const antes = C.tiro.t; C.tiro.t += dt; if (antes < 1.15 && C.tiro.t >= 1.15) porPose('frankie', 'boca'); }   // ela entende o que viu: as patas vao pra boca
     for (const o of C.objs || []) { o.t += dt; if (o.t > 0 && Math.abs(o.vx) > 1) { o.x += o.vx * dt; o.vx *= Math.pow(o.rola ? 0.5 : 0.15, dt); if (o.rola && Math.floor(o.t * 5) !== o.n) { o.n = Math.floor(o.t * 5); if (o.t < 1.6) som('metal'); } } }
   }
   const R = C.radio;
@@ -460,10 +461,10 @@ function desenharEscada6() {
   for (const o of C.objs || []) if (o.t > 0) { const pulo = o.rola && o.t < 1.4 ? Math.abs(Math.sin(o.t * 9)) * 7 * (1 - o.t / 1.4) : 0; objeto6(o.q, ox + o.x, oy + dyEscada(o.x) - pulo); }
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, oy);
   const chv = cena.atores.chaz;
-  if (chv && chv.fixo) { luzPonto(ox + chv.x + chv.olha * 18, oy + chv.dy - 16, 26, '#e8eeff', 3, 1); objeto6(5, ox + chv.x + chv.olha * 20, oy + chv.dy - 8); }   // a chave na pata
+  if (chv && chv.pose && chv.pose.nome === 'agachado') { luzPonto(ox + chv.x + chv.olha * 18, oy + chv.dy - 16, 26, '#e8eeff', 3, 1); objeto6(5, ox + chv.x + chv.olha * 20, oy + chv.dy - 8); }   // a chave na pata
   // a lanterna do celular do Chaz
   const ch = cena.atores.chaz;
-  if (ch && !ch.fixo) {
+  if (ch && !ch.pose) {
     const x = ox + ch.x + ch.olha * 14, y = oy + ch.dy - 22;
     px(ctx, x - 2, y - 4, 4, 7, '#14161c'); px(ctx, x - 1, y - 3, 2, 3, '#f4f8ff');
     luzPonto(x + ch.olha * 46, y + 8, 78, '#e8eeff', 5, 0.7); brilhoFeixe(x + ch.olha * 2, y - 8, ch.olha * 80, 34, ch.olha * 14, '#cfd8ff', 0.07, 3);
