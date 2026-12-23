@@ -1,0 +1,45 @@
+# Estado atual (passagem de bastão, 23/12/2026 ~02:00 UTC)
+
+Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outros arquivos desta pasta.
+
+## Onde está tudo
+
+- Ramo: `claude/affectionate-goodall-l4w6f0` (só se empurra nele; PR só se o LM pedir).
+- Jogo: `novo-jogo/jogo/`. Montar: `python3 construir.py` (gera `saida/jogo.html`). Testes: `NODE_PATH=/opt/node-tools/node_modules node testes/testar*.js` (rodar em paralelo, `xargs -P 4`; olhar também linhas "FALHA ").
+- Artefato do jogo: https://claude.ai/artifact/6xGdspBSyvq2WWDicstzfz (slug `30353c8e-97f0-4b82-ac08-e814e2abcf11`, declara `db` e `user` pro save). Última versão enviada: `1797990241-bbad`.
+- Roteiro compartilhado (Claude Docs): https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8 . Quem escreve falas: a outra sessão do Claude (`session_01RXb6fzq4GaE9XwR84N9AD5`).
+
+## Quem faz o quê (regra do LM)
+
+- Sessão principal (Sonnet): direção, juntar, testar, coisas leves.
+- Código e sprites: subagente Opus, effort xhigh. Vídeos de referência: subagente Sonnet acha; o Opus assiste (ou quadros com ffmpeg dos vídeos que o LM mandar).
+- Quem faz o jogo é compositor, criador, animador, editor, designer e roteirista, exigente: diferença pequena se arruma.
+- Fala nova só entra depois que o LM vê e aprova. Sprite novo tem que ser consistente; personagem sem referência, não.
+- Se o limite de uso apertar (`get_session` > rate_limit_info), parar os agentes e não abrir outros. Teto pedido: 80%.
+
+## Decisões recentes
+
+- Andy é primo do Chaz; o Chaz nunca conheceu o tio (`especificacao_narrativa.md`). Cenas 8 a 13 precisam ser reescritas em cima disso (pedido já feito à sessão escritora).
+- Jogador não machuca amigos, só se o personagem ficar louco (sanidade ainda não existe).
+- Rato: hardcore é o mais difícil; no difícil, 3 tentativas e volta ao começo do capítulo (`chefes.md`).
+- Nada de "!" nem texto em cima de inimigo: o corpo avisa.
+- Versão 2 = jogo cinema, régua é a cutscene da 8B; primeiro o capítulo da estrada, começando pela Cena 9 (`versao2_cinema.md`, `referencias_cinema.md`).
+- Nota do LM em 23/12: jogo 6 ("não tem alma"), história 8 ("o gore é essencial"; partes escritas por nós "engessadas" e "quebradas").
+
+## Feito nesta madrugada
+
+- A história roda do "Jogar" ao fim sem parar na Cena 5 (testada em `testar_historia.js`).
+- Câmera de cinema nas cenas (`sistemas/direcao.js`, `dados/direcao.json`), opções de câmera e legenda.
+- IA dos companheiros, mochila por personagem, sem fogo amigo, zumbis atacando o grupo (médio: metade das derrotas é amigo morrendo).
+
+## Em andamento (agentes desta sessão; numa conversa nova eles não avisam)
+
+- `ad4111106f49a42e7`: Cena 9 (cinema), com trilha original. Worktree `.claude/worktrees/agent-ad4111106f49a42e7`.
+- `a26d343a214b7e674`: rostos de pânico e choro e poses de atuação. Worktree `.claude/worktrees/agent-a26d343a214b7e674`.
+
+## Esperando o LM
+
+- Falas novas (rascunhos no roteiro, cenas 8 a 13; falas de hostilidade).
+- Referências de como cada personagem fala.
+- Se os passos sonoros da Cena 9 ficam.
+- Se os zumbis que atacam amigos ficaram justos no médio.
