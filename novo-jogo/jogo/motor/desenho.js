@@ -143,6 +143,7 @@ const CEU_DIA = [[-9999, '#8dbcdc'], [-40, '#9ec7e2'], [60, '#b0d2e8'], [140, '#
 
 function desenhar() {
   if (typeof cut8bAtivo === 'function' && cut8bAtivo()) return;   // a cutscene da 8B cobre a tela: nao gasta desenhando embaixo
+  if (typeof palcoAtivo === 'function' && palcoAtivo()) return;   // idem pras cenas do palco (sistemas/palco.js)
   if (cenaAtiva()) { desenharCena(); return; }   // cena com roteiro desenha o lugar dela
   const tr = tremor > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
   const dd = deslocDor();   // dor na camera: tranco, tremida, manco (sistemas/dor.js)

@@ -94,7 +94,7 @@ function acaoExtra(p) {
   if (a === 'cafe') { proximoPasso(); return true; }   // o cafe ja fica pingando no apartamento da cena (cafe: true)
   if (typeof acaoCena3 === 'function' && acaoCena3(p)) return true;   // tv, caneca (sistemas/cena3.js)
   if (typeof acaoCena4 === 'function' && acaoCena4(p)) return true;   // bater, relacao, zoomTV (sistemas/cena4.js)
-  return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p)) || (typeof acaoCena7 === 'function' && acaoCena7(p)) || (typeof acaoCena8b === 'function' && acaoCena8b(p)) || (typeof acaoCena9 === 'function' && acaoCena9(p));   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
+  return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p)) || (typeof acaoCena7 === 'function' && acaoCena7(p)) || (typeof acaoCena8b === 'function' && acaoCena8b(p)) || (typeof acaoCena9 === 'function' && acaoCena9(p)) || (typeof acaoCena9Cinema === 'function' && acaoCena9Cinema(p));   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
 }
 
 // ---------- o que acontece a cada passo de tempo ----------
@@ -684,6 +684,7 @@ function estadoCenaExtra(est) {
   if (typeof estadoCena5 === 'function') estadoCena5(est);
   if (typeof estadoCena7 === 'function') estadoCena7(est);
   if (typeof estadoCena8b === 'function') estadoCena8b(est);
+  if (typeof estadoCena9Cinema === 'function') estadoCena9Cinema(est);
   if (typeof estadoCena9 === 'function') estadoCena9(est);
   if (C.zoom.z > 1.001) est.zoom = { fator: +C.zoom.z.toFixed(2), em: { x: C.zoom.x, y: C.zoom.y } };
 }
