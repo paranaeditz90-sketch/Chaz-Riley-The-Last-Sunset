@@ -80,7 +80,7 @@ function figuras3d(E) {
   if (!E.pegou.mesa) P.poe('p3_comida', 0, 5.2, K9.mesa[4], 3.5, 12 * U, { sombra: 0 });
   if (E.S.armario > 0.6 && !E.pegou.armario) P.poe('p3_municao', 0, 1.55, 0.95, 5.66, 12 * U, { sombra: 0, frente: 0.05 });
   if (E.lugar && !E.intro) P.poe('p3Seta', 0, E.lugar.x, E.lugar.y + 0.32 + Math.sin(P.T * 5) * 0.04, E.lugar.z - (E.lugar.tras || 0), 7 * U, { meio: 1, sombra: 0, brilha: 1, frente: 0.3 });
-  if (E.tTiro < 0.09) { const y = E.k < 0.5 ? E.lm.y + 1.12 : 0.8, a = E.k < 0.5 ? E.yaw : E.lm.rumo; P.brilho(E.lm.x + Math.sin(a) * 1.1, y, E.lm.z + Math.cos(a) * 1.1, E.k < 0.5 ? 1.5 : 0.7, [1.1, 0.75, 0.35], E.k < 0.5 ? 0.6 : 0.55); }
+  if (E.tTiro < 0.09) { const y = E.k < 0.5 ? E.lm.y + 1.12 : 0.8, a = E.k < 0.5 ? E.yaw : E.lm.rumo; P.brilho(E.lm.x + Math.sin(a) * 1.1, y, E.lm.z + Math.cos(a) * 1.1, E.k < 0.5 ? 0.6 : 0.7, [1.1, 0.75, 0.35], E.k < 0.5 ? 0.3 : 0.5); }
   armaFp3d(E);
 }
 
@@ -117,7 +117,7 @@ function armaFp3d(E) {
 function atirarProto3d() {
   const E = proto3d, A = P3.arma, lm = E && E.lm; if (!E || E.intro || E.caiu || E.espera > 0 || E.alcanca > 0 || mochilaAberta || (E.k > 0.02 && E.k < 0.98)) return false;
   if (arma.cartuchos < 1) { if (arma.reserva > 0) recarregarProto3d(); else E.toca('sem_municao'); E.espera = 0.3; return false; }
-  E.recarga = null; arma.cartuchos--; E.tTiro = 0; E.espera = ARMAS.escopeta.cadencia; E.P.trem = E.k < 0.5 ? 3.5 : 2.2; E.P.escuro = -0.16; E.toca('tiro'); E.toca('bomba', 0.8, 1, 0.33); E.toca('capsula', 0.8, 1, 0.78);
+  E.recarga = null; arma.cartuchos--; E.tTiro = 0; E.espera = ARMAS.escopeta.cadencia; E.P.trem = E.k < 0.5 ? 3.5 : 2.2; E.P.escuro = -0.07; E.toca('tiro'); E.toca('bomba', 0.8, 1, 0.33); E.toca('capsula', 0.8, 1, 0.78);
   const cima = E.k > 0.5, vivos = E.infectados.filter(z => !z.morto).map(z => { const dx = z.x - lm.x, dz = z.z - lm.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz), b = cima ? lm.rumo : E.yaw; return { z, d, a, da: Math.atan2(Math.sin(a - b), Math.cos(a - b)) }; }).filter(q => q.d < A.alcance && !tapado3d(E, lm.x, lm.z, q.z.x, q.z.z)).sort((a, b) => a.d - b.d);
   let yaw = cima ? lm.rumo : E.yaw, pit = cima ? -0.02 : E.pit; const alvo = vivos.find(q => Math.abs(q.da) < (cima ? 1.15 : 0.075 + 0.35 / q.d));   // a mira ajuda um pouco: o dedo na tela nao e um mouse
   E.alvoTela = 0; if (alvo) { yaw += alvo.da * (cima ? 1 : 0.65); if (cima) { lm.rumo = yaw; const p = E.P.proj(lm.x, 0.8, lm.z), q = E.P.proj(alvo.z.x, 0.8, alvo.z.z); E.alvoTela = Math.atan2(q[1] - p[1], Math.abs(q[0] - p[0]) + 1) * 57.3; } }
@@ -175,7 +175,7 @@ function camera3d(E) {
   const P = E.P, lm = E.lm, { mix, sm } = P, k = sm(E.k), T = P3.cima, v = Math.min(1, lm.vel / P3.andar) * (1 - k), c = lm.dist * (lm.corre ? 2.1 : 2.75), pit = mix(E.pit + E.coice, -T.inclina, k), d = T.longe * k, cp = Math.cos(pit), sp = Math.sin(pit), s = Math.sin(E.yaw), q = Math.cos(E.yaw), olho = lm.y + P3.olho * (1 - (E.caiu ? Math.min(0.75, E.caiu * 1.6) : 0)) + Math.abs(Math.cos(c)) * 0.045 * v, sobe = T.sobe * k, base = mix(olho, lm.y, k);
   P.corta({ x: lm.x - s * cp * d - s * sp * sobe, y: base - sp * d + cp * sobe, z: lm.z - q * cp * d - q * sp * sobe, yaw: E.yaw, pit, rol: (E.curva + Math.sin(c) * 0.004 * v) * (1 - k) + (E.caiu && k < 0.5 ? Math.min(1, E.caiu * 2) * 0.5 : 0) });
   lm.alfa = P.cl((d - 1) / 1.4); const S = E.S; let tapa = k > 0.3 && naCasa3d(lm.x, lm.z);   // visto de cima, a casa abre quando ela fica entre a camera e o LM
-  if (k > 0.3 && !tapa) for (let i = 1; i < 12 && !tapa; i++) { const u = i / 12, x = mix(lm.x, P.cam.x, u), z = mix(lm.z, P.cam.z, u), y = mix(0.4, P.cam.y, u); tapa = x > -9.4 && x < 9.4 && z > -1.7 && z < 7.2 && y < telha9c(z) + 0.12 && (z > 0 && z < 6.7 || y > telha9c(z) - 0.2); }
+  if (k > 0.3 && !tapa) for (let i = 1, sob = false; i < 24 && !tapa; i++) { const u = i / 24, x = mix(lm.x, P.cam.x, u), z = mix(lm.z, P.cam.z, u), h = mix(0.4, P.cam.y, u) - telha9c(z), na = x > -9.4 && x < 9.4 && z > -1.75 && z < 7.2; tapa = na && (h < 0 ? z > 0.1 && z < 6.7 : sob); sob = na && h < 0; }   // passa por dentro da casa, ou estava debaixo da telha e saiu por cima dela
   if (tapa) { E.teto = E.teto || [0, 0]; E.teto[0] = lm.x; E.teto[1] = lm.z; S.semTeto = E.teto; } else S.semTeto = null;
 }
 // a abertura: atras do LM no telhado, a camera entra nos olhos dele, ele desce pela telha e pula no quintal. Sem corte

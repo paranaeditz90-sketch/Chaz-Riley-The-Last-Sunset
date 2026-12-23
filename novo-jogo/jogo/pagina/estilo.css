@@ -142,7 +142,8 @@ body.emCena #relacao{display:flex}
 /* sete teclas no menu (oito com "Continuar"): cada coluna do tamanho da palavra dela, e "Fase de teste" em duas linhas. Tecla nova aqui = coluna nova aqui, senao a ultima some (ja aconteceu) */
 .teclas.cinco{grid-template-columns:1fr 1.15fr 1.1fr 1.35fr 1.1fr 1.15fr 1.3fr}
 .teclas.cinco .tecla{font-size:calc(var(--f1)*.84)}
-.teclas.cinco.seis{grid-template-columns:1.4fr 1fr 1.05fr 1fr 1.2fr 1fr 1.05fr 1.2fr}
+.teclas.cinco.seis{grid-template-columns:1.55fr .95fr 1fr .95fr 1.1fr .9fr 1fr 1.15fr}
+#btContinuar small{white-space:nowrap}
 .teclas.cinco.seis .tecla{font-size:calc(var(--f1)*.7)}
 .teclas.cinco #btTeste,.teclas.cinco.seis #btJogar{white-space:normal;text-align:center;line-height:.82}
 .tecla[hidden]{display:none}
