@@ -43,3 +43,17 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - Referências de como cada personagem fala.
 - Se os passos sonoros da Cena 9 ficam.
 - Se os zumbis que atacam amigos ficaram justos no médio.
+- Nomes dos capítulos do save (A noite normal, O alerta, A estrada, A roça): provisórios (`jogo/dados/capitulos.json`).
+- No roteiro, "Falta tu decidir": a cena da mãe antes ou depois da gasolina; nome da Moça; o que acontece se atirar na frente do Andy; se Rilley viu a Moça na escada.
+- Ideia em aberto: tiroteio com uma gangue (estilo TLOU2), com cobertura e andar de cima; precisa de arte (prompt como o do rato).
+
+## Nunca conferido (não afirmar que funciona)
+
+- O save no celular do LM, dentro do artefato.
+- Os sons: ninguém ouviu (rato, galo, galinha, passos, papel).
+- O artefato está sem imagem de capa (usa banco; o LM pode pôr pelo menu Compartilhar).
+
+## Outros
+
+- Check-in agendado nesta conversa: `trig_01B5Ffpcd8ZdRzYNM9MBib9e`, 03:10 UTC de 23/12.
+- vidIQ com 0 créditos até 01/01/2027.
