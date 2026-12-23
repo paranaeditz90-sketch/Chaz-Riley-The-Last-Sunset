@@ -133,7 +133,10 @@ function humorHud(e, S) {   // qual cara mostrar
 function pintarRosto(e, S) {
   const h = humorHud(e, S), pesc = S.feridas.find(f => f.parte === 'pescoco'), chave = [e.id, h, S.nivel, S.sangue > 0, pesc ? pesc.est : ''].join();
   if (chave === chaveRosto) return; chaveRosto = chave;
-  const cv = document.getElementById('hudFace'), g = cv.getContext('2d'), L = 48, A = 40, r = sorteioFixo('vidro' + e.id);
+  retratoEm(document.getElementById('hudFace'), e, S, h);
+}
+function retratoEm(cv, e, S, h) {   // tambem nas plaquinhas dos companheiros (motor/hud_grupo.js)
+  const pesc = S.feridas.find(f => f.parte === 'pescoco'), g = cv.getContext('2d'), L = 48, A = 40, r = sorteioFixo('vidro' + e.id);
   cv.width = L; cv.height = A; g.imageSmoothingEnabled = false;
   const pior = h === 'morto' ? 3 : S.nivel, [a, b] = [['#7f8fc4', '#a9a3d6'], ['#5f6a94', '#77749c'], ['#48465f', '#5a4a62'], ['#2b2433', '#4a2535']][Math.min(3, h === 'triste' ? Math.max(1, pior) : pior)];
   g.fillStyle = b; g.fillRect(0, 0, L, A); g.fillStyle = a; g.fillRect(0, 0, L, A * 0.55); for (let x = 0; x < L; x += 2) g.fillRect(x, Math.floor(A * 0.55), 1, 1);

@@ -28,6 +28,17 @@
 #hudEstado{font:400 16px/17px var(--letra);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbbfe0}
 #hudEstado.e-bem{color:#9fe388}#hudEstado.e-gota,#hudEstado.e-ferida,#hudEstado.e-fraco{color:#ff6470}#hudEstado.e-bafo{color:#8fd0f0}#hudEstado.e-faixa{color:#fbe6d4}
 #btTrocar{min-width:90px;position:relative;z-index:1}
+/* os companheiros: retrato, vida e o que cada um tem (motor/hud_grupo.js) */
+#grupoHud{display:none;flex-direction:column;gap:4px}
+#grupoHud.on{display:flex}
+.amigo{pointer-events:auto;touch-action:manipulation;position:relative;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:132px;height:38px;padding:0 2px;background:none;color:var(--lilas);border:8px solid transparent;border-width:4px 6px;border-image:var(--m-bt) 16 fill/8px stretch;image-rendering:pixelated;font-family:var(--letra);cursor:pointer}
+.amigo>canvas:first-child{width:36px;height:30px;flex:none}
+.amigo>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+.amigo b{font:400 17px/13px var(--letra);letter-spacing:.5px;text-shadow:0 1px 0 #1a0e2a}
+.amigo .folego{flex:none;height:4px}
+.amigo>canvas:last-child{flex:none}
+.amigo.morto{opacity:.6}
+.amigo.apuro::after{content:"";position:absolute;inset:-8px -10px;border:12px solid transparent;border-image:var(--m-pulso) 24/12px stretch;image-rendering:pixelated;pointer-events:none;animation:bate .62s ease-in-out infinite}
 #direita{display:flex;flex-direction:row;align-items:flex-start;gap:6px;pointer-events:none}
 #atalhos,#direita2{display:flex;gap:6px}
 .espaco,#btMochila,#btMenu{pointer-events:auto;touch-action:manipulation;position:relative;width:48px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -136,7 +147,7 @@ body:not(.emCena) .sarou::after{content:"";position:absolute;inset:0;border:12px
 @keyframes alivio{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.12)}}
 .hudLeve .pingos i:nth-child(n+2){display:none}
 .hudLeve .bafo{animation:none!important}
-@media (prefers-reduced-motion:reduce){.tremor,.ic-mal,#hudFace,.pulso,.bafo{animation:none!important}.nv2>.pulso,.nv3>.pulso{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.tremor,.ic-mal,#hudFace,.pulso,.bafo,.amigo.apuro::after{animation:none!important}.nv2>.pulso,.nv3>.pulso{opacity:.7}}
 @media (hover:hover) and (pointer:fine){#controles{opacity:.8}}
 /* ---------- missao: objetivo e relogio no alto, aviso de perigo e a tela de fim ---------- */
 #missaoHud{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);display:none;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:8px;pointer-events:none;z-index:2;font-family:var(--letra);color:var(--creme);text-shadow:var(--contorno)}
@@ -161,7 +172,7 @@ body.emChefe:not(.emCena) #chefeHud{display:block}
 #fimMissao .cx{display:flex;flex-direction:column;align-items:center;gap:10px}
 #fimMissaoTitulo{font:400 46px/40px var(--letra);color:#ffc274;text-shadow:var(--contorno)}
 #fimMissao.perdeu #fimMissaoTitulo{color:#ff6470}
-#fimMissao p{margin:0;font-size:23px;line-height:22px}
+#fimMissao p{margin:0;max-width:min(680px,88vw);text-wrap:balance;font-size:23px;line-height:22px}
 #fimMissaoConta{color:#cbbfe0}
 #fimMissao .grade{justify-content:center;margin-top:8px}
 #fimMissao .bt{min-width:170px;min-height:52px;font-size:23px}

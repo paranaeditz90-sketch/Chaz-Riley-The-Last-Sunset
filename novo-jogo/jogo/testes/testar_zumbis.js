@@ -201,7 +201,7 @@ setTimeout(()=>{
  ok(!ruim,'90 s aleatorio com zumbis sem NaN '+(ruim||''));
  // ---- o amigo socorre ----
  { const AG=J.DADOS.zumbis.agarrao, chance=AG.chanceArrancar; AG.chanceArrancar=0;   // braco arrancado solta a vitima e e sorteio: aqui se testa a ajuda
-   J.ligarZumbis(true); limpar(); for(let k=0;k<3 && J.atual!==0;k++) J.trocar(); const r=P[1]; delete J.saude.rilley; delete J.saude.frankie; por(r,55); r.ajudaEm=0; P[2].ajudaEm=1e9; step(5);
+   J.ligarZumbis(true); limpar(); step(2); /* quem virou no sorteio de 90 s volta agora, nao no meio do teste */ for(let k=0;k<3 && J.atual!==0;k++) J.trocar(); limpar(); Object.assign(P[1],{acao:null,pego:null,semAr:false,folego:100,curando:null,pegando:null}); const r=P[1]; delete J.saude.rilley; delete J.saude.frankie; por(r,55); r.ajudaEm=0; P[2].ajudaEm=1e9; step(5);
    const za=novo(52,-1,'a'), zb=novo(48,1,'b'); za.x=c.x+22; zb.x=c.x-22; step(10);
    const rx=r.x; let ajudou=false, em=0; for(let k=0;k<120*4 && !ajudou;k++){ const g=J.saude.chaz&&J.saude.chaz.agarrado; if(g) em=g.zumbis.length; step(1); ajudou=r.ajudando>0; }
    ok(ajudou && Math.abs(r.x-rx)>8,'Rilley corre e tira um zumbi de cima do Chaz');

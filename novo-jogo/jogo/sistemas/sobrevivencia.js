@@ -151,7 +151,7 @@ function folhaVerde(nome) {
 // o proximo que da pra jogar (indice em pers); -1 se todos os outros viraram
 function proximoJogavel(de) {
   de = de === undefined ? atual : de;
-  for (let k = 1; k < pers.length; k++) { const i = (de + k) % pers.length; if (!pers[i].virou && !mortoNoChefe(pers[i])) return i; }
+  for (let k = 1; k < pers.length; k++) { const i = (de + k) % pers.length; if (!pers[i].virou && !mortoNoChefe(pers[i]) && !(companheiroAge() && !vivoE(pers[i]))) return i; }
   return -1;
 }
 function virarZumbi(e) {

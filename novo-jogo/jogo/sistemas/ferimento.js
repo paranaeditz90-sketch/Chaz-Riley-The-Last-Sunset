@@ -112,7 +112,7 @@ function passoFerimento(dt) {
     if (e.respingo > 0) e.respingo = Math.max(0, e.respingo - dt / 45);   // o sangue dos outros vai secando
     const s = saude[e.id]; if (!s) continue;
     if (s.morto > 0 && s.morto < 0.35 && chefeAtivo()) continue;   // na luta com chefe quem decide o que vem depois da morte e ele
-    if (s.morto > 0) { s.morto -= dt; if (s.morto <= 0) renascer(e); continue; }
+    if (s.morto > 0) { s.morto -= dt; if (s.morto <= 0) { renascer(e); voltarPerto(e); } continue; }
     s.tSemDano += dt;
     if (s.enjoado > 0) s.enjoado -= dt;
     let aberta = false, pinga = null;

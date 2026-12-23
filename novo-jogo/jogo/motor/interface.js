@@ -40,6 +40,7 @@ function uiInterface(dt) {
   if (!hudNome || cenaAtiva()) return;
   const e = pers[atual], C = resumoCorpo(e);
   uiHud(e);   // a interface se machuca junto (motor/hud_ferido.js)
+  uiGrupo();  // os companheiros (motor/hud_grupo.js)
   const vi = Math.ceil(Math.max(0, saude[e.id] ? saude[e.id].vida : 100)), fo = Math.min(100, Math.round(100 * Math.max(0, C.folego) / Math.max(1, C.folegoMax))), k = [vi, presoPorZumbi(e) || !!e.pego, e.id, fo, C.semAr, C.resumo, C.curando === null ? '' : Math.round(C.curando * 20), mochila.itens.curativo].join('|');
   if (k !== chaveHud) {
     chaveHud = k;

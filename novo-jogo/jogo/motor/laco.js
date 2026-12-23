@@ -46,7 +46,10 @@ function atualizar(dt) {
 
 function trocar() {
   if (dialogo.ativo || cenaAtiva()) return;
-  const prox = proximoJogavel(); if (prox < 0) return;   // quem virou zumbi fica de fora
+  const prox = proximoJogavel(); if (prox >= 0) trocarPara(prox);   // quem virou zumbi fica de fora
+}
+function trocarPara(prox) {
+  if (dialogo.ativo || cenaAtiva() || prox === atual || pers[prox].virou || (companheiroAge() && !vivoE(pers[prox])) || missaoParada()) return;
   atual = prox; conferirKit(); pers[atual].ia = null;   // a mochila e a arma passam a ser as dele (sistemas/grupo.js)
   ent.pedido = false;
   evento('trocou_personagem', { agora: pers[atual].nome });
@@ -107,10 +110,10 @@ window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, mon
   interagir, avancarFala, escolher, atirarNaLuta, apertarOkAlerta, tocarNoMundo, atirar, comecarRecarga, iniciarConversa, som, estadoSom,
   get dialogo() { return dialogo; }, get pertoDe() { return pertoDe; },
   itens, inventario, pegarItem, get itemPerto() { return itemPerto; }, mudarEmocao, emocaoDe, proximaEmocao, bocaDe, spritePers, ROSTOS,
-  comecarCena, sairDaCena, historia, fazerAcaoCena, estadoCena, separarRubricas, cenaAtiva, orientarConversa, get cena() { return cena; },
+  trocarPara, comecarCena, sairDaCena, historia, fazerAcaoCena, estadoCena, separarRubricas, cenaAtiva, orientarConversa, get cena() { return cena; },
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
 Object.defineProperties(window.jogo, { naHistoria: { get: () => naHistoria }, noMenu: { get: () => noMenu }, ARMA: { get: () => ARMA }, arma: { get: () => arma }, maos: { get: () => maos }, mochila: { get: () => mochila } });   // de quem esta sendo controlado
-Object.assign(window.jogo, { kits, kitDe, comoSe, sanidade, mudarSanidade, ficouLouco, amigoPerto, darDaMochila, passarMunicao, ligarCompanheiros, estadoCompanheiros, demoraAmigo, balasEm });   // o grupo
+Object.assign(window.jogo, { kits, kitDe, comoSe, sanidade, mudarSanidade, ficouLouco, amigoPerto, darDaMochila, passarMunicao, ligarCompanheiros, companheiroAge, apuroDe, ladoDoApuro, cacadoresDe, contarMorte, estadoCompanheiros, demoraAmigo, balasEm });   // o grupo
 Object.assign(window.jogo, { andy, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
 Object.defineProperties(window.jogo, Object.getOwnPropertyDescriptors(apiSobrevivencia()));   // folego, curativo, infeccao (sistemas/sobrevivencia.js)
