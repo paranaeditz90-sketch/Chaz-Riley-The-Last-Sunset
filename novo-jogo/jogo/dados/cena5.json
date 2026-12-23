@@ -135,7 +135,7 @@
         {"acao": "esperar", "seg": 1.2},
         {"acao": "emocao", "quem": "lm", "emocao": "assustado"},
         {"acao": "esperar", "seg": 2.2},
-        {"acao": "corte", "para": "apartamento6", "emenda": true, "_encenacao": "a historia segue sem tela preta: a Parte 6 comeca com os corpos no chao"},
+        {"acao": "corte", "para": "apartamento6", "modo": "emenda", "_encenacao": "a historia segue sem tela preta: a Parte 6 comeca com os corpos no chao"},
 
         {"acao": "rotulo", "id": "nao2"},
         {"acao": "guardarArma", "quem": "lm", "em": 222},
@@ -161,7 +161,7 @@
         {"acao": "luta", "quem": "lm", "zumbis": 5, "de": 66, "ate": 214},
         {"acao": "esperar", "seg": 1.2},
         {"acao": "esperar", "seg": 2.2},
-        {"acao": "corte", "para": "apartamento6", "emenda": true}
+        {"acao": "corte", "para": "apartamento6", "modo": "emenda"}
       ]
     }
   }

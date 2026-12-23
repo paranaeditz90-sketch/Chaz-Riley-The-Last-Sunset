@@ -612,7 +612,8 @@
     },
     {
      "acao": "corte",
-     "para": "telhado8b"
+     "para": "telhado8b",
+     "modo": "preto"
     },
     {
      "acao": "rotulo",
@@ -636,7 +637,8 @@
     },
     {
      "acao": "corte",
-     "para": "telhado8b"
+     "para": "telhado8b",
+     "modo": "preto"
     }
    ]
   },
@@ -719,7 +721,8 @@
     },
     {
      "acao": "corte",
-     "para": "telhado8b"
+     "para": "telhado8b",
+     "modo": "preto"
     }
    ]
   },

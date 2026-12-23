@@ -26,6 +26,8 @@ function topoDoLugar(alturaTotal) {
   const dpr = porCss();
   if (!cena.reserva) cena.reserva = Math.ceil(130 * dpr / escala);
   cena.reserva = Math.max(cena.reserva, padFala, padBaixo);
+  const L = direcaoLigada && ((DC.lugares || {})[cena.def.cenario] || {}).reserva;   // a camera de cinema ja tira os pes de tras da fala: sobra ceu em cima
+  if (L) cena.reserva = Math.round(vistaA * L);
   const topoLivre = Math.ceil(46 * dpr / escala);
   if (alturaTotal > vistaA - cena.reserva - topoLivre) return Math.max(-6, vistaA - cena.reserva - alturaTotal);   // nao cabe folgado: o teto passa por tras dos botoes, mas o pe nunca some atras da fala
   const livre = Math.max(alturaTotal, vistaA - cena.reserva - topoLivre);
@@ -129,6 +131,7 @@ function desenharSilhueta(a, sx, pes) {
 function desenharAtor(a, sx, pes) {
   if (a.oculto) return null;
   const yPe = Math.round(pes + a.dy);
+  a.telaX = sx; a.telaY = yPe;   // pra camera achar quem fala (sistemas/direcao.js)
   if (a.fixo) {   // quadro desenhado (80 px): sentado no chao, agachado... (sistemas/cena6.js)
     const f = (a.olha < 0 ? espelho : imgs)[a.fixo[0]]; sombraPe(fino(sx), yPe, 24, 0.3);
     if (f) ctx.drawImage(f, a.fixo[1] * LQ, 0, LQ, QA, fino(sx) - LQ / 2, yPe - 62, LQ, QA);
@@ -1105,6 +1108,8 @@ function desenharCena() {
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');
   ctx.setTransform(escala, 0, 0, escala, 0, 0);
   if (typeof aplicarZoomTV === 'function') aplicarZoomTV();   // zoom ate a tela da TV (sistemas/cena4.js)
+  enquadrarCena();   // a camera de cinema e as barras (sistemas/direcao.js)
   if (typeof tremerCena === 'function') tremerCena();   // tranco da camera (sistemas/cena5.js)
+  desenharFusao();
   transicaoPixel(cena.fade);
 }

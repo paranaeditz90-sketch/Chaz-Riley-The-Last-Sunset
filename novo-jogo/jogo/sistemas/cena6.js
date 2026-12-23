@@ -429,13 +429,9 @@ const SITIO_TELHADO = 56;
 function objeto6(q, x, y) { const img = imgs.objetosEscada; if (img) ctx.drawImage(img, q * 32, 0, 32, 32, fino(x) - 16, fino(y) - 30, 32, 32); }
 function desenharEscada6() {
   const C = c6(), lm = cena.atores.lm, U = C.urso, L = 460;
-  const camX = atualizarCamX(-40, L), ox = -camX, base = topoDoLugar(150) + 92, oy = base - Math.round(C.camY || 0);
-  const t = C.tiro;
+  const camX = atualizarCamX(-40, L), ox = -camX, base = topoDoLugar(150) + 92;
+  const t = C.tiro, fk = cena.atores.frankie, oy = base - Math.round(t && fk ? fk.dy + 14 : C.camY || 0);   // no tiro a camera corta pra Frankie (o plano perto e do sistemas/direcao.js)
   ctx.save();
-  if (t && cena.atores.frankie) {   // close na Frankie
-    const f = cena.atores.frankie, k = suave(Math.min(1, t.t / 0.35)), z = 1 + k * 0.9, fx = ox + f.x, fy = oy + f.dy - 34;
-    ctx.translate(vistaL / 2 * k + fx * (1 - k), vistaA * 0.4 * k + fy * (1 - k)); ctx.scale(z, z); ctx.translate(-fx, -fy);
-  }
   luzComecar('#4a4c66');
   px(ctx, -200, -200, vistaL + 400, vistaA + 400, '#2b2a33');
   for (let y = -40; y < vistaA + 60; y += 12) px(ctx, -100, y + ((Math.round(-C.camY) % 12) + 12) % 12, vistaL + 200, 1, '#24232c');
@@ -458,7 +454,7 @@ function desenharEscada6() {
   for (let x = -40; x < L + 40; x += 2) { const y = oy + dyEscada(x) - 34; px(ctx, ox + x, y, 2, 2, '#5a4632'); if (x % 24 === 0) px(ctx, ox + x, y + 2, 2, 32, '#3a2e24'); }
   cena.vidaOrigem = { ox, chaoY: oy };
   if (U) {   // o urso vem de baixo
-    const img = U.olhaDir ? espelho.ursoEscada : imgs.ursoEscada, pe = oy + dyEscada(U.x);
+    const img = U.olhaDir ? espelho.ursoEscada : imgs.ursoEscada, pe = oy + dyEscada(U.x); U.telaX = ox + U.x; U.telaY = pe;
     if (img) ctx.drawImage(img, U.q * 80, 0, 80, QA, fino(ox + U.x) - 40, fino(pe) - 62, 80, QA);
   }
   for (const o of C.objs || []) if (o.t > 0) { const pulo = o.rola && o.t < 1.4 ? Math.abs(Math.sin(o.t * 9)) * 7 * (1 - o.t / 1.4) : 0; objeto6(o.q, ox + o.x, oy + dyEscada(o.x) - pulo); }
@@ -474,6 +470,7 @@ function desenharEscada6() {
   }
   if (lm) luzPonto(ox + lm.x + 20, oy + lm.dy - 24, 58, '#c8d0ee', 4, 0.8);
   if (U) luzPonto(ox + U.x, oy + dyEscada(U.x) - 26, 52, '#d8ccb8', 4, 0.8);
+  if (t && fk) luzPonto(ox + fk.x + 8, oy + fk.dy - 36, 46, t.t < 0.22 ? '#fff0c0' : '#a4a8cc', 3, 1);   // o clarao do tiro no rosto dela, e depois so o que sobra
   luzPonto(dx - 6, oy - 30, Math.round(44 + 14 * pisca), '#7090ff', 4, 0.9);
   luzAplicar(0.55);
   ctx.restore();

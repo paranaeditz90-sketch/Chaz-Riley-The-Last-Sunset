@@ -36,7 +36,8 @@ function novoAtor(id, def) {
 }
 
 // comeca uma cena. continuar = true quando veio de um corte (a sequencia segue)
-function comecarCena(id, continuar, emenda) {
+function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, sem corte), 'funde' (fusao) ou nada (sai do preto)
+  const emenda = modo === 'emenda', funde = modo === 'funde' ? guardarFusao(0.9) : null;
   const def = CENAS[id]; if (!def || !def.passos) return false;
   const deixada = continuar && cena.ativa ? cena : null;   // a cena de onde veio o corte
   if (dialogo.ativo && !dialogo.cena) fecharConversa();
@@ -62,7 +63,7 @@ function comecarCena(id, continuar, emenda) {
     objetos: {}, efeitos: [],
     cel: { quem: null, estado: 'guardado', t: 0, quemLiga: '' },
     catraca: 0, vista: def.vistaInicial || 'dentro', vistaAntes: def.vistaInicial || 'dentro', tVista: 0, misturaVista: 1,
-    fade: continuar && !emenda ? 1 : 0, fadeAlvo: 0, cortePara: null,
+    fade: continuar && !emenda && !funde ? 1 : 0, fadeAlvo: 0, cortePara: null, funde,
     camX: emenda && deixada ? deixada.camX : null, reserva: emenda && deixada ? deixada.reserva : 0,
     falasVistas: [], rubricasVistas: [],
     falando: null
@@ -190,7 +191,8 @@ function proximoPasso() {
     if (!CENAS[p.para]) { mostrarFim(''); return; }
     const reg = cenasVistas[cena.id]; if (reg) reg.terminou = true;
     evento('cena_corte', { de: cena.id, para: p.para });
-    if (p.emenda) { comecarCena(p.para, true, true); return; }   // mesmo lugar, mesma hora: segue sem escurecer
+    if (p.modo === 'emenda') { comecarCena(p.para, true, 'emenda'); return; }   // mesmo lugar, mesma hora: segue sem escurecer
+    if (p.modo !== 'preto' && direcaoLigada) { comecarCena(p.para, true, 'funde'); return; }
     cena.cortePara = p.para; cena.fadeAlvo = 1;
     cena.esperando = { tipo: 'corte' }; return;
   }

@@ -62,7 +62,7 @@
         {"fala": "frankie", "texto": "O que ele tá fazendo?", "para": false},
         {"fala": "rilley", "texto": "*com o bilhete na mão* Esperando.", "emocao": "triste", "para": false},
         {"acao": "estrada9", "seg": 15, "_encenacao": "por tras do LM, na altura do olho: a camera se afasta devagar, o sol sai, ninguem vem"},
-        {"acao": "corte", "para": "sitio6"}
+        {"acao": "corte", "para": "sitio6", "modo": "preto"}
       ]
     }
   }

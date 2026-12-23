@@ -59,6 +59,7 @@ ARQUIVOS = [
     'sistemas/cutscene8b.js',   # a cutscene da 8B aprovada pelo LM, com a chegada e a corrida antes (renderizador proprio, desenhos dele)
     'sistemas/cena8b.js',     # Cena 8B: liga a cutscene na historia (quem cai, galoes, confianca)
     'sistemas/cena9.js',      # Cena 9: a roca, a casa vazia, o bilhete e o telhado (usa cena6, cena7 e as folhas da 8B)
+    'sistemas/direcao.js',    # a camera das cenas de historia: enquadra quem fala, barras, fusao entre lugares
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -247,6 +248,7 @@ def main():
         'cenas': cenas,
         'relacoes': cena5.get('relacoes', {}),
         'rostos': dados('rostos.json'),
+        'direcao': dados('direcao.json'),   # a camera das cenas
         'corpoMapa': dados('corpo_mapa.json'),   # onde fica cada parte do corpo em cada quadro (ferramentas/mapear_corpo.py)
         'sons': sons,
         'arquivosSom': arquivos_som,

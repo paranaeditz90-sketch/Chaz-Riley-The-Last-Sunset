@@ -71,8 +71,9 @@ setTimeout(()=>{
  const falas=[]; let tv={}, caneca=false, lmSentou=false, lmPulou=false, rilleyOculta=false, portaAberta=false, atoresVisiveis=new Set(), ordem=[], ultima=null, lmAntesDoSofa=null, tvLigadaAntesDaFala=null, rilleyJanela=false;
  let tCena=0, sons=new Set();
  const vistoTV=m=>{ tv[m]=true; };
- for(let k=0;k<120*400 && !(J.cena.ativa&&J.cena.id==='apartamento3'&&J.cena.i>=C3.passos.length-1);k++){   // para no ultimo passo (o corte pra Parte 4), com a cena ainda montada
-  const cc=J.cena; if(!cc.ativa) break;
+ let ult=J.cena, eUlt=null;
+ for(let k=0;k<120*400;k++){   // ate o corte pra Parte 4 (a fusao troca de cena na hora)
+  const cc=J.cena; if(!cc.ativa||cc.id!=='apartamento3') break; ult=cc;
   for(const id in cc.atores) if(!cc.atores[id].oculto) atoresVisiveis.add(id);
   if(cc.tv) vistoTV(cc.tv.modo);
   if(cc.atores.rilley.caneca) caneca=true;
@@ -86,26 +87,26 @@ setTimeout(()=>{
    ordem.push({q:cc.falando.quem,tv:cc.tv?cc.tv.modo:'sem',lmSentado:cc.atores.lm.sentado,rx:Math.round(cc.atores.rilley.x),cx:Math.round(cc.atores.chaz.x),texto:cc.falasVistas[cc.falasVistas.length-1].texto});
   }
   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
-  if(k%240===0){J.desenhar();JSON.stringify(J.montarEstado());}
+  if(k%60===0){J.desenhar();eUlt=JSON.parse(JSON.stringify(J.montarEstado().cena));}
   J.atualizar(dt); tCena+=dt;
  }
- const vistas=J.cena.falasVistas;
+ const vistas=ult.falasVistas;
  ok(vistas.length===ESPERADO.length && ESPERADO.every((e,i)=>vistas[i]&&vistas[i].falanteId===e[0]&&vistas[i].texto===e[1]),'as '+ESPERADO.length+' falas aparecem na ordem e com o texto exato ('+vistas.length+')');
- ok(J.cena.ativa && J.cena.id==='apartamento3' && C3.passos[J.cena.i].acao==='corte' && !J.cena.fim,'chega no corte pra Parte 4 em vez de parar na tela de continua ('+tCena.toFixed(0)+' s)');
+ ok(J.cena.ativa && J.cena.id==='corredor4' && !J.cena.fim,'corta pra Parte 4 em vez de parar na tela de continua ('+tCena.toFixed(0)+' s)');
  ok(!atoresVisiveis.has('frankie'),'Frankie nunca aparece');
  ok(caneca,'a Rilley pega a caneca de cafe');
  ok(rilleyJanela,'a Rilley vai ate a janela com a caneca');
  ok(tv.ligando&&tv.canal&&tv.abertura,'a TV passa por chuvisco, canal e abertura ('+Object.keys(tv).join(', ')+')');
  { const i=ordem.findIndex(o=>/indo ligar a TV/.test(o.texto)); const desl=m=>m==='sem'||m==='desligada'; ok(i>0&&desl(ordem[i].tv)&&!desl(ordem[i+1].tv),'a TV so liga depois do "indo ligar a TV" do Chaz (antes: '+(ordem[i]||{}).tv+', depois: '+(ordem[i+1]||{}).tv+')');
-   ok(J.cena.atores.chaz.x>=50&&J.cena.atores.chaz.x<=70,'o Chaz foi pro lado esquerdo do movel da TV (x '+Math.round(J.cena.atores.chaz.x)+')'); }
+   ok(ult.atores.chaz.x>=50&&ult.atores.chaz.x<=70,'o Chaz foi pro lado esquerdo do movel da TV (x '+Math.round(ult.atores.chaz.x)+')'); }
  { const i=ordem.findIndex(o=>/QUE HORAS PASSA/.test(o.texto)); ok(i>0&&!ordem[i-1].lmSentado,'o LM ainda esta de pe antes de "QUE HORAS PASSA?"');
    const j=ordem.findIndex(o=>/Deixei na mochila/.test(o.texto)); ok(j>0&&ordem[j].lmSentado,'o LM ja esta sentado no sofa quando fala da mochila');
    ok(ordem[j].tv==='abertura','a abertura ja esta passando quando o LM fala da mochila'); }
  ok(lmPulou&&lmSentou,'o LM pula no sofa e termina sentado');
  ok(rilleyOculta&&portaAberta,'a Rilley sai pela porta (abre, ela some)');
- ok(J.cena.porta.v>=0.95,'a porta fecha depois que ela sai');
- ok(J.cena.atores.lm.sentado && J.cena.atores.lm.x>=130 && J.cena.atores.lm.x<=170,'o LM termina sentado no sofa (x '+Math.round(J.cena.atores.lm.x)+')');
- { const e=est().cena; ok(!!e.tv && /abertura/.test(e.tv.estado),'o estado pra IA fala da TV: '+JSON.stringify(e.tv)); }
+ ok(ult.porta.v>=0.95,'a porta fecha depois que ela sai');
+ ok(ult.atores.lm.sentado && ult.atores.lm.x>=130 && ult.atores.lm.x<=170,'o LM termina sentado no sofa (x '+Math.round(ult.atores.lm.x)+')');
+ { const e=eUlt; ok(!!e.tv && /abertura/.test(e.tv.estado),'o estado pra IA fala da TV: '+JSON.stringify(e.tv)); }
  const sonsT=new Set(sonsTocados);
  ok(['tv_liga','tv_abertura','caneca_pega','porta_abre','porta_fecha','suspiro','sentar'].every(t=>sonsT.has(t)),'sons da Parte 3 chamados (tv, caneca, porta, suspiro, sentar)');
  ok(![...sonsT].some(t=>/chaves|abertura_real/i.test(t)),'nenhum som com audio original do Chaves (so o jingle generico nosso)');

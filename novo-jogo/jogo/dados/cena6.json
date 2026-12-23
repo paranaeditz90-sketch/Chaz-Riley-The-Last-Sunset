@@ -480,7 +480,8 @@
     },
     {
      "acao": "corte",
-     "para": "escada6"
+     "para": "escada6",
+     "modo": "preto"
     },
     {
      "acao": "rotulo",
@@ -843,6 +844,7 @@
     {
      "acao": "corte",
      "para": "duto6",
+     "modo": "preto",
      "rubrica": "Cena corta, tela preta"
     }
    ]
@@ -1005,6 +1007,7 @@
     {
      "acao": "corte",
      "para": "fogueira6",
+     "modo": "preto",
      "rubrica": "tela preta"
     }
    ]
@@ -1255,7 +1258,8 @@
     },
     {
      "acao": "corte",
-     "para": "garagem6"
+     "para": "garagem6",
+     "modo": "preto"
     }
    ]
   },
@@ -1327,7 +1331,8 @@
     },
     {
      "acao": "corte",
-     "para": "carro7"
+     "para": "carro7",
+     "modo": "preto"
     }
    ]
   },
