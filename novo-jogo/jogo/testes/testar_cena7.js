@@ -33,6 +33,10 @@ setTimeout(()=>{
  ok(esc.every(t=>md.includes('['+t+']'))&&esc.length===3,'as tres escolhas da foto com o texto do roteiro');
  ok(C.garagem6.passos.some(p=>p.acao==='corte'&&p.para==='carro7'),'a fuga da Cena 6 segue pra Cena 7');
 
+ { // um carro so na historia (LM, 23/12): toda cena que mostra o carro usa o desenho de sistemas/veiculos.js, com a mesma cor
+  const ler=n=>fs.readFileSync(require('path').join(__dirname,'..','sistemas',n+'.js'),'utf8'), v=ler('veiculos'), usa={cena6:/desenharCarroAberto\([^;]*COR_CARRO/,cena7:/desenharCarroV\([^;]*COR_CARRO/,cutscene8b:/arteCarro\(m,COR_CARRO[,)]/,cena9_lugar:/arteCarro\(m, COR_CARRO[,)]/};
+  ok(/function arteCarroAberto\(/.test(v)&&Object.keys(usa).every(k=>usa[k].test(ler(k)))&&!/#a8382e/.test(ler('cena6')),'garagem, estrada, posto, 8B e roca: o mesmo carro, da mesma cor');
+  const lug=['garagem6','carro7','carro8','fotoTurma8'].map(k=>JSON.stringify(['chaz','rilley','lm','frankie'].map(q=>C[k].atores[q].x))); ok(new Set(lug).size===1,'dentro do carro cada um fica sempre no mesmo lugar '+lug[0]); }
  // o robo: anda, aperta o botao de acao, escolhe
  function jogar(op){
   J.sairDaCena(false); J.historia.foto=null; J.historia.galoes=null; J.comecarCena('carro7');
@@ -40,7 +44,7 @@ setTimeout(()=>{
   for(let k=0;k<120*500;k++){
    const c=J.cena; if(!c.ativa||c.fim) break;
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
-   if(c.id==='sitio9'){ J.comecarCena('sitio6',true); continue; }   // a Cena 9 tem o teste dela (testar_cena9.js)
+   if(c.id==='cinema9'){ J.comecarCena('sitio6',true); continue; }   // a Cena 9 tem o teste dela (testar_cena9_cinema.js)
    const d=J.dialogo, K=c.c7||{}, joga=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel';
    if(d.escolha){ if(d.t>0.6) J.escolher(op.foto); }
    else if(d.ativo&&d.mostrado>=d.texto.length&&k%40===0){ R.falas.push(d.texto); J.avancarFala(); }
@@ -70,7 +74,7 @@ setTimeout(()=>{
  const FIM={guardar:'foto8',mostrar:'fotoTurma8',jogar:'fotoChao8'};
  const casos=[{nome:'sirene ligada, guardar',foto:0,marca:'guardar',desliga:false,reage:true,quer:2,leva:1},{nome:'sirene desligada, mostrar',foto:1,marca:'mostrar',desliga:true,reage:true,quer:5,leva:3},{nome:'sem reagir, jogar fora',foto:2,marca:'jogar',desliga:false,reage:false,quer:3,leva:2}];
  const rs=casos.map(o=>{ const R=jogar(o);
-  const vai=['carro7','avenida7','carro8','posto8','foto8'].concat(o.marca==='mostrar'?['fotoTurma8']:[],['telhado8b'],o.marca==='jogar'?['fotoChao8']:[],['sitio9','sitio6']);
+  const vai=['carro7','avenida7','carro8','posto8','foto8'].concat(o.marca==='mostrar'?['fotoTurma8']:[],['telhado8b'],o.marca==='jogar'?['fotoChao8']:[],['cinema9','sitio6']);
   ok(JSON.stringify(R.cenas)===JSON.stringify(vai)&&R.fim,o.nome+': vai ate o sitio ('+R.cenas.join(' > ')+')');
   ok(R.h.foto===o.marca&&R.h.galoes===Math.max(0,R.noCarro-3)&&R.noCarro>=o.quer,o.nome+': historia guarda a foto e a sobra ('+R.h.foto+', '+R.h.galoes+')');
   ok(R.falas.filter(t=>t==='Ele tá preso no cinto, mano.').length===1,o.nome+': a conversa do motorista acontece uma vez so');

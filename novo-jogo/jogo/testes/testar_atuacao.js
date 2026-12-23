@@ -26,9 +26,15 @@ setTimeout(()=>{
  ok(IDS.every(n=>J.ROSTOS.personagens[n].lagrimas.length===2),'os quatro tem o caminho das lagrimas');
  ok(IDS.every(n=>D.imagens[n+'Atuacao']&&D.imagens[n+'AtuacaoFrente']&&D.atuacao.personagens[n].susto)&&D.imagens.abracoChazLm,'os quatro tem folha de atuacao, e tem o abraco');
  ok(IDS.every(n=>{const P=D.atuacao.personagens[n];return Object.values(P).every(p=>p.rosto.every((r,k)=>{const q=J.ROSTOS.personagens[n].quadros.pose[p.i+k];return q&&q[0]===r[0]&&q[1]===r[1]&&q[3]===r[2];}));}),'a cara sabe onde esta a cabeca em cada quadro de pose');
+ { // o LM viu a iris tremer e achou "vesgo" (23/12): nas duas colunas do panico os olhos sao pixel por pixel os mesmos; so a boca muda
+  const ler=require('./ler_png'), dir=require('path').join(__dirname,'..','assets','sprites'), c=J.ROSTOS.emocoes.indexOf('panico')*2, BOCA={chaz:30,rilley:29,frankie:30,lm:31};
+  for(const n of IDS){ const P=ler(dir+'/'+n+'_rostos.png'), muda=[]; for(let y=0;y<64;y++) for(let x=0;x<52;x++) if(P.cor(c*52+x,y)!==P.cor((c+1)*52+x,y)) muda.push([x,y]);
+   ok(muda.length&&muda.every(([,y])=>y>=BOCA[n]),n+': no panico os olhos ficam parados, so o queixo bate'); }
+  ok(IDS.every(n=>J.ROSTOS.personagens[n].suor.length===3),'os quatro tem o caminho da gota de suor'); }
  const semPose=[]; for(const id in D.cenas) for(const p of (D.cenas[id]||{}).passos||[]){ const l=p.acao==='pose'&&p.pose?[].concat(p.quem).map(q=>[q,p.pose]):p.fala&&p.pose?[[p.fala,p.pose]]:[]; for(const [q,n] of l) if(q!=='todos'&&!(D.atuacao.personagens[q]||{})[n]) semPose.push(id+':'+q+':'+n); }
  ok(!semPose.length,'todo passo de pose usa uma pose que existe ('+semPose.join(',')+')');
  function ate(id,f,max){ J.sairDaCena(false); J.comecarCena(id); for(let k=0;k<120*(max||200);k++){ const c=J.cena; if(!c.ativa||c.id!==id||c.fim) return false; if(f(c)) return true;
+   if(c.c6&&c.c6.decidindo) J.decidirEscada('atirar');
    const d=J.dialogo; if(d.escolha){ if(d.t>0.6) J.escolher(1); } else if(d.ativo&&d.mostrado>=d.texto.length&&k%50===0) J.avancarFala();
    const anda=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel', alvo=c.c6&&c.c6.juntar?c.c6.juntar.x:1e9, x=(c.atores.lm||{}).x; E.dirT=!!anda&&alvo>x; E.esqT=!!anda&&alvo<x; if(k%30===0){J.desenhar();J.montarEstado();} J.atualizar(dt); } return false; }
  const anda=s=>{for(let i=0;i<s*120;i++){J.atualizar(dt); if(i%20===0) J.desenhar();}};

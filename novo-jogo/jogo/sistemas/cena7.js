@@ -353,7 +353,7 @@ function ceuNoite7(hz, brasa) {
   if (brasa !== undefined) { const f = 0.85 + Math.sin(cena.t * 5) * 0.06 + Math.sin(cena.t * 13) * 0.04; ctx.globalAlpha = 0.5 * f; for (let i = 0; i < 5; i++) discoPx(ctx, brasa, hz + 4, 90 - i * 16, 34 - i * 6, ['#3a2238', '#58283a', '#7e3234', '#a8482c', '#d06a30'][i]); ctx.globalAlpha = 1; }
 }
 function desenharCarro7() {
-  const C = c7(), cfg = cena.def.carro7, meio = Math.round(vistaL / 2) - 4, tr = C.vel > 4 ? Math.round(Math.sin(C.t * 21) * 0.5 + Math.sin(C.t * 8.3) * 0.5) : 0, chaoY = topoDoLugar(130) + 100, D = C.desl;
+  const C = c7(), cfg = cena.def.carro7, meio = Math.round(vistaL / 2) - 4, tr = C.vel > 4 ? Math.round(Math.sin(C.t * 21) * 0.5 + Math.sin(C.t * 8.3) * 0.5) : 0, chaoY = topoDoLugar(146) + 114, D = C.desl;
   luzComecar('#62688c');
   ceuNoite7(chaoY - 40);
   const passa = (par, larg) => { const ini = Math.floor(D * par / larg) - 1, l = []; for (let k = ini; k * larg - D * par < vistaL + larg; k++) l.push([k, Math.round(k * larg - D * par)]); return l; };
@@ -372,33 +372,35 @@ function desenharCarro7() {
     px(ctx, x, chaoY - 130, 4, 130, '#0c0d16'); if (k % 3 === 0) continue;
     const d = Math.abs(x - meio) / 90; clarao = Math.max(clarao, 1 - d); luzPonto(x, chaoY - 70, 92, '#d8a870', 4, 1); brilhoPonto(x + 2, chaoY - 128, 16, '#ffd890', 0.4, 3);
   }
+  const ch = cena.atores.chaz, F = C.foto, P = C.passa, PN = ABERTO.painel, patas = 58;   // patas: a altura em que se segura uma foto pra ela aparecer na janela
   ctx.save(); ctx.translate(0, tr);
-  carroAberto6(meio, chaoY, C, () => {
-    const ch = cena.atores.chaz; if (!ch || ch.x > -40) return;   // o braco do Chaz por cima da cadeirinha
-    desenharBraco(ctx, 'chaz', coresPata('chaz'), false, [meio - 68, chaoY - 50], [meio - 89, chaoY - 59], -1);
-  }, D / 10);
-  // o painel: luz da reserva piscando (a bombinha laranja)
-  if (cfg.reserva && Math.floor(cena.t * 1.7) % 2 === 0) { px(ctx, meio + 95, chaoY - 44, 4, 4, '#ff9a30'); px(ctx, meio + 99, chaoY - 43, 1, 3, '#ff9a30'); luzPonto(meio + 92, chaoY - 48, 46, '#ff9a40', 4, 1); brilhoPonto(meio + 97, chaoY - 42, 12, '#ffa040', 0.6, 3); }
-  const ch = cena.atores.chaz, F = C.foto, P = C.passa;
-  if (C.busca8 && ch) {   // papel voando do porta-luvas
-    px(ctx, meio + 88, chaoY - 50, 14, 3, '#3a3842'); px(ctx, meio + 90, chaoY - 47, 12, 7, '#08080c');
-    for (let i = 0; i < 5; i++) { const t = (C.busca8.t * 1.1 + i * 0.37) % 1.6, x = meio + 92 - t * (14 + i * 7), y = chaoY - 48 - t * 40 + t * t * 34; if (y < chaoY - 34) px(ctx, Math.round(x), Math.round(y), 5, 4, i % 2 ? '#e8e2d0' : '#c8d4e0'); }
-  }
-  if (F && ch) {
-    if (F.estado === 'cai') { const t = Math.min(1, F.t / 1.1), x = meio + 92 - t * 10 + Math.sin(t * 9) * 4, y = chaoY - 62 + t * 20; fotoPequena7(x, y); }
-    if (F.estado === 'mao') fotoPequena7(meio + ch.x + 25, chaoY - 40);
-    if (F.estado === 'guarda' && F.t < 1.1) { const t = suave(F.t / 1.1); fotoPequena7(meio + ch.x + 25 - t * 23, chaoY - 40 + t * 14); }
-  }
-  if (P && P.n >= 0) {
-    const pos = k => { const q = cena.atores[P.por[k]]; return meio + q.x + q.olha * 20; }, fr = P.t / P.seg * P.por.length - P.n, x = P.n > 0 ? entre(pos(P.n - 1), pos(P.n), suave(Math.min(1, fr / 0.4))) : pos(0);
-    fotoPequena7(x, chaoY - 40 - Math.round(Math.sin(Math.min(1, fr / 0.4) * Math.PI) * (P.n > 0 ? 8 : 0)));
-  }
-  // a porta passa por cima do que desce abaixo do vidro
-  if (F && F.estado === 'guarda') { px(ctx, meio + 30, chaoY - 34, 60, 2, '#d8604e'); px(ctx, meio + 30, chaoY - 32, 60, 16, '#a8382e'); px(ctx, meio + 34, chaoY - 26, 12, 3, '#d8c8c0'); }
+  carroAberto6(meio, chaoY, C, { giro: D / 19, vel: C.vel, freia: !!C.freia, farol: cfg.fora === 'posto' && C.vel < 4 ? 0.35 : 1,
+    atras: () => {
+      if (!ch || ch.x > -40) return;   // o braco do Chaz por cima da cadeirinha
+      desenharBraco(ctx, 'chaz', coresPata('chaz'), false, [meio + ch.x - 10, chaoY - 58], [meio + ch.x - 32, chaoY - 70], -1);
+    },
+    dentro: () => {
+      // o painel: luz da reserva piscando (a bombinha laranja)
+      if (cfg.reserva && Math.floor(cena.t * 1.7) % 2 === 0) { px(ctx, meio + PN[0] - 1, chaoY - 59, 4, 4, '#ff9a30'); px(ctx, meio + PN[0] + 3, chaoY - 58, 1, 3, '#ff9a30'); }
+      if (C.busca8 && ch) {   // papel voando do porta-luvas
+        px(ctx, meio + 48, chaoY - 57, 14, 3, '#4a4456'); px(ctx, meio + 50, chaoY - 54, 12, 7, '#08080c');
+        for (let i = 0; i < 5; i++) { const t = (C.busca8.t * 1.1 + i * 0.37) % 1.6, x = meio + 54 - t * (14 + i * 7), y = chaoY - 54 - t * 40 + t * t * 34; px(ctx, Math.round(x), Math.round(y), 5, 4, i % 2 ? '#e8e2d0' : '#c8d4e0'); }
+      }
+      if (F && ch) {   // o que desce abaixo do vidro some atras da porta
+        if (F.estado === 'cai') { const t = Math.min(1, F.t / 1.1), x = meio + 52 - t * 8 + Math.sin(t * 9) * 4, y = chaoY - 78 + t * 20; fotoPequena7(x, y); }
+        if (F.estado === 'mao') fotoPequena7(meio + ch.x + 23, chaoY - patas);
+        if (F.estado === 'guarda' && F.t < 1.1) { const t = suave(F.t / 1.1); fotoPequena7(meio + ch.x + 23 - t * 21, chaoY - patas + t * 16); }
+      }
+      if (P && P.n >= 0) {
+        const pos = k => { const q = cena.atores[P.por[k]]; return meio + q.x + q.olha * 15; }, fr = P.t / P.seg * P.por.length - P.n, x = P.n > 0 ? entre(pos(P.n - 1), pos(P.n), suave(Math.min(1, fr / 0.4))) : pos(0);
+        fotoPequena7(x, chaoY - patas + 2 - Math.round(Math.sin(Math.min(1, fr / 0.4) * Math.PI) * (P.n > 0 ? 8 : 0)));
+      }
+    }
+  });
+  if (cfg.reserva && Math.floor(cena.t * 1.7) % 2 === 0) { luzPonto(meio + PN[0] - 6, chaoY - 60, 40, '#e0904a', 4, 1); brilhoPonto(meio + PN[0] + 1, chaoY - 57, 7, '#ffa040', 0.45, 3); }
   ctx.restore();
   luzPonto(meio - 10, chaoY - 66, 120, misturar('#5c6484', '#e8c8a0', Math.max(0, clarao)), 5, 0.7);
   if (cfg.fora === 'posto') luzPonto(meio + 30, chaoY - 64, 100, '#8088b0', 4, 0.8);
-  if (C.vel > 4 || cfg.reserva) fachoFarol(meio + 110, chaoY - 22, 1, 80, '#ffe9a8', cfg.fora === 'posto' && C.vel < 4 ? 0.2 : 0.4);
   luzAplicar(0.45);
   if (F && (F.estado === 'frente' || F.estado === 'verso')) {   // a foto na cara da camera
     const t = F.t, entra = F.estado === 'frente' ? suave(Math.min(1, t / 0.4)) : 1;
@@ -461,7 +463,7 @@ function desenharAmbBatida7(bx, by, C) {
   if (viu) luzPonto(bx + 22, y - 46, 26, '#a0b0c0', 3, 0.8);
   for (let k = 0; k < 6; k++) { const t = (cena.t * 0.35 + k / 6) % 1, s = 2 + Math.round(t * 6); ctx.globalAlpha = (1 - t) * 0.34; discoPx(ctx, bx + x0 + 6 + Math.round(Math.sin(t * 5 + k) * 4 + t * 10), y - 36 - Math.round(t * 46), s, s, '#8a88a0'); ctx.globalAlpha = 1; }   // fumaca do radiador
 }
-function carroVermelho7(x, y, C) { if (x > -90 && x < vistaL + 120) desenharCarroV(Math.round(x), y, 1, COR_CARRO, C.carro.giro); }
+function carroVermelho7(x, y, C) { if (x > -90 && x < vistaL + 120) desenharCarroV(Math.round(x), y, 1, COR_CARRO, C.carro.giro, { vazio: cena.def.cenario === 'posto8' && !C.carro.vel }); }   // no posto a Frankie esta do lado de fora
 function camera7(esq, dir, foco) {
   if (cena.camT === cena.t && cena.camX !== null) return fino(cena.camX);
   const dtCam = cena.camT == null ? 0 : Math.max(0, Math.min(1, cena.t - cena.camT)); cena.camT = cena.t;

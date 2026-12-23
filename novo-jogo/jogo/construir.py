@@ -64,6 +64,7 @@ ARQUIVOS = [
     'sistemas/direcao.js',    # a camera das cenas de historia: enquadra quem fala, barras, fusao entre lugares
     'sistemas/palco.js',       # o palco: o jeito de filmar da 8B em pecas, pras cenas do capitulo
     'sistemas/cena9_lugar.js', # o sitio da mae do LM em 3D, por fora e por dentro (pro palco)
+    'sistemas/escada_decisao.js', # Cena 6: atirar ou nao no urso, filmado no palco por cima do ombro do LM
     'sistemas/cena9_cinema.js', # Cena 9 (cinema): a mesma cena filmada no palco, sem corte. So no botao dela
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
@@ -124,6 +125,14 @@ def folhas_cena9():
     pasta = caminho('assets/cena9'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
     b = lambda n: data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]
     return {n: [fw, b(n)] + ([b(n + '_v')] if os.path.exists(os.path.join(pasta, n + '_v.png')) else []) for n, fw in q.items()}
+
+def folhas_escada6():
+    pasta = caminho('assets/escada6'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_escada.py
+    return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
+
+def folhas_costas():
+    """Chaz, Rilley e Frankie de costas (ferramentas/desenhar_costas.py): quadros de 64, 0 parado, 1 a 4 andando, 5 olhando pra cima"""
+    return {q + 'Costas': [64, data_uri(caminho('assets/sprites', q + '_costas.png')).split(',', 1)[1]] for q in ('chaz', 'rilley', 'frankie')}
 
 def partes_rato():
     pasta = caminho('assets/chefes/partes')   # ferramentas/cortar_rato.py
@@ -274,6 +283,8 @@ def main():
         'companheiros': dados('companheiros.json'),
         'cut8b': cutscene8b(),
         'cena9': folhas_cena9(),
+        'escada6': folhas_escada6(),
+        'costas': folhas_costas(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'capitulos': dados('capitulos.json')['capitulos'],
     }

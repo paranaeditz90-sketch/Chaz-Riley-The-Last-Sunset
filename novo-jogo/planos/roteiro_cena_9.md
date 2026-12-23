@@ -46,12 +46,16 @@ Passarinhos (gravação CC0) e vento; galo, galinha, papel, porta, armário, deg
 (`sons/ferramentas/sintetizar_cena9.py`). Os passos tocam só nesta cena (`passoSom`): nas outras ainda esperam aprovação do LM.
 A mãe não aparece nem em foto: não tem desenho dela.
 
-## Versão cinema (prova da versão 2, 23/12/2026)
-Botão "Cena 9 (cinema)", fora da ordem da história. As mesmas falas, palavra por palavra (o jogo lê de `dados/cena9.json`). Código: `sistemas/palco.js`,
+## Versão cinema: é a Cena 9 da história (o LM: "Amei!!", 23/12/2026)
+Vem depois da 8B e segue pros 3 anos depois; a antiga ficou só no botão dela, na fase de teste. As mesmas falas, palavra por palavra (o jogo lê de `dados/cena9.json`). Código: `sistemas/palco.js`,
 `cena9_lugar.js` e `cena9_cinema.js`; poses em `ferramentas/desenhar_cena9.py`; música em `sons/ferramentas/compor_cena9.py`.
 - Uma tomada só, sem corte: lâmpada da varanda, sítio, porta, sala, quarto, cozinha, quintal, telhado, estrada.
 - Dos vídeos que o LM mandou (só o jeito de filmar): câmera por trás do ombro com profundidade, alguém passando na frente da câmera, a porta clara no fim do
   escuro, o aviso preso na coisa, as mãos em primeiro plano. Os cortes rápidos de perseguição ficaram de fora: aqui a casa é devagar.
+- Sons gravados de verdade (CC0, `sons/licencas.md`): galo, galo do vizinho, galinha, grilo, vento no trigo, papel, porta, escada. Os grilos cantam no
+  escuro, calam quando o LM grita e somem quando amanhece; aí entram os passarinhos.
+- `_encenacao`, sem fala: um canteiro pequeno de trigo no quintal (a família planta e mói o próprio trigo), aqui e nos 3 anos depois.
+- `_encenacao`: no telhado o LM põe a escopeta em pé do lado dele; embaixo os três ficam de costas pra câmera, olhando pra cima.
 - O bilhete e as dobras são vistos pelos olhos do LM; Rilley espera na porta, fora de foco.
 - Música: violão, um motivo de duas notas que caem (o jeito de chamar a mãe de longe). A casa devolve o motivo em pedaços, um por coisa olhada; a TV, o bilhete,
   as dobras e a escada ficam sem música. Na estrada ele toca inteiro, e na última vez a segunda nota não vem. Pode virar o tema da banda do Chaz com a Frankie.

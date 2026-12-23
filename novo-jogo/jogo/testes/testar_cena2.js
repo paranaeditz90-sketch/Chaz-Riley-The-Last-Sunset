@@ -134,7 +134,8 @@ setTimeout(()=>{
  ok(J.cena.ativa && J.cena.id==='apartamento6' && !els.fimCena.classList.contains('on'),'a Cena 2 corta pras Partes 3, 4 e 5, que seguem pra Cena 6 sem parar ('+tCena.toFixed(0)+' s)');
  ok(J.estadoCena().cenasVistas.apartamento5.terminou===true,'estado pra IA diz que a Parte 5 terminou');
  ok(rubricas>=1,'estado guarda as indicacoes de cena (rubrica dos passos) ('+rubricas+')');
- ok(duoDesenhos.some(a=>a[5]===-12) && duoDesenhos.some(a=>a[5]===11),'retrato em dupla desenha as duas cabecas (dx -12 e 11)');
+ { const perto=x=>duoDesenhos.some(a=>a[5]===x||a[5]===x-1);   // os dois estao em panico: a cabeca treme 1 px pro lado (sistemas/rostos.js)
+  ok(perto(-12) && perto(11),'retrato em dupla desenha as duas cabecas (dx -12 e 11)'); }
  const sons=new Set(sonsTocados);
  ok(['lata_pega','geladeira','abraco','recarga'].every(t=>sons.has(t)),'sons da Cena 2 chamados (lata, geladeira, abraco, recarga)');
 

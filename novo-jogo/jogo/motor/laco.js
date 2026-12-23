@@ -122,7 +122,7 @@ window.jogo.acoes = { iniciarAcao, pousou, poseAcao, quadroAcao, alturaAbaixo, a
 window.jogo.segurar = { empunhar, OMBROS };   // arma na pata: corpo sem braco e os bracos (sistemas/arma.js), pra teste
 window.jogo.corpo = { campoDe, ancoraFerida, projetarLinha, pontoLinha, quadroFerido, quadrosFeridos, nivelDor, sofrendo, fazerCareta, caraDeDor, curvarDeDor, ritmoRecarga, posFerida };   // feridas no corpo e a dor em toda acao, pra teste
 window.jogo.hud = { sinaisHud, danosDe, pintarEstrago, HUD_ALVOS, humorHud, iconeEstado, cicatrizesHud };   // a interface machucada (motor/hud_ferido.js), pra teste
-Object.assign(window.jogo, { terminarCutscene8b, missao, comecarMissao, sairMissao, estadoMissao, diretor, chamarBando, contarMunicao, pegarMunicao, DIF, fazerRuido, solido });   // missao, bandos e municao contada
+Object.assign(window.jogo, { terminarCutscene8b, decidiu8b, decidirEscada, passoDoCaminho, missao, comecarMissao, sairMissao, estadoMissao, diretor, chamarBando, contarMunicao, pegarMunicao, DIF, fazerRuido, solido });   // missao, bandos e municao contada
 Object.assign(window.jogo, { chefe, esperto, poseDoRato, montarRato, rcCorpo, ondas: () => chefe.ondas, comecarChefe, sairChefe, estadoChefe, abrirValvula, valvulaPerto, CR, VALVULAS, ARENA, estadoSalvo, continuarHistoria, comecarHistoria, pularCena, comecarTeste, abrirInicio, limparSalvo, ligarBanco, relacoes, relacaoDe, ORDEM_HISTORIA, CAPITULOS, veSalvo: () => salvo, vista: () => ({ l: vistaL, a: vistaA, escala }) });   // chefe e save, pra teste
 Object.defineProperty(window.jogo, 'palco', { get: () => palcoAtual });   // cenas do palco (sistemas/palco.js), pra teste
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

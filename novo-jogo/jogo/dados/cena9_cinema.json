@@ -1,9 +1,22 @@
 {
-  "_como_funciona": "Cena 9 (cinema): prova da versao 2. A mesma Cena 9 (falas, bilhete e coisas da casa vem de cena9.json), filmada sem corte no palco da 8B (sistemas/palco.js, cena9_lugar.js e cena9_cinema.js). Fora da ordem da historia: so o botao 'Cena 9 (cinema)'.",
+  "_como_funciona": "A Cena 9 da historia desde 23/12/2026 (o LM aprovou no lugar da antiga). As falas, o bilhete e as coisas da casa vem de cena9.json, filmadas sem corte no palco da 8B (sistemas/palco.js, cena9_lugar.js e cena9_cinema.js). A Cena 9 antiga (sitio9, casa9, quintal9) so abre pelo botao dela na fase de teste.",
   "cenas": {
     "cinema9": {
-      "titulo": "Cena 9 (cinema): a roça",
-      "somAmbiente": [{"som": "amb_vento", "vol": 0.55}, {"som": "amb_passaros", "vol": 0.9}],
+      "titulo": "Cena 9: a roça",
+      "somAmbiente": [
+        {
+          "som": "amb_mato",
+          "vol": 0.6
+        },
+        {
+          "som": "amb_grilos",
+          "vol": 0.95
+        },
+        {
+          "som": "amb_galinheiro",
+          "vol": 0.35
+        }
+      ],
       "cenario": "cinema9",
       "atores": {
         "lm": {
@@ -15,6 +28,11 @@
       "passos": [
         {
           "acao": "cinema9"
+        },
+        {
+          "acao": "corte",
+          "para": "sitio6",
+          "modo": "preto"
         }
       ]
     }

@@ -29,8 +29,8 @@ function desenharRetrato(id, via) {
         if (!retratoTmp) { retratoTmp = novoCanvas(48, 40); retratoTmpCtx = retratoTmp.getContext('2d'); }
         retratoTmpCtx.setTransform(1, 0, 0, 1, 0, 0); retratoTmpCtx.imageSmoothingEnabled = false; retratoTmpCtx.clearRect(0, 0, 48, 40);
         retratoTmpCtx.drawImage(imgs[p.sprite], 2, 0, 48, 40, 0, 0, 48, 40); desenharRostoRetrato(retratoTmpCtx, p.id, 2, 0, 48, 40, 0);
-        rctx.drawImage(retratoTmp, 0, 0, 48, 40, p.dx || 0, p.dy || 0, 48 * p.esc, 40 * p.esc);
-      } else { rctx.drawImage(imgs[p.sprite], 2, 0, 48, 40, p.dx, 0, 48, 40); desenharRostoRetrato(rctx, p.id, 2, 0, 48, 40, p.dx); }   // retrato provisorio: cabeca do sprite, com a emocao e a boca
+        rctx.drawImage(retratoTmp, 0, 0, 48, 40, (p.dx || 0) - tremorPanico(p.id) * p.esc, p.dy || 0, 48 * p.esc, 40 * p.esc);
+      } else { const x = p.dx - tremorPanico(p.id); rctx.drawImage(imgs[p.sprite], 2, 0, 48, 40, x, 0, 48, 40); desenharRostoRetrato(rctx, p.id, 2, 0, 48, 40, x); }   // retrato provisorio: cabeca do sprite, com a emocao e a boca
     }
   }
   else {
@@ -72,7 +72,7 @@ let ultimoRetrato = '';
 function uiFalaTexto() {
   if (!dialogo.ativo) return;
   const rf = (FALANTES[dialogo.falante] || {}).retrato || {};
-  const chaveRet = dialogo.falante + '|' + (rf.duo || [{ id: dialogo.falante }]).map(m => emocaoDe(m.id) + '.' + bocaDe(m.id, true)).join('|');
+  const chaveRet = dialogo.falante + '|' + (rf.duo || [{ id: dialogo.falante }]).map(m => emocaoDe(m.id) + '.' + bocaDe(m.id, true) + (emocaoDe(m.id) === 'panico' ? tremorPanico(m.id) + '.' + Math.floor(suorEm(m.id) * 24) : '')).join('|');
   if (chaveRet !== ultimoRetrato) { ultimoRetrato = chaveRet; desenharRetrato(dialogo.falante, dialogo.via); }
   if (dialogo.cena) { uiFalaTextoCena(); return; }
   montarTextoFala(dialogo.texto, dialogo.mostrado, []);

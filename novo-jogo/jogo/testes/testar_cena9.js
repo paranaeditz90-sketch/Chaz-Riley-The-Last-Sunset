@@ -31,8 +31,8 @@ setTimeout(()=>{
  ok(FALAS.every(([q,t])=>md.includes(nomes[q]+': '+t)),'falas iguais ao roteiro guardado');
  const BIL='Filho, tu esqueceu a blusa. Vi na TV. Fui te buscar. Não sai daí. Tem bolo.';
  ok(passos.find(p=>p.bilhete).bilhete.join(' ')===BIL&&md.includes(BIL),'o bilhete palavra por palavra');
- ok(C.fotoChao8.passos.some(p=>p.para==='sitio9')&&C.quintal9.passos.some(p=>p.para==='sitio6'),'entra depois da 8 e segue pro sitio de 3 anos depois');
- ok(/id="btCena9"/.test(html)&&/'telhado8b', 'sitio9', 'sitio6'/.test(code),'botao Cena 9 no menu e a ordem da historia');
+ ok(!Object.entries(C).some(([k,c])=>!ids.includes(k)&&(c.passos||[]).some(p=>ids.includes(p.para)))&&C.quintal9.passos.some(p=>p.para==='sitio6'),'nenhuma cena da historia corta pra ca (quem entra e a versao cinema)');
+ ok(/id="btCena9"/.test(html)&&!J.ORDEM_HISTORIA.some(k=>ids.includes(k)),'a Cena 9 antiga ficou so no botao dela, fora da ordem da historia');
  const usados=['galo','galinha','papel_abre','papel_dobra','papel_teima','porta_range','armario_range','degrau','escada_encosta','telha','pano','passo_terra','passo_madeira','choro_lm','amb_passaros','amb_chiado_tv','ofegar_cachorro_grande','porta_pancada','vida_carro','sacar_longa'];
  ok(usados.every(k=>S[k]&&S[k].arquivos.length),'todo som da cena tem arquivo '+usados.filter(k=>!S[k]||!S[k].arquivos.length));
  function jogar(op){
@@ -43,6 +43,7 @@ setTimeout(()=>{
    const c=J.cena; if(!c.ativa||c.fim) break;
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
    if(c.id==='sitio6'){ R.chegou=true; break; }
+   if(c.id==='cinema9'){ R.cenas.pop(); J.comecarCena('sitio9',true); continue; }   // a 8B segue pra versao cinema: aqui, desvia pra antiga
    const d=J.dialogo, q=c.c9||{}, lm=c.atores.lm, jog=c.c2&&c.c2.jog&&!d.ativo, a=c.c7&&c.c7.acao;
    if(c.c8b&&c.c8b.naCutscene) J.terminarCutscene8b(op.foto);
    if(d.ativo&&d.mostrado>=d.texto.length&&k%40===0){ R.falas.push(d.texto); J.avancarFala(); }
@@ -70,7 +71,7 @@ setTimeout(()=>{
  const faltou=['galo','galinha','papel_abre','papel_dobra','papel_teima','porta_range','armario_range','degrau','escada_encosta','telha','pano','passo','tv_desliga','fala_nova'].filter(k=>!R.som.has(k)); ok(!faltou.length,'os sons tocam '+faltou);
  const normal=R.maxVel;
  R=jogar({machucado:4}); ok(R.chegou&&R.olhou.join()==='bilhete'&&R.manca&&R.maxVel<normal*0.8,'machucado: o LM manca e anda devagar ('+R.maxVel.toFixed(0)+' contra '+normal.toFixed(0)+'), e da pra ir direto no bilhete');
- R=jogar({foto:{escolha:'atras',toma:true,machucado:3}}); ok(R.chegou&&R.cenas[0]==='telhado8b'&&R.cenas[1]==='sitio9','a 8B segue pra roca ('+R.cenas.join(' > ')+')');
+ R=jogar({foto:{escolha:'atras',toma:true,machucado:3}}); ok(R.chegou&&R.cenas[0]==='telhado8b'&&R.cenas[1]==='sitio9','o que veio da 8B vale aqui ('+R.cenas.join(' > ')+')');
  ok(R.manca&&R.chaz.x>400&&R.chaz.olha>0,'quem perdeu a confianca do Chaz: ele fica longe, de costas');
  J.sairDaCena(false);
  console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exitCode=errs.length?1:0;

@@ -150,7 +150,7 @@ function desenharAtor(a, sx, pes) {
   if (a.arma && !a.sentado && !emPose) nome = folhaComArma(nome, true) || nome;   // segurando a arma: corpo sem os bracos, eles vao ate ela (sistemas/arma.js)
   const gritando = cena.falando && cena.falando.quem === a.id && cena.falando.efeito === 'grito' && dialogo.ativo && !textoCompleto();
   const pulo = a.pulo > 0 ? Math.round(Math.sin((1 - a.pulo / (a.puloSeg || 0.22)) * Math.PI) * (a.puloAlt || 3)) : 0;   // pulinho do grito (3 px) ou pulo de brincadeira (puloAlt)
-  const dx = fino(sx) - QL / 2 + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);
+  const dx = fino(sx) - QL / 2 + (poseSentada(a) || (emPose && a.pose.nome === 'agachado') ? tremorPanico(a.id) : 0) + (gritando && Math.random() < 0.5 ? (Math.random() < 0.5 ? -1 : 1) : 0);
   const dy = yPe - 63 + dyAnim - pulo + ajusteSentado(a, d, dyAnim);   // sentado: o quadril cai em cima do assento (sistemas/sentado.js)
   const img = a.olha < 0 ? espelho[nome] : imgs[nome];
   if (!a.sentado) sombraPe(fino(sx), yPe, 22, 0.3);
@@ -159,7 +159,7 @@ function desenharAtor(a, sx, pes) {
     [0.34, 0.18, 0.08].forEach((al, k) => { ctx.globalAlpha = al; ctx.drawImage(img, q * QL, 0, QL, QA, dx - dir * (k + 1) * 3, dy, QL, QA); });
     ctx.globalAlpha = 1;
   }
-  const V = img && !emPose && !poseSentada(a) ? vivoAtor(a, d, tipo, pulo) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
+  const V = img && !emPose && !poseSentada(a) ? comArrepio(a, vivoAtor(a, d, tipo, pulo)) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
   if (a.arma === 'machado') machadoAtras(a, dx, dy); else if (a.arma === 'bracos') bracosAtras(a, dx, dy);   // o braco de longe e o machado levantado ficam atras do corpo (sistemas/cena6.js)
   if (img && !desenharSentado(ctx, a, d, nome, q, dx, dy, yPe, dyAnim, sx)) desenharVivo(ctx, img, q, dx, dy, V, a.olha);   // sentado: pernas dobradas, rabo caido (sistemas/sentado.js)
   if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando

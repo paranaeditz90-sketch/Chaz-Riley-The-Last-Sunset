@@ -19,6 +19,7 @@ function quemNaTela(id) {
   if (id === 'urso' && cena.c6 && cena.c6.urso && cena.c6.urso.telaX !== undefined) return cena.c6.urso;
   const a = cena.atores[id]; return a && !a.oculto && a.telaX !== undefined ? a : null;
 }
+const rostoSentado = a => Math.max(30, alturaAssento(a) + 14);   // a que altura do chao fica o rosto de quem esta sentado (no carro o banco e alto)
 const FALA_JUNTO = p => { const f = FALANTES[p]; const duo = f && f.retrato && f.retrato.duo; return duo ? duo.map(m => m.id) : [p]; };
 
 // que plano pede este instante: { x, y, z, rapidez }. x, y = o ponto que fica no meio da area livre
@@ -31,12 +32,17 @@ function planoDaCena() {
     return L.jogando && q ? { x: q.telaX + (q.olha || 1) * 16, y: q.telaY - 34, z: L.jogando, rapidez: 1.6, nome: 'jogando' } : aberto(1.6);
   }
   if (cena.c6 && cena.c6.tiro) { const q = quemNaTela('frankie'); if (q) return { x: q.telaX + 8, y: q.telaY - 34, z: base * 1.9, rapidez: 60, nome: 'tiro' }; }   // o LM pediu: a camera mostra a Frankie
+  if (cena.c6 && cena.c6.olhaCarro) {   // 3 anos depois: o rosto dele, e o que ele esta olhando
+    const q = quemNaTela('lm'), K = cena.c6.carroTela, t = cena.c6.olhaCarro.t;
+    if (q && K) return t < 1.5 ? { x: q.telaX + 12, y: q.telaY - rostoSentado(q), z: base * 2, rapidez: 1.6, nome: 'olha' } : { x: K.x, y: K.y - 26, z: base * 2.1, rapidez: 1.1, nome: 'carro' };
+  }
+  if (cena.c6 && cena.c6.urso && cena.c6.urso.estado === 'corre') { const q = quemNaTela('urso'); if (q) return { x: q.telaX - 10, y: q.telaY - 30, z: base * 1.12, rapidez: 2.6, nome: 'corre' }; }   // a camera vai atras dele escada acima
   if (dialogo.ativo && dialogo.escolha) {   // a escolha: a camera vai chegando no LM enquanto ele pensa
     const q = quemNaTela('lm'); if (q) return { x: q.telaX, y: q.telaY - 40, z: base * (P.escolha || 1.5), rapidez: 0.45, nome: 'escolha' };
   }
   if (C && C.abraco) { const p = quemNaTela(C.abraco.a), q = quemNaTela(C.abraco.b); if (p && q) return { x: (p.telaX + q.telaX) / 2, y: p.telaY - 34, z: base * (P.abraco || 1.7), rapidez: 2.2, nome: 'abraco' }; }
   const foco = focoDaCena(), qf = foco && quemNaTela(foco);   // no silencio a camera escolhe um rosto (sistemas/atuacao.js)
-  if (qf) return { x: qf.telaX + (qf.olha || 1) * 8, y: qf.telaY - (qf.sentado ? 30 : 34), z: Math.min(base * (P.foco || 1.7), L.max || 9), rapidez: 0.7, nome: 'foco', linha: 'foco' + cena.i + foco, so: true };
+  if (qf) return { x: qf.telaX + (qf.olha || 1) * 8, y: qf.telaY - (qf.sentado ? rostoSentado(qf) : 34), z: Math.min(base * (P.foco || 1.7), L.max || 9), rapidez: 0.7, nome: 'foco', linha: 'foco' + cena.i + foco, so: true };
   const F = cena.falando;
   if (F && dialogo.ativo) {
     const falam = FALA_JUNTO(F.quem).map(quemNaTela).filter(Boolean);
@@ -63,7 +69,7 @@ function planoDaCena() {
     // um em cima (telhado, escada) e outro embaixo: a altura dos dois tambem tem que caber
     const juntos = L.todos ? outros.concat(falam) : ouve && !sozinho ? falam.concat(ouve) : falam, livre = vistaA - (padFala || 0);
     const alto = Math.min(...juntos.map(o => o.telaY - 64)), baixo = Math.max(...juntos.map(o => o.telaY));
-    let yy = q.telaY - (q.sentado ? 30 : 36);
+    let yy = q.telaY - (q.sentado ? rostoSentado(q) : 36);
     if (baixo - alto > 90) { z = Math.max(1, Math.min(z, livre * 0.94 / (baixo - alto + 12))); yy = (alto + baixo) / 2; }
     if (L.max) z = Math.min(z, L.max);
     const meioFala = falam.reduce((s, o) => s + o.telaX, 0) / falam.length, meio = (lo + hi) / 2;

@@ -28,7 +28,7 @@ function passoVida(dt) {
       if (qual === 'vida_helicoptero') v.heli = 7;
     }
   } else if (c === 'rua') {
-    if (daVez(v, 'carro', 7, 15, dt)) { v.carro = { t: 0, lado: Math.random() < 0.5 ? 1 : -1, cor: ['#a83a3a', '#3a5a9a', '#4a7a5a', '#c8a050', '#6a6a7a'][Math.floor(Math.random() * 5)] }; tocarSom('vida_carro'); }
+    if (daVez(v, 'carro', 7, 15, dt)) { v.carro = { t: 0, lado: Math.random() < 0.5 ? 1 : -1, cor: ['#6a3b5a', '#3a5a9a', '#4a7a5a', '#c8a050', '#6a6a7a'][Math.floor(Math.random() * 5)] }; tocarSom('vida_carro'); }
     if (v.carro) { v.carro.t += dt; if (v.carro.t > 3.2) v.carro = null; }
   }
 }

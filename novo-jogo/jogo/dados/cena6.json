@@ -131,6 +131,64 @@
     ]
    ],
    "volume": 0.08
+  },
+  "coracao": {
+   "onda": "sine",
+   "volume": 0.55,
+   "notas": [
+    [
+     66,
+     0.07
+    ],
+    [
+     48,
+     0.06
+    ],
+    [
+     0,
+     0.09
+    ],
+    [
+     58,
+     0.06
+    ],
+    [
+     42,
+     0.08
+    ]
+   ]
+  },
+  "decide_tique": {
+   "onda": "square",
+   "volume": 0.05,
+   "notas": [
+    [
+     620,
+     0.035
+    ]
+   ]
+  },
+  "decide_abre": {
+   "onda": "triangle",
+   "volume": 0.3,
+   "notas": [
+    [
+     196,
+     0.12
+    ],
+    [
+     131,
+     0.2
+    ],
+    [
+     98,
+     0.3
+    ],
+    [
+     65,
+     0.5
+    ]
+   ]
   }
  },
  "cenas": {
@@ -1186,9 +1244,120 @@
      "cortada": true
     },
     {
-     "acao": "ursoPasso",
+     "acao": "decidirEscada",
+     "rubrica": "*Atirar ou abaixar a arma. Se ninguém decide, ele sobe um degrau e o dedo do LM decide.*",
+     "_encenacao": "a escolha na escada, aprovada pelo LM em 23/12/2026: filmada por cima do ombro do LM (sistemas/escada_decisao.js). O degrau que o urso sobe aparece la"
+    },
+    {
+     "acao": "rotulo",
+     "id": "abaixou",
+     "_sobre": "o caminho de nao atirar. Falas novas aprovadas pelo LM em 23/12/2026, exatamente estas"
+    },
+    {
+     "acao": "mirar",
+     "quem": "lm",
+     "baixar": true
+    },
+    {
+     "acao": "pose",
+     "quem": "lm",
+     "pose": "maos",
+     "_encenacao": "a arma pro chao, e ele olha a propria pata tremendo: quase"
+    },
+    {
+     "acao": "urso",
+     "estado": 0,
+     "_encenacao": "ele solta o ar"
+    },
+    {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "frankie"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.7,
+     "foco": "lm"
+    },
+    {
+     "fala": "urso",
+     "texto": "Valeu. Minha menina tá lá em cima.",
+     "para": false
+    },
+    {
+     "acao": "ursoCorre",
+     "ate": -70,
+     "seg": 2.9,
+     "rubrica": "*Ele passa por todo mundo, correndo. Uma chave cai.*"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "chaz"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "esperar",
      "seg": 0.9,
-     "rubrica": "*Ele sobe um degrau.*"
+     "_encenacao": "os quatro olhando pra cima, pra onde ele foi"
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 341
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "acao": "pose",
+     "quem": "chaz",
+     "pose": "agachado",
+     "_encenacao": "um joelho no degrau, com a chave na pata"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.6,
+     "foco": "chaz"
+    },
+    {
+     "fala": "chaz",
+     "texto": "...caiu uma chave.",
+     "para": false,
+     "emocao": "neutro"
+    },
+    {
+     "acao": "olharPara",
+     "alvo": "chaz",
+     "quem": "todos",
+     "seg": 1.4,
+     "rubrica": "*Todo mundo olha pro Chaz.*"
+    },
+    {
+     "acao": "vai",
+     "para": "carroNe",
+     "_sobre": "a fala do carro e a mesma dos dois caminhos"
+    },
+    {
+     "acao": "rotulo",
+     "id": "atirou"
     },
     {
      "acao": "tiro6",
@@ -1222,7 +1391,16 @@
      "acao": "esperar",
      "seg": 2.4,
      "rubrica": "*Ninguém responde.*",
-     "foco": [["frankie", 1.4], ["lm", 9]],
+     "foco": [
+      [
+       "frankie",
+       1.4
+      ],
+      [
+       "lm",
+       9
+      ]
+     ],
      "_encenacao": "o silencio e a resposta: a Frankie chorando, e o LM esperando alguem falar"
     },
     {
@@ -1367,6 +1545,10 @@
      "rubrica": "*Todo mundo olha pro Chaz.*"
     },
     {
+     "acao": "rotulo",
+     "id": "carroNe"
+    },
+    {
      "fala": "chaz",
      "texto": "A gente precisa de um carro. Né?",
      "para": false
@@ -1387,8 +1569,7 @@
      "ate": 296
     },
     {
-     "acao": "som",
-     "evento": "chave"
+     "acao": "pegaChave"
     },
     {
      "acao": "relacao",
@@ -1400,7 +1581,7 @@
     },
     {
      "acao": "esperar",
-     "seg": 1.0
+     "seg": 2.2
     },
     {
      "acao": "corte",
@@ -1420,22 +1601,22 @@
    "cenario": "garagem6",
    "atores": {
     "chaz": {
-     "x": -56,
+     "x": -68,
      "olha": 1,
      "sentado": true
     },
     "rilley": {
-     "x": -18,
+     "x": -34,
      "olha": 1,
      "sentado": true
     },
     "lm": {
-     "x": 28,
+     "x": 4,
      "olha": 1,
      "sentado": true
     },
     "frankie": {
-     "x": 66,
+     "x": 37,
      "olha": 1,
      "sentado": true
     }
@@ -1448,17 +1629,26 @@
      "acao": "emocao",
      "quem": "frankie",
      "emocao": "chorando",
-     "_encenacao": "a cara que cada um trouxe da escada"
+     "_encenacao": "a cara que cada um trouxe da escada. Se o urso esta vivo ninguem chora: eles so estao levando o carro dele",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
     },
     {
      "acao": "emocao",
      "quem": "lm",
-     "emocao": "assustado"
+     "emocao": "assustado",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
     },
     {
      "acao": "emocao",
      "quem": "chaz",
-     "emocao": "triste"
+     "emocao": "triste",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
     },
     {
      "acao": "esperar",
@@ -1474,6 +1664,14 @@
      "quem": "lm",
      "seg": 1.4,
      "rubrica": "*O LM desliga. No banco de trás tem uma cadeirinha. Chaz do lado dela.*"
+    },
+    {
+     "acao": "olhos",
+     "quem": "chaz",
+     "para": "tras",
+     "seg": 1.6,
+     "so_urso_vivo": true,
+     "_encenacao": "ele olha a cadeirinha"
     },
     {
      "fala": "rilley",
@@ -1506,7 +1704,8 @@
      "vol": 0.35
     }
    ],
-   "cenario": "sitio6", "mortosSomem": true,
+   "cenario": "sitio6",
+   "mortosSomem": true,
    "atores": {
     "lm": {
      "x": -26,
@@ -1541,22 +1740,26 @@
      "seg": 2.2,
      "rubrica": "Amanhecendo num sítio. Cerca remendada, balde, galinha magra."
     },
-    {"se_vivo": "chaz", 
+    {
+     "se_vivo": "chaz",
      "fala": "chaz",
      "texto": "Essa porra não bota ovo faz uma semana.",
      "para": "frankie"
     },
-    {"se_vivo": "chaz", 
+    {
+     "se_vivo": "chaz",
      "fala": "frankie",
      "texto": "*cortando mandioca, unha roída até o talo* Ela sabe o que vem depois.",
      "para": "chaz"
     },
-    {"se_vivo": "chaz", 
+    {
+     "se_vivo": "chaz",
      "fala": "chaz",
      "texto": "Cadê ele?",
      "para": "frankie"
     },
-    {"se_vivo": "chaz", 
+    {
+     "se_vivo": "chaz",
      "fala": "frankie",
      "texto": "Onde tu acha?",
      "para": "chaz"
@@ -1626,18 +1829,43 @@
      "acao": "pegaArma",
      "quem": "lm",
      "seg": 1.4,
-     "rubrica": "*LM pega a escopeta. Rilley segura o cano.*"
+     "rubrica": "*LM pega a escopeta. Rilley segura o cano.*",
+     "urso_vivo": false
     },
     {
      "fala": "rilley",
      "texto": "Dessa vez tu olha primeiro.",
      "emocao": "neutro",
-     "para": false
+     "para": false,
+     "urso_vivo": false
     },
     {
      "acao": "encarar",
      "seg": 3.4,
-     "rubrica": "*LM olha pra Rilley. Demora.*"
+     "rubrica": "*LM olha pra Rilley. Demora.*",
+     "urso_vivo": false
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.1,
+     "foco": "lm",
+     "so_urso_vivo": true,
+     "_encenacao": "a escopeta fica no colo"
+    },
+    {
+     "fala": "rilley",
+     "texto": "É um urso.",
+     "emocao": "neutro",
+     "para": false,
+     "so_urso_vivo": true,
+     "_sobre": "aprovada pelo LM em 23/12/2026, no lugar de 'Dessa vez tu olha primeiro'"
+    },
+    {
+     "acao": "olharCarro",
+     "quem": "lm",
+     "seg": 5.2,
+     "so_urso_vivo": true,
+     "rubrica": "*O LM olha o carro no quintal.*"
     },
     {
      "acao": "preto",
