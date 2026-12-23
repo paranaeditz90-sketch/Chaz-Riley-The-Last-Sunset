@@ -24,7 +24,8 @@ function medirFps(agora) {
   MF.antes = agora; MF.n++; MF.t += d; if (d > MF.pior) MF.pior = d;
   if (MF.t < 500) return;
   MF.piores.push(MF.pior); if (MF.piores.length > 6) MF.piores.shift();   // o pior dos ultimos 3 segundos: da tempo de ler
-  fpsEl.textContent = Math.round(MF.n * 1000 / MF.t) + ' fps\npior ' + Math.round(Math.max(...MF.piores)) + ' ms' + (RENDER === 1 || linhasLeves() ? '\nleve' : '');
+  fpsEl.textContent = Math.round(MF.n * 1000 / MF.t) + ' fps\npior ' + Math.round(Math.max(...MF.piores)) + ' ms' + (RENDER === 1 || linhasLeves() ? '\nleve' : '') + (ritmos3d.some(r => r.ligado()) ? (placaUnica && placaUnica.usos !== MF.placa ? '\nplaca de vídeo' : '\nsem placa') : '');
+  MF.placa = placaUnica ? placaUnica.usos : 0;   // se a placa pintou algum quadro desde a ultima vez
   MF.n = 0; MF.t = 0; MF.pior = 0;
 }
 const ritmos3d = [];

@@ -54,9 +54,11 @@ const RX=15,RZ=9,GY=-6;
 let LV0=0,LV1=H-1;
 function linhasVistas(){const m=Math.ceil(((H/2-BAR)*Math.cos(rol)+W/2*Math.abs(Math.sin(rol)))/(1+Math.abs(rol)*.62))+2;LV0=Math.max(0,H/2-m)&~1;LV1=Math.min(H-1,H/2+m)}
 /* ceu, telhado e patio: um raio por pixel */
+function colunasDoCeu(){for(let x=0;x<W;x++){const az=mod((C.a+AT[x])*330|0,SW);AZ[x]=az;PF[x]=0;for(const f of FOGO){const d=Math.abs(az-f);if(d<46){PF[x]=1;PE[x]=1-d/46;PT[x]=.24+.05*Math.sin(T*9+f)}}}}   // a coluna do ceu e o fogo dela (nunca dois na mesma): igual em toda linha
+// as estrelas que caem na tela agora, no ponto (x, y) com brilho b
+function estrelas(f){for(const[x,y,b]of EST){const q=W/2+Math.tan(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)*F;if(q>1&&q<W-1&&Math.abs(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)<.75){const yy=H/2-(y/250+.62-C.sp/C.cp)*F|0;if(yy>0&&yy<H)f(q|0,yy,b)}}}
 function mundo(){
- const {c,s,cp,sp}=C;const li=luz;
- for(let x=0;x<W;x++){const az=mod((C.a+AT[x])*330|0,SW);AZ[x]=az;PF[x]=0;for(const f of FOGO){const d=Math.abs(az-f);if(d<46){PF[x]=1;PE[x]=1-d/46;PT[x]=.24+.05*Math.sin(T*9+f)}}}   // a coluna do ceu e o fogo dela (nunca dois na mesma): igual em toda linha
+ const {c,s,cp,sp}=C;const li=luz;colunasDoCeu();
  for(let y=LV0;y<=LV1;y++){if(leve&&y&1){for(const a of[R,G,B,Z])a.copyWithin(y*W,(y-1)*W,y*W);continue}const v=(H/2-y-.5)/F,dy=sp+v*cp,zr=cp-v*sp,o=y*W;
   const tr=dy<-1e-4?-cam.y/dy:1e9,tg=dy<-1e-4?(GY-cam.y)/dy:1e9;
   const el=dy/Math.max(.05,Math.abs(zr)),row=SH-1-Math.round(el*250+6);
@@ -84,10 +86,11 @@ function mundo(){
    else if(row<0){const m=mod(az-520,SW),yy=-row,d=m<95&&yy<69?Math.hypot(m-60,yy-34):99;if(d<11)r=q=b=.82-(((m*7+yy*3)%11)<2?.12:0);else if(d<34){const e=(1-(d-11)/23)*.14;r+=e;q+=e;b+=e*1.2}
     const nv=N1[(((yy*2|0)&255)*256)+((az*1+T*3|0)&255)];if(nv>.5){const e=(nv-.5)*.42;r=mix(r,.13+li*.5,e*2);q=mix(q,.13+li*.55,e*2);b=mix(b,.2+li*.7,e*2)}}
    R[i]=r;G[i]=q;B[i]=b}}
- for(const[x,y,b]of EST){const q=W/2+Math.tan(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)*F;if(q>1&&q<W-1&&Math.abs(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)<.75){const yy=H/2-(y/250+.62-C.sp/C.cp)*F|0,i=yy*W+(q|0);if(yy>0&&yy<H&&Z[i]>1e8&&B[i]<.3){R[i]+=b*.4;G[i]+=b*.42;B[i]+=b*.5}}}}
+ estrelas((x,y,b)=>{const i=y*W+x;if(Z[i]>1e8&&B[i]<.3){R[i]+=b*.4;G[i]+=b*.42;B[i]+=b*.5}})}
 const AT=new Float32Array(W).map((_,x)=>Math.atan((x+.5-W/2)/F)),AZ=new Int32Array(W),PF=new Uint8Array(W),PE=new Float64Array(W),PT=new Float64Array(W);
 /* faces chapadas com profundidade */
-function tri(a,b,c,r,g_,bl){const x0=Math.max(0,Math.min(a[0],b[0],c[0])|0),x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(LV0,Math.min(a[1],b[1],c[1])|0),y1=Math.min(LV1,Math.ceil(Math.max(a[1],b[1],c[1])));
+let placa=null;   // a placa de video, so enquanto pintaPlaca() trabalha (motor/placa3d.js): as pecas abaixo vao pra ela em vez dos vetores R, G, B e Z
+function tri(a,b,c,r,g_,bl){if(placa){placa.tri(a,b,c,r,g_,bl);return}const x0=Math.max(0,Math.min(a[0],b[0],c[0])|0),x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(LV0,Math.min(a[1],b[1],c[1])|0),y1=Math.min(LV1,Math.ceil(Math.max(a[1],b[1],c[1])));
  const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<.01)return;const ia=1/a[2],ib=1/b[2],ic=1/c[2],cx=c[0],cy=c[1],bc=b[1]-cy,cb=cx-b[0],ca=cy-a[1],ac=a[0]-cx;
  for(let y=y0;y<=y1;y++){const uy=cb*(y+.5-cy),vy=ac*(y+.5-cy);for(let x=x0;x<=x1;x++){const px=x+.5,u=(bc*(px-cx)+uy)/den;if(u<-.001)continue;const v=(ca*(px-cx)+vy)/den,w=1-u-v;
   if(v<-.001||w<-.001)continue;const d=1/(u*ia+v*ib+w*ic),i=y*W+x;if(d<Z[i]){Z[i]=d;R[i]=r;G[i]=g_;B[i]=bl}}}}
@@ -110,21 +113,38 @@ function predio(){caixa(-RX,-.55,-.02,RX,-.02,0,[.85*neon,.18,.16],1);
  caixa(5,-.5,22.4,13,1.5,24,[.3,.34,.55]);caixa(6,1.5,22.5,12,2.4,24,[.36,.4,.63]);caixa(7.2,2.4,22.6,10.8,3,24,[.42,.46,.7]);
  for(const x of[-3,1.2,5.4])caixa(x,GY,13.4,x+.9,GY+1.7,14,[.5,.42,.3]);if(!noPatio){caixa(6.8,GY,16,10.6,GY+.8,17.9,[.6,.1,.11]);caixa(7.7,GY+.8,16.2,9.7,GY+1.4,17.7,[.35,.08,.1])}}
 /* boneco 2D no mundo 3D */
-const D255=new Float64Array(256).map((_,v)=>v/255),TX=new Int32Array(W);
+const D255=new Float64Array(256).map((_,v)=>v/255),TX=new Int32Array(W),ZERO3=[0,0,0];
 function boneco(n,q,x,y,z,alt,o={}){const a=A[n];const p=proj(x,y+(o.meio||o.topo?0:alt/2),z);if(p[2]<.25)return;const e=F*alt/p[2],esc=e/a.h,w=a.fw*esc,x0=p[0]-w/2,y0=p[1]-(o.topo?o.topo*esc:e/2),d=p[2]-(o.frente||0);
  const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1,D=a.d,aw=a.w,ah=a.h,fw=a.fw,flip=o.flip,borda=o.borda>.5;
- const s0=Math.max(0,x0-2|0),s1=Math.min(W,x0+w+2),y9=Math.min(LV1+1,y0+e),reto=!o.vento;if(reto)for(let sx=s0;sx<s1;sx++)TX[sx]=Math.floor((sx+.5-x0)/esc);   // sem vento a coluna do desenho e a mesma em toda linha
+ const s0=Math.max(0,x0-2|0),s1=Math.min(W,x0+w+2),y9=Math.min(LV1+1,y0+e),reto=!o.vento;if(reto&&!placa)for(let sx=s0;sx<s1;sx++)TX[sx]=Math.floor((sx+.5-x0)/esc);   // sem vento a coluna do desenho e a mesma em toda linha
+ if(placa){placa.boneco(D,aw,ah,fr,fw,x0,y0,esc,d,ah,[lr,lg,lb],ZERO3,al,(flip?1:0)|(o.vira?2:0)|(borda?4:0)|16,ZERO3,o.vento?o.vento*esc:0,T*4,30,.3);return}
  for(let sy=Math.max(LV0,y0|0);sy<y9;sy++){let ty=((sy+.5-y0)/esc)|0;if(ty<0||ty>=ah)continue;if(o.vira)ty=ah-1-ty;const bal=o.vento?Math.sin(T*4+ty*.35)*o.vento*(ty<30?1:.3)*esc:0;
   for(let sx=s0;sx<s1;sx++){let tx=reto?TX[sx]:Math.floor((sx+.5-x0-bal)/esc);if(tx<0||tx>=fw)continue;if(flip)tx=fw-1-tx;const k=(ty*aw+fr+tx)*4;if(D[k+3]<128){if(borda&&((tx>0&&D[k-1]>127)||(tx<fw-1&&D[k+7]>127)||(ty>0&&D[k-aw*4+3]>127)||(ty<ah-1&&D[k+aw*4+3]>127))){const i=sy*W+sx;if(d<=Z[i]){Z[i]=d;R[i]=3;G[i]=2;B[i]=.1}}continue}const i=sy*W+sx;if(d>Z[i])continue;
    const r=D255[D[k]]*lr,g_=D255[D[k+1]]*lg,b=D255[D[k+2]]*lb;if(al<1){R[i]=mix(R[i],r,al);G[i]=mix(G[i],g_,al);B[i]=mix(B[i],b,al)}else{Z[i]=d;R[i]=r;G[i]=g_;B[i]=b}}}}
-function sombra(x,z,r,y=0){const p=proj(x,y+.01,z);if(p[2]<.3)return;const w=F*r/p[2],h=Math.max(1,w*.28);for(let y=Math.max(LV0,p[1]-h|0);y<Math.min(LV1+1,p[1]+h);y++)for(let q=Math.max(0,p[0]-w|0);q<Math.min(W,p[0]+w);q++){const a=(q-p[0])/w,b=(y-p[1])/h;if(a*a+b*b<1){const i=y*W+q;if(Z[i]>p[2]-.8&&Z[i]<p[2]+.8){R[i]*=.45;G[i]*=.45;B[i]*=.5}}}}
+function sombra(x,z,r,y=0){const p=proj(x,y+.01,z);if(p[2]<.3)return;const w=F*r/p[2],h=Math.max(1,w*.28);if(placa){if(placa.aberta)placa.sombra(p[0],p[1],w,h,p[2],.8,.45,.45,.5,1);return}for(let y=Math.max(LV0,p[1]-h|0);y<Math.min(LV1+1,p[1]+h);y++)for(let q=Math.max(0,p[0]-w|0);q<Math.min(W,p[0]+w);q++){const a=(q-p[0])/w,b=(y-p[1])/h;if(a*a+b*b<1){const i=y*W+q;if(Z[i]>p[2]-.8&&Z[i]<p[2]+.8){R[i]*=.45;G[i]*=.45;B[i]*=.5}}}}
+/* o mesmo quadro pela placa: monta a lista de pecas na mesma ordem do pinta() de baixo, e a placa pinta */
+const LIN=new Float32Array(H*8),COL=new Float32Array(W*4);let FIXO=null;
+function pintaPlaca(G3){
+ placa=G3;G3.comeca();G3.aberta=false;C.sx=calm?0:(Math.sin(T*61)*trem);C.sy=calm?0:(Math.cos(T*47)*trem);prep();lista=[];extra=null;if(quadro)quadro();prep();
+ for(let y=0,i=0,j=H*4;y<H;y++,i+=4,j+=4){const v=(H/2-y-.5)/F,dy=C.sp+v*C.cp,zr=C.cp-v*C.sp,el=dy/Math.max(.05,Math.abs(zr)),alt=cl(el*1.5);LIN[i]=dy;LIN[i+1]=zr;LIN[i+2]=dy<-1e-4?-cam.y/dy:1e9;LIN[i+3]=dy<-1e-4?(GY-cam.y)/dy:1e9;LIN[j]=SH-1-Math.round(el*250+6);LIN[j+1]=mix(.27,.06,alt)+luz*.5;LIN[j+2]=mix(.29,.085,alt)+luz*.55;LIN[j+3]=mix(.46,.21,alt)+luz*.7}
+ colunasDoCeu();for(let x=0;x<W;x++){COL[x*4]=AZ[x];COL[x*4+1]=PF[x]?PE[x]*PT[x]:0}
+ G3.fundo8({fixo:FIXO||(FIXO={TF,TP,TG,N1,N3,SK,SL,TEL}),linhas:LIN,colunas:COL,cam:[cam.x,cam.y,cam.z],C:[C.c,C.s,C.cp,C.sp],luz,neon,T,becoZ,corrida});G3.aberta=true;
+ estrelas((x,y,b)=>G3.ponto('estrela',x,y,1,0,b*.4,b*.42,b*.5));
+ if(corrida)cidade();if(!corrida||cam.z>-82){predio();letreiro()}if(extra)extra();
+ passaPingos((x,y,d)=>G3.ponto('pingo',x,y,1,d,.2,.22,.3,.6));lista.sort((a,b)=>b[0]-a[0]).forEach(l=>l[1]());if(chuva)passaChuva((x,y,a)=>G3.ponto('chuva',x,y,1,0,a*.55,a*.62,a*.8));
+ REV.claro=(1-escuro)*1.12;REV.cor=cor;REV.rol=rol;REV.dor=corrida&&(dor>.02||machucado>1)?[dor,dorQueFica()]:null;G3.revela(REV)}
+/* pingos no chao: f(x, y, distancia) em cada ponto que respinga */
+function passaPingos(f){for(const p of pingos){p[2]+=.06*vel*qd;if(p[2]>1){p[0]=cam.x+C.s*5+(Math.random()-.5)*12;p[1]=corrida?cam.z+C.c*5+(Math.random()-.5)*9:Math.random()*RZ;p[2]=Math.random()*.3}const q=proj(p[0],corrida?.02+chaoEm(p[1]):.02,p[1]);if(q[2]>.4){const r=1+p[2]*22/q[2];for(const s of[-1,1])if(q[1]>0&&q[1]<H&&q[0]+s*r>0&&q[0]+s*r<W)f(q[0]+s*r|0,q[1]|0,q[2])}}}
+/* a chuva: f(x, y, forca) em cada ponto dos riscos */
+function passaChuva(f){for(const p of gotas){const v=p[2]*(3+13*vel);p[1]+=v*qd;p[0]-=v*.18*qd;if(p[1]>H){p[1]=-10;p[0]=Math.random()*(W+50)}if(p[0]<0)p[0]+=W;const n=2+p[2]*15*vel|0,a=.16+.2*p[2];for(let k=0;k<n;k++){const y=p[1]-k|0,x=p[0]+k*.18|0;if(y>=0&&y<H&&x>=0&&x<W)f(x,y,a)}}}
 function pinta(){
+ const G3=placa3d();if(G3)try{pintaPlaca(G3);placa=null;G3.mostra(cv);return}catch(e){placa=null;G3.falhou(e)}if(placaUnica)placaUnica.esconde(cv);
  C.sx=calm?0:(Math.sin(T*61)*trem);C.sy=calm?0:(Math.cos(T*47)*trem);prep();lista=[];extra=null;if(quadro)quadro();prep();linhasVistas();mundo();if(corrida)cidade();if(!corrida||cam.z>-82){predio();letreiro()}if(extra)extra();
  // pingos no chao
- for(const p of pingos){p[2]+=.06*vel*qd;if(p[2]>1){p[0]=cam.x+C.s*5+(Math.random()-.5)*12;p[1]=corrida?cam.z+C.c*5+(Math.random()-.5)*9:Math.random()*RZ;p[2]=Math.random()*.3}const q=proj(p[0],corrida?.02+chaoEm(p[1]):.02,p[1]);if(q[2]>.4){const r=1+p[2]*22/q[2];for(const s of[-1,1]){const i=(q[1]|0)*W+(q[0]+s*r|0);if(q[1]>0&&q[1]<H&&q[0]+s*r>0&&q[0]+s*r<W&&Math.abs(Z[i]-q[2])<.6){R[i]+=.2;G[i]+=.22;B[i]+=.3}}}}
+ passaPingos((x,y,d)=>{const i=y*W+x;if(Math.abs(Z[i]-d)<.6){R[i]+=.2;G[i]+=.22;B[i]+=.3}});
  lista.sort((a,b)=>b[0]-a[0]).forEach(l=>l[1]());
  // chuva
- if(chuva)for(const p of gotas){const v=p[2]*(3+13*vel);p[1]+=v*qd;p[0]-=v*.18*qd;if(p[1]>H){p[1]=-10;p[0]=Math.random()*(W+50)}if(p[0]<0)p[0]+=W;const n=2+p[2]*15*vel|0;for(let k=0;k<n;k++){const y=p[1]-k|0,x=p[0]+k*.18|0;if(y>=0&&y<H&&x>=0&&x<W){const i=y*W+x,a=.16+.2*p[2];R[i]+=a*.55;G[i]+=a*.62;B[i]+=a*.8}}}
+ if(chuva)passaChuva((x,y,a)=>{const i=y*W+x;R[i]+=a*.55;G[i]+=a*.62;B[i]+=a*.8});
  if(cena2d)cena2d();
  if(corrida&&(dor>.02||machucado>1))vermelho();
  REV.claro=(1-escuro)*1.12;REV.cor=cor;REV.rol=rol;revelar(out,R,G,B,REV);   // vinheta, cor e granulado: motor/revelar.js
@@ -282,7 +302,7 @@ async function rilleyChega(fim){
   if(chegou){const cansado=g==='arfa'||chegou<2;
    if(cansado){poe('rilleyCansado',t*5.5,PARA,-.05,RQ,1.75,{luz:1.15});if(t>ar){ar=t+.32;arfa(quem==='Rilley'?.5:.9)}bafo(t)}
    else poe('rilPara',g==='feliz'?3+(t*8|0)%2:g==='murcha'?t<.45?3:t<.9?0:5:boca(t,quem==='Rilley'),PARA,-.04,RQ,1.75,{luz:1.15})}};
- const bafo=t=>{for(let i=0;i<3;i++){const v=(t*1.6+i/3)%1,p=proj(PARA+.5+v*.5,.68+v*.25,RQ-.1);lista.push([p[2]-.3,()=>{const r=F*(.05+v*.1)/p[2],a=.5*(1-v);for(let y=p[1]-r|0;y<=p[1]+r;y++)for(let x=p[0]-r|0;x<=p[0]+r;x++){const d=((x-p[0])**2+(y-p[1])**2)/(r*r);if(d<1&&x>=0&&x<W&&y>=0&&y<H){const i=y*W+x;R[i]=mix(R[i],.75,a*(1-d*.6));G[i]=mix(G[i],.8,a*(1-d*.6));B[i]=mix(B[i],.95,a*(1-d*.6))}}}])}};   // o bafo no frio da chuva
+ const bafo=t=>{for(let i=0;i<3;i++){const v=(t*1.6+i/3)%1,p=proj(PARA+.5+v*.5,.68+v*.25,RQ-.1);lista.push([p[2]-.3,()=>{const r=F*(.05+v*.1)/p[2],a=.5*(1-v);if(placa){placa.bola(1,p[0],p[1],r,r,[.75,.8,.95],a);return}for(let y=p[1]-r|0;y<=p[1]+r;y++)for(let x=p[0]-r|0;x<=p[0]+r;x++){const d=((x-p[0])**2+(y-p[1])**2)/(r*r);if(d<1&&x>=0&&x<W&&y>=0&&y<H){const i=y*W+x;R[i]=mix(R[i],.75,a*(1-d*.6));G[i]=mix(G[i],.8,a*(1-d*.6));B[i]=mix(B[i],.95,a*(1-d*.6))}}}])}};   // o bafo no frio da chuva
  // a camera vai pra quem fala
  const CAM={Rilley:k=>olha(mix(-.75,-.88,k),mix(.86,.82,k),mix(5,5.2,k),-.05,.02),LM:k=>olha(LX+mix(.16,.08,k),1,LQ-mix(3,2.85,k),0,0),
   Chaz:k=>olha(CX-mix(.3,.2,k),.78,8.1-mix(3.2,3.05,k),.02,0),todos:k=>olha(mix(.62,.75,k),1.02,mix(3.2,3.35,k),0,-.02),
@@ -375,7 +395,7 @@ function chapa(eixo,pos,a0,a1,b0,b1,c,s,tex=0,e=0){
  // 1/distancia e reta na tela: sai do plano da parede
  const n=[0,0,0],m=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],w=[v[3][0]-v[0][0],v[3][1]-v[0][1],v[3][2]-v[0][2]];
  n[0]=m[1]*w[2]-m[2]*w[1];n[1]=m[2]*w[0]-m[0]*w[2];n[2]=m[0]*w[1]-m[1]*w[0];const K=n[0]*v[0][0]+n[1]*v[0][1]+n[2]*v[0][2];if(Math.abs(K)<1e-6)return;
- const P=o.map(p=>[W/2+F*p[0]/p[2],H/2-F*p[1]/p[2]]);let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+ const P=o.map(p=>[W/2+F*p[0]/p[2],H/2-F*p[1]/p[2]]);if(placa){placa.chapa8(P,o,eixo,pos,c[0]*s,c[1]*s,c[2]*s,tex,e);return}let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
  const folga=rol?8:0;y0=Math.max(BAR-folga,Math.ceil(y0-.5));y1=Math.min(H-BAR-1+folga,Math.floor(y1-.5));const l=luz*.33*(1-e),kx=n[0]/F/K,cr=c[0]*s,cg=c[1]*s,cb=c[2]*s,lg=l*1.08,lb=l*1.35,Cs=C.s,Cc=C.c,camx=cam.x,camy=cam.y,camz=cam.z;let ju0=NaN,jv0=NaN,jj=0;   // a janela da conta anterior: o sorteio de acesa ou apagada so muda de janela em janela
  for(let y=y0;y<=y1;y++){const Y=y+.5;let xa=1e9,xb=-1e9;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];if((p[1]<=Y)!==(q[1]<=Y)){const x=p[0]+(q[0]-p[0])*(Y-p[1])/(q[1]-p[1]);if(x<xa)xa=x;if(x>xb)xb=x}}
   const x0=Math.max(0,Math.ceil(xa-.5)),x1=Math.min(W-1,Math.floor(xb-.5)),vv=(H/2-Y)/F,dy=C.sp+vv*C.cp,zr=C.cp-vv*C.sp;let id=(n[0]*(x0+.5-W/2)/F+n[1]*vv+n[2])/K,r=cr,q=cg,b=cb,m=-9;
@@ -443,7 +463,8 @@ function frentistaFoge(){if(TOMADAS[E.tom].semFrentista)return;const r=rota(E.fz
 /* o LM machucado: cada aviso perdido conta e nao passa */
 let machucado=0,dor=0;
 const lmCorre=()=>machucado>=MUITO&&A.lmManca?'lmManca':'lmRun';
-function vermelho(){const p=machucado>1?(.1+.05*machucado)*(.7+.3*Math.sin(T*(4+machucado*.5)))*(E.modo==='pouso'?1-cl(E.t/.34):1):0;for(let y=BAR,i=BAR*W;y<H-BAR;y++){const v=(y/H-.5)*1.25,vv=v*v;for(let x=0;x<W;x++,i++){const u=x/W-.5,e=(u*u+vv)*2.4;let k=dor*(.2+e)+p*e*1.5;k=k<0?0:k>.66?.66:k;R[i]+=(.62-R[i])*k;G[i]*=1-k;B[i]*=1-k*.9}}}
+const dorQueFica=()=>machucado>1?(.1+.05*machucado)*(.7+.3*Math.sin(T*(4+machucado*.5)))*(E.modo==='pouso'?1-cl(E.t/.34):1):0;
+function vermelho(){const p=dorQueFica();for(let y=BAR,i=BAR*W;y<H-BAR;y++){const v=(y/H-.5)*1.25,vv=v*v;for(let x=0;x<W;x++,i++){const u=x/W-.5,e=(u*u+vv)*2.4;let k=dor*(.2+e)+p*e*1.5;k=k<0?0:k>.66?.66:k;R[i]+=(.62-R[i])*k;G[i]*=1-k;B[i]*=1-k*.9}}}
 // arranhoes em cima dos desenhos dele: so pinta pelo, nunca olho nem contorno. n = quantos erros
 const LADO=['lmPara','lmRun','lmManca','lmTombo','lmFace','lmReach','lmIdle','lmDesliza'],COSTAS=['lmBackRun','lmBack','lmBorda'];
 const ARRANHAO={lado:[[[-13,10],[-13,11],[-14,12],[-14,13],[-13,14]],[[-32,21],[-31,22],[-30,23],[-29,24],[-31,20]],[[-9,8],[-10,9],[-9,10],[-9,11],[-10,12],[-24,41],[-23,42],[-22,43],[-23,43]]],
@@ -593,7 +614,7 @@ function patio(quem){const pe=(n,q,x,z,alt,op={})=>{const p=proj(x,GY,z);lista.p
   for(const x of[-3,1.2,5.4]){chapa(1,14.01,x+.12,x+.78,GY+.95,GY+1.45,[.1,.12,.2],1);chapa(1,14.01,x+.12,x+.78,GY+1.5,GY+1.65,[.62,.14,.11],1);chapa(1,14.01,x+.3,x+.6,GY+.35,GY+.8,[.2,.17,.14],1)}};
  pe('carro',0,CARRO.x,CARRO.z,A.carro.h*PXU*1.12,{flip:1,sb:1.9,luz:1.4});LATAS.forEach(x=>pe('lata',0,x,LZ,16*PXU*1.25,{luz:1.6,flip:1}));
  // o lugar do que falta: seco no chao molhado
- {const p=proj(SECO,GY+.01,LZ);if(p[2]>.4)lista.push([p[2]+59,()=>{const w=F*.3/p[2],h=Math.max(1,w*.34);for(let y=p[1]-h|0;y<p[1]+h;y++)for(let x=p[0]-w|0;x<p[0]+w;x++){const a=(x-p[0])/w,b=(y-p[1])/h,s=a*a+b*b;if(s<1&&x>=0&&x<W&&y>=0&&y<H){const i=y*W+x,k=s>.62?1.4:.45;R[i]=k*.3;G[i]=k*.29;B[i]=k*.3}}}])}
+ {const p=proj(SECO,GY+.01,LZ);if(p[2]>.4)lista.push([p[2]+59,()=>{const w=F*.3/p[2],h=Math.max(1,w*.34);if(placa){placa.bola(2,p[0],p[1],w,h,[.3,.29,.3],1);return}for(let y=p[1]-h|0;y<p[1]+h;y++)for(let x=p[0]-w|0;x<p[0]+w;x++){const a=(x-p[0])/w,b=(y-p[1])/h,s=a*a+b*b;if(s<1&&x>=0&&x<W&&y>=0&&y<H){const i=y*W+x,k=s>.62?1.4:.45;R[i]=k*.3;G[i]=k*.29;B[i]=k*.3}}}])}
  if(quem){pe('frankie',T*3,4,16.6,1.75,{flip:0});pe('rilley',T*3+1,2.5,16.1,1.75,{flip:0})}return pe}
 async function chegada(){
  artesDoJogo();noPatio=true;cor=corAlvo=1;velAlvo=1;escuro=1;rol=0;trem=0;E=null;
