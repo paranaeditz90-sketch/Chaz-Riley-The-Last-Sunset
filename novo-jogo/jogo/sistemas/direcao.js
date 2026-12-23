@@ -32,6 +32,11 @@ function planoDaCena() {
     return L.jogando && q ? { x: q.telaX + (q.olha || 1) * 16, y: q.telaY - 34, z: L.jogando, rapidez: 1.6, nome: 'jogando' } : aberto(1.6);
   }
   if (cena.c6 && cena.c6.tiro) { const q = quemNaTela('frankie'); if (q) return { x: q.telaX + 8, y: q.telaY - 34, z: base * 1.9, rapidez: 60, nome: 'tiro' }; }   // o LM pediu: a camera mostra a Frankie
+  if (cena.c6 && cena.c6.olhaCarro) {   // 3 anos depois: o rosto dele, e o que ele esta olhando
+    const q = quemNaTela('lm'), K = cena.c6.carroTela, t = cena.c6.olhaCarro.t;
+    if (q && K) return t < 1.5 ? { x: q.telaX + 12, y: q.telaY - rostoSentado(q), z: base * 2, rapidez: 1.6, nome: 'olha' } : { x: K.x, y: K.y - 26, z: base * 2.1, rapidez: 1.1, nome: 'carro' };
+  }
+  if (cena.c6 && cena.c6.urso && cena.c6.urso.estado === 'corre') { const q = quemNaTela('urso'); if (q) return { x: q.telaX - 10, y: q.telaY - 30, z: base * 1.12, rapidez: 2.6, nome: 'corre' }; }   // a camera vai atras dele escada acima
   if (dialogo.ativo && dialogo.escolha) {   // a escolha: a camera vai chegando no LM enquanto ele pensa
     const q = quemNaTela('lm'); if (q) return { x: q.telaX, y: q.telaY - 40, z: base * (P.escolha || 1.5), rapidez: 0.45, nome: 'escolha' };
   }

@@ -582,7 +582,7 @@ function artesDoJogo(){if(A.carro)return;plantas();const tela=(w,h)=>{const c=do
  pega('frankie',imgs.frankieParado,52);pega('rilley',imgs.rilleyParado,52);for(const n of['Correr','Cansado'])pega('rilley'+n,imgs['rilley'+n],52);pega('chAnda',imgs.chazAndar,52);
  caras(pega,tela);pega('lmManca',imgs.lmManca,52);pega('lmTombo',imgs.lmTombo,80);
  // o carro e o galao sao os do jogo (sistemas/veiculos.js e cena7.js)
- const m=modeloDoCarro(COR_CARRO),M=CARROS[m],a=arteCarro(m,COR_CARRO),c=tela(a.w,a.ay+1),l=tela(14,16),q=c.getContext('2d'),o=arteRoda(M.r,'carro');q.drawImage(a.cv,0,0);for(const rx of M.rodas){const x=a.ax+rx,y=a.ay-M.r;q.drawImage(o.pneu.cv,x-M.r,y-M.r);q.drawImage(o.tira,0,0,o.da,o.da,x-o.aro,y-o.aro,o.da,o.da)}desenharGalao(6,16,true,l.getContext('2d'));pega('carro',c);pega('lata',l)}
+ const m=modeloDoCarro(COR_CARRO),M=CARROS[m],a=arteCarro(m,COR_CARRO,true),c=tela(a.w,a.ay+1),l=tela(14,16),q=c.getContext('2d'),o=arteRoda(M.r,'carro');q.drawImage(a.cv,0,0);for(const rx of M.rodas){const x=a.ax+rx,y=a.ay-M.r;q.drawImage(o.pneu.cv,x-M.r,y-M.r);q.drawImage(o.tira,0,0,o.da,o.da,x-o.aro,y-o.aro,o.da,o.da)}desenharGalao(6,16,true,l.getContext('2d'));pega('carro',c);pega('lata',l)}
 const PXU=1.75/64,CARRO={x:9.3,z:15.4},LATAS=[7.9,7.3,6.7,6.1,4.9],SECO=5.5,LZ=17;
 function patio(quem){const pe=(n,q,x,z,alt,op={})=>{const p=proj(x,GY,z);lista.push([p[2]+60,()=>sombra(x,z,op.sb||alt*.3,GY)]);lista.push([p[2],()=>boneco(n,q,x,GY,z,alt,{luz:1.25,...op})])};
  extra=()=>{for(const x of[-9,-1.5,6,13])for(const z of[1.2,8])bloco(x-.22,GY,z-.22,x+.22,-.55,z+.22,[.34,.37,.5]);chapa(2,-.56,-RX,RX,0,RZ,[.16,.18,.27],1);

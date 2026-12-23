@@ -7,14 +7,11 @@
   const b = document.getElementById('btCena9c');
   if (b) b.addEventListener('click', ev => { ev.preventDefault(); comecarCena('cinema9'); });
 }
-let palco9 = null;
 function acaoCena9Cinema(p) {
   if (p.acao !== 'cinema9') return false;
   cena.esperando = { tipo: 'jogavel' };
-  const t = document.getElementById('plc'), g = t && t.getContext && t.getContext('2d');
-  if (!g || typeof g.createImageData !== 'function' || !g.createImageData(1, 1)) return true;
-  palco9 = palco9 || criarPalco(); const esta = cena;
-  palco9.rodar(roteiroCinema9, () => { if (cena === esta) proximoPasso(); });
+  const P = palcoDoJogo(); if (!P) return true;
+  const esta = cena; P.rodar(roteiroCinema9, () => { if (cena === esta) proximoPasso(); });
   return true;
 }
 const passosC9 = () => [].concat(...['sitio9', 'casa9', 'quintal9'].map(k => CENAS[k].passos));

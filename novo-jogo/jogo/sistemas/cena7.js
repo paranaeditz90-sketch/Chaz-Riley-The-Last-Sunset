@@ -463,7 +463,7 @@ function desenharAmbBatida7(bx, by, C) {
   if (viu) luzPonto(bx + 22, y - 46, 26, '#a0b0c0', 3, 0.8);
   for (let k = 0; k < 6; k++) { const t = (cena.t * 0.35 + k / 6) % 1, s = 2 + Math.round(t * 6); ctx.globalAlpha = (1 - t) * 0.34; discoPx(ctx, bx + x0 + 6 + Math.round(Math.sin(t * 5 + k) * 4 + t * 10), y - 36 - Math.round(t * 46), s, s, '#8a88a0'); ctx.globalAlpha = 1; }   // fumaca do radiador
 }
-function carroVermelho7(x, y, C) { if (x > -90 && x < vistaL + 120) desenharCarroV(Math.round(x), y, 1, COR_CARRO, C.carro.giro); }
+function carroVermelho7(x, y, C) { if (x > -90 && x < vistaL + 120) desenharCarroV(Math.round(x), y, 1, COR_CARRO, C.carro.giro, { vazio: cena.def.cenario === 'posto8' && !C.carro.vel }); }   // no posto a Frankie esta do lado de fora
 function camera7(esq, dir, foco) {
   if (cena.camT === cena.t && cena.camX !== null) return fino(cena.camX);
   const dtCam = cena.camT == null ? 0 : Math.max(0, Math.min(1, cena.t - cena.camT)); cena.camT = cena.t;

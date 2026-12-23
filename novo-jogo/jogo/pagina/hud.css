@@ -238,6 +238,14 @@ body.noMenu #cut8b{display:none!important}
 #palco .flu{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;padding:16px;z-index:1}
 #palco .aviso span{background:#0b0b12;border:3px solid #f2efe6;padding:4px 12px 7px;font-size:30px;white-space:nowrap}
 #palco .aviso svg{width:64px;height:64px;shape-rendering:crispEdges}
+/* a escolha com tempo no palco: os mesmos dois botoes da 8B */
+#palco .op{position:absolute;top:50px;width:300px;height:400px;display:grid;justify-items:center;gap:6px;align-content:start;animation:c8sobe .25s steps(4);touch-action:manipulation;z-index:1}
+#palco .op span{background:#0b0b12;border:3px solid #f2efe6;padding:7px 14px 9px;font-size:34px;white-space:nowrap}
+#palco .op svg{width:94px;height:94px;shape-rendering:crispEdges;overflow:visible}
+#palco .op:active span,#palco .op:hover span,#palco .op.foi span{background:#ffd23e;color:#14101f;border-color:#ffd23e}
+#palco #plop1{left:22px}#palco #plop2{right:22px}#plop1 span{transform:rotate(-2deg)}#plop2 span{transform:rotate(2deg)}
+#plch{position:absolute;left:330px;width:300px;top:50px;pointer-events:none;text-align:center;font-size:32px;color:#ffd23e;text-shadow:3px 3px 0 #000}
+#plch i{font-style:normal;font-size:60px;color:#fff;margin-left:6px;vertical-align:-6px}
 #palco .aviso:active span{background:#ffd23e;color:#14101f;border-color:#ffd23e}
 #palco #plesq,#palco #pldir{position:absolute;bottom:58px;width:104px;height:104px;display:grid;place-items:center;background:rgba(11,11,18,.5);border:3px solid rgba(242,239,230,.6)}
 #palco .seg svg{width:58px;height:58px}

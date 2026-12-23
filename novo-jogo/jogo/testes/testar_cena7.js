@@ -34,7 +34,7 @@ setTimeout(()=>{
  ok(C.garagem6.passos.some(p=>p.acao==='corte'&&p.para==='carro7'),'a fuga da Cena 6 segue pra Cena 7');
 
  { // um carro so na historia (LM, 23/12): toda cena que mostra o carro usa o desenho de sistemas/veiculos.js, com a mesma cor
-  const ler=n=>fs.readFileSync(require('path').join(__dirname,'..','sistemas',n+'.js'),'utf8'), v=ler('veiculos'), usa={cena6:/desenharCarroAberto\([^;]*COR_CARRO/,cena7:/desenharCarroV\([^;]*COR_CARRO/,cutscene8b:/arteCarro\(m,COR_CARRO\)/,cena9_lugar:/arteCarro\(m, COR_CARRO\)/};
+  const ler=n=>fs.readFileSync(require('path').join(__dirname,'..','sistemas',n+'.js'),'utf8'), v=ler('veiculos'), usa={cena6:/desenharCarroAberto\([^;]*COR_CARRO/,cena7:/desenharCarroV\([^;]*COR_CARRO/,cutscene8b:/arteCarro\(m,COR_CARRO[,)]/,cena9_lugar:/arteCarro\(m, COR_CARRO[,)]/};
   ok(/function arteCarroAberto\(/.test(v)&&Object.keys(usa).every(k=>usa[k].test(ler(k)))&&!/#a8382e/.test(ler('cena6')),'garagem, estrada, posto, 8B e roca: o mesmo carro, da mesma cor');
   const lug=['garagem6','carro7','carro8','fotoTurma8'].map(k=>JSON.stringify(['chaz','rilley','lm','frankie'].map(q=>C[k].atores[q].x))); ok(new Set(lug).size===1,'dentro do carro cada um fica sempre no mesmo lugar '+lug[0]); }
  // o robo: anda, aperta o botao de acao, escolhe

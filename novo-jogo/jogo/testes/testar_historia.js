@@ -56,7 +56,8 @@ setTimeout(()=>{
     if(c.id==='sitio9'){ const x=c.atores.lm.x; dir=Math.abs(x)<=4?0:x>0?-1:1; if(!dir&&K.acao) J.fazerAcaoCena(); }
     if(c.id==='casa9'){ const n=c.def.casa9.coisas.find(o=>o.id==='bilhete'); dir=q9.olhando||q9.leitura?0:Math.abs(n.x-c.atores.lm.x)<5?0:Math.sign(n.x-c.atores.lm.x); if(q9.leitura||!dir) J.fazerAcaoCena(); }
    } else if(c.id==='casa9'&&q9.leitura) J.fazerAcaoCena();
-   if(c.c8b&&c.c8b.naCutscene) J.terminarCutscene8b({escolha:'puxar'});
+   if(c.c8b&&c.c8b.naCutscene) J.terminarCutscene8b({escolha:op.telhado||'puxar'});
+   if(c.c6&&c.c6.decidindo&&c.tPasso>0.5) J.decidirEscada(op.escada||'tempo');
    E.dirT=dir>0; E.esqT=dir<0;
    const m=c.id+c.i+(d.ativo?d.mostrado:'')+(at?Math.round(at.x/4):''); if(m!==marca){ marca=m; tMarca=0; } else { tMarca+=dt; if(tMarca>R.maxParado){ R.maxParado=tMarca; R.ondeParado=c.id+' passo '+(c.i+1); } if(tMarca>60) { R.travou=c.id+' passo '+(c.i+1); break; } }
    if(k%240===0){ J.desenhar(); JSON.stringify(J.montarEstado()); }
@@ -71,10 +72,18 @@ setTimeout(()=>{
  ok(JSON.stringify(F.cenas)===JSON.stringify([...COMECO,'escada6','garagem6','carro7','avenida7','carro8','posto8','foto8','telhado8b','sitio9','casa9','quintal9','sitio6']),'fugir: as cenas na ordem ('+F.cenas.join(' > ')+')');
  if(process.argv[2]==='tempos') console.log(Object.entries(F.porCena).map(([k,v])=>k+' '+v.toFixed(0)+'s').join(', '));
  ok(els.btIrFase.textContent==='Menu principal'&&els.btRever.textContent==='Voltar ao começo do capítulo','no fim da historia os botoes sao da historia');
+ const V=historia({arma1:0,arma2:0,fugirOuBarrar:1,escada:'abaixar',telhado:'atras'});
+ ok(!V.travou&&!V.saiuCedo&&V.fim==='sitio6'&&J.historia.urso==='vivo'&&JSON.stringify(V.cenas)===JSON.stringify(F.cenas),'fugir abaixando a arma na escada: do Jogar ate o fim, pelas mesmas cenas ('+(V.travou||V.saiuCedo||V.fim)+'; '+resumo(V)+')');
  const B=historia({arma1:1,arma2:1,fugirOuBarrar:0});
  ok(!B.travou&&!B.saiuCedo&&B.fim==='fogueira6','ficar, sem pegar a arma: chega na fogueira ('+(B.travou||B.saiuCedo||B.fim)+'; '+resumo(B)+')');
  ok(JSON.stringify(B.cenas)===JSON.stringify([...COMECO,'duto6','corredor6','fogueira6']),'ficar: as cenas na ordem ('+B.cenas.join(' > ')+')');
 
+ // ---- a escolha da escada fica guardada, e pular depois dela nao desfaz ----
+ { const sv=u=>J.limparSalvo({v:1,historia:{quando:5,cena:'carro7',dif:'medio',estado:{historia:{urso:u},relacoes:{}}}}).historia.estado.historia.urso;
+   ok(sv('vivo')==='vivo'&&sv('morto')==='morto'&&sv('<b>')===null&&sv(undefined)===null,'o save guarda se o urso esta vivo');
+   J.comecarHistoria('medio'); J.comecarCena('escada6',true); for(let k=0;k<120*90&&!(J.cena.c6&&J.cena.c6.decidindo);k++){ const d=J.dialogo; if(d.ativo&&d.mostrado>=d.texto.length&&k%30===0) J.avancarFala(); E.dirT=!d.ativo; J.atualizar(dt); } E.dirT=false;
+   const chegou=!!J.cena.c6.decidindo; J.decidirEscada('abaixar'); J.pularCena(); ok(chegou&&J.cena.id==='garagem6'&&J.historia.urso==='vivo','pular depois de abaixar a arma: segue pra garagem com o urso vivo ('+J.cena.id+')');
+   J.comecarHistoria('medio'); ok(J.historia.urso===null,'comecar de novo esquece a escolha'); }
  // ---- pular cena por cena, do comeco ao fim: nunca cai no menu antes da hora ----
  J.comecarHistoria('medio'); const pulos=[J.cena.id]; for(let n=0;n<40&&J.cena.ativa;n++){ for(let i=0;i<60;i++) J.atualizar(dt); const id=J.cena.id; J.pularCena(); if(J.cena.ativa) pulos.push(J.cena.id); else { pulos.push('menu depois de '+id); } }
  ok(pulos[pulos.length-1]==='menu depois de sitio6'&&pulos.includes('onibus')&&pulos.includes('casa9'),'"Pular cena" passa por tudo e so volta pro menu no fim ('+pulos.join(' > ')+')');

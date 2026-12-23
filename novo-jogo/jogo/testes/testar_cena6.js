@@ -37,8 +37,9 @@ setTimeout(()=>{
  const FUGA=[["chaz","Mano... esse aí morava aqui do lado."],["lm","Não olha."],["chaz","Já olhei, porra."],["rilley","Mochila. Água, comida, o que der."],["frankie","*sentada no chão, descascando o esmalte*"],["rilley","Frankie."],["frankie","Tô indo. Tô indo..."],
   ["lm","Sério?"],["rilley","Cala a boca."],["chaz","Papel higiênico conta?"],["lm","Conta pra caralho."],["chaz","...Nem Chaves."],
   ["lm","Tá com quanto?"],["chaz","Oito por cento."],["lm","Samsung."],["chaz","Vai se foder."],["urso","Graças a Deus. Gente, gente, me ajuda a—"],["lm","*escopeta levantada* Fica aí."],["urso","Não, calma, isso é do vidro, eu cortei no vidro—"],["lm","Fica. Aí."],["frankie","LM."],["urso","Cara, eu só preciso subir—"],
+  ["urso","Valeu. Minha menina tá lá em cima."],["chaz","...caiu uma chave."],   // abaixar a arma: falas aprovadas pelo LM em 23/12/2026
   ["lm","...Ele tava vindo."],["lm","Ele tava VINDO, mano."],["chaz","*agachado do lado do urso* ...tem uma chave aqui."],["chaz","A gente precisa de um carro. Né?"],["rilley","O portão não abre sem luz."],["frankie","Segura em alguma coisa."],
-  ["chaz","Essa porra não bota ovo faz uma semana."],["frankie","*cortando mandioca, unha roída até o talo* Ela sabe o que vem depois."],["chaz","Cadê ele?"],["frankie","Onde tu acha?"],["rilley","Tu não dormiu."],["lm","Dormi."],["rilley","LM."],["lm","...Uns vinte minuto."],["rilley","Tem gente vindo pela estrada velha."],["lm","Quantos?"],["rilley","Um. Mancando. Tá sangrando."],["rilley","Dessa vez tu olha primeiro."]];
+  ["chaz","Essa porra não bota ovo faz uma semana."],["frankie","*cortando mandioca, unha roída até o talo* Ela sabe o que vem depois."],["chaz","Cadê ele?"],["frankie","Onde tu acha?"],["rilley","Tu não dormiu."],["lm","Dormi."],["rilley","LM."],["lm","...Uns vinte minuto."],["rilley","Tem gente vindo pela estrada velha."],["lm","Quantos?"],["rilley","Um. Mancando. Tá sangrando."],["rilley","Dessa vez tu olha primeiro."],["rilley","É um urso."]];
  const das=(ids,de,ate)=>[].concat(...ids.map(k=>J.DADOS.cenas[k].passos.filter(p=>p.fala).map(p=>[p.fala,p.texto])));
  const ap=J.DADOS.cenas.apartamento6.passos, iF=ap.findIndex(p=>p.acao==='rotulo'&&p.id==='fugir'), iK=ap.findIndex(p=>p.acao==='rotulo'&&p.id==='ficar');
  const fl=l=>l.filter(p=>p.fala).map(p=>[p.fala,p.texto]);
@@ -47,14 +48,15 @@ setTimeout(()=>{
  const fuga=fl(ap.slice(iF,iK)).concat(das(['escada6','garagem6','sitio6']));
  ok(JSON.stringify(fuga)===JSON.stringify(FUGA),'fugir: falas palavra por palavra ('+fuga.length+')');
 
- function jogar(escolha){
-  J.sairDaCena(false); J.comecarCena('apartamento6');
-  const R={cenas:[],falas:[],ev:new Set(),rel:new Set(),agachou:false,barricada:false,machado:false};
+ function jogar(escolha,escada){
+  J.sairDaCena(false); J.historia.urso=null; J.comecarCena('apartamento6');
+  const R={cenas:[],falas:[],ev:new Set(),rel:new Set(),emo:new Set(),agachou:false,barricada:false,machado:false};
   for(let k=0;k<120*400;k++){
    const c=J.cena; if(!c.ativa||c.fim) break;
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
    if(c.id==='carro7'){ J.comecarCena('sitio6',true); continue; }   // as Cenas 7 e 8 tem o teste delas (testar_cena7.js)
-   const d=J.dialogo;
+   const d=J.dialogo; if(c.c6&&c.c6.decidindo&&c.tPasso>0.5) J.decidirEscada(escada||'tempo');
+   for(const n in c.atores) if(['chorando','panico','triste'].includes(c.atores[n].emocao)&&J.historia.urso) R.emo.add(c.id+' '+n+' '+c.atores[n].emocao); if(c.c6&&c.c6.urso&&c.c6.urso.q===7) R.corpo=true; if(c.c6&&c.c6.olhaCarro) R.olhaCarro=true; if(c.c6&&c.c6.seguraCano) R.pegou=true;
    if(d.escolha){ if(d.t>0.6) J.escolher(escolha); }
    else if(d.ativo&&d.mostrado>=d.texto.length&&k%50===0){ R.falas.push(d.texto); J.avancarFala(); }
    const anda=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel', alvo=c.c6&&c.c6.juntar?c.c6.juntar.x:1e9; E.dirT=!!anda&&alvo>c.atores.lm.x; E.esqT=!!anda&&alvo<c.atores.lm.x;
@@ -73,6 +75,16 @@ setTimeout(()=>{
  ok(F.telhado,'no sitio a Rilley sobe e senta no telhado');
  ok(F.fim&&F.id==='sitio6'&&F.texto==='continua...','fugir termina no sitio ('+F.id+': '+F.texto+')');
  ok([...F.rel].some(x=>/^lm\+frankie-/.test(x))&&[...F.rel].some(x=>/^lm\+rilley\+/.test(x)),'fugir mexe nos pontos de amizade ('+F.rel.size+')');
+ // ---- a escolha na escada: o caminho de abaixar a arma, inteiro, sem nada do que so existe depois do tiro ----
+ ok(J.historia.urso==='morto'&&F.corpo&&F.pegou&&F.falas.includes('...Ele tava vindo.')&&F.falas.includes('Dessa vez tu olha primeiro.')&&!F.falas.some(t=>/Valeu|caiu uma chave|É um urso/.test(t)),'o tempo acaba: o LM atira e a historia e a de antes');
+ { const A=jogar(1,'atirar'); ok(J.historia.urso==='morto'&&JSON.stringify(A.falas)===JSON.stringify(F.falas),'escolher atirar da no mesmo caminho'); }
+ { const V=jogar(1,'abaixar');
+  ok(J.historia.urso==='vivo'&&V.fim&&V.id==='sitio6'&&JSON.stringify(V.cenas)===JSON.stringify(F.cenas),'abaixar a arma: a historia vai ate o fim ('+V.cenas.join(' > ')+')');
+  const i=V.falas.indexOf('Valeu. Minha menina tá lá em cima.'); ok(i>0&&V.falas[i+1]==='...caiu uma chave.'&&V.falas[i+2]==='A gente precisa de um carro. Né?','as falas aprovadas, na ordem');
+  ok(!V.tiro&&!V.corpo&&!V.falas.some(t=>/Ele tava|do lado do urso|tu olha primeiro/.test(t)),'sem tiro, sem corpo e sem as falas de depois do tiro');
+  ok(![...V.emo].some(e=>/chorando|panico/.test(e)||/^(escada6|garagem6)/.test(e)),'ninguem chora nem fica com a cara de quem viu alguem morrer ('+[...V.emo].join(', ')+')');
+  ok(V.falas[V.falas.length-1]==='É um urso.'&&V.olhaCarro&&!V.pegou,'3 anos depois: "É um urso.", ele olha o carro e nao pega a escopeta');
+  ok([...V.rel].some(x=>/^lm\+frankie\+/.test(x)||/^frankie\+lm\+/.test(x)),'a Frankie confia mais no LM'); }
  const R=jogar(0);
  ok(JSON.stringify(R.cenas)===JSON.stringify(['apartamento6','duto6','corredor6','fogueira6']),'ficar: passa pelos quatro lugares ('+R.cenas.join(' > ')+')');
  ok(R.barricada,'sofa e geladeira vao pra porta');

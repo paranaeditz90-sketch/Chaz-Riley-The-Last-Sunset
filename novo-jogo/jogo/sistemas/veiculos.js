@@ -432,8 +432,9 @@ const CARROS = {
   }
 };
 function modeloDoCarro(cor) { return corRGB(cor)[1] % 2 ? 'seda' : 'hatch'; }
-function arteCarro(modelo, cor) {
-  return arteV('carro' + modelo + cor, () => {
+// vazio: sem ninguem no volante (parado, com todo mundo do lado de fora). O carro da historia (COR_CARRO) leva a cadeirinha no banco de tras em toda cena
+function arteCarro(modelo, cor, vazio) {
+  return arteV('carro' + modelo + cor + (vazio ? 'vazio' : ''), () => {
     const C = CARROS[modelo], { x0, x1, rodas, r } = C, F = folhaV(x1 - x0 + 24, 68, 12 - x0, 58);
     const claro = misturar(cor, '#ffffff', 0.32), brilho = misturar(cor, '#ffffff', 0.62), meio = misturar(cor, '#1a1030', 0.22), esc = misturar(cor, '#1a1030', 0.45), fundo = misturar(cor, '#120a1c', 0.68), W = x1 - x0 + 8, X = x0 - 4;
     F.p(C.corpo, cor);
@@ -453,7 +454,9 @@ function arteCarro(modelo, cor) {
     F.p(dentro(vt, 1.5), '#2d3658'); F.p(dentro(vd, 1.5), '#2d3658');
     F.g.restore();
     F.g.save(); F.g.beginPath(); F.g.rect(X, -41, W, 3); F.g.clip(); F.p(dentro(vt, 1.5), '#5d6c9c'); F.p(dentro(vd, 1.5), '#5d6c9c'); F.g.restore();
-    { const hx = C.coluna + 6; F.r(hx + 1, -40, 6, 1, '#15121c'); F.r(hx, -39, 8, 5, '#15121c'); F.r(hx + 8, -37, 1, 2, '#15121c'); F.r(hx, -41, 2, 2, '#15121c'); F.r(hx + 5, -41, 2, 2, '#15121c'); F.r(hx + 1, -34, 7, 1, '#15121c'); }   // quem dirige
+    if (cor === COR_CARRO) { F.r(-40, -39, 8, 7, '#15121c'); F.r(-39, -40, 6, 1, '#15121c'); F.r(-39, -39, 6, 7, '#77839a'); F.r(-38, -38, 4, 3, '#3f4c66'); F.r(-39, -39, 6, 1, '#a3aec2'); F.r(-37, -34, 2, 2, '#c0372e'); }   // a cadeirinha
+    if (vazio) F.r(C.coluna + 5, -38, 5, 6, '#1b1826');   // so o encosto do banco da frente
+    else { const hx = C.coluna + 6; F.r(hx + 1, -40, 6, 1, '#15121c'); F.r(hx, -39, 8, 5, '#15121c'); F.r(hx + 8, -37, 1, 2, '#15121c'); F.r(hx, -41, 2, 2, '#15121c'); F.r(hx + 5, -41, 2, 2, '#15121c'); F.r(hx + 1, -34, 7, 1, '#15121c'); }   // quem dirige
     F.r(C.coluna - 8, -37, 5, 5, '#1b1826');                                                   // encosto de cabeca do banco
     F.alfa(0.3); for (const bx of [vt[1][0] + 8, C.coluna + 15]) F.p([[bx, -41], [bx + 4, -41], [bx - 3, -33], [bx - 7, -33]], '#d5def7'); F.alfa(1);
     // portas, macanetas, friso, tampa do tanque
@@ -475,14 +478,15 @@ function arteCarro(modelo, cor) {
     return F;
   });
 }
-function desenharCarroV(x, y, lado, cor, giro) {   // x = meio do carro na tela, y = chao, lado 1 vai pra direita
-  const modelo = modeloDoCarro(cor), C = CARROS[modelo], A = arteCarro(modelo, cor);
+function desenharCarroV(x, y, lado, cor, giro, op) {   // x = meio do carro na tela, y = chao, lado 1 vai pra direita. op: vazio (ninguem no volante), apagado (sem farol nem lanterna)
+  const o = op || {}, modelo = modeloDoCarro(cor), C = CARROS[modelo], A = arteCarro(modelo, cor, o.vazio);
   taparLuz(A, x, y, lado);
   const quica = Math.floor(giro * 1.3) % 3 === 0 ? 1 / escala : 0;   // a suspensao mexe um pixel de tela
   ctx.save(); ctx.translate(x, y); if (lado < 0) ctx.scale(-1, 1);
   porArte(A, 0, -quica);
   ctx.restore();
   for (const rx of C.rodas) desenharRodaV(lado > 0 ? x + rx : x - rx - 1, y - C.r, C.r, giro, 'carro');
+  if (o.apagado) return;
   const fx = x + lado * (C.farol - 4), tx = x - lado * (C.farol - 2);
   luzPintar(lado > 0 ? fx - 4 : fx - 3, y - 24, 7, 5, '#ffffff'); luzPintar(tx - 3, y + C.lanterna[1], 6, C.lanterna[3], '#ffd8d0');
   haloV(fx + lado * 2, y - 21, 9, '#fff6c0', 0.6); haloV(tx, y - 25, 7, '#ff3020', 0.45);

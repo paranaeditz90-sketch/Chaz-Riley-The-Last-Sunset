@@ -105,8 +105,9 @@ function fecharCaixaCena() {
 function proximoPasso() {
   const passos = cena.def.passos;
   cena.i++; cena.tPasso = 0; cena.esperando = null;
-  const p = passos[cena.i];
-  if (!p) { mostrarFim(''); return; }
+  const p = passos[cena.i] && passoDoCaminho(passos[cena.i]);   // o que muda conforme a escolha da escada (sistemas/escada_decisao.js)
+  if (!passos[cena.i]) { mostrarFim(''); return; }
+  if (!p) { proximoPasso(); return; }
   if (p.se_vivo && historia.mortos.indexOf(p.se_vivo) >= 0) { proximoPasso(); return; }   // quem morreu nao fala, e ninguem responde a ele
   if (p.fala) { abrirFalaCena(p); return; }
   // passo de acao: fecha a caixa se estava aberta

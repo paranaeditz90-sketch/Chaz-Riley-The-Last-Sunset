@@ -5,7 +5,12 @@
 // Quem usa entrega um "lugar": {luz(x,y,z), fundo(), coisas(), atores(dt)} e um roteiro async. Exemplo: sistemas/cena9_cinema.js.
 //
 // Medidas: x pra direita, y pra cima, z pra longe (yaw 0 olha pra +z; yaw PI olha pra -z). Personagem = 64 px = 1,75. TX px = 1.
-let palcoAtual = null;
+let palcoAtual = null, palcoUnico = null;
+function palcoDoJogo() {   // um palco so pra todas as cenas (a tela e os botoes sao os mesmos). null: sem canvas de verdade (os testes)
+  const t = document.getElementById('plc'), g = t && t.getContext && t.getContext('2d');
+  if (!g || typeof g.createImageData !== 'function' || !g.createImageData(1, 1)) return null;
+  return palcoUnico || (palcoUnico = criarPalco());
+}
 function palcoAtivo() { return !!(palcoAtual && palcoAtual.ativo); }
 function limparPalco() { if (palcoAtivo()) palcoAtual.parar(); }
 
@@ -258,10 +263,27 @@ function criarPalco() {
   const poeAviso = () => { if (!acao) return; const p = acao.tela ? [acao.tela[0] / 2, acao.tela[1] / 2] : proj(acao.x, acao.y, acao.z), b = $('p').style; b.left = cl(p[0] * 2, 130, 830) + 'px'; b.top = cl(p[1] * 2, 120, 390) + 'px'; };
   const tecla = v => e => {
     const esq = e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.code === 'KeyA' || e.code === 'KeyS', dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.code === 'KeyD' || e.code === 'KeyW';
-    if (esq || dir) { if (v && $('esq').hidden) return; seg[esq ? 'esq' : 'dir'] = v; recalc(); if (e.preventDefault) e.preventDefault(); }
+    if (esq || dir) { if (v && opcoes) { if (!e.repeat) escolhe(esq ? 0 : 1); return; } if (v && $('esq').hidden) return; seg[esq ? 'esq' : 'dir'] = v; recalc(); if (e.preventDefault) e.preventDefault(); }
     else if (v && !e.repeat && (e.code === 'Space' || e.key === 'Enter' || e.code === 'KeyE') && acao) { if (e.preventDefault) e.preventDefault(); P.tocaAviso(); }
   };
   const desce = tecla(true), sobe = tecla(false);
+  // ---------- escolha com tempo ----------
+  // await P.decide([{id, texto, icone}, {id, texto, icone}], segundos, fn(k, t, dt)): os dois botoes da 8B, o anel fecha e o numero desce.
+  // Devolve o id escolhido, ou 'tempo' se ninguem escolheu. Tambem vale seta pra esquerda e pra direita
+  let opcoes = null, escolhida = null; const BOT = () => [$('op1'), $('op2')], TRAVA = 0.4;   // trava: quem estava tocando pra passar a fala nao escolhe sem querer
+  const escolhe = i => { if (opcoes && opcoes.t > TRAVA && !escolhida) escolhida = opcoes[i].id; };
+  const fechaOpcoes = () => { opcoes = null; for (const b of BOT()) b.hidden = true; $('ch').hidden = true; };
+  P.decide = (ops, segundos, fn) => {
+    opcoes = ops; opcoes.t = 0; escolhida = null; let ult = 99; P.aviso(null); P.controles(null);
+    BOT().forEach((b, i) => { b.querySelector('span').textContent = ops[i].texto; b.querySelector('.ic').setAttribute('d', ops[i].icone); b.hidden = false; b.onclick = () => escolhe(i); });
+    $('pc').textContent = segundos; $('ch').hidden = false;
+    return P.ate((dt, t) => {
+      const k = cl(t / segundos), s = Math.max(1, Math.ceil(segundos - t)); opcoes.t = t; if (s !== ult) { ult = s; $('pc').textContent = s; tocarSom('decide_tique', { taxa: s < 3 ? 1.4 : 1 }); }
+      for (const b of BOT()) { const r = b.querySelector('.r'); r.setAttribute('stroke-dashoffset', Math.round(k * 48) / 48 * 100); r.setAttribute('stroke', k > 0.66 ? '#ff4a3d' : '#ffd23e'); }
+      if (fn) fn(k, t, dt); return escolhida || (k >= 1 ? 'tempo' : 0);
+    }).then(r => { fechaOpcoes(); return r; });
+  };
+  Object.defineProperty(P, 'decidindo', { get: () => !!opcoes });
   // ---------- laco ----------
   const cabe = () => { const k = Math.min(larguraCss() / 960, alturaCss() / 540); $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
   let antes = 0, raf = 0, gasto = 0, nQ = 0;
@@ -278,6 +300,6 @@ function criarPalco() {
     raiz.classList.add('on'); cabe(); addEventListener('resize', cabe); addEventListener('keydown', desce); addEventListener('keyup', sobe);
     try { await roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); }); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
   };
-  P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
+  P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); fechaOpcoes(); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
   return P;
 }

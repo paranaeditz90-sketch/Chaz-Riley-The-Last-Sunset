@@ -21,7 +21,7 @@ function limparHistoria(h) {
   for (const k of Object.keys(R).slice(0, 20)) if (/^[a-z]{2,10}\+[a-z]{2,10}$/.test(k) && objeto(R[k]) && inteiro(R[k].amizade, 0, 10)) rel[k] = { amizade: R[k].amizade };
   return { quando: h.quando, cena: h.cena, dif: h.dif, estado: { relacoes: rel, historia: {
     balas: inteiro(H.balas, 0, 6) ? H.balas : null, foto: um(H.foto, ['guardar', 'mostrar', 'jogar']), galoes: inteiro(H.galoes, 0, 20) ? H.galoes : null,
-    quem: um(H.quem, ['lm', 'chaz', 'rilley', 'frankie']) || 'lm', frentista: um(H.frentista, ['puxou', 'tomou', 'deixou', 'travou']), machucado: inteiro(H.machucado, 0, 6) ? H.machucado : 0, mortos: limparMortos(H.mortos) } } };
+    quem: um(H.quem, ['lm', 'chaz', 'rilley', 'frankie']) || 'lm', frentista: um(H.frentista, ['puxou', 'tomou', 'deixou', 'travou']), machucado: inteiro(H.machucado, 0, 6) ? H.machucado : 0, urso: um(H.urso, ['morto', 'vivo']), mortos: limparMortos(H.mortos) } } };
 }
 function limparChefes(c) {
   if (!objeto(c) || !horaBoa(c.quando)) return null;
@@ -82,7 +82,7 @@ function marcarCapitulo(id) {   // chamado quando uma cena da historia comeca (s
 }
 let capAtual = -1;
 function zerarHistoria() {
-  Object.assign(historia, { balas: null, foto: null, galoes: null, quem: 'lm', frentista: null, machucado: 0 }); historia.mortos.length = 0;
+  Object.assign(historia, { balas: null, foto: null, galoes: null, quem: 'lm', frentista: null, machucado: 0, urso: null }); historia.mortos.length = 0;
   for (const o of [relacoes, relFotos]) for (const k in o) delete o[k];
   capAtual = -1;
 }

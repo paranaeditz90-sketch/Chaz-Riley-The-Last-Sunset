@@ -154,17 +154,26 @@
      "acao": "emocao",
      "quem": "frankie",
      "emocao": "chorando",
-     "_encenacao": "ela dirige chorando quieta; ninguem comenta"
+     "_encenacao": "ela dirige chorando quieta; ninguem comenta. Se o urso esta vivo ela so dirige calada",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
     },
     {
      "acao": "emocao",
      "quem": "chaz",
-     "emocao": "triste"
+     "emocao": "triste",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
     },
     {
      "acao": "emocao",
      "quem": "lm",
-     "emocao": "triste"
+     "emocao": "triste",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
     },
     {
      "acao": "esperar",
@@ -568,11 +577,21 @@
      "seg": 0.6
     },
     {
+     "acao": "olhos",
+     "quem": "chaz",
+     "para": "baixo",
+     "seg": 2.4,
+     "so_urso_vivo": true
+    },
+    {
      "fala": "chaz",
      "texto": "...",
      "para": false,
      "emocao": "chorando",
-     "_encenacao": "a familia do urso: ele chora ate o LM gritar"
+     "_encenacao": "a familia do urso: ele chora ate o LM gritar. Com o urso vivo ele nao chora: olha a foto da familia de quem eles levaram o carro",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
     },
     {
      "fala": "lm",

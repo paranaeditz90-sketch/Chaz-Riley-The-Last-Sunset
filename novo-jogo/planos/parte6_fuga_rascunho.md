@@ -48,6 +48,22 @@ LM: Fica. Aí.
 Frankie: LM.
 Urso: Cara, eu só preciso subir—
 
+**[ESCOLHA, 6 segundos: abaixar a arma ou atirar.]** *(pedida e aprovada pelo LM em 23/12/2026)*
+
+### Abaixar a arma
+
+*O LM abaixa a arma.*
+
+Urso: Valeu. Minha menina tá lá em cima.
+
+*Ele passa por todo mundo, correndo. Uma chave cai.*
+
+Chaz: ...caiu uma chave.
+
+*Segue em "A gente precisa de um carro. Né?" (mais abaixo). Nada do que vem depois do tiro acontece: ninguém chora, ninguém fala do urso.*
+
+### Atirar, ou deixar o tempo acabar
+
 *Ele sobe um degrau.*
 
 *Tiro. A câmera não mostra ele. Mostra Frankie.*
@@ -111,3 +127,11 @@ Rilley: Dessa vez tu olha primeiro.
 *LM olha pra Rilley. Demora.*
 
 *Corta antes da resposta.*
+
+### Se o LM abaixou a arma na escada
+
+*Ele não pega a escopeta.*
+
+Rilley: É um urso.
+
+*O LM olha o carro no quintal. Corta.*
