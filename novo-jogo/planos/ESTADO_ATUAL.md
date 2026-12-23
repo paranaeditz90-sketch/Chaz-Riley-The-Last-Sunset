@@ -90,3 +90,5 @@ Olho do pânico parado; um carro só; perseguição da 8B em tempo real (câmera
 - BUG (video do LM `e1e18945-75438.mp4`, fase de teste, nos buracos): Rilley pula sem parar e some pra cima; Frankie cai no buraco e fica; o filhote amarelo (Andy) fica desenhado dentro do Chaz. LM: "Não precisa arrumar, a fase teste é pra isso mesmo". NÃO mexer.
 - 23/12 17:17 (dele): limite SEMANAL em 77%, teto pedido 80%. Nenhum agente novo nem trabalho grande ate domingo 27/12 11:00. FPS da cena do sitio (2D) pendente de juntar e testar; video do violao remarcado pro dia 27.
 - 23/12 depois: o LM liberou continuar ("nao vai ter outro pagamento"; ele avisa quando a sessao estiver perto do limite). Um agente por vez: FPS 2D (`a530aea0f0abd755c`), depois o prototipo (`prototipo_3d.md`).
+- 23/12 18:12 (dele): FPS 2D JUNTADO, testado (29/29) e no artefato (`1798060365-d76e`). Sitio: 2029 -> 182 operacoes por quadro (conferido com `ferramentas/medir_cenas2d.js`). Falta o numero do celular dele. Pendencia pequena minha: Rilley sobe a escada com o quadro de andar de costas (parece andar pra cima, nao escalar).
+- Prototipo 2D em 3D: agente Opus rodando em worktree (juntar quando terminar).
