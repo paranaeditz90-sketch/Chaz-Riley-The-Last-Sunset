@@ -22,7 +22,7 @@ function muVagas(nome) { return DM.vagas[nome + ':' + mundo.tempo] || DM.vagas[n
 function muLivre(nome, i, menos) { const v = muVagas(nome)[i]; return v && !mundo.gente.some(q => q !== menos && q.vaga && q.vaga.nome === nome && q.vaga.i === i && muVisivel(q)) && !(mundo.sentado && mundo.sentado.nome === nome && mundo.sentado.i === i); }
 function muReserva(q, nome) {
   const l = muVagas(nome), livres = l.map((v, i) => i).filter(i => muLivre(nome, i, q)); if (!livres.length) return null;
-  const i = nome === 'ponto' || nome === 'filaCaixa' ? livres[0] : nome === 'padaria' ? Math.max(0, ...l.map((v, k) => livres.includes(k) ? 0 : k + 1)) % l.length : livres.sort((a, b) => Math.abs(l[a][0] - q.u) - Math.abs(l[b][0] - q.u))[Math.random() < .7 ? 0 : livres.length - 1], v = l[i];
+  const i = nome === 'ponto' || nome === 'filaCaixa' ? livres[0] : nome === 'padaria' ? Math.max(0, ...l.map((v, k) => livres.includes(k) ? 0 : k + 1)) : livres.sort((a, b) => Math.abs(l[a][0] - q.u) - Math.abs(l[b][0] - q.u))[Math.random() < .7 ? 0 : livres.length - 1], v = l[i]; if (!v) return null;   // o fim da fila esta cheio: ninguem fura
   return { nome, i, u: v[0], prof: v[1], olha: v[2], pose: v[3], assento: v[4] || 0 };
 }
 
@@ -32,7 +32,7 @@ function muCabe(a) { const D = DM.atividades[a]; return !D.cap || mundo.gente.fi
 function muPlanejar(q) {
   const h = mundo.hora; let l = muRotina(q).filter(r => muNaHora(r.h, h) && muCabe(r.faz)); if (!l.length) l = [{ faz: muIdade() ? 'abrigo' : 'casa', peso: 1 }];
   const cobre = mundo.chuva > .3 && !q.guarda;
-  const peso = r => { const p = DM.atividades[r.faz].passos[0]; let v = r.peso * (q.ultimas[0] === r.faz && !DM.atividades[r.faz].repete ? .25 : 1); if (p[0] === 'ir' || p[0] === 'fila') { const n = muVagas(p[1]); if (!n.some((x, i) => muLivre(p[1], i, q))) return 0; if (cobre && !muCoberto(n[0][0])) v *= .12; } return v; };
+  const peso = r => { const p = DM.atividades[r.faz].passos[0]; let v = r.peso * (q.ultimas[0] === r.faz && !DM.atividades[r.faz].repete ? .25 : 1); if (p[0] === 'ir' || p[0] === 'fila') { const n = muVagas(p[1]); if (!n.some((x, i) => muLivre(p[1], i, q))) return 0; if (cobre && !muCoberto(n[0][0])) v *= .12; } const b = r.faz === 'consertoE' ? mundo.barr[0] : r.faz === 'consertoD' ? mundo.barr[mundo.barr.length - 1] : null; if (b) v *= 1 + (100 - b.vida) / 10; return v; };   // cerca gasta vira urgencia
   let soma = 0; const ps = l.map(r => { const v = peso(r); soma += v; return v; }); let x = Math.random() * soma, k = ps.findIndex(v => (x -= v) < 0); if (k < 0) k = 0;
   muComecar(q, l[k].faz);
 }

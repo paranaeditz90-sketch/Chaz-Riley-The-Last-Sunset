@@ -299,7 +299,7 @@ function paginaDificuldade() {
 }
 // jogando a historia, "Pular cena" segue pra proxima; no fim volta pro menu
 const ORDEM_HISTORIA = ['elevador', 'rua', 'apartamento3', 'corredor4', 'apartamento5', 'apartamento6', 'carro7', 'carro8', 'telhado8b', 'sitio9', 'sitio6'];
-const PARTE_DA_HISTORIA = { escada6: 'apartamento6', garagem6: 'apartamento6', avenida7: 'carro7', posto8: 'carro8', foto8: 'carro8', fotoTurma8: 'carro8', fotoChao8: 'telhado8b', casa9: 'sitio9', quintal9: 'sitio9' };   // pedaco de cena -> a cena dele
+const PARTE_DA_HISTORIA = { origem: 'elevador', escada6: 'apartamento6', garagem6: 'apartamento6', avenida7: 'carro7', posto8: 'carro8', foto8: 'carro8', fotoTurma8: 'carro8', fotoChao8: 'telhado8b', casa9: 'sitio9', quintal9: 'sitio9' };   // pedaco de cena -> a cena dele
 let naHistoria = false;
 // a proxima cena de verdade: o corte que vem depois do passo de agora; quem corta por codigo (a 8B) segue a ordem
 function proximaDaHistoria() {

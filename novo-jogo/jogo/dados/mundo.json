@@ -32,9 +32,9 @@
   ],
   "padaria": [
    [512, -5, -1, "parado"],
-   [540, -4, -1, "parado"],
-   [567, -5, -1, "parado"],
-   [594, -3, -1, "parado"]
+   [545, -4, -1, "parado"],
+   [578, -5, -1, "parado"],
+   [611, -3, -1, "parado"]
   ],
   "atrasBalcao": [
    [478, -15, 1, "parado"]
