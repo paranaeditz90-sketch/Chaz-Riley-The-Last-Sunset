@@ -52,6 +52,7 @@ function comecarMissao(d) {
 }
 function sairMissao() {
   sairChefe();   // sistemas/chefe_rato.js
+  sairMundo();   // sistemas/mundo.js
   if (!missao.ativa) return;
   const g = missao.guardado; missao.ativa = false; missao.fim = null; missao.guardado = null;
   devolverFase(g);

@@ -57,13 +57,13 @@ setTimeout(()=>{
    if(c.c8b&&c.c8b.naCutscene) J.terminarCutscene8b({escolha:op.telhado||'puxar'});
    if(c.c6&&c.c6.decidindo&&c.tPasso>0.5) J.decidirEscada(op.escada||'tempo');
    E.dirT=dir>0; E.esqT=dir<0;
-   const m=c.id+c.i+(d.ativo?d.mostrado:'')+(at?Math.round(at.x/4):''); if(m!==marca){ marca=m; tMarca=0; } else { tMarca+=dt; if(tMarca>R.maxParado){ R.maxParado=tMarca; R.ondeParado=c.id+' passo '+(c.i+1); } if(tMarca>60) { R.travou=c.id+' passo '+(c.i+1); break; } }
+   const m=c.id+c.i+(c.or?'plano'+c.or.i:'')+(d.ativo?d.mostrado:'')+(at?Math.round(at.x/4):''); if(m!==marca){ marca=m; tMarca=0; } else { tMarca+=dt; if(tMarca>R.maxParado){ R.maxParado=tMarca; R.ondeParado=c.id+' passo '+(c.i+1); } if(tMarca>60) { R.travou=c.id+' passo '+(c.i+1); break; } }
    if(k%240===0){ J.desenhar(); JSON.stringify(J.montarEstado()); }
    J.atualizar(dt); R.t+=dt;
   }
   E.dirT=E.esqT=false; return R;
  }
- const COMECO=['elevador','onibus','apartamento','rua','mercado','bloco','apartamento2','apartamento3','corredor4','apartamento4','apartamento5','apartamento6'];
+ const COMECO=['origem','elevador','onibus','apartamento','rua','mercado','bloco','apartamento2','apartamento3','corredor4','apartamento4','apartamento5','apartamento6'];
  const resumo=R=>R.falas+' falas, '+(R.t/60).toFixed(1)+' min, preto '+R.preto.toFixed(1)+' s, maior parada '+R.maxParado.toFixed(1)+' s em '+R.ondeParado;
  const F=historia({arma1:0,arma2:0,fugirOuBarrar:1});
  ok(!F.travou&&!F.saiuCedo&&F.fim==='sitio6','fugir: do Jogar ate o sitio sem travar nem sair no meio ('+(F.travou||F.saiuCedo||F.fim)+'; '+resumo(F)+')');

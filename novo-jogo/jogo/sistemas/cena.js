@@ -198,6 +198,7 @@ function proximoPasso() {
     cena.esperando = { tipo: 'corte' }; return;
   }
   if (a === 'fim') { mostrarFim(p.texto || ''); return; }
+  if (acaoOrigem(p)) return;   // sistemas/origem.js
   if (typeof acaoExtra === 'function' && acaoExtra(p)) return;   // acoes da Cena 2 (sistemas/cena2.js)
   proximoPasso();   // acao desconhecida: pula
 }
@@ -313,6 +314,7 @@ function sairDaCena(pulou) {
     evento('cena_fim', { cena: cena.id, pulou: true, noPasso: cena.i + 1 });
   }
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
+  orCalar();   // sistemas/origem.js
   if (typeof aoSairDaCena === 'function') aoSairDaCena();   // desliga sirene e modo jogavel (sistemas/cena2.js)
   somAmbiente(null);                                        // volta o som de fundo da fase de teste
   cena = { ativa: false, ultima: cena.id };
@@ -420,6 +422,7 @@ function passoCena(dt) {
   cena.t += dt; cena.tPasso += dt; cena.tVista += dt;
   cena.misturaVista = Math.min(1, cena.misturaVista + dt / 0.6);
   for (const k in cena.atores) if (!cena.atores[k].controlado && !cena.atores[k].patrulha) moverAtor(cena.atores[k], dt);   // quem o jogador controla ou patrulha anda no cena2.js
+  if (cena.or) { passoOrigem(dt); if (!cena.ativa) return; }
   if (typeof passoExtra === 'function') passoExtra(dt);
   if (typeof passoVida === 'function') passoVida(dt);
   if (cena.def.cenario === 'elevador') passoElevador(dt);

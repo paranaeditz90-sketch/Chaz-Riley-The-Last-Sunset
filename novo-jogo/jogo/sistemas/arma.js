@@ -88,6 +88,7 @@ function soltarCapsula(e, x, y, cor, pulo) {   // pulo: quanto sobe (ejetada pul
   if (capsulas.length > 40) capsulas.shift();
 }
 function atirar() {
+  if (mundoAntes()) return;   // modo Mundo, antes de tudo: ninguem anda armado
   if (!cenaAtiva() && apertarBote()) return;   // derrubado por um corredor: o botao serve pra se soltar
   if (dialogo.ativo || presoPorZumbi(pers[atual])) return;   // agarrado por zumbi ou morto: nao atira
   const sa = saude[pers[atual].id];

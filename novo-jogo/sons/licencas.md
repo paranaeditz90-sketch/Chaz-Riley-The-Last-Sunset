@@ -366,3 +366,34 @@ exige. **Nada foi escolhido de ouvido** (só pela onda, pelo espectro e pela des
 | todos (farejar, guincho, chiado, bote, dor, morte, passo, agarrar, batida, mordida, válvula, vapor) | 0.1 a 2 | sintetizados do zero por `ferramentas/sintetizar_rato.py` | nosso | não |
 
 Voz só de bicho, nada abaixo de 150 Hz. **Nada foi escolhido de ouvido**: o LM precisa ouvir.
+
+## Modo Mundo (mundo/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| pombo_1, pombo_2 | 1.2 | Freesound 795558, Fsu2001 | CC0 | não |
+| papagaio_assobio (papagaio-do-congo de verdade; o jogo muda a altura pra virar melodia) | 0.6 | Freesound 777593, TheKingOfGeeks360 | CC0 | não |
+| papagaio_grito (arara) | 0.6 | Freesound 879960, TheKingOfGeeks360 | CC0 | não |
+| domino_1 a 3 | 0.2 | Freesound 705348, UnycodeAdmin | CC0 | não |
+| vassoura | 0.5 | Freesound 541702, OwennewO | CC0 | não |
+| martelo_1, martelo_2 | 0.5 | Freesound 707525, LiezelDippenaar | CC0 | não |
+| interfone | 0.8 | Freesound 150441, SpliceSound | CC0 | não |
+| agua | 1.9 | Freesound 427392, zembacraftworks | CC0 | não |
+| urubu | 0.5 | Freesound 188041, AntumDeluge | CC0 | não |
+| amb_grilos (loop) | 9 | Freesound 746365, RyanKingArt | CC0 | não |
+| amb_sapos (loop) | 9 | Freesound 323628, Tito Lahaye | CC0 | não |
+| violao_sol, violao_re, violao_si, tempo_passa | 2 a 3 | sintetizados do zero por `ferramentas/processar_mundo.py` | nosso | não |
+
+Prévias públicas em MP3 (não os originais), páginas conferidas em 23/12/2026. **Nada foi escolhido de ouvido**: o LM precisa ouvir.
+
+## Como aconteceu, a abertura (origem/)
+
+| Arquivo | Seg | Fonte | Licença | Crédito obrigatório |
+|---|---|---|---|---|
+| mosca (loop) | 4 | Freesound 721120, cognito perceptu | CC0 | não |
+| mosca_vai | 0.6 | Freesound 711426, csigusz_foxoup | CC0 | não |
+| ovo | 0.3 | Freesound 495118, nebulasnails | CC0 | não |
+| sino (porta da padaria) | 0.8 | Freesound 192761, ryuuzan | CC0 | não |
+| moinho (loop) | 3 | sintetizado do zero por `ferramentas/processar_mundo.py` | nosso | não |
+
+Páginas conferidas em 23/12/2026. **Nada foi escolhido de ouvido.**

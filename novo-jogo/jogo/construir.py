@@ -86,6 +86,10 @@ ARQUIVOS = [
     'sistemas/chefe_esperto.js', # o que so o rato do hardcore sabe fazer
     'sistemas/chefe_rato.js',    # a luta: aviso, agarrao, finalizadores, dificuldade
     'sistemas/missao.js',     # a missao do carro: relogio, ceu, ondas, objetivo e as telas de fim
+    'sistemas/mundo_lugar.js',  # modo Mundo: a pintura do quarteirao, em qualquer idade (planos/mundo.md)
+    'sistemas/mundo_gente.js',  # modo Mundo: a rotina, a memoria e o desenho de quem mora la
+    'sistemas/mundo.js',        # modo Mundo: os dois tempos, relogio, luz, chuva, carros, o violao do Chaz
+    'sistemas/origem.js',       # Como aconteceu: a abertura sem fala (usa a rua e a gente do modo Mundo)
     'motor/laco.js',
 ]
 
@@ -133,6 +137,11 @@ def folhas_escada6():
 def folhas_costas():
     """Chaz, Rilley e Frankie de costas (ferramentas/desenhar_costas.py): quadros de 64, 0 parado, 1 a 4 andando, 5 olhando pra cima"""
     return {q + 'Costas': [64, data_uri(caminho('assets/sprites', q + '_costas.png')).split(',', 1)[1]] for q in ('chaz', 'rilley', 'frankie')}
+
+def folhas_mundo():
+    """Modo Mundo: dados/mundo.json e as folhas de assets/mundo (ferramentas/desenhar_moradores.py e desenhar_violao.py). O jogo so abre as imagens ao entrar no modo."""
+    pasta = caminho('assets/mundo'); m = json.load(open(os.path.join(pasta, 'moradores.json'), encoding='utf-8'))
+    return {'dados': dados('mundo.json'), 'quadros': m, 'folhas': {f[:-4]: data_uri(os.path.join(pasta, f)) for f in sorted(os.listdir(pasta)) if f.endswith('.png')}}
 
 def partes_rato():
     pasta = caminho('assets/chefes/partes')   # ferramentas/cortar_rato.py
@@ -258,7 +267,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {}))
 
     D = {
         'imagens': imagens,
@@ -286,6 +295,7 @@ def main():
         'escada6': folhas_escada6(),
         'costas': folhas_costas(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
+        'mundo': folhas_mundo(),
         'capitulos': dados('capitulos.json')['capitulos'],
     }
     js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'

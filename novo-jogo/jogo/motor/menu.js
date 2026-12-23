@@ -299,7 +299,7 @@ function paginaDificuldade() {
 }
 // jogando a historia, "Pular cena" segue pra proxima; no fim volta pro menu
 const ORDEM_HISTORIA = ['elevador', 'rua', 'apartamento3', 'corredor4', 'apartamento5', 'apartamento6', 'carro7', 'carro8', 'telhado8b', 'cinema9', 'sitio6'];
-const PARTE_DA_HISTORIA = { escada6: 'apartamento6', garagem6: 'apartamento6', avenida7: 'carro7', posto8: 'carro8', foto8: 'carro8', fotoTurma8: 'carro8', fotoChao8: 'telhado8b' };   // pedaco de cena -> a cena dele
+const PARTE_DA_HISTORIA = { origem: 'elevador', escada6: 'apartamento6', garagem6: 'apartamento6', avenida7: 'carro7', posto8: 'carro8', foto8: 'carro8', fotoTurma8: 'carro8', fotoChao8: 'telhado8b' };   // pedaco de cena -> a cena dele
 let naHistoria = false;
 // a proxima cena de verdade: o corte que vem depois do passo de agora; quem corta por codigo (a 8B) segue a ordem
 function proximaDaHistoria() {
@@ -319,7 +319,7 @@ function pularCena() {
 function comecarHistoria(d) {
   sairMissao(); if (cena.ativa) sairDaCena(false);
   zerarHistoria(); naHistoria = true; mudarDificuldade(d); fecharInicio();   // motor/salvar.js
-  comecarCena(CENA_INICIO);
+  comecarCena('origem');   // a abertura (sistemas/origem.js), que corta pra CENA_INICIO
 }
 function comecarTeste() { sairMissao(); naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
 
@@ -333,6 +333,7 @@ clique('btContinuarSalvo', () => sairCom(continuarHistoria));
 clique('btJogar', () => { podeSobrescrever = false; paginaInicio(temHistoriaSalva() ? 'pgSobrescrever' : 'pgPersonagem'); });
 clique('btSobrescrever', () => { podeSobrescrever = true; paginaInicio('pgPersonagem'); });
 clique('btTeste', () => sairCom(comecarTeste));
+clique('btMundo', () => sairCom(comecarMundo));   // sistemas/mundo.js
 clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
 clique('btCheiaInicio', () => el('btCheia').click());
