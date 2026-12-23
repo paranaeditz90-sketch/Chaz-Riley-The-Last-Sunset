@@ -18810,10 +18810,9 @@ function mundoGesto(e) {   // o quadro do corpo no gesto (sistemas/inventario.js
 function muDesenharGesto(e, x, y) {   // o que vai por cima do corpo: o balde da rega, o fone no ouvido com o fio
   const g = mundo.gesto; if (!g || !mundo.ativo) return; const o = e.olha;
   if (g.tipo === 'rega') { muItem('baldeCheio', x + o * 14, y - 26, 0, 0, { olha: o }); for (let i = 0; i < 5; i++) px(ctx, x + o * (22 + i), y - 14 + (Math.floor(tempo * 40) + i * 5) % 13, 1, 3, '#8fd0ea'); return; }
-  if (g.tipo !== 'telefone') return; const k = macio(Math.min(1, g.t * 5, (g.dura - g.t) * 5)), S = [x + o * -5, y - 25], M = [Math.round(S[0] + o * (10 + 1 * k)), Math.round(y - 20 - 14 * k)], ap = fino(MU.x0 + 1690 - (x === x ? cam.x : 0)), ay = fino(MU.chao - 10 - 47 - cam.y);
-  for (let i = 0; i <= 18; i++) { const u = i / 18; px(ctx, Math.round(ap + (M[0] - ap) * u), Math.round(ay + (M[1] - ay) * u + Math.sin(u * Math.PI) * 13 + (i % 2)), 1, 1, '#22202c'); }   // o fio enrolado
-  const X = M[0], Y = M[1]; px(ctx, X - 2, Y - 8, 5, 13, '#14121c'); px(ctx, X - 1, Y - 7, 3, 11, '#3a3848'); px(ctx, o > 0 ? X + 1 : X - 3, Y - 8, 3, 4, '#14121c'); px(ctx, o > 0 ? X + 1 : X - 3, Y + 1, 3, 4, '#14121c'); px(ctx, X - 1, Y - 7, 1, 10, '#6a687c');
-  desenharBraco(ctx, e.id, coresPata(e.id), false, S, M, o);
+  if (g.tipo !== 'telefone') return; const k = macio(Math.min(1, g.t * 5, (g.dura - g.t) * 5)), S = [x + o * -5, y - 25], M = [Math.round(S[0] + o * (8 - 9 * k)), Math.round(y - 18 - 10 * k)], ap = fino(MU.x0 + 1690 - cam.x), ay = fino(MU.chao - 10 - 47 - cam.y);
+  for (let i = 0; i <= 30; i++) { const u = i / 30, v = 1 - u, cx2 = ap + o * 3, cy2 = y - 6; px(ctx, Math.round(v * v * (ap + o * 2) + 2 * u * v * cx2 + u * u * M[0]) + i % 2, Math.round(v * v * (ay + 16) + 2 * u * v * cy2 + u * u * (M[1] + 6)), 1, 1, '#22202c'); }   // o fio desce do lado do rosto e passa pelo peito
+  desenharBraco(ctx, e.id, coresPata(e.id), false, S, M, o); const X = M[0] + o * 2, Y = M[1] - 3; px(ctx, X - 2, Y - 8, 5, 13, '#14121c'); px(ctx, X - 1, Y - 7, 3, 11, '#3a3848'); px(ctx, o > 0 ? X + 1 : X - 3, Y - 8, 3, 4, '#14121c'); px(ctx, o > 0 ? X + 1 : X - 3, Y + 1, 3, 4, '#14121c'); px(ctx, X - 1, Y - 7, 1, 10, '#6a687c');
 }
 
 // ---------- sentar ----------
