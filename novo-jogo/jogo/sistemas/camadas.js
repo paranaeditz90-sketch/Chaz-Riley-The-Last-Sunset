@@ -85,3 +85,35 @@ function porDePerto(foto, x, y, w, h) {
   }
   FP.direto = false;
 }
+
+// ---------- camadas: um pedaco parado do lugar, guardado numa folha comprida que anda com a camera ----------
+// camada(nome, ini, fim, ox, pinta): "pinta(ox, X, camX)" e o codigo de desenho de sempre, com o lugar todo a partir de ox. A folha vai de ini a fim
+// (mais uma tela pra cada lado), entao a camera pode andar sem repintar. Ninguem precisa dizer quando mudou: todo quadro o "pinta" roda contra uma lista
+// (VERI) que so confere se os desenhos sao os mesmos da folha, sem tocar em canvas nenhum. Mudou (porta abrindo): desenha direto ate parar de mudar.
+// A luz pedida la dentro sai todo quadro (NADA: desenho que nao desenha). Posicao tem que ser em pixel inteiro do mundo em relacao a ox.
+const CAMADAS = { cena: null, f: {} };
+const VAZIO = () => {}, METODOS = ['save', 'restore', 'beginPath', 'closePath', 'rect', 'clip', 'translate', 'scale', 'rotate', 'transform', 'setTransform', 'moveTo', 'lineTo', 'arc', 'ellipse', 'quadraticCurveTo', 'fill', 'stroke', 'strokeRect', 'clearRect'];
+const NADA = { fillRect: VAZIO, drawImage: VAZIO, fillText: VAZIO, strokeText: VAZIO }; for (const m of METODOS) NADA[m] = VAZIO;
+const VERI = { l: null, n: 0, igual: true, fillStyle: '', globalAlpha: 1, globalCompositeOperation: 'source-over', font: '',
+  fillRect(x, y, w, h) { const l = this.l, n = this.n; if (l[n] !== this.fillStyle || l[n + 1] !== x || l[n + 2] !== y || l[n + 3] !== w || l[n + 4] !== h || l[n + 5] !== this.globalAlpha) { l[n] = this.fillStyle; l[n + 1] = x; l[n + 2] = y; l[n + 3] = w; l[n + 4] = h; l[n + 5] = this.globalAlpha; this.igual = false; } this.n = n + 6; },
+  outro(nome, a) { const l = this.l; let n = this.n; const v = [nome, this.fillStyle, this.globalAlpha, this.globalCompositeOperation, this.font, ...a]; for (const q of v) { if (l[n] !== q) { l[n] = q; this.igual = false; } n++; } this.n = n; } };
+for (const m of METODOS.concat(['drawImage', 'fillText', 'strokeText'])) VERI[m] = function (...a) { this.outro(m, a); };
+function comLuzMuda(faz) {   // pra pintar a folha sem encomendar luz duas vezes
+  const g = [FILAL.tem, FILAB.tem, LUZ.fontes, LUZ.recorte, LUZ.poeira, LUZ.brilhou]; FILAL.tem = []; FILAB.tem = []; LUZ.fontes = []; LUZ.recorte = []; LUZ.poeira = [];
+  try { faz(); } finally { [FILAL.tem, FILAB.tem, LUZ.fontes, LUZ.recorte, LUZ.poeira, LUZ.brilhou] = g; }
+}
+function camada(nome, ini, fim, ox, pinta, margem) {
+  if (CAMADAS.cena !== cena.def) { CAMADAS.cena = cena.def; CAMADAS.f = {}; }
+  const tela1 = vistaL, m = margem === undefined ? tela1 : margem, X0 = Math.floor(ini) - m, larg = Math.ceil(fim - ini) + m * 2, H = vistaA, antes = ctx;
+  let K = CAMADAS.f[nome]; const nova = !K || K.X0 !== X0 || K.larg !== larg || K.H !== H; if (nova) K = CAMADAS.f[nome] = { X0, larg, H, l: [], cv: null, pronta: false };
+  const naFolha = c => { ctx = c; vistaL = larg; try { comLuzMuda(() => pinta(-X0, wx => Math.round(wx - X0), X0)); } finally { vistaL = tela1; ctx = antes; } };
+  VERI.l = K.l; VERI.n = 0; VERI.igual = true; VERI.globalAlpha = 1; VERI.globalCompositeOperation = 'source-over'; naFolha(VERI);
+  const igual = VERI.igual && VERI.n === K.l.length; K.l.length = VERI.n;
+  if (!igual) K.pronta = false;
+  if (!igual && !nova) { pinta(ox, wx => fino(wx + ox), -ox); return; }
+  if (!K.pronta) { K.cv = folhaDaTela(K.cv, larg, H); const g = K.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, larg, H); naFolha(g); K.pronta = true; }
+  ctx = NADA; try { pinta(ox, wx => fino(wx + ox), -ox); } finally { ctx = antes; }
+  const x = X0 + ox, a = Math.max(0, Math.floor(-x)), l = Math.min(larg - a, vistaL + 2); if (l > 0) ctx.drawImage(K.cv, a, 0, l, H, x + a, 0, l, H);
+}
+// o mesmo, pro que fica preso na tela (ceu, chao liso) e nao anda com a camera
+function camadaDaTela(nome, pinta) { camada(nome, 0, vistaL, 0, pinta, 0); }

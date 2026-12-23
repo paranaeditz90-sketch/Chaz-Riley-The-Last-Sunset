@@ -17,7 +17,10 @@ function discoPx(c, cx, cy, rx, ry, cor) {
   cx = Math.round(cx); cy = Math.round(cy); rx = Math.max(0, Math.round(rx)); ry = Math.max(0, Math.round(ry));
   if (!rx || !ry) return;
   c.fillStyle = cor;
-  for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(1 - (dy * dy) / (ry * ry))); c.fillRect(cx - w, cy + dy, w * 2 + 1, 1); }
+  for (let dy = -ry, de = -ry, w = 0; dy <= ry; dy++) {   // linhas seguidas da mesma largura viram um retangulo so
+    const p = dy < ry ? Math.round(rx * Math.sqrt(1 - ((dy + 1) * (dy + 1)) / (ry * ry))) : -1; if (dy === -ry) w = 0;
+    if (p !== w) { c.fillRect(cx - w, cy + de, w * 2 + 1, dy - de + 1); de = dy + 1; w = p; }
+  }
 }
 // trapezio (cone de luz): topo em (cx, y0) com meia-largura a, base em y1 com meia-largura b
 function conePx(c, cx, y0, y1, a, b, cor) {
@@ -37,10 +40,26 @@ function pintarFila(F) {   // devolve true se teve que pintar
   const g = F.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   if (F === FILAL) { g.fillStyle = LUZ.ambiente; g.fillRect(0, 0, F.cv.width, F.cv.height); } else { g.clearRect(0, 0, F.cv.width, F.cv.height); F.caixa = [1e9, 1e9, -1e9, -1e9]; }
   g.globalCompositeOperation = F.modo;
-  for (let i = 0; i < a.length;) { const n = a[i + 1]; a[i](g, ...a.slice(i + 2, i + 2 + n)); i += 2 + n; }
+  for (let i = 0; i < a.length;) { const n = a[i + 1], args = a.slice(i + 2, i + 2 + n); if (!figuraDeLuz(F, a[i], args)) a[i](g, ...args); i += 2 + n; }
   F.fez = a.slice(); return true;
 }
 function crescerCaixa(x0, y0, x1, y1) { const c = FILAB.caixa; c[0] = Math.min(c[0], x0 - 2); c[1] = Math.min(c[1], y0 - 2); c[2] = Math.max(c[2], x1 + 2); c[3] = Math.max(c[3], y1 + 2); }   // onde tem brilho: so esse pedaco e somado na tela
+// a mesma luz em outro lugar (poste que passa, lanterna que anda, uma luz parada do lado de uma que pisca) nao e refeita ponto a ponto: na segunda vez
+// que ela aparece vira uma figura pronta, e dai em diante e uma copia so. Cada uma diz onde comeca e o tamanho em volta desse ponto
+const FIGLUZ = { f: new Map(), area: 0 };
+function figuraDeLuz(F, faz, a) {
+  const D = faz.caixa && faz.caixa(...a); if (!D) return false;
+  const [x, y, x0, y0, x1, y1] = D, fx = x - Math.floor(x), fy = y - Math.floor(y), w = Math.ceil(x1 - x0) + 3, h = Math.ceil(y1 - y0) + 3; if (w > 700 || h > 500 || w < 3 || h < 3) return false;
+  const chave = faz.name + '|' + fx + '|' + fy + '|' + (F === FILAL ? LUZ.ambiente : '') + '|' + faz.resto(...a).join('|'), M = FIGLUZ.f; let K = M.get(chave);
+  if (!K) { if (M.size > 500) { M.clear(); FIGLUZ.area = 0; } M.set(chave, { cv: null }); return false; }
+  const bx = Math.floor(x0) - 1, by = Math.floor(y0) - 1;
+  if (!K.cv) {
+    if (FIGLUZ.area + w * h > 3e6) { M.clear(); FIGLUZ.area = 0; M.set(chave, K); }   // 12 MB no maximo
+    FIGLUZ.area += w * h; K.cv = novoCanvas(w, h); const g = K.cv.getContext('2d'), c = FILAB.caixa; g.globalCompositeOperation = F.modo; g.translate(-Math.floor(x) - bx, -Math.floor(y) - by); faz(g, ...a); FILAB.caixa = c;
+  }
+  if (F === FILAB) crescerCaixa(x + x0, y + y0, x + x1, y + y1);
+  F.g.drawImage(K.cv, Math.floor(x) + bx, Math.floor(y) + by); return true;
+}
 function luzComecar(ambiente, borda) {
   const w = vistaL, h = vistaA;
   if (!luzCv || luzCv.width !== w || luzCv.height !== h) {
@@ -140,6 +159,13 @@ function pintaPoeira(x, y, w, h, n, cor, t, semente, dentro) {
   ctx.globalAlpha = 1;
 }
 
+// onde cada luz comeca (x, y), a caixa em volta desse ponto e o que mais muda o desenho dela
+const semPos = (n, ...a) => a.slice(n);
+pintaPonto.caixa = (x, y, r, cor, p, ach) => [x, y, -r - 1, -r * ach - 1, r + 1, r * ach + 1]; pintaPonto.resto = (...a) => semPos(2, ...a);
+pintaBrilhoPonto.caixa = (x, y, r) => [x, y, -r - 1, -r - 1, r + 1, r + 1]; pintaBrilhoPonto.resto = (...a) => semPos(2, ...a);
+pintaFeixe.caixa = pintaBrilhoFeixe.caixa = (x, y, w, h, dx) => [x, y, Math.min(0, w, dx, w + dx) - 1, -1, Math.max(0, w, dx, w + dx) + 2, h + 1]; pintaFeixe.resto = pintaBrilhoFeixe.resto = (...a) => semPos(2, ...a);
+pintaCone.caixa = (x, y0, y1, a, b) => { const m = Math.max(a, b) + 2; return [x, y0, -m, -1, m, Math.max(1, y1 - y0) + 1]; }; pintaCone.resto = (x, y0, y1, ...a) => [y1 - y0, ...a];
+
 // junta tudo por cima do que foi desenhado
 function luzAplicar(vinheta) {
   pintarFila(FILAL); pintarFila(FILAB);
@@ -182,10 +208,11 @@ function desenharVinheta(forca) {
 
 // ---------- personagens: sombra no pe e luz na borda ----------
 function sombraPe(sx, pes, larg, forca) {
-  ctx.globalAlpha = forca === undefined ? 0.32 : forca;
-  discoPx(ctx, sx, pes, larg / 2, 2, '#140c1c');
-  discoPx(ctx, sx, pes, larg / 2 - 4, 1, '#140c1c');
-  ctx.globalAlpha = 1;
+  if (forca === undefined) forca = 0.32; const m = Math.round(larg / 2) + 1;
+  const A = arteV('sombra' + larg + '|' + forca, () => {
+    const cv = novoCanvas(m * 2 + 1, 5), g = cv.getContext('2d'); g.globalAlpha = forca; discoPx(g, m, 2, larg / 2, 2, '#140c1c'); discoPx(g, m, 2, larg / 2 - 4, 1, '#140c1c'); return { cv };
+  });
+  ctx.globalAlpha = 1; ctx.drawImage(A.cv, Math.round(sx) - m, Math.round(pes) - 2);
 }
 // mascara da borda: pixels do sprite que tem vazio do lado da luz (lado -1 esquerda, 1 direita) e em cima
 const cacheBorda = {};

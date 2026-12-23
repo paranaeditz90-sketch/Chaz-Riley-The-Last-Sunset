@@ -275,6 +275,11 @@ function aproximar(z, cx, cy) {
 }
 
 // ---------- ELEVADOR (corte do predio: escada a esquerda, poco no meio, corredores e a rua a direita) ----------
+// uma linha de pontinhos, um sim um nao (a passagem de uma faixa do ceu pra outra): e um pedaco de uma tira pronta
+function pontilhado(x, y, w, fase, cor) {
+  const A = arteV('pontos' + cor, () => { const cv = novoCanvas(2050, 1), g = cv.getContext('2d'); g.fillStyle = cor; for (let i = 0; i < 2050; i += 2) g.fillRect(i, 0, 1, 1); return { cv }; });
+  for (let d = 0; d < w; d += 2048) ctx.drawImage(A.cv, fase & 1, 0, Math.min(2048, w - d), 1, x + d, y, Math.min(2048, w - d), 1);
+}
 const CEU_TARDE = ['#2b2350', '#4a2d62', '#7a3a6e', '#b04c6c', '#e0684f', '#f59a4e', '#ffc46b'];
 // ceu do por do sol em faixas, terminando em "hz" (linha do horizonte, na altura do olho)
 function ceuFaixas(x, w, hz, altura, pal) {
@@ -284,7 +289,7 @@ function ceuFaixas(x, w, hz, altura, pal) {
   for (let i = 0; i < nb; i++) {
     const y0 = Math.round(topo + altura * i / nb), y1 = Math.round(topo + altura * (i + 1) / nb);
     px(ctx, x, y0, w, y1 - y0, pal[i]);
-    if (i + 1 < nb) for (let xx = (y1 & 1); xx < w; xx += 2) px(ctx, x + xx, y1 - 1, 1, 1, pal[i + 1]);
+    if (i + 1 < nb) pontilhado(x, y1 - 1, w, y1 & 1, pal[i + 1]);
   }
 }
 // a rua vista do terreo: ceu, sol baixo, predios longe, calcada, poste aceso
@@ -604,7 +609,7 @@ function paisagem(X, Y, Wd, Hd, t, desl) {
   for (let i = 0; i < nb; i++) {
     const y0 = Y + Math.round(alt * i / nb), y1 = Y + Math.round(alt * (i + 1) / nb);
     px(ctx, X, y0, Wd, y1 - y0, CEU_TARDE[i]);
-    if (i + 1 < nb) for (let xx = 0; xx < Wd; xx += 2) { px(ctx, X + xx + ((y1 >> 0) & 1), y1 - 1, 1, 1, CEU_TARDE[i + 1]); px(ctx, X + xx + 1, y1, 1, 1, CEU_TARDE[i]); }
+    if (i + 1 < nb) pontilhado(X, y1 - 1, Wd + 1, (y1 >> 0) & 1, CEU_TARDE[i + 1]);
   }
   // nuvens compridas (andam devagarinho)
   for (let k = 0; k < 4; k++) {
@@ -630,15 +635,18 @@ function paisagem(X, Y, Wd, Hd, t, desl) {
   // montanhas longe (paradas), com o vale onde o sol se esconde
   const picos = [[-0.1, 0.30], [0.12, 0.36], [0.30, 0.42], [0.46, 0.10], [0.62, 0.46], [0.82, 0.34], [1.05, 0.40]];
   const hMont = xx => { const f = xx / Wd; let h = 0; for (let k = 0; k + 1 < picos.length; k++) { const [a, ha] = picos[k], [b, hb] = picos[k + 1]; if (f >= a && f <= b) { const u = (f - a) / (b - a); const m = Math.min(ha, hb) * 0.45; h = u < 0.5 ? ha + (m - ha) * (u * 2) : m + (hb - m) * ((u - 0.5) * 2); } } return h * Hd * 0.62; };
-  for (let xx = 0; xx < Wd; xx++) {
-    const h = Math.round(hMont(xx) + hash(xx, 7, 2) * 2);
-    px(ctx, X + xx, horiz - h, 1, h, '#4a2f5e'); px(ctx, X + xx, horiz - h, 1, 1, '#7a4a72');
-  }
-  // morros perto (correm devagar)
-  for (let xx = 0; xx < Wd; xx++) {
-    const wx = xx + desl * 0.25;
-    const h = Math.round(Hd * (0.06 + 0.035 * Math.sin(wx / 23) + 0.02 * Math.sin(wx / 9 + 1)));
-    px(ctx, X + xx, horiz - h, 1, h, '#3a2a48'); px(ctx, X + xx, horiz - h, 1, 1, '#5a3a58');
+  const M = arteV('montes' + Wd + '|' + Hd, () => {
+    const alto = Math.ceil(Hd * 0.62) + 4, cv = novoCanvas(Math.max(1, Math.ceil(Wd)), alto), g = cv.getContext('2d');
+    for (let xx = 0; xx < Wd; xx++) { const h = Math.round(hMont(xx) + hash(xx, 7, 2) * 2); px(g, xx, alto - h, 1, h, '#4a2f5e'); px(g, xx, alto - h, 1, 1, '#7a4a72'); }
+    return { cv, alto };
+  });
+  ctx.drawImage(M.cv, X, horiz - M.alto);
+  // morros perto (correm devagar): colunas vizinhas da mesma altura saem juntas
+  for (let xx = 0, de = 0, antes = null; xx <= Wd; xx++) {
+    const wx = xx + desl * 0.25, h = xx < Wd ? Math.round(Hd * (0.06 + 0.035 * Math.sin(wx / 23) + 0.02 * Math.sin(wx / 9 + 1))) : NaN;
+    if (h === antes) continue;
+    if (antes !== null) { px(ctx, X + de, horiz - antes, xx - de, antes, '#3a2a48'); px(ctx, X + de, horiz - antes, xx - de, 1, '#5a3a58'); }
+    de = xx; antes = h;
   }
   // campo (corre rapido) com cerca e postes com fio
   px(ctx, X, horiz, Wd, Y + Hd - horiz, '#8a7a3a');
@@ -652,7 +660,8 @@ function paisagem(X, Y, Wd, Hd, t, desl) {
   for (let xx = -((baseP % vaoP) + vaoP) % vaoP - vaoP; xx < Wd + vaoP; xx += vaoP) postes.push(xx);
   for (let k = 0; k + 1 < postes.length; k++) {   // fio caido entre um poste e o outro
     const a = postes[k], b = postes[k + 1];
-    for (let xx = Math.max(0, a); xx < Math.min(Wd, b); xx++) { const u = (xx - a) / (b - a); px(ctx, X + xx, topoP + 3 + Math.round(u * (1 - u) * 4 * Hd * 0.05), 1, 1, '#2a1f24'); }
+    const yF = xx => { const u = (xx - a) / (b - a); return Math.round(u * (1 - u) * 4 * Hd * 0.05); }, f = Math.min(Wd, b);
+    for (let xx = Math.max(0, a), de = xx, y = yF(xx); xx < f; xx++) { const p = xx + 1 < f ? yF(xx + 1) : NaN; if (p !== y) { px(ctx, X + de, topoP + 3 + y, xx + 1 - de, 1, '#2a1f24'); de = xx + 1; y = p; } }
   }
   for (const xx of postes) if (xx > -4 && xx < Wd) { px(ctx, X + xx, topoP, 3, peP - topoP, '#2a1f1a'); px(ctx, X + xx - 4, topoP + 2, 11, 2, '#2a1f1a'); }
 }

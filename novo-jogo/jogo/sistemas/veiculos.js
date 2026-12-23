@@ -123,13 +123,15 @@ function haloV(x, y, raio, cor, forca) {
 }
 // facho do farol no ar: abre em leque e some aos poucos
 function fachoFarol(x, y, lado, comp, cor, forca) {
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = cor;
-  for (let k = 0; k < comp; k += 3) {
-    const a = Math.round(3 + k * 0.24), v = 1 - k / comp, x0 = fino(lado > 0 ? x + k : x - k - 3), y0 = Math.round(y - a * 0.4);
-    ctx.globalAlpha = forca * v * v;
-    ctx.fillRect(x0, y0, 3, a); if (a > 5) ctx.fillRect(x0, y0 + 2, 3, a - 4);
-  }
-  ctx.restore();
+  const m = Math.ceil(comp * 0.24) + 6, fy = y - Math.floor(y), A = arteV('facho' + [lado, comp, cor, fy], () => {
+    const cv = novoCanvas(comp + 6, m * 2), g = cv.getContext('2d'); g.globalCompositeOperation = 'lighter'; g.fillStyle = cor;
+    for (let k = 0; k < comp; k += 3) {
+      const a = Math.round(3 + k * 0.24), v = 1 - k / comp, x0 = lado > 0 ? k : comp + 3 - k, y0 = m + Math.round(fy - a * 0.4);
+      g.globalAlpha = v * v; g.fillRect(x0, y0, 3, a); if (a > 5) g.fillRect(x0, y0 + 2, 3, a - 4);
+    }
+    return { cv };
+  });
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, Math.min(1, forca)); ctx.drawImage(A.cv, fino(lado > 0 ? x : x - comp - 6), Math.floor(y) - m); ctx.restore();
 }
 
 // ---------- ONIBUS ----------
