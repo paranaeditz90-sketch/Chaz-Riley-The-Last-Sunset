@@ -17,3 +17,8 @@ Casa vista de cima com o telhado aberto, rua em primeira pessoa; vida/fome/sede,
 - Precisa desenhar pela placa de vídeo antes: o 3D atual é feito pixel a pixel e não chega a 60.
 - Câmera com ângulo fixo reduz muito a quantidade de sprites.
 - Um agente por vez: em paralelo o limite de uso estoura.
+
+## Estilo preferido (LM, 23/12, vídeo `31234460-75386.mp4`)
+"Oq tu acha então ser nesse estilo? É um 2D com 3D. Visto de cima fica igual nas cutscenes os personagens, e em primeira visão algo assim" (ignorar a violência; é o jeito do 2D com 3D). "Tu tá certo mano, melhor ir com calma".
+No vídeo: cenário 3D texturizado, inimigos em sprite 2D sempre de frente pra câmera, mãos e armas desenhadas em primeira pessoa, sangue e fogo em sprite.
+Proposta: câmera de cima INCLINADA (não reta); começar por um protótipo pequeno em WebGL medindo quadros.
