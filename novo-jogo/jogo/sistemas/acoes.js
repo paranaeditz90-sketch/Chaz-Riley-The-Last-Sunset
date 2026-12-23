@@ -195,6 +195,7 @@ function abrirMovel(m) {
   return true;
 }
 function passoAbrir(a) {
+  if (a.t > 0.3 && querSair(a)) a.t = Math.max(a.t, ACOES.abrir.dur);   // ja abriu e quer andar: solta
   if (a.t > 0.25 && !a.movel.aberto) { a.movel.aberto = true; a.movel.t = 0; som('porta_abre'); }
   if (a.t > 0.7 && !a.remexeu) { a.remexeu = true; som('mochila'); }
 }

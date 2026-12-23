@@ -19,7 +19,10 @@ function muJogador() { const e = pers[atual]; return { e, u: centro(e) - MU.x0, 
 
 // ---------- vagas: um lugar por pessoa ----------
 function muVagas(nome) { return DM.vagas[nome + ':' + mundo.tempo] || DM.vagas[nome] || []; }
-function muLivre(nome, i, menos) { const v = muVagas(nome)[i]; return v && !mundo.gente.some(q => q !== menos && q.vaga && q.vaga.nome === nome && q.vaga.i === i && muVisivel(q)) && !(mundo.sentado && mundo.sentado.nome === nome && mundo.sentado.i === i); }
+// duas vagas diferentes podem ser quase no mesmo ponto (vigiar e consertar): quem chegou primeiro segura o pedaco inteiro. Porta onde se some nao conta
+const MU_PERTO = 24;
+function muTomado(u, menos, prof) { return mundo.gente.some(q => q !== menos && muVisivel(q) && !muControlado(q) && Math.abs((q.vaga ? q.vaga.prof : q.prof) - (prof || 0)) < 8 && (q.vaga ? !muEscura(q.vaga.u, q.vaga.prof) && Math.abs(q.vaga.u - u) < MU_PERTO : !q.vx && Math.abs(q.u - u) < MU_PERTO && !(q.prof < MU_LINHA))) || (mundo.sentado ? Math.abs(mundo.sentado.u - u) < MU_PERTO : Math.abs(muJogador().u - u) < 16 && Math.abs(pers[atual].vx) < 5); }
+function muLivre(nome, i, menos) { const v = muVagas(nome)[i]; return !!v && (muEscura(v[0], v[1]) || !muTomado(v[0], menos, v[1])); }
 function muReserva(q, nome) {
   const l = muVagas(nome), livres = l.map((v, i) => i).filter(i => muLivre(nome, i, q)); if (!livres.length) return null;
   const i = nome === 'ponto' || nome === 'filaCaixa' ? livres[0] : nome === 'padaria' ? Math.max(0, ...l.map((v, k) => livres.includes(k) ? 0 : k + 1)) : livres.sort((a, b) => Math.abs(l[a][0] - q.u) - Math.abs(l[b][0] - q.u))[Math.random() < .7 ? 0 : livres.length - 1], v = l[i]; if (!v) return null;   // o fim da fila esta cheio: ninguem fura
@@ -52,27 +55,47 @@ function muProximo(q) {
   else if (p[0] === 'rega' || p[0] === 'enche') { muSomPerto('mu_agua', q.u, .8); if (p[0] === 'enche') q.item = 'baldeCheio'; muProximo(q); }
   else if (p[0] === 'dentro' || p[0] === 'casa' || p[0] === 'sai') P.t = muSorteio(p[1], p[2]);
 }
-// a pessoa anda ate (u, prof); devolve true quando chegou
+// A parede dos predios fica em MU_LINHA. Ninguem passa dela a nao ser por uma porta (dados/mundo.json, portas): anda pela calcada ate a porta, entra
+// de frente, e la dentro anda so ate onde a porta deixa. Antes se ia em linha reta, e a pessoa atravessava parede, pilar e banca de fruta.
+const MU_LINHA = -9.6;
+function muPorta(u, id) { const t = muIdade() ? 'depois' : 'antes'; return (DM.portas || []).find(p => (!p.quando || p.quando === t) && u >= p.de - .5 && u <= p.ate + .5 && (!id || !p.quem || p.quem.includes(id))) || null; }
+const muEscura = (u, prof) => { if (prof >= MU_LINHA) return false; const p = muPorta(u); return !!(p && p.escuro); };
 function muAndar(q, u, prof, dt, corre) {
+  const la = prof < MU_LINHA, aqui = q.prof < MU_LINHA; if (!la && !aqui) return muPasso(q, u, prof, dt, corre);
+  const P = muPorta(la ? u : q.u), Q = la && aqui ? muPorta(q.u) : P; if (P && Q !== P) { muAndar(q, q.u, -6, dt, corre); return false; }   // de uma porta pra outra: sai na calcada primeiro
+  if (!P) { if (aqui) q.prof = -8; return muPasso(q, u, Math.max(-8, prof), dt, corre); } const e = P.entra === undefined ? (P.de + P.ate) / 2 : P.entra;
+  if (la && !aqui) { if (Math.abs(q.u - e) > 1.2) muPasso(q, e, Math.max(-8, Math.min(2, q.prof)), dt, corre); else muPasso(q, e, prof, dt, corre); return Math.abs(q.u - u) < 1.2 && Math.abs(q.prof - prof) < .6; }
+  if (la) return Math.abs(q.prof - prof) > .6 ? (muPasso(q, q.u, prof, dt, corre), false) : muPasso(q, u, prof, dt, corre);
+  if (Math.abs(q.u - e) > 1.2) muPasso(q, e, q.prof, dt, corre); else muPasso(q, e, -6, dt, corre); return false;
+}
+// um passo reto ate (u, prof); devolve true quando chegou
+function muPasso(q, u, prof, dt, corre) {
   const du = u - q.u, dp = prof - q.prof, v = (corre ? VEL_CORRE : VEL_GENTE * (q.def.vel || 1) * (mundo.chuva > .4 && !q.guarda ? 1.6 : 1));
   if (Math.abs(du) < 1.2 && Math.abs(dp) < .6) { q.u = u; q.prof = prof; q.vx = 0; return true; }
   const a = Math.min(Math.abs(du), v * dt); if (Math.abs(du) > .6) q.olha = Math.sign(du) || q.olha; q.u += Math.sign(du) * a; q.prof += Math.sign(dp) * Math.min(Math.abs(dp), (Math.abs(du) < 30 ? 26 : 9) * dt); q.vx = Math.sign(du) * v;
   const andou = Math.max(a, 18 * dt); q.dist += andou; const passo = corre ? 7.4 : 4.6; while (q.dist >= passo) { q.dist -= passo; q.quadro = (q.quadro + 1) % 8; } return false;
 }
+// tem alguem parado bem onde ele vai parar: espera a um passo dali; se nao sair, vai fazer outra coisa
+const muParadoEm = (u, q, x) => mundo.gente.some(o => o !== q && o !== x && muVisivel(o) && !muControlado(o) && !o.vx && o.prof > MU_LINHA && Math.abs(o.u - u) < 20);
+function muEspera(q, u, dt) {
+  const d = Math.abs(q.u - u); if (d > 36 || d < 3 || !muParadoEm(u, q)) { q.esp = 0; return false; }
+  if (d < 22 || muParadoEm(q.u, q)) { q.esp = 0; muLargar(q); q.descanso = 0; return true; } q.vx = 0; q.esp = (q.esp || 0) + dt; if (q.esp > 4) { q.esp = 0; muLargar(q); } return true;
+}
 function muPassoPlano(q, dt) {
-  if (!q.plano) { q.descanso = (q.descanso === undefined ? Math.random() * 1.5 : q.descanso) - dt; q.vx = 0; if (q.descanso <= 0) { q.descanso = undefined; muPlanejar(q); } return; }
+  if (!q.plano) { q.descanso = (q.descanso === undefined ? (muParadoEm(q.u, q) ? 0 : Math.random() * 1.5) : q.descanso) - dt; q.vx = 0; if (q.descanso <= 0) { q.descanso = undefined; muPlanejar(q); } return; }
   const P = q.plano, p = P.passo; if (!p) return;
   if ((p[0] === 'ir' || p[0] === 'fila') && !q.vaga) { muLargar(q); return; }
-  if (p[0] === 'ir') { if (muAndar(q, q.vaga.u, q.vaga.prof, dt)) { q.olha = q.vaga.olha; q.assento = q.vaga.assento; muProximo(q); } return; }
+  if (p[0] === 'ir') { if (!muEscura(q.vaga.u, q.vaga.prof) && muEspera(q, q.vaga.u, dt)) return; if (muAndar(q, q.vaga.u, q.vaga.prof, dt)) { q.olha = q.vaga.olha; q.assento = q.vaga.assento; muProximo(q); } return; }
   if (p[0] === 'fila') {   // anda conforme a fila anda; na frente, quem atende entrega
-    const V = muVagas(p[1]); if (q.vaga.i > 0 && muLivre(p[1], q.vaga.i - 1, q)) { const i = q.vaga.i - 1; Object.assign(q.vaga, { i, u: V[i][0], prof: V[i][1] }); } if (!muAndar(q, q.vaga.u, q.vaga.prof, dt)) return; q.olha = q.vaga.olha; q.pose = 'parado'; if (q.vaga.i > 0) { P.t = 0; return; }
+    const V = muVagas(p[1]); if (q.vaga.i > 0 && muLivre(p[1], q.vaga.i - 1, q)) { const i = q.vaga.i - 1; Object.assign(q.vaga, { i, u: V[i][0], prof: V[i][1] }); } if (muEspera(q, q.vaga.u, dt) || !muAndar(q, q.vaga.u, q.vaga.prof, dt)) return; q.olha = q.vaga.olha; q.pose = 'parado'; if (q.vaga.i > 0) { P.t = 0; return; }
     const quem = mundo.gente.find(x => x.vaga && x.vaga.nome === 'atrasBalcao' && muVisivel(x) && !x.vx); P.t += dt * (quem ? 1 : .3); if (P.t > .4 && !P.pediu) { P.pediu = true; muCara(q, 'fala', .8); q.gesto = .8; q.gestoPose = 'fala'; muVoz(q); } if (P.t > 1.6 && !P.deu) { P.deu = true; if (quem) { quem.gesto = .8; quem.gestoPose = 'segura'; muCara(quem, 'feliz', 1.2); quem.olha = 1; } }
     if (P.t > 2.4) { q.item = p[2]; muSomPerto('mochila', q.u, .4); muCara(q, 'feliz', 1); P.pediu = P.deu = false; muProximo(q); } return;
   }
   q.vx = 0;
   if (p[0] === 'come') {   // sai de lado, comendo. Quem termina o pao entra na conta de quem vira
-    if (!P.onde) P.onde = q.u + (Math.random() < .5 ? 1 : -1) * muSorteio(50, 130); if (muAndar(q, P.onde, 3, dt)) { q.pose = 'segura'; q.vx = 0; } if (q.item !== 'pao') { muLargar(q); return; } P.t -= dt; if (Math.floor(P.t * 1.4) % 2 === 0 && !q.cara) muCara(q, 'fala', .5); if (P.t <= 0) { q.item = null; q.comeu = true; mundo.comeu[q.id] = true; muCara(q, 'feliz', 1.2); muProximo(q); } return;
+    if (!P.onde) for (let k = 0; k < 8; k++) { P.onde = q.u + (Math.random() < .5 ? 1 : -1) * muSorteio(50, 130); if (!muTomado(P.onde, q)) break; } if (!P.chegou && muParadoEm(P.onde, q) && Math.abs(P.onde - q.u) < 36) P.onde += Math.sign(P.onde - q.u) * 40; if (P.chegou || muAndar(q, P.onde, 3, dt)) { P.chegou = true; q.pose = 'segura'; q.vx = 0; } if (q.item !== 'pao') { muLargar(q); return; } P.t -= dt; if (Math.floor(P.t * 1.4) % 2 === 0 && !q.cara) muCara(q, 'fala', .5); if (P.t <= 0) { q.item = null; q.comeu = true; mundo.comeu[q.id] = true; muCara(q, 'feliz', 1.2); muProximo(q); } return;
   }
+  if (p[0] === 'fica' && q.vaga && !q.assento && Math.abs(q.u - q.vaga.u) > 2) { if (!muEspera(q, q.vaga.u, dt) && q.vaga && muAndar(q, q.vaga.u, q.vaga.prof, dt)) q.olha = q.vaga.olha; return; }   // a conversa tirou do lugar: volta
   if (p[0] === 'fica') { q.pose = p[1] || (q.vaga ? q.vaga.pose : 'parado'); if (q.vaga && !q.papo) q.olha = q.vaga.olha; P.t -= dt; muBarulhinho(q, dt); if (P.t <= 0) muProximo(q); return; }
   if (p[0] === 'peca') { q.pose = 'mesa'; if (q.vaga) q.olha = q.vaga.olha; P.t -= dt; if (P.t <= 0) muProximo(q); return; }
   if (p[0] === 'casa') { if (!P.foi) { q.vaga = null; q.assento = 0; if (muAndar(q, 662, -13, dt)) { P.foi = true; q.some = P.t; q.emCasa = true; } } else { q.emCasa = false; q.item = null; muProximo(q); } return; }
@@ -105,11 +128,12 @@ const muGosta = (q, id) => q.simpatia[id] || 0;
 
 // ---------- conversa: desenho no balao, cara e gesto. Nenhuma palavra ----------
 const MU_OCUPADO = { atrasCaixa: 1, atrasBalcao: 1, violao: 1, abrigo: 1, portao: 1 };
-function muPodePapo(q) { return muVisivel(q) && !muControlado(q) && !q.papo && !q.pego && q.medo <= 0 && !q.correndo && q.tPapo <= 0 && q.prof > -14 && !(q.vaga && MU_OCUPADO[q.vaga.nome]) && !(q.plano && q.plano.passo && ['casa', 'dentro', 'pula'].includes(q.plano.passo[0])) && (mundo.chuva < .4 || q.guarda || muCoberto(q.u)); }
+function muPodePapo(q) { return muVisivel(q) && !muControlado(q) && !q.papo && !q.pego && q.medo <= 0 && !q.correndo && q.tPapo <= 0 && q.prof > MU_LINHA && !(q.vaga && MU_OCUPADO[q.vaga.nome]) && !(q.plano && q.plano.passo && ['casa', 'dentro', 'pula'].includes(q.plano.passo[0])) && (mundo.chuva < .4 || q.guarda || muCoberto(q.u)); }
 function muProcurarPapo() {
   const l = mundo.gente.filter(muPodePapo);
   for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
-    const a = l[i], b = l[j], d = Math.abs(a.u - b.u); if (d > 74 || d < 16 || Math.abs(a.prof - b.prof) > 12) continue;
+    const a = l[i], b = l[j], d = Math.abs(a.u - b.u); if (d > 74 || d < 28 || Math.abs(a.prof - b.prof) > 12) continue;
+    if (muParadoEm(a.u, a, b) || muParadoEm(b.u, b, a) || (d > 44 && muParadoEm(b.u - Math.sign(b.u - a.u) * 38, a, b))) continue;   // no meio de outra pessoa nao se para pra conversar
     if (Math.random() > (a.def.social + b.def.social) * .3) { a.tPapo = Math.max(a.tPapo, 2.5); continue; }
     const p = { a, b, vez: Math.random() < .5 ? 0 : 1, t: .35, falas: 3 + Math.floor(Math.random() * 4), fim: false }; a.papo = b.papo = p; return;
   }
@@ -154,7 +178,7 @@ function muEsbarrar(dt) {
   }
 }
 function muAcenar(q) {
-  const e = pers[atual], g = muGosta(q, e.id); e.olha = Math.sign(q.u + MU.x0 - centro(e)) || e.olha; mundo.aceno = .7; som('voz_' + (e.id === 'lm' ? 'lm' : e.id)); q.olha = Math.sign(centro(e) - MU.x0 - q.u) || 1; q.atende = 1.6;
+  const e = pers[atual], g = muGosta(q, e.id); e.olha = Math.sign(q.u + MU.x0 - centro(e)) || e.olha; muGesto('estende', .7); som('voz_' + (e.id === 'lm' ? 'lm' : e.id)); q.olha = Math.sign(centro(e) - MU.x0 - q.u) || 1; q.atende = 1.6;
   if (g < -.8) { muCara(q, 'brava', 1.6); q.gesto = 1.6; q.gestoPose = 'cruza'; muBalao(q, 'raiva', 1.4, -1); muVoz(q, true); q.simpatia[e.id] = g + 1; }
   else { muCara(q, 'feliz', 1.6); q.gesto = 1.1; q.gestoPose = 'acena'; muVoz(q); if (g > 1.2) muBalao(q, 'coracao', 1.4, 1); q.simpatia[e.id] = Math.min(3, g + .4); }
 }
@@ -204,11 +228,12 @@ function muDesenharPessoa(q, cx, cy) {
   const x = fino(MU.x0 + q.u - cx); if (x < -50 || x > vistaL + 50) return; const chao = fino(MU.chao + q.prof - cy), y = fino(MU.chao + q.prof - q.alt - (q.assento ? q.assento - 11 : 0) - cy), v = q.olha < 0; if (!q.assento) muSombra(x, chao, 12);
   if (q.quatro) { muDesenharQuatro(q, x, y, chao, cx, cy); return; }
   const nome = q.id + (muIdade() ? '_d' : ''), f = muFolha(nome, v, QL, QA); if (!f) return; const [i, pose] = muPoseDe(q), [dx, dy] = MQ.cabeca[i], X = x - 26 + (q.tomba > 0 ? Math.round(Math.sin(q.tomba * 12) * 2) : q.pego ? Math.floor(tempo * 22) % 2 * 2 - 1 : 0), Y = y - 62;
+  if (q.prof < MU_LINHA && muEscura(q.u, q.prof)) ctx.globalAlpha = Math.max(.25, Math.round((1 - (MU_LINHA - q.prof) / 3.4) * 4) / 4);
   const esp = q.def.especie, [mx, my] = MQ.perto[esp][i], [lx, ly] = MQ.longe[esp][i], hx = X + (v ? QL - 1 - mx : mx), hy = Y + my, bx = X + (v ? QL - 1 - lx : lx), by = Y + ly;
   if (q.item && MU_ATRAS[q.item]) muItem(q.item, hx, hy, bx, by, q);
   ctx.drawImage(f, i * QL, 0, QL, QA, X, Y, QL, QA); const c = muCaraDe(q); ctx.drawImage(f, c * QL, QA * 2, QL, QA, X + dx * q.olha, Y + dy, QL, QA);
   if (q.item && !MU_ATRAS[q.item]) muItem(q.item, hx, hy, bx, by, q);
-  ctx.drawImage(f, i * QL, QA, QL, QA, X, Y, QL, QA); if (muDeGuarda(q)) muGuardaChuva(x + q.olha * 3, Y - 4, q);
+  ctx.drawImage(f, i * QL, QA, QL, QA, X, Y, QL, QA); ctx.globalAlpha = 1; if (muDeGuarda(q)) muGuardaChuva(x + q.olha * 3, Y - 4, q);
 }
 const muDeGuarda = q => q.guarda && mundo.chuva > .25 && !q.assento && !muIdade() && !(q.prof < -12) && !q.correndo && !muCoberto(q.u) && !q.pego;
 function muGuardaChuva(x, y, q) { const c = ['#c8503f', '#3a6ab0', '#4a8a5a', '#e8b83a', '#7a5aa8'][q.id.length % 5], s = misturar(c, '#1a1030', .35); px(ctx, x, y + 2, 1, 40, '#3a3644'); for (let j = 0; j < 9; j++) { const m = Math.round(24 * Math.sqrt(1 - (9 - j) * (9 - j) / 90)); px(ctx, x - m, y - 9 + j, m * 2, 1, j > 6 ? s : c); } px(ctx, x - 24, y, 48, 1, '#1e1826'); for (const d of [-23, -12, 0, 12, 22]) px(ctx, x + d, y - 1, 1, 3, s); px(ctx, x - 14, y - 7, 12, 1, misturar(c, '#ffffff', .4)); px(ctx, x, y - 12, 1, 3, '#1e1826'); }
@@ -234,8 +259,8 @@ function muDesenharQuatro(q, x, y, chao, cx, cy) {
   const d = DEF_PERS[q.id], v = q.olha < 0;
   if (q.pose === 'violao') { muDesenharViolao(q, x, chao - 15); return; }
   if (q.assento) { muSentado(q.id, x, chao - q.assento, q.olha, q.tRespira); return; }
-  const anda = !!q.vx, nome = anda ? d.andar : d.parado, i = anda ? q.quadro % d.quadrosAndar : (Math.floor(q.tRespira / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado, im = (v ? espelho : imgs)[nome]; if (!im) return;
-  ctx.drawImage(im, i * QL, 0, QL, QA, x - 26, y - 63 + (anda ? 0 : 1), QL, QA); if (q.item) { const hx = x + q.olha * 12, hy = y - 17; muItem(q.item, hx, hy, hx + q.olha * 4, hy, q); } if (muDeGuarda(q)) muGuardaChuva(x + q.olha * 3, y - 66, q);
+  const anda = !!q.vx, nome = anda ? d.andar : d.parado, i = anda ? q.quadro % d.quadrosAndar : (Math.floor(q.tRespira / d.tempoQuadroParado) + d.atrasoParado) % d.quadrosParado, im = (v ? espelho : imgs)[nome]; if (!im) return; if (q.prof < MU_LINHA && muEscura(q.u, q.prof)) ctx.globalAlpha = Math.max(.25, Math.round((1 - (MU_LINHA - q.prof) / 3.4) * 4) / 4);
+  ctx.drawImage(im, i * QL, 0, QL, QA, x - 26, y - 63 + (anda ? 0 : 1), QL, QA); ctx.globalAlpha = 1; if (q.item) { const hx = x + q.olha * 12, hy = y - 17; muItem(q.item, hx, hy, hx + q.olha * 4, hy, q); } if (muDeGuarda(q)) muGuardaChuva(x + q.olha * 3, y - 66, q);
 }
 // sentado com o proprio sprite, pelas pecas de sistemas/sentado.js. yAss: a altura do assento na tela
 const muCvs = {};
@@ -269,4 +294,49 @@ function muDesenharBalao(q, cx, cy) {
   const b = q.balao; if (!b || !muVisivel(q)) return; const ics = Array.isArray(b.icone) ? b.icone : [b.icone], w = 6 + ics.length * 11, x = fino(MU.x0 + q.u - cx) - (w >> 1) + q.olha * 8, nasce = Math.min(1, (b.ini - b.t) * 7), y = fino(MU.chao + q.prof - q.alt - (q.assento ? q.assento - 11 : 0) - cy) - 78 + Math.round((1 - nasce) * 5); if (x < -40 || x > vistaL + 40) return;
   px(ctx, x + 1, y - 1, w - 2, 17, '#2a2036'); px(ctx, x, y, w, 15, '#2a2036'); px(ctx, x + 1, y, w - 2, 15, '#fffaf0'); px(ctx, x + 1, y + 13, w - 2, 1, '#d8cfc4'); const r = q.olha > 0 ? x + 5 : x + w - 9; px(ctx, r - 1, y + 15, 6, 1, '#2a2036'); px(ctx, r, y + 15, 4, 2, '#fffaf0'); px(ctx, r, y + 17, 3, 1, '#2a2036'); px(ctx, r + (q.olha > 0 ? 0 : 2), y + 17, 1, 2, '#2a2036');
   if (nasce >= 1) ics.forEach((n, i) => muIcone(n, x + 4 + i * 11, y + 3));
+}
+
+// ---------- as falas (dados/mundo.json, falas): aprovadas pelo LM, palavra por palavra. Uma de cada vez, e nada prende quem joga ----------
+function muOnde(id) {   // onde esta um dos quatro, ou null
+  if (id === pers[atual].id) return muJogador().u; const e = pers.find(p => p.id === id); if (muIdade()) return e && !e.virou && !(saude[id] && saude[id].morto > 0) ? centro(e) - MU.x0 : null;
+  const q = muPessoa(id); return q && muVisivel(q) ? q.u : null;
+}
+const MU_QUANDO = {
+  tocando: () => mundo.musica.ativo && mundo.musica.estado === 'erra' && !(mundo.vizinha > 0),
+  papagaio: () => !mundo.musica.comVoce && tempo - (mundo.papagaio.cantou || -99) < 25,   // se ele aprendeu inteira, "so ate a metade" nao vale
+  obra: q => Math.abs(q.u - 1948) < 90, marquise: q => !!mundo.lm && Math.abs(mundo.lm.u - q.u) < 330 };
+function muPodeFalar(F, J) {
+  if ((F.tempo === 'antes') !== !muIdade() || tempo - (mundo.falou[F.id] === undefined ? -1e9 : mundo.falou[F.id]) < DM.falas.espera) return null;
+  const m = DM.moradores.find(x => x.id === F.quem), janela = m.janela && !muIdade(), q = janela ? { u: DM.rua.predio[0] + DM.rua.janelas[1] + 17, janela: true, def: m } : muPessoa(F.quem); if (!q) return null;
+  if (!janela && (!muVisivel(q) || q.papo || q.pego || q.medo > 0 || q.vx || q.tomba > 0 || q.catando || q.atende > 0 || q.alt > 0)) return null;
+  const alvo = F.sobre ? muOnde(F.sobre) : J.u; if (alvo === null || Math.abs(alvo - q.u) > F.perto || Math.abs(J.u - q.u) > 190) return null;
+  return !F.quando || MU_QUANDO[F.quando](q) ? { q, alvo } : null;
+}
+function muPassoFala(dt) {
+  const f = mundo.fala; if (f) {
+    f.t += dt; const q = f.q; if (!f.q.janela && (!mundo.gente.includes(q) || !muVisivel(q) || q.pego || q.medo > 0 || q.tomba > 0)) { mundo.fala = null; return; }
+    if (f.t < f.fala) { f.voz -= dt; if (f.voz <= 0) { f.voz = muSorteio(.42, .7); const [s, t] = q.def.voz; muSomPerto(s, q.u, .5, t * (.94 + Math.random() * .12)); } if (!q.janela) { muCara(q, 'fala', .2); if (!q.assento) { q.gesto = .2; q.gestoPose = 'fala'; } } } if (!q.janela) { q.atende = Math.max(q.atende || 0, .3); q.balao = null; }
+    if (f.t > f.dura) mundo.fala = null; return;
+  }
+  mundo.tFala -= dt; if (mundo.tFala > 0 || mundo.passagem) return; mundo.tFala = .4; const J = muJogador();
+  for (const F of DM.falas.lista.slice().sort(() => Math.random() - .5)) { const r = muPodeFalar(F, J); if (r) { muDizer(F, r.q, r.alvo); return; } }
+}
+function muDizer(F, q, alvo) {
+  const fala = F.texto.length / 26, dura = Math.max(3, fala + 2.2); mundo.falou[F.id] = tempo; mundo.fala = { F, q, t: 0, fala, dura, voz: 0 }; mundo.tFala = dura + DM.falas.entre;
+  if (q.janela) { mundo.vizinha = mundo.vizinhaDe = dura; mundo.vizinhaRaiva = 0; } else { const pra = F.quando === 'marquise' ? mundo.lm.u : alvo; q.olha = Math.sign(pra - q.u) || q.olha; q.atende = dura; q.balao = null; }
+  const s = F.sobre && !muIdade() && F.sobre !== pers[atual].id && muPessoa(F.sobre); if (s && !s.assento && !s.vx) { s.olha = Math.sign(q.u - s.u) || s.olha; s.atende = 1.4; }   // de quem falaram: olha
+  evento('mundo_fala', { fala: F.id, quem: F.quem });
+}
+// o balao com texto: letra do jogo, em ate 3 linhas, sempre inteiro na tela e abaixo dos botoes de cima
+const muLinhasDe = {};
+function muQuebrar(t) {
+  if (muLinhasDe[t]) return muLinhasDe[t]; const larg = s => { const m = ctx.measureText(s); return m && m.width || s.length * 4.8; }, total = larg(t), max = total < 120 ? 124 : Math.max(112, Math.min(168, total / Math.ceil(total / 160) + 16)), l = ['']; for (const w of t.split(' ')) { const k = l[l.length - 1], n = k ? k + ' ' + w : w; if (larg(n) > max && k) l.push(w); else l[l.length - 1] = n; }
+  return muLinhasDe[t] = { l, w: Math.ceil(Math.max(...l.map(larg))) };
+}
+function muDesenharFala(cx, cy) {
+  const f = mundo.fala; if (!f) return; const q = f.q; ctx.save(); ctx.font = '12px Jersey10, ui-monospace, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; const { l, w } = muQuebrar(f.F.texto), W = w + 14, H = l.length * 12 + 9, px0 = fino(MU.x0 + q.u - cx), nasce = Math.min(1, f.t * 6), some = Math.min(1, (f.dura - f.t) * 5);
+  const cabeca = q.janela ? fino(160 - cy) : fino(MU.chao + q.prof - (q.alt || 0) - (q.assento ? q.assento - 11 : 0) - cy) - 65, baixo = !!q.janela, x = Math.max(4, Math.min(vistaL - W - 4, Math.round(px0 - W / 2 + (q.olha || 1) * 14))), y = Math.round((baixo ? cabeca + 8 : Math.max(36, cabeca - 5 - H)) + (1 - nasce) * 4), r = Math.max(x + 8, Math.min(x + W - 14, Math.round(px0) - 2)), k = '#2a2036';
+  ctx.globalAlpha = Math.min(nasce, some); px(ctx, x + 2, y - 1, W - 4, H + 2, k); px(ctx, x, y + 1, W, H - 2, k); px(ctx, x + 1, y, W - 2, H, k); px(ctx, x + 2, y + 1, W - 4, H - 2, '#fffaf0'); px(ctx, x + 1, y + 2, W - 2, H - 4, '#fffaf0'); px(ctx, x + 2, y + H - 3, W - 4, 2, '#d8cfc4');
+  if (baixo) { px(ctx, r - 1, y - 3, 8, 3, k); px(ctx, r, y - 2, 6, 4, '#fffaf0'); px(ctx, r + 1, y - 5, 4, 3, k); px(ctx, r + 2, y - 4, 2, 3, '#fffaf0'); } else { px(ctx, r - 1, y + H, 8, 3, k); px(ctx, r, y + H - 2, 6, 4, '#fffaf0'); px(ctx, r + 1, y + H + 2, 4, 3, k); px(ctx, r + 2, y + H + 1, 2, 3, '#fffaf0'); }
+  let n = Math.floor(f.t * 34); ctx.fillStyle = k; l.forEach((t, i) => { if (n > 0) ctx.fillText(t.slice(0, n), x + 7, y + 13 + i * 12); n -= t.length + 1; }); ctx.restore();
 }

@@ -33,7 +33,7 @@ function atualizar(dt) {
   pers.forEach((p, i) => {
     if (i === atual || p.anim !== 'parado' || olhandoAlvo(p) || (dialogo.ativo && dialogo.com === p.id)) return;
     const d = (j.x + j.w / 2) - (p.x + p.w / 2);
-    if (Math.abs(d) < 200 && Math.abs(d) > 6) p.olha = Math.sign(d);
+    if (Math.abs(d) < 200 && Math.abs(d) > 16 && Math.sign(d) !== p.olha && !(p.ia && (p.ia.indo || p.ia.calma < 0.3 || p.ia.viraEm > tempo))) { p.olha = Math.sign(d); if (p.ia) p.ia.viraEm = tempo + 1.4; }   // sem pressa: parou, ai vira, e nao fica virando a cada passo de quem joga
   });
   for (let i = parts.length - 1; i >= 0; i--) {
     const q = parts[i]; q.vida -= dt; if (q.vida <= 0) { parts.splice(i, 1); continue; }

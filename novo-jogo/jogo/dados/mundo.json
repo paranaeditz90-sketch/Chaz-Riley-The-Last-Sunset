@@ -22,9 +22,9 @@
   "ponto": [
    [132, -9, 1, "senta", 11],
    [168, -9, 1, "senta", 11],
-   [200, -6, 1, "parado"],
-   [104, -5, 1, "parado"],
-   [220, -2, -1, "segura"]
+   [196, -6, 1, "parado"],
+   [102, -5, 1, "parado"],
+   [224, -3, -1, "segura"]
   ],
   "domino": [
    [344, -3, 1, "senta", 11],
@@ -37,7 +37,7 @@
    [611, -3, -1, "parado"]
   ],
   "atrasBalcao": [
-   [478, -15, 1, "parado"]
+   [478, -13, 1, "parado"]
   ],
   "portaPadaria": [
    [312, -8, 1, "trabalha"],
@@ -61,29 +61,21 @@
    [806, -6, -1, "senta", 15],
    [716, -6, 1, "senta", 15]
   ],
-  "prateleira": [
-   [1076, -15, 1, "parado"],
-   [1146, -15, 1, "segura"],
-   [1212, -15, -1, "parado"]
-  ],
   "frutas": [
-   [1070, -2, -1, "parado"],
-   [1108, -2, -1, "segura"]
+   [1064, 0, 1, "parado"],
+   [1096, 0, 1, "segura"],
+   [1128, 0, -1, "parado"]
   ],
   "atrasCaixa": [
    [1290, -16, -1, "parado"]
   ],
   "filaCaixa": [
-   [1240, -10, 1, "parado"],
-   [1214, -7, 1, "parado"]
-  ],
-  "estoque": [
-   [1050, -15, 1, "caixa"],
-   [1160, -15, 1, "trabalha"]
+   [1236, -4, 1, "parado"],
+   [1206, -3, 1, "parado"]
   ],
   "banco": [
-   [1598, -9, 1, "senta", 12],
-   [1628, -9, 1, "senta", 12]
+   [1594, -9, 1, "senta", 12],
+   [1632, -9, 1, "senta", 12]
   ],
   "banca": [
    [1748, -5, 1, "segura"],
@@ -96,14 +88,14 @@
    [1934, -1, 1, "trabalha"]
   ],
   "vigiaE": [
-   [332, -5, -1, "parado"]
+   [340, 0, -1, "parado"]
   ],
   "vigiaD": [
-   [1412, -5, 1, "parado"]
+   [1370, -3, 1, "parado"]
   ],
   "horta": [
-   [1330, -3, 1, "trabalha"],
-   [1402, -3, -1, "trabalha"]
+   [1316, -2, 1, "trabalha"],
+   [1344, -2, 1, "trabalha"]
   ],
   "galinhas": [
    [934, -4, 1, "trabalha"]
@@ -113,10 +105,10 @@
    [560, -6, -1, "segura"]
   ],
   "consertoE": [
-   [330, 1, -1, "trabalha"]
+   [340, 0, -1, "trabalha"]
   ],
   "consertoD": [
-   [1414, 1, 1, "trabalha"]
+   [1396, 1, 1, "trabalha"]
   ],
   "agua": [
    [1916, 7, 1, "trabalha"]
@@ -125,12 +117,22 @@
    [1024, -6, -1, "trabalha"]
   ],
   "abrigo": [
-   [1196, -17, 1, "parado"],
-   [1214, -17, -1, "parado"],
-   [1180, -17, 1, "parado"],
-   [1230, -17, -1, "parado"],
-   [1206, -18, 1, "parado"],
-   [1222, -18, 1, "parado"]
+   [1156, -13, 1, "parado"],
+   [1156, -13, 1, "parado"],
+   [1156, -13, 1, "parado"],
+   [1156, -13, 1, "parado"],
+   [1156, -13, 1, "parado"],
+   [1156, -13, 1, "parado"]
+  ],
+  "caixotes": [
+   [1150, -1, 1, "trabalha"]
+  ],
+  "varreMercado": [
+   [1330, -3, -1, "trabalha"],
+   [1204, 1, 1, "trabalha"]
+  ],
+  "geladeira": [
+   [1346, -3, 1, "parado"]
   ]
  },
  "_coberto": "faixas [de, ate] onde a chuva nao pega.",
@@ -144,12 +146,26 @@
  "atividades": {
   "padeiro": { "passos": [ ["ir", "atrasBalcao"], ["fica", null, 7, 14], ["ir", "portaPadaria"], ["item", "vassoura"], ["fica", "trabalha", 5, 9], ["item", null] ] },
   "caixa": { "passos": [ ["ir", "atrasCaixa"], ["fica", null, 16, 30] ] },
-  "repositor": { "passos": [ ["ir", "estoque"], ["item", "caixote"], ["ir", "frutas"], ["item", null], ["fica", "trabalha", 3, 6], ["ir", "estoque"], ["fica", "trabalha", 4, 8] ] },
+  "repositor": {
+   "passos": [
+    ["ir", "caixotes"],
+    ["fica", "trabalha", 2, 3],
+    ["item", "caixote"],
+    ["ir", "frutas"],
+    ["fica", "caixa", 0.8, 1.2],
+    ["item", null],
+    ["fica", "trabalha", 9, 15],
+    ["item", "vassoura"],
+    ["ir", "varreMercado"],
+    ["fica", "trabalha", 8, 14],
+    ["item", null]
+   ]
+  },
   "domino": { "passos": [ ["ir", "domino"], ["peca"], ["fica", null, 3, 6], ["peca"], ["fica", null, 4, 8], ["peca"], ["fica", null, 3, 7] ], "repete": 0.8 },
   "pao": { "passos": [ ["fila", "padaria", "pao"], ["come", 5, 8], ["casa", 18, 40] ] },
   "cafe": { "passos": [ ["fila", "padaria", "xicara"], ["ir", "cafe"], ["fica", "segura", 9, 18], ["item", null] ] },
-  "mercado": { "passos": [ ["ir", "prateleira"], ["fica", null, 3, 6], ["ir", "frutas"], ["fica", null, 2, 5], ["ir", "filaCaixa"], ["fica", "parado", 2, 5], ["item", "sacola"], ["casa", 16, 36] ] },
-  "mercadoSai": { "passos": [ ["ir", "prateleira"], ["fica", null, 3, 6], ["ir", "filaCaixa"], ["fica", "parado", 2, 5], ["item", "sacola"], ["sai", 20, 45] ] },
+  "mercado": { "passos": [ ["ir", "frutas"], ["fica", null, 6, 10], ["ir", "filaCaixa"], ["fica", "parado", 3, 6], ["item", "sacola"], ["casa", 16, 36] ] },
+  "mercadoSai": { "passos": [ ["ir", "geladeira"], ["fica", null, 4, 8], ["ir", "filaCaixa"], ["fica", "parado", 3, 6], ["item", "sacola"], ["sai", 20, 45] ] },
   "onibus": { "passos": [ ["onibus"] ] },
   "banco": { "passos": [ ["ir", "banco"], ["item", "jornal"], ["fica", null, 14, 26], ["item", null] ] },
   "celular": { "passos": [ ["ir", "banco"], ["item", "celular"], ["fica", "senta", 12, 22], ["item", null] ] },
@@ -162,29 +178,14 @@
   "finge": { "passos": [ ["ir", "obra"], ["item", "martelo"], ["fica", "trabalha", 3, 5], ["item", null] ] },
   "violao": { "passos": [ ["ir", "violao"], ["fica", null, 60, 110] ] },
   "ouvir": { "passos": [ ["ir", "mureta"], ["fica", null, 16, 34] ] },
-  "vigiaE": { "cap": 1, "passos": [ ["ir", "vigiaE"], ["fica", null, 18, 34] ] },
+  "vigiaE": { "cap": 1, "passos": [ ["ir", "vigiaE"], ["fica", null, 14, 24], ["item", "martelo"], ["fica", "trabalha", 3, 5], ["item", null], ["fica", null, 5, 9] ] },
   "vigiaD": { "cap": 1, "passos": [ ["ir", "vigiaD"], ["fica", null, 18, 34] ] },
   "horta": { "cap": 2, "passos": [ ["ir", "horta"], ["fica", "trabalha", 7, 14], ["fica", "parado", 1, 3] ] },
   "galinhas": { "cap": 1, "passos": [ ["ir", "galinhas"], ["som", "galinha"], ["fica", "trabalha", 5, 9] ] },
   "cozinha": { "cap": 2, "passos": [ ["ir", "fogo"], ["fica", null, 9, 18] ] },
   "consertoE": { "cap": 1, "passos": [ ["ir", "consertoE"], ["item", "martelo"], ["fica", "trabalha", 5, 9], ["item", null] ] },
   "consertoD": { "cap": 1, "passos": [ ["ir", "consertoD"], ["item", "martelo"], ["fica", "trabalha", 5, 9], ["item", null] ] },
-  "agua": {
-   "cap": 1,
-   "passos": [
-    ["ir", "vigiaD"],
-    ["item", "balde"],
-    ["fica", "parado", 2, 4],
-    ["pula", "fora"],
-    ["ir", "agua"],
-    ["enche"],
-    ["fica", "trabalha", 2, 3],
-    ["pula", "dentro"],
-    ["ir", "barril"],
-    ["fica", "trabalha", 1.6, 2.4],
-    ["item", null]
-   ]
-  },
+  "agua": { "cap": 1, "passos": [ ["ir", "vigiaD"], ["item", "balde"], ["fica", "parado", 2, 4], ["pula", "fora"], ["ir", "agua"], ["enche"], ["fica", "trabalha", 2, 3], ["pula", "dentro"], ["ir", "barril"], ["fica", "trabalha", 1.6, 2.4], ["item", null] ] },
   "peca": { "cap": 2, "passos": [ ["ir", "domino"], ["fica", null, 2, 4], ["peca"], ["fica", null, 2, 5] ] },
   "abrigo": { "passos": [ ["ir", "abrigo"], ["dentro", 14, 30] ] }
  },
@@ -408,27 +409,7 @@
   }
  ],
  "_assuntos": "do que se fala sem palavra: o desenho do balao e o tom (1 bom, -1 ruim, 0 tanto faz).",
- "assuntos": {
-  "antes": [
-   ["sol", 1],
-   ["pao", 1],
-   ["bola", 1],
-   ["onibus", -1],
-   ["dinheiro", -1],
-   ["domino", 1],
-   ["coracao", 1],
-   ["obra", -1]
-  ],
-  "depois": [
-   ["gota", 0],
-   ["galinha", 1],
-   ["tomate", 1],
-   ["zumbi", -1],
-   ["prego", 0],
-   ["dorme", 0],
-   ["sol", 1]
-  ]
- },
+ "assuntos": { "antes": [ ["sol", 1], ["pao", 1], ["bola", 1], ["onibus", -1], ["dinheiro", -1], ["domino", 1], ["coracao", 1], ["obra", -1] ], "depois": [ ["gota", 0], ["galinha", 1], ["tomate", 1], ["zumbi", -1], ["prego", 0], ["dorme", 0], ["sol", 1] ] },
  "_tempos": "cada tempo: nome no botao, idade (anos depois do surto; a pintura le isso), pecas [tipo, u, prof, opcoes] (y do chao = 256 + prof; com y proprio quando vem em opcoes.y), rotinas dos sobreviventes, infectados e som. Um tempo novo e so mais uma entrada.",
  "tempos": {
   "antes": {
@@ -459,6 +440,7 @@
      { "l": 122 }
     ],
     ["frutas", 1086, -8],
+    ["caixotes", 1160, -8],
     ["caixa", 1272, -12],
     ["pilar", 1044, -9],
     ["pilar", 1180, -9],
@@ -703,5 +685,29 @@
    "lm": 1108
   }
  },
- "_pao": "Quem come o pao da padaria vira (planos/origem_apocalipse.md). Domino1, caixa, repositor e vizinha nunca compram, e por isso sempre sobra gente; na abertura o domino1 e quem recusa. Os quatro nunca comem dele."
+ "_pao": "Quem come o pao da padaria vira (planos/origem_apocalipse.md). Domino1, caixa, repositor e vizinha nunca compram, e por isso sempre sobra gente; na abertura o domino1 e quem recusa. Os quatro nunca comem dele.",
+ "_portas": "onde da pra passar da linha da parede. de, ate: a faixa em que se pode estar la dentro; entra: por onde se entra e sai (sem isso, o meio). quando: antes ou depois; quem: so estes. escuro: quem entra some no escuro. Fora daqui ninguem passa da calcada (testes/testar_ia.js).",
+ "portas": [
+  { "nome": "padaria", "de": 470, "ate": 486, "quando": "antes", "quem": ["padeiro"] },
+  { "nome": "predio", "de": 654, "ate": 670, "escuro": true },
+  { "nome": "caixa", "de": 1222, "ate": 1298, "entra": 1228, "quando": "antes", "quem": ["caixa"] },
+  { "nome": "mercado", "de": 1146, "ate": 1166, "quando": "depois", "escuro": true }
+ ],
+ "_falas": "falas aprovadas pelo LM em 23/12/2026, palavra por palavra: nenhuma outra entra sem ele aprovar. quem fala; sobre: de quem e a fala (tem que estar a menos de perto px; null = quem esta passando). quando: tocando (o Chaz com o violao, depois de errar), papagaio (ele assobiou agora ha pouco, e so sabe a metade), obra (perto do buraco), marquise (o LM esta la em cima). espera: s ate a mesma fala poder voltar; entre: s entre uma fala e outra.",
+ "falas": {
+  "espera": 420,
+  "entre": 24,
+  "lista": [
+   { "id": "vizinha_violao", "tempo": "antes", "quem": "vizinha", "sobre": "chaz", "quando": "tocando", "perto": 160, "texto": "De novo essa parte? Aprende o resto, menino." },
+   { "id": "domino1_frankie", "tempo": "antes", "quem": "domino1", "sobre": "frankie", "perto": 95, "texto": "Essa aí olha como quem tá cobrando dinheiro." },
+   { "id": "caixa_rilley", "tempo": "antes", "quem": "caixa", "sobre": "rilley", "perto": 95, "texto": "Café de novo? Tu bebe isso ou passa no pelo?" },
+   { "id": "estudante_frankie", "tempo": "antes", "quem": "estudante", "sobre": "frankie", "perto": 80, "texto": "A banda de vocês ainda existe?" },
+   { "id": "operario_buraco", "tempo": "antes", "quem": "operario", "sobre": null, "quando": "obra", "perto": 95, "texto": "Olha o buraco. Faz oito meses que a prefeitura vem amanhã." },
+   { "id": "vizinha_papagaio", "tempo": "depois", "quem": "vizinha", "sobre": "chaz", "quando": "papagaio", "perto": 110, "texto": "Aquele papagaio ainda assobia tua música. Só até a metade." },
+   { "id": "repositor_trigo", "tempo": "depois", "quem": "repositor", "sobre": "chaz", "perto": 80, "texto": "Trouxe daquele trigo de vocês? Do limpo?" },
+   { "id": "caixa_cafe", "tempo": "depois", "quem": "caixa", "sobre": "rilley", "perto": 80, "texto": "Tem café. Não pergunta de quando." },
+   { "id": "domino1_olho", "tempo": "depois", "quem": "domino1", "sobre": "frankie", "perto": 80, "texto": "Ainda cobrando todo mundo com o olho." },
+   { "id": "domino1_lm", "tempo": "depois", "quem": "domino1", "sobre": null, "quando": "marquise", "perto": 100, "texto": "Teu amigo lá em cima não dorme, não?" }
+  ]
+ }
 }

@@ -74,7 +74,7 @@ setTimeout(async ()=>{
  // ---- as coisas de tocar ----
  const acao=()=>M.acao&&M.acao.rotulo; const limpa=()=>{ for(const q of M.gente) if(!(q.some>0)&&Math.abs(q.u-jog().u)<60&&q.id!==J.pers[J.atual].id){ q.u=jog().u+400; q.plano=q.vaga=null; } };
  const usa=(u,rot)=>{ poe(u); for(let i=0;i<240;i++){ limpa(); J.atualizar(dt); if(acao()===rot) break; } const certo=acao()===rot; if(certo) J.mundoInteragir(); return certo; };
- ok(usa(1832,'Regar')&&M.muda.regada,'rega a muda'); ok(usa(697,'Interfone')&&M.vizinha>0,'interfone: a vizinha aparece'); passa(4); ok(M.vizinha<=0,'e fecha a janela'); ok(usa(1690,'Telefone')&&M.telefone>0,'orelhao'); passa(3);
+ ok(usa(1832,'Regar')&&M.muda.regada,'rega a muda'); ok(usa(697,'Interfone')&&M.vizinha>0,'interfone: a vizinha aparece'); passa(4); ok(M.vizinha<=0,'e fecha a janela'); ok(usa(1690,'Telefone')&&M.gesto&&M.gesto.tipo==='telefone','orelhao'); passa(4); ok(!M.gesto,'e desliga sozinho');
  J.trocarPara(J.pers.findIndex(e=>e.id==='rilley')); A.muSentar('mureta',0); passa(2); ok(M.sentado&&M.sentado.nome==='mureta','senta na mureta'); J.ent.dirT=true; passa(.4); J.ent.dirT=false; passa(.2); ok(!M.sentado,'e levanta quando anda');
  const Q=M.gente.find(q=>q.id==='dona'); Object.assign(Q,{plano:null,papo:null,item:'sacola',u:1250,prof:0,some:0,assento:0,tEsbarra:0,alt:0}); Q.plano={nome:'casa',i:0,t:0,passo:['casa',20,50]}; poe(1236); { limpa(); Q.u=1250; const e=jog().e; e.vx=200; e.olha=1; J.atualizar(dt); }
  ok(M.caidas.some(f=>f.dono==='dona'),'esbarrar correndo derruba as compras'); passa(2); { const f=M.caidas.find(f=>f.dono==='dona'); if(f) ok(usa(f.u,'Ajudar')&&Q.ajudado,'e da pra ajudar a catar'); }
@@ -103,7 +103,7 @@ setTimeout(async ()=>{
  { const e=jog().e; poe(1700); for(let k=0;k<12&&!((J.saude[e.id]||{}).morto>0);k++) J.machucar(e,'mordida',1,{dano:60}); const morreu=(J.saude[e.id]||{}).morto>0; passa(20,()=>!((J.saude[e.id]||{}).morto>0)); passa(.3); ok(morreu&&jog().u>306&&jog().u<1440,'quem cai la fora acorda do lado de dentro ('+Math.round(jog().u)+')'); }
 
  // ---- outra idade so nos dados ----
- J.sairMundo(); D.tempos.depois5=JSON.parse(JSON.stringify(D.tempos.depois3)); Object.assign(D.tempos.depois5,{nome:'5 anos depois',idade:5,vivos:[2,2],virados:[1,1]}); await entra('depois5'); passa(30); ok(M.tempo==='depois5'&&!nan&&bomNumero(),'"5 anos depois" entra so com dados'); ok(els.tempoPara.textContent===D.tempos.antes.nome,'o botao de tempo segue a ordem dos dados'); J.sairMundo(); delete D.tempos.depois5;
+ J.sairMundo(); D.tempos.depois5=JSON.parse(JSON.stringify(D.tempos.depois3)); Object.assign(D.tempos.depois5,{nome:'5 anos depois',idade:5,vivos:[2,2],virados:[1,1]}); await entra('depois5'); passa(30); ok(M.tempo==='depois5'&&!nan&&bomNumero(),'"5 anos depois" entra so com dados'); ok(els.tempoPara.textContent.endsWith(D.tempos.antes.nome),'o botao de tempo segue a ordem dos dados'); J.sairMundo(); delete D.tempos.depois5;
 
  // ---- sair devolve a fase de teste como estava ----
  J.comecarTeste(); await entra(); passa(5); J.mundoTrocarTempo(); passa(5); J.sairMundo(); ok(!M.ativo&&JSON.stringify(J.mapa)===antes.mapa&&J.npcs.length===antes.npcs&&J.itens.length===antes.itens,'sair devolve o mapa, a gente e os itens'); ok(!sandbox.document.body.classList.contains('noMundo')&&!sandbox.document.body.classList.contains('mundoDepois'),'e a tela'); passa(3); ok(J.pers.every(e=>!e.semCorpo),'o jogo segue depois'); await entra(); J.comecarHistoria('medio'); ok(!M.ativo&&J.cena.id==='origem','"Jogar" de dentro do Mundo sai do Mundo');
