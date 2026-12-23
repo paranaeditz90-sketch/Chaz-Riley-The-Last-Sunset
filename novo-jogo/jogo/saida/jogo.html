@@ -466,6 +466,9 @@ body.noMenu #cut8b{display:none!important}
 #palco #pldir{left:146px}
 #pls.frente .seg svg{transform:rotate(-90deg)}
 body.noMenu #palco{display:none!important}
+/* Opcoes > Mostrar FPS (motor/ritmo.js): na beirada da esquerda, no meio da altura, onde nenhuma tela tem botao */
+#fps{position:fixed;left:calc(3px + env(safe-area-inset-left));top:44%;z-index:29;pointer-events:none;white-space:pre;font:400 14px/14px var(--letra);color:#ffe9a0;background:rgba(8,6,14,.62);padding:3px 5px}
+#fps[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -534,6 +537,7 @@ body.noMenu #palco{display:none!important}
       <button id="btCheiaInicio" class="tecla">Tela cheia</button>
       <button id="btCamera" class="tecla">Câmera das cenas: cinema</button>
       <button id="btLegenda" class="tecla">Falas: caixa</button>
+      <button id="btFps" class="tecla">Mostrar FPS: não</button>
     </div>
   </div>
   <div id="pgCreditos" class="inicioPagina">
@@ -683,6 +687,7 @@ body.noMenu #palco{display:none!important}
 <button class="seg" id="plesq" hidden aria-label="voltar"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 7v26L9 20z" fill="#f2efe6"/></svg></button><button class="seg" id="pldir" hidden aria-label="seguir"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 7v26l17-13z" fill="#f2efe6"/></svg></button>
 </div></div>
 <div id="perigo" aria-live="assertive"></div>
+<div id="fps" hidden></div>
 <div id="missaoHud"><div id="missaoRelogio"><i id="missaoSol"></i></div><b id="missaoTempo"></b><span id="missaoObjetivo"></span></div>
 <div id="chefeHud"><b id="chefeNome"></b><div><i id="chefeVida"></i></div><small id="chefeTenta"></small></div>
 <div id="fimMissao"><div class="cx"><b id="fimMissaoTitulo"></b><p id="fimMissaoTexto"></p><p id="fimMissaoConta"></p><div class="grade"><button class="bt" id="btDeNovo">Tentar de novo</button><button class="bt" id="btFimMenu">Menu principal</button></div></div></div>
@@ -3212,7 +3217,7 @@ const cam = { x: 0, y: 0, alvoX: 0, alvoY: 0, frente: 0 };
 const fino = v => Math.round(v * escala) / escala;
 // O jogo desenha com no maximo RENDER pixels do canvas por pixel do mundo e o navegador amplia (image-rendering: pixelated).
 // Na resolucao cheia do celular eram ~2,6 milhoes de pixels por quadro em varias camadas: pesava quando tudo se mexia.
-let RENDER = 2;   // cai pra 1 sozinho se o quadro passar de LENTO_MS por dois segundos (motor/laco.js)
+let RENDER = 2;   // cai pra 1 sozinho num aparelho que nao aguenta, e volta quando sobra tempo (motor/ritmo.js)
 const porCss = () => (window.innerWidth && larguraDisp ? larguraDisp / larguraCss() : window.devicePixelRatio || 1);   // pixels do canvas por px de CSS
 function alvoCamera(e, dt, imediato) {
   const conv = dialogo.ativo;
@@ -3659,8 +3664,8 @@ btFalar.addEventListener('click', ev => { ev.preventDefault(); if (!cenaAtiva())
 const btTrocarArma = document.getElementById('trocarArma');
 btTrocarArma.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!cenaAtiva()) proximaArma(1); });
 let ultimoBotoes = '';
-function uiBotoes() {
-  uiInterface(1 / 60);
+function uiBotoes(dt) {
+  uiInterface(dt);
   const perigo = !dialogo.ativo && !cenaAtiva() && emPerigo(), caido = presoPorZumbi(pers[atual]) || !!pers[atual].pego;
   const zc = perigo && !caido && zumbiColado();   // zumbi colado: o botao vira Empurrar
   const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + (movelPerto ? movelPerto.id : '') + '|' + arma.id + '|' + arma.cartuchos + '|' + arma.reserva + '|' + arma.recarregando + '|' + maos.tem.length + '|' + !!zc + '|' + perigo + valvulaPerto() + mundoRotulo();
@@ -5554,6 +5559,72 @@ inicioTela.addEventListener('pointerdown', ev => {
   }
 });
 
+// ===== motor/ritmo.js =====
+// RITMO: quanto tempo cada quadro leva, e o que o jogo faz com isso.
+// 1. "Mostrar FPS" (Opcoes, fica guardado): quadros por segundo e o pior quadro, na tela, em qualquer parte do jogo.
+// 2. Graficos leves: se o aparelho nao da conta por um bom tempo, corta a nitidez; quando sobra tempo de novo, volta. Um engasgo
+//    sozinho (abrir uma cena, o celular recebendo mensagem) nao corta nada. Voltou e nao aguentou: espera o dobro antes de tentar outra vez.
+
+// ---------- o mostrador ----------
+let mostraFps = false;
+try { mostraFps = window.localStorage.getItem('mostrarFps') === '1'; } catch (e) {}
+const fpsEl = document.getElementById('fps'), MF = { antes: 0, n: 0, t: 0, pior: 0, piores: [] };
+function opcaoFps() {
+  const b = document.getElementById('btFps'); if (b) b.textContent = 'Mostrar FPS: ' + (mostraFps ? 'sim' : 'não');
+  if (fpsEl) { fpsEl.hidden = !mostraFps; if (!mostraFps) fpsEl.textContent = ''; } MF.antes = 0; MF.n = MF.t = MF.pior = 0; MF.piores = [];
+}
+{
+  const b = document.getElementById('btFps');
+  if (b) b.addEventListener('click', ev => { ev.preventDefault(); mostraFps = !mostraFps; try { window.localStorage.setItem('mostrarFps', mostraFps ? '1' : '0'); } catch (e) {} opcaoFps(); som('botao'); });
+}
+opcaoFps();
+document.addEventListener('visibilitychange', () => { MF.antes = 0; });   // o tempo fora do jogo nao e quadro lento
+// chamada uma vez por quadro (motor/laco.js), inclusive por baixo da 8B e do palco: mede o intervalo de verdade entre dois quadros
+function medirFps(agora) {
+  if (!mostraFps || !fpsEl) return;
+  const d = agora - MF.antes; if (!MF.antes || d <= 0) { MF.antes = agora; return; }
+  MF.antes = agora; MF.n++; MF.t += d; if (d > MF.pior) MF.pior = d;
+  if (MF.t < 500) return;
+  MF.piores.push(MF.pior); if (MF.piores.length > 6) MF.piores.shift();   // o pior dos ultimos 3 segundos: da tempo de ler
+  fpsEl.textContent = Math.round(MF.n * 1000 / MF.t) + ' fps\npior ' + Math.round(Math.max(...MF.piores)) + ' ms' + (RENDER === 1 || linhasLeves() ? '\nleve' : '');
+  MF.n = 0; MF.t = 0; MF.pior = 0;
+}
+const ritmos3d = [];
+function linhasLeves() { return ritmos3d.some(r => r.leve && r.ligado()); }
+
+// ---------- 8B e palco: desenhar linha sim, linha nao ----------
+// ritmo.mede(ms do quadro, dt): atualiza ritmo.leve (0 ou 1). ligado(): se esse desenhista esta na tela
+const LEVE = { liga: 24, por: 1, desliga: 13, teto: 60 };
+function criarRitmo3d(ligado) {
+  const r = { leve: 0, gasto: 0, n: 0, t: 0, espera: 3, volta: 99, ligado,
+    zera() { r.leve = 0; r.gasto = 0; r.n = 0; r.t = 0; r.espera = 3; r.volta = 99; },
+    mede(ms, dt) {
+      r.gasto += (Math.min(ms, LEVE.teto) - r.gasto) * (r.n++ < 20 ? 0.3 : 0.05); r.volta += dt;
+      const passou = r.n > 40 && (r.leve ? r.gasto < LEVE.desliga : r.gasto > LEVE.liga); r.t = passou ? r.t + dt : 0;
+      if (!r.leve && r.t > LEVE.por) { r.leve = 1; r.t = 0; if (r.volta < 20) r.espera = Math.min(60, r.espera * 2); }
+      else if (r.leve && r.t > r.espera) { r.leve = 0; r.t = 0; r.volta = 0; r.gasto *= 1.7; }   // todas as linhas de novo: custa perto disso
+    } };
+  ritmos3d.push(r); return r;
+}
+
+// ---------- o resto do jogo: pixels do canvas por pixel do mundo (RENDER, motor/camera.js) ----------
+const QN = { n: 0, lentos: 0, medios: 0, seg: 0, folga: 0, espera: 8, desde: 0, volta: 99, lugar: '', novo: 0 };
+function lugarDoRitmo() { return cenaAtiva() ? cena.id : mundoAtivo() ? 'mundo' : chefeAtivo() ? 'chefe' : 'fase'; }
+function mudarNitidez(v) { QN.novo = v; QN.seg = QN.folga = 0; if (v === 1) { QN.desde = 0; if (QN.volta < 20) QN.espera = Math.min(120, QN.espera * 2); } else QN.volta = 0; }
+function medirNitidez(ms) {   // uma vez por quadro
+  QN.n++; if (ms > LENTO_MS) QN.lentos++; if (ms > LENTO_MS * 0.6) QN.medios++;
+}
+function segundoNitidez() {   // uma vez por segundo. Conta quadros, nao a media: um quadro de meio segundo e um quadro lento so
+  if (QN.n) { QN.seg = QN.lentos > QN.n * 0.6 ? QN.seg + 1 : 0; QN.folga = QN.medios < QN.n * 0.1 ? QN.folga + 1 : 0; }
+  QN.n = QN.lentos = QN.medios = 0; QN.desde++; QN.volta++;
+  const l = lugarDoRitmo(), mudou = l !== QN.lugar; QN.lugar = l;
+  if (RENDER > 1) { if (QN.seg >= 3) { mudarNitidez(1); evento('graficos_leves', { ms: msAtual }); } }
+  else if (QN.desde >= QN.espera && (mudou || QN.folga >= 4)) { mudarNitidez(2); evento('graficos_nitidos', { ms: msAtual }); }
+}
+function aplicarNitidez() {   // no comeco do quadro: trocar o tamanho do canvas apaga o que estava pintado
+  if (!QN.novo) return; RENDER = QN.novo; QN.novo = 0; calcularVista();
+}
+
 // ===== sistemas/caixa_fala.js =====
 // CAIXA DE FALA: a caixa na tela (nome, cor, retrato, texto letra a letra, opcoes).
 // A logica da conversa fica em dialogo.js; aqui so mostra.
@@ -5735,6 +5806,7 @@ function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, se
   const emenda = modo === 'emenda', funde = modo === 'funde' ? guardarFusao(0.9) : null;
   const def = CENAS[id]; if (!def || !def.passos) return false;
   prepararCelular(def);   // sistemas/celular.js
+  prepararOnibus(def);   // sistemas/cenarios.js
   const deixada = continuar && cena.ativa ? cena : null;   // a cena de onde veio o corte
   if (dialogo.ativo && !dialogo.cena) fecharConversa();
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
@@ -6403,21 +6475,20 @@ function folhaBorda(img, chave, lado, cor) {
   const k = chave + '|' + lado + '|' + cor;
   if (cacheBorda[k]) return cacheBorda[k];
   const w = img.width, h = img.height;
-  const src = novoCanvas(w, h), sg = src.getContext('2d'); sg.drawImage(img, 0, 0);
+  const src = novoCanvas(w, h), sg = src.getContext('2d', { willReadFrequently: true }); sg.drawImage(img, 0, 0);   // so pra ler: fora da placa de video, senao o celular para e espera ela
   const lido = sg.getImageData(0, 0, w, h);
   const out = novoCanvas(w, h), og = out.getContext('2d'), od = og.createImageData(w, h);
   if (!lido || !od) return null;   // sem leitura de pixel (ex.: teste sem navegador): sem borda
+  const o = od.data;
   const d = lido.data;
   const [r, g, b] = corRGB(cor);
-  const a = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : d[(y * w + x) * 4 + 3];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (a(x, y) < 128) continue;
-    const ladoVazio = a(x + lado, y) < 128, cimaVazio = a(x, y - 1) < 128;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+    if (d[i + 3] < 128) continue;
+    const v = x + lado, ladoVazio = v < 0 || v >= w || d[i + lado * 4 + 3] < 128, cimaVazio = y === 0 || d[i - w * 4 + 3] < 128;
     // nao vaza pra fora do quadro (cada quadro tem QL de largura)
     if (ladoVazio && ((x + lado) % QL === (lado > 0 ? 0 : QL - 1))) continue;
     if (!ladoVazio && !cimaVazio) continue;
-    const i = (y * w + x) * 4;
-    od.data[i] = r; od.data[i + 1] = g; od.data[i + 2] = b; od.data[i + 3] = ladoVazio ? 200 : 110;
+    o[i] = r; o[i + 1] = g; o[i + 2] = b; o[i + 3] = ladoVazio ? 200 : 110;
   }
   og.putImageData(od, 0, 0);
   return (cacheBorda[k] = out);
@@ -6698,7 +6769,7 @@ const sentLum = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
 // le o quadro q da folha (so funciona num navegador de verdade; sem leitura de pixel devolve null e valem os numeros padrao)
 function sentPixels(img, q) {
   try {
-    const cv = novoCanvas(QL, QA), g = cv.getContext('2d');
+    const cv = novoCanvas(QL, QA), g = cv.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, q * QL, 0, QL, QA, 0, 0, QL, QA);
     const d = g.getImageData(0, 0, QL, QA);
     return d && d.data && d.data.length === QL * QA * 4 ? d.data : null;
@@ -8153,6 +8224,13 @@ function alca(x, y, ang) {
   const ex = x + Math.round(Math.sin(ang) * 6), ey = y + 6;
   px(ctx, ex - 2, ey, 5, 4, '#e0e0d6'); px(ctx, ex - 1, ey + 1, 3, 2, '#9a8e78');
 }
+const janelasDoSalao = L => { const j = []; for (let x0 = 84; x0 + 30 <= L - 4; x0 += 36) j.push([x0, 30]); return j; };
+function arteDoSalao(cfg) { const L = cfg.largura || 330, [pa, pb] = cfg.porta || [42, 74]; return arteSalao(L, cfg.altura || 84, cfg.bancos || [], [[7, 28]].concat(janelasDoSalao(L)), pa, pb); }
+// no comeco da cena, com a tela ainda preta: a arte de dentro e de fora, pra troca de vista nao engasgar
+function prepararOnibus(def) {
+  if (def.cenario !== 'onibus') return;
+  for (const A of [arteDoSalao(def.onibus || {}), arteCatraca(), arteBancoFrente(), arteOnibus(ONIBUS_GRANDE, true), arteOnibus(ONIBUS_GRANDE)]) if (A && A.cv && A.cv.width) ctx.drawImage(A.cv, 0, 0, 1, 1, 0, 0, 1, 1);
+}
 function desenharOnibusDentro() {
   const G = geomOnibus(), { cfg, L, Hc, pa, pb, teto, piso, saia, ox, oy, chaoY } = G;
   const LC = cena.def.luz || {}, amb = LC.ambiente || '#8a6c78', B = cena.bus;
@@ -8166,12 +8244,11 @@ function desenharOnibusDentro() {
   px(ctx, 0, pista, vistaL, 2, '#4a4038'); px(ctx, 0, pista + 2, vistaL, 1, '#1e1917');
   for (let k = fino(((desl * 2) % 40 + 40) % 40) - 40; k < vistaL; k += 40) px(ctx, k, chaoY + piso + saia + 8, 16, 2, '#cdb860');
   // janelas do salao (a primeira e a do motorista). A paisagem passa por tras e a parede, com os vidros vazados, vem por cima
-  const bancos = cfg.bancos || [], wy = oy + teto + 8, janelas = [];
-  for (let x0 = 84; x0 + 30 <= L - 4; x0 += 36) janelas.push([x0, 30]);
+  const bancos = cfg.bancos || [], wy = oy + teto + 8, janelas = janelasDoSalao(L);
   ctx.save(); ctx.beginPath(); ctx.rect(ox, wy - 2, L, 34); ctx.clip();
   paisagem(ox + 80, wy - 8, L - 84, 46, t, desl); paisagem(ox - 8, wy - 8, 88, 46, t, desl);
   ctx.restore();
-  porArte(arteSalao(L, Hc, bancos, [[7, 28]].concat(janelas), pa, pb), ox, oy + teto);
+  porArte(arteDoSalao(cfg), ox, oy + teto);
   luzPintar(ox + 7, wy, 28, 30, '#ffffff');
   janelas.forEach(([x0], k) => {
     const wx = ox + x0, ww = 30, wh = 30;
@@ -11819,7 +11896,7 @@ function estadoCena7(est) {
 // passa pelo barramento do jogo, e o fim devolve o resultado pra historia (sistemas/cena8b.js) em vez de repetir.
 // Antes dela, no mesmo renderizador: a chegada no posto e a corrida pelos telhados (parte "A CHEGADA E A CORRIDA"), que acaba no
 // primeiro quadro da cutscene aprovada. Os planos aprovados (abertura, decisao, puxar, atras, parado) nao mudam.
-function criarCutscene8b(aoFim, aoDecidir) {   // aoDecidir(escolha): na hora em que a escolha sai (a amizade aparece ali, sistemas/cena8b.js)
+function criarCutscene8b(aoFim, aoDecidir, naFolga) {   // aoDecidir(escolha): na hora em que a escolha sai (a amizade aparece ali, sistemas/cena8b.js). naFolga(inicio do quadro): depois de pintar
 const raiz = document.getElementById('cut8b');
 const SPR=DADOS.cut8b;
 const W=480,H=270,F=300,$=i=>document.getElementById('c8'+i);
@@ -11854,10 +11931,12 @@ for(const[cam,mn,mx]of[[1,34,96],[2,14,56]]){let x=0;while(x<SW){const w=16+rnd(
 const FOGO=[210,690,1150,1420],EST=[...Array(130)].map(()=>[rnd()*SW|0,rnd()*190,.3+rnd()*.7]);
 /* ---------- sprites ---------- */
 const A={};
-const carrega=Promise.all(Object.entries(SPR).map(([n,[fw,b]])=>new Promise(r=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);A[n]={d:x.getImageData(0,0,i.width,i.height).data,w:i.width,h:i.height,fw,n:i.width/fw|0};r()};i.src='data:image/png;base64,'+b})));
+const carrega=Promise.all(Object.entries(SPR).map(([n,[fw,b]])=>new Promise(r=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);A[n]={d:x.getImageData(0,0,i.width,i.height).data,w:i.width,h:i.height,fw,n:i.width/fw|0};r()};i.src='data:image/png;base64,'+b})));
 /* ---------- estado da cena ---------- */
 const cam={x:0,y:1.5,z:-4,yaw:0,pit:0};let C={};
-let leve=0,gasto=0,rol=0,T=0,vel=1,velAlvo=1,cor=1,corAlvo=1,trem=0,luz=0,escuro=0,quadro=null,lista=[],chuva=1,neon=1,relampago=6;
+// qd: quanto tempo passou neste quadro, em quadros de 1/60 s. A chuva, os pingos e o tremor andam por ele: iguais em 30, 60 ou 120 fps
+const decai=k=>Math.pow(k,qd);
+let leve=0,qd=1,rol=0,T=0,vel=1,velAlvo=1,cor=1,corAlvo=1,trem=0,luz=0,escuro=0,quadro=null,lista=[],chuva=1,neon=1,relampago=6;
 const gotas=[...Array(170)].map(()=>[rnd()*W,rnd()*H,.4+rnd()*.6]);
 const pingos=[...Array(46)].map(()=>[0,0,9]);
 function prep(){const a=cam.yaw+C.sx*.004,b=cam.pit+C.sy*.004;C.c=Math.cos(a);C.s=Math.sin(a);C.cp=Math.cos(b);C.sp=Math.sin(b);C.a=a}
@@ -11934,10 +12013,10 @@ function sombra(x,z,r,y=0){const p=proj(x,y+.01,z);if(p[2]<.3)return;const w=F*r
 function pinta(){
  C.sx=calm?0:(Math.sin(T*61)*trem);C.sy=calm?0:(Math.cos(T*47)*trem);prep();lista=[];extra=null;if(quadro)quadro();prep();linhasVistas();mundo();if(corrida)cidade();if(!corrida||cam.z>-82){predio();letreiro()}if(extra)extra();
  // pingos no chao
- for(const p of pingos){p[2]+=.06*vel;if(p[2]>1){p[0]=cam.x+C.s*5+(Math.random()-.5)*12;p[1]=corrida?cam.z+C.c*5+(Math.random()-.5)*9:Math.random()*RZ;p[2]=Math.random()*.3}const q=proj(p[0],corrida?.02+chaoEm(p[1]):.02,p[1]);if(q[2]>.4){const r=1+p[2]*22/q[2];for(const s of[-1,1]){const i=(q[1]|0)*W+(q[0]+s*r|0);if(q[1]>0&&q[1]<H&&q[0]+s*r>0&&q[0]+s*r<W&&Math.abs(Z[i]-q[2])<.6){R[i]+=.2;G[i]+=.22;B[i]+=.3}}}}
+ for(const p of pingos){p[2]+=.06*vel*qd;if(p[2]>1){p[0]=cam.x+C.s*5+(Math.random()-.5)*12;p[1]=corrida?cam.z+C.c*5+(Math.random()-.5)*9:Math.random()*RZ;p[2]=Math.random()*.3}const q=proj(p[0],corrida?.02+chaoEm(p[1]):.02,p[1]);if(q[2]>.4){const r=1+p[2]*22/q[2];for(const s of[-1,1]){const i=(q[1]|0)*W+(q[0]+s*r|0);if(q[1]>0&&q[1]<H&&q[0]+s*r>0&&q[0]+s*r<W&&Math.abs(Z[i]-q[2])<.6){R[i]+=.2;G[i]+=.22;B[i]+=.3}}}}
  lista.sort((a,b)=>b[0]-a[0]).forEach(l=>l[1]());
  // chuva
- if(chuva)for(const p of gotas){const v=p[2]*(3+13*vel);p[1]+=v;p[0]-=v*.18;if(p[1]>H){p[1]=-10;p[0]=Math.random()*(W+50)}if(p[0]<0)p[0]+=W;const n=2+p[2]*15*vel|0;for(let k=0;k<n;k++){const y=p[1]-k|0,x=p[0]+k*.18|0;if(y>=0&&y<H&&x>=0&&x<W){const i=y*W+x,a=.16+.2*p[2];R[i]+=a*.55;G[i]+=a*.62;B[i]+=a*.8}}}
+ if(chuva)for(const p of gotas){const v=p[2]*(3+13*vel);p[1]+=v*qd;p[0]-=v*.18*qd;if(p[1]>H){p[1]=-10;p[0]=Math.random()*(W+50)}if(p[0]<0)p[0]+=W;const n=2+p[2]*15*vel|0;for(let k=0;k<n;k++){const y=p[1]-k|0,x=p[0]+k*.18|0;if(y>=0&&y<H&&x>=0&&x<W){const i=y*W+x,a=.16+.2*p[2];R[i]+=a*.55;G[i]+=a*.62;B[i]+=a*.8}}}
  if(cena2d)cena2d();
  if(corrida&&(dor>.02||machucado>1))vermelho();
  REV.claro=(1-escuro)*1.12;REV.cor=cor;REV.rol=rol;revelar(out,R,G,B,REV);   // vinheta, cor e granulado: motor/revelar.js
@@ -11997,7 +12076,7 @@ async function abertura(emenda){   // emenda: vem direto da corrida, sem abrir d
  let foi=0,bat=0;
  await plano(4.1,(k,t)=>{escuro=emenda?0:1-cl(t*3);if(t<2.4)pisa(t);
   const a=sm(t/1.9),b=sm((t-1.55)/1.05),c=sm((t-2.95)/.75);
-  trem=t<2.6?.7:trem*.9;rol=.24*c;
+  trem=t<2.6?.7:trem*decai(.9);rol=.24*c;
   olha(mix(mix(.95,.75,a),mix(1.55,2.75,c),b),mix(mix(1.35,1.45,a),mix(1.25,1.62,c),b),mix(mix(-4.6,2.3,a),mix(5.1,6.5,c),b),mix(mix(-.02,.02,a),.08,b),mix(-.05,-.36,c)-.02*b);
   poe('lmBackRun',t*15,mix(.3,-.12,sm(t/1.3)),0,mix(.5,LMZ,cl(t/2.35)),1.97,{});
   // a briga na beirada
@@ -12037,7 +12116,7 @@ async function decisao(){
 const pergunta=ops=>new Promise((ok,nao)=>{const r=rodada;$('q').replaceChildren(...ops.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{$('q').replaceChildren();nota(500,.08,.15);passoFn=null;ok(i)};return b}));const p=quadro;let t=0;passoFn=dt=>{if(r!==rodada){passoFn=null;$('q').replaceChildren();return nao('fim')}t+=dt}});
 async function puxar(){
  sopro(.3,.6,400,1200);await plano(.6,(k)=>{olha(mix(0,1.75,sm(k)),mix(1.3,1.4,k),mix(2.94,5.2,sm(k)),mix(0,.1,k),mix(-.03,-.17,k));poe('lmBackRun',k*9,mix(0,2.05,sm(k)),0,mix(LMZ,7.9,sm(k)),1.97);poe('fr',(k*10|0)%8,mix(-2.75,-4.9,k),0,8.05,1.856,{flip:1});pata(.1)});
- let pegou=0;await plano(2.4,(k,t)=>{if(t>.42&&!pegou){pegou=1;bum();trem=6;efeito('golpe_acerta',1);efeito('golpe_metal',.8);nota(180,.3,.2,'triangle',360)}trem*=.88;deCima();mortos(.6);const s=t>.8?-sm((t-.85)/1.5)*1.05:t>.3?.07:.03;pendurado(s,t>.42,sm(t/.42))});
+ let pegou=0;await plano(2.4,(k,t)=>{if(t>.42&&!pegou){pegou=1;bum();trem=6;efeito('golpe_acerta',1);efeito('golpe_metal',.8);nota(180,.3,.2,'triangle',360)}trem*=decai(.88);deCima();mortos(.6);const s=t>.8?-sm((t-.85)/1.5)*1.05:t>.3?.07:.03;pendurado(s,t>.42,sm(t/.42))});
  trem=0;fala('Chaz','Tu veio.');
  await plano(2.8,(k,t)=>{olha(mix(2.2,2,k),1.05,mix(4.5,4.9,k),0,-.03);poe('chSit',0,2.6,0,8.1,1.75,{flip:1});poe('lmReach',0,1.45,0,8,1.75)});
  fala('','O frentista olha pra trás, vê que deu certo e some com o galão.');
@@ -12117,7 +12196,7 @@ async function rilleyChega(fim){
 const galao=q=>q===0?' O galão é de vocês.':' O galão ficou com o frentista.';
 async function parado(){fala('Frentista','AJUDA ELE, PORRA!');corAlvo=.6;
  await plano(1.2,(k,t)=>{escolhaQ(1,t,.1);lista.length=0;poe('lmBack',0,0,.2,LMZ,1.62,{vento:.3,luz:1.05});poe('fr',8,-2.75,0,8.05,1.856);pata(.1)});
- velAlvo=.5;fala('','');let g=0;await plano(3.4,(k,t)=>{deCima();mortos(.7);trem*=.9;
+ velAlvo=.5;fala('','');let g=0;await plano(3.4,(k,t)=>{deCima();mortos(.7);trem*=decai(.9);
   if(t>.7&&!g){g=1;trem=5;bum()}
   const s=t<.7?t*.07:t<.95?.05+(t-.7)*.4:t<1.7?.15:.15-sm((t-1.7)/1.6)*1.15;if(t>1.7&&g===1){g=2;velAlvo=1}pendurado(s,t>.7)});
  trem=0;await plano(.35,k=>{escuro=k;deCima();mortos(.7);pendurado(-1,1)});
@@ -12349,14 +12428,14 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
     if(E.z>=v.b){E.modo=v.fim?'pouso':'corre';E.t=0;E.z=v.b;E.y=chaoEm(v.b);bum();passo();trem=2.2}else E.y=arco(v,E.z)}
    else if(E.modo==='desliza'){E.z+=VEL*d;E.y=chaoEm(E.z);trem=.8;if(E.z>=E.e.b)E.modo='corre'}
    else if(E.modo==='bate'){E.z=Math.min(-93.6,E.z+VEL*.8*d);E.y=chaoEm(E.z);if(E.z>=-93.6){E.modo='caiu';E.t=0;custa();nota(900,.2,.16,'triangle',500)}}   // de cabeca no cano
-   else if(E.modo==='caiu'){E.z+=(-94.1-E.z)*Math.min(1,d*6);trem*=.93;if(E.t>1.05){E.modo='rasteja';E.t=0}}
+   else if(E.modo==='caiu'){E.z+=(-94.1-E.z)*Math.min(1,d*6);trem*=decai(.93);if(E.t>1.05){E.modo='rasteja';E.t=0}}
    else if(E.modo==='rasteja'){E.z+=2.9*d;if(E.z>=-91.7){E.modo='corre';E.v=2}}
    else if(E.modo==='bateu'){const v=E.e,h0=chaoEm(v.a),za=v.z0-.25,zb=v.z1+.25;E.z+=(E.z<za?VEL:E.z<zb?2.5:4.2)*d;   // bate no obstaculo, passa por cima de barriga e cai do outro lado
-    if(E.z<za)E.y=h0+v.topo*sm((E.z-v.a)/(za-v.a));else{if(!E.subiu){E.subiu=1;custa()}trem*=.95;const u=(E.z-zb)/.85;E.y=h0+v.topo*(u<0?1:1-u*u);if(u>=1){E.modo='tropeca';E.t=0;E.v=1.2;E.tdur=1.05+.1*machucado;E.y=h0;bum();dor=Math.max(dor,.7);trem=5}}}
+    if(E.z<za)E.y=h0+v.topo*sm((E.z-v.a)/(za-v.a));else{if(!E.subiu){E.subiu=1;custa()}trem*=decai(.95);const u=(E.z-zb)/.85;E.y=h0+v.topo*(u<0?1:1-u*u);if(u>=1){E.modo='tropeca';E.t=0;E.v=1.2;E.tdur=1.05+.1*machucado;E.y=h0;bum();dor=Math.max(dor,.7);trem=5}}}
    else if(E.modo==='curto'){const v=E.e;E.z+=VEL*d;const h=chaoEm(v.b),b=v.fim?-.06:TRECHOS.find(q=>q[0]>v.a)[0]-.08,u=cl((E.z-v.a)/(b-.95-v.a));E.y=mix(chaoEm(v.a),h-.7,u*u)+3*u*(1-u);
     if(u>=1){E.modo='beirada';E.t=0;E.s=0;E.forca=0;E.z=E.bz=b;E.borda=h;E.y=h-1.4;if(!v.agarra)custa();bum();sopro(.12,.6,2400,500);trem=6;becoZ=b-1.6}}   // corta pra beirada antes de encostar na parede
-   else if(E.modo==='tropeca'){E.v+=(1.8-E.v)*d*2;E.z+=E.v*d;E.y=chaoEm(E.z);trem*=.93;if(E.t>E.tdur)E.modo='corre'}
-   else if(E.modo==='beirada'){E.t+=d*(E.e.agarra?.35:0)-d*.05*machucado;E.s=cl((E.t-.85)/.85);trem*=.9;{const k=sm((E.s-.72)/.18);E.y=E.borda-(72-47)*PXC*(1-k);E.z=E.bz+.62*sm((E.s-.88)/.12)}if(E.t>.8&&!E.forca){E.forca=1;nota(170,.3,.14,'triangle',300)}
+   else if(E.modo==='tropeca'){E.v+=(1.8-E.v)*d*2;E.z+=E.v*d;E.y=chaoEm(E.z);trem*=decai(.93);if(E.t>E.tdur)E.modo='corre'}
+   else if(E.modo==='beirada'){E.t+=d*(E.e.agarra?.35:0)-d*.05*machucado;E.s=cl((E.t-.85)/.85);trem*=decai(.9);{const k=sm((E.s-.72)/.18);E.y=E.borda-(72-47)*PXC*(1-k);E.z=E.bz+.62*sm((E.s-.88)/.12)}if(E.t>.8&&!E.forca){E.forca=1;nota(170,.3,.14,'triangle',300)}
     if(E.t>1.75){E.forca=0;E.y=E.borda;E.v=3.5;E.t=0;if(E.e.fim){E.modo='pouso';E.z=.5}else{E.modo='corre';E.z=E.bz+.62;while(TOMADAS[E.tom].ate<E.z+3){E.tom++;E.tt=0;E.novo=1}}}}
    else if(E.modo==='pouso')E.z+=(.5-E.z)*Math.min(1,d*9),E.y=0;
    E.x=lmX(E.z);if(E.modo==='beirada'&&E.e.fim)E.x=mix(.86,.3,E.s);
@@ -12370,7 +12449,7 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
    E.puxa+=((E.modo==='tropeca'?1:0)-E.puxa)*Math.min(1,d*3);
    if(E.modo==='corre'||E.modo==='voo')trem+=((E.naPonte?1.3:.7)-trem)*Math.min(1,d*5);
    E.pulso-=d;if(E.pulso<0){E.pulso=.27;E.np=(E.np||0)+1;nota(E.np%4===1?200:160,.1,E.np%4===1?.42:.3,'triangle',70);if(E.np%2)sopro(.035,.45,6500,4800)}   // batida
-  }else trem*=.94;
+  }else trem*=decai(.94);
   dor*=Math.pow(.18,d);
   if(machucado>1){E.folego-=d;if(E.folego<0){E.folego=1.5-.1*machucado;tocarSom('ofegar_cachorro_grande',{volume:.7+.1*machucado})}}   // o folego dele, com a gravacao do jogo
   E.bf+=d*1.55*(E.acerta||1);
@@ -12391,10 +12470,10 @@ const correr=()=>new Promise((ok,nao)=>{const r=rodada;artesDoJogo();corrida=tru
    if(E.modo==='pouso'){const k=sm(E.t/.32),c={...cam};rol*=1-k;olha(mix(c.x,.95,k),mix(c.y,1.35,k),mix(c.z,-4.6,k),mix(c.yaw,-.02,k),mix(c.pit,-.05,k))}
    if(E.fechou)agarrou();else frentistaFoge();chazLado();eu();horta();poeAviso()};
   if(E.modo==='pouso'){if(!E.acerta)E.acerta=Math.max(.4,(Math.ceil(E.bf+.15)-E.bf)/(1.55*.34));trem=.7;
-   if(E.t>=.34){passoFn=null;corrida=false;rol=0;leve=gasto=0;ok()}}   // leve e gasto: a cutscene aprovada mede o aparelho de novo, do zero
+   if(E.t>=.34){passoFn=null;corrida=false;rol=0;leve=0;ritmo.zera();ok()}}   // a cutscene aprovada mede o aparelho de novo, do zero
  }});
 /* ---------- a chegada: o patio, a fila de galoes, o barulho la em cima ---------- */
-function artesDoJogo(){if(A.carro)return;plantas();const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},pega=(n,cv,fw)=>{const c=tela(cv.width,cv.height),x=c.getContext('2d');x.drawImage(cv,0,0);A[n]={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,fw:fw||c.width,n:fw?c.width/fw|0:1}};
+function artesDoJogo(){if(A.carro)return;plantas();const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},pega=(n,cv,fw)=>{const c=tela(cv.width,cv.height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0);A[n]={d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height,fw:fw||c.width,n:fw?c.width/fw|0:1}};
  pega('frankie',imgs.frankieParado,52);pega('rilley',imgs.rilleyParado,52);for(const n of['Correr','Cansado'])pega('rilley'+n,imgs['rilley'+n],52);pega('chAnda',imgs.chazAndar,52);
  caras(pega,tela);pega('lmManca',imgs.lmManca,52);pega('lmTombo',imgs.lmTombo,80);
  // o carro e o galao sao os do jogo (sistemas/veiculos.js e cena7.js)
@@ -12433,9 +12512,9 @@ async function chegada(){
   if(t<1.5)ponho('chRun',t*15,mix(2,10.5,t/1.5),GY,Z0-2.2,1.75,{luz:1.3},GY+.001);
   E.fz=Z0+8+cl(t-1.3)*2.5;E.fph=(t*14|0)%8;frentistaFoge()})}
 /* ---------- laco (liga e desliga com a cena do jogo) ---------- */
-let ant=0,quadroRaf=0,ativo=false;
-function laco(n){if(!ativo)return;const dt=Math.min(.05,(n-ant)/1000||0);ant=n;vel+=(velAlvo-vel)*Math.min(1,dt*7);cor+=(corAlvo-cor)*Math.min(1,dt*6);T+=dt*mix(vel,1,.12);luz*=Math.pow(.02,dt);relampago-=dt*vel;if(relampago<0){relampago=7+Math.random()*7;if(!calm&&!rodada)trovao()}
- if(passoFn)passoFn(dt);const t0=performance.now();pinta();gasto+=(performance.now()-t0-gasto)*.05;if(gasto>24)leve=1;quadroRaf=requestAnimationFrame(laco)}
+let ant=0,quadroRaf=0,ativo=false;const ritmo=criarRitmo3d(()=>ativo);
+function laco(n){if(!ativo)return;const dt=Math.min(.05,(n-ant)/1000||0);ant=n;qd=dt*60;vel+=(velAlvo-vel)*Math.min(1,dt*7);cor+=(corAlvo-cor)*Math.min(1,dt*6);T+=dt*mix(vel,1,.12);luz*=Math.pow(.02,dt);relampago-=dt*vel;if(relampago<0){relampago=7+Math.random()*7;if(!calm&&!rodada)trovao()}
+ if(passoFn)passoFn(dt);const t0=performance.now();pinta();ritmo.mede(performance.now()-t0,dt);leve=ritmo.leve;if(naFolga)naFolga(n);quadroRaf=requestAnimationFrame(laco)}
 function iniciar(op={}){parar();ativo=true;raiz.classList.add('on');fit();addEventListener('resize',fit);addEventListener('keydown',tecla);$('m').hidden=true;escuro=1;
  carrega.then(()=>{if(!ativo)return;ant=performance.now();quadroRaf=requestAnimationFrame(laco);joga(op)})}
 function parar(){ativo=false;rodada++;passoFn=null;clique=aperta=null;corrida=noPatio=false;cancelAnimationFrame(quadroRaf);removeEventListener('resize',fit);removeEventListener('keydown',tecla);calaSom();raiz.classList.remove('on');['a','b','ch','m',...FLU].forEach(i=>$(i).hidden=true);$('q').replaceChildren();fala('','')}
@@ -12480,7 +12559,7 @@ function acaoCena8b(p) {
     somAmbiente([{ som: 'amb_vento', vol: 0.55 }, { pontual: 'zumbi_gemido', cada: [4, 10], vol: 0.6 }, { pontual: 'latido_distante', cada: [13, 25], vol: 0.45 }, { pontual: 'vida_sirene_longe', cada: [16, 34], vol: 0.6 }]);
     cena.esperando = { tipo: 'jogavel' };
     const tela = document.getElementById('c8c'), g = tela && tela.getContext && tela.getContext('2d');
-    if (g && typeof g.createImageData === 'function' && g.createImageData(1, 1)) { cut8b = cut8b || criarCutscene8b(terminarCutscene8b, decidiu8b); cut8b.iniciar(); }
+    if (g && typeof g.createImageData === 'function' && g.createImageData(1, 1)) { cut8b = cut8b || criarCutscene8b(terminarCutscene8b, decidiu8b, folga8b); cut8b.iniciar(); }
     evento('cena_cutscene', { cena: cena.id });
     return true;
   }
@@ -12501,6 +12580,12 @@ function decidiu8b(escolha, machucado) {
   const C = cena.c8b; if (!C || C.decidiu) return;
   C.decidiu = escolha; C.machucado = machucado || 0;
   if (C.quem !== C.cai) mostrarRelacao({ entre: [C.quem, C.cai], delta: escolha === 'puxar' ? 1 : -PERDE_CONFIANCA8B, dur: 3.6 });
+}
+// depois da escolha, o tempo que sobra em cada quadro (ate a proxima vez que a tela atualiza) ja vai montando o sitio da Cena 9
+function folga8b(inicio) {
+  if (!cena.c8b || !cena.c8b.decidiu) return;
+  const t = performance.now(), usado = t - inicio, q = 1000 / 60, sobra = Math.ceil(usado / q) * q - usado - 4;
+  try { adiantarSitio9(t + sobra); } catch (e) { console.error(e); }
 }
 function terminarCutscene8b(r) {
   const C = cena.c8b; if (!C || !C.naCutscene || !r) return;
@@ -13361,11 +13446,13 @@ function criarPalco() {
   // ---------- texturas ----------
   const tela = P.tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
   // pinta(r, g, w, h): r(x, y, w, h, cor) com y contado de baixo pra cima, como nos cenarios do jogo. luz(u, v) opcional devolve [r,g,b] que multiplica (luz assada)
-  P.textura = (w, h, pinta, luz) => {
+  // depois (opcional): lista que recebe a conta da luz em faixas {h, faixa(y0, y1)}, pra quem monta o lugar aos poucos (cena9_lugar.js)
+  P.textura = (w, h, pinta, luz, depois) => {
     w |= 0; h |= 0; const c = tela(w, h), g = c.getContext('2d', { willReadFrequently: true });
     pinta((x, y, a, b, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(h - y), Math.round(a), Math.round(b)); }, g, w, h);
     const im = g.getImageData(0, 0, w, h).data, d = new Float32Array(w * h * 4), L = [1, 1, 1];
-    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const l = luz && im[i + 3] ? luz((x + 0.5) / w, (y + 0.5) / h) : L; for (let k = 0; k < 3; k++) { const v = im[i + k] / 255; d[i + k] = v * l[k]; } d[i + 3] = im[i + 3] / 255; }
+    const faixa = (y0, y1) => { for (let y = y0, i = y0 * w * 4; y < y1; y++) for (let x = 0; x < w; x++, i += 4) { const l = luz && im[i + 3] ? luz((x + 0.5) / w, (y + 0.5) / h) : L; for (let k = 0; k < 3; k++) { const v = im[i + k] / 255; d[i + k] = v * l[k]; } d[i + 3] = im[i + 3] / 255; } };
+    if (depois) depois.push({ h, faixa }); else faixa(0, h);
     return { d, w, h };
   };
   // ---------- paredes, pisos, telhado: um plano com textura ----------
@@ -13585,20 +13672,22 @@ function criarPalco() {
   Object.defineProperty(P, 'decidindo', { get: () => !!opcoes });
   // ---------- laco ----------
   const cabe = () => { const k = Math.min(larguraCss() / 960, alturaCss() / 540); $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
-  let antes = 0, raf = 0, gasto = 0, nQ = 0;
+  let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
   function laco(n) {
     if (!P.ativo) return; const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
     if (passoFn) passoFn(dt); for (const k in P.atores) { const a = P.atores[k]; a.t += dt; passoDe(a); }
     if (P.lugar && P.lugar.passo) P.lugar.passo(dt); moveCam(dt); if (P.vigia) P.vigia(dt);
-    if (!P.salta || nQ % P.salta === 0) pinta(); poeAviso(); gasto += (performance.now() - t0 - gasto) * (nQ++ < 20 ? 0.3 : 0.05); P.ms = gasto; if (gasto > 24 && nQ > 40) leve = 1; raf = requestAnimationFrame(laco);
+    if (!P.salta || nQ % P.salta === 0) pinta(); poeAviso(); nQ++; ritmo.mede(performance.now() - t0, dt); leve = ritmo.leve; P.ms = ritmo.gasto; raf = requestAnimationFrame(laco);
   }
   // rodar(roteiro, aoFim): liga a tela, toca o roteiro (funcao async) e chama aoFim com o que ele devolver. Sair no meio nao chama aoFim
   P.rodar = async (roteiro, aoFim) => {
-    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; leve = 0; gasto = 0; nQ = 0; P.T = 0; cam.rol = 0;
+    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; leve = 0; ritmo.zera(); nQ = 0; P.T = 0; cam.rol = 0;
     raiz.classList.add('on'); cabe(); addEventListener('resize', cabe); addEventListener('keydown', desce); addEventListener('keyup', sobe);
     try { await roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); }); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
   };
+  // P.fatias(passo): repete passo() ate ele devolver algo verdadeiro, soltando o navegador entre uma vez e outra (a tela ainda esta preta)
+  P.fatias = async passo => { const r = rodada; while (!passo()) { await new Promise(ok => setTimeout(ok)); vivo(r); } };
   P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); fechaOpcoes(); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
   return P;
 }
@@ -13614,8 +13703,12 @@ const telha9c = z => 4.5 - Math.abs(z - 3.3) * 0.35;
 const estrada9c = z => 3.2 + 0.1 * z + 14.8 * Math.exp((z + 10) / 11) + 4.5 * Math.sin((z + 10) * 0.085) * (1 - Math.exp((z + 10) / 12)) * Math.exp((z + 10) / 160);   // sai do quintal, faz a curva e vai serpenteando pro lado onde o sol nasce
 const dentro9c = (x, y, z) => z > 0.1 && z < 6.5 && x > -8.95 && x < 8.95 && y < 2.95;
 
-function montarLugar9c(P) {
+// Gerador: cada "yield" e um pedacinho (perto de 1 ms). Tudo de uma vez travava o celular 1 a 2 s na entrada da cena; agora quem
+// chama (adiantarSitio9, em cena9_cinema.js) faz aos poucos durante o fim da 8B, e o que faltar no preto antes da cena.
+function* montarLugar9c(P) {
   const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0, carroVel: 0, carroVazio: 0, semCarro: false }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
+  const faixas = [], textura = (w, h, f, luz) => P.textura(w, h, f, luz, faixas);
+  function* folga() { while (faixas.length) { const t = faixas.shift(); for (let y = 0; y < t.h; y += 8) { t.faixa(y, Math.min(t.h, y + 8)); yield; } } yield; }
   // ---------- luz de dentro: o azul da madrugada pelas janelas e portas, a lampada quente da cozinha ----------
   const L3 = [0, 0, 0], F3 = [0, 0, 0];
   const luzCasa = (x, y, z) => {
@@ -13640,15 +13733,16 @@ function montarLugar9c(P) {
     const k = lampadas(x, y, z) * 0.75; F3[0] = (amb[0] + 0.14) * 1.12 + k * 0.62; F3[1] = (amb[1] + 0.12) * 1.12 + k * 0.44; F3[2] = (amb[2] + 0.1) * 1.1 + k * 0.2; return F3;
   };
   // ---------- texturas: r(x, y, w, h, cor), y de baixo pra cima, 36 px por unidade ----------
-  const h2 = (i, k) => hash(i, k, 67), T = {}, casa = (w, h, f, pos) => P.textura(w * TX, h * TX, f, (u, v) => luzCasa(...pos(u, v)));
+  const h2 = (i, k) => hash(i, k, 67), T = {}, casa = (w, h, f, pos) => textura(w * TX, h * TX, f, (u, v) => luzCasa(...pos(u, v)));
   const X9 = x => (x + 9) * TX, furar = (g, h) => { for (const [x0, y0, x1, y1] of K9.furos) g.clearRect(Math.round(X9(x0)), Math.round(h - y1 * TX), Math.round((x1 - x0) * TX), Math.round((y1 - y0) * TX)); };
-  T.frente = P.textura(18 * TX, 3.3 * TX, (r, g, w, h) => {
+  T.frente = textura(18 * TX, 3.3 * TX, (r, g, w, h) => {
     r(0, h, w, h, '#c8a882'); r(0, h, w, 8, '#a8865e'); r(0, 18, w, 18, '#a8744e'); r(0, 19, w, 1, '#8a5a3c');
     for (let i = 0; i < 170; i++) r(h2(i, 4) * w, 24 + h2(i, 5) * 84, 5, 2, '#b89470'); for (let i = 0; i < 12; i++) r(h2(i, 8) * w, 18 + h2(i, 9) * 9, 12, 3, '#b0926c');
     for (const [x0, y0, x1, y1] of K9.furos) { const a = X9(x0), b = (x1 - x0) * TX; r(a - 4, y1 * TX + 5, b + 8, (y1 - y0) * TX + (y0 ? 10 : 5), '#5a3c24'); r(a - 4, y1 * TX + 5, b + 8, 1, '#7a5634'); if (y0) r(a - 7, y0 * TX - 3, b + 14, 4, '#8a6a4a'); }
     furar(g, h); for (const [x0, y0, x1, y1] of K9.furos) if (y0) { r(X9((x0 + x1) / 2) - 1, y1 * TX, 2, (y1 - y0) * TX, '#5a3c24'); for (let i = 0; i < 6; i++) { r(X9(x0) + 1 + i * 8, y0 * TX + 4, 6, 7, '#a05a3c'); r(X9(x0) + 2 + i * 8, y0 * TX + 9, 4, 5, i % 2 ? '#c85a6a' : '#5a8a4a'); } }   // latas com flor
     r(X9(K9.lampada[0]) - 2, 78, 4, 4, '#3a2a20');
   }, (u, v) => luzFora(u * 18 - 9, (1 - v) * 3.3, 0));
+  yield* folga();
   const parede = (r, x0, w, sala) => {
     if (sala === 0) { r(x0, 104, w, 104, '#d2b48c'); r(x0, 38, w, 38, '#7c9a88'); r(x0, 39, w, 2, '#5a7466'); } else if (sala === 1) { r(x0, 104, w, 104, '#a8b8c4'); r(x0, 38, w, 38, '#8898a8'); r(x0, 39, w, 2, '#6a7888'); }
     else { r(x0, 104, w, 104, '#e0d2b0'); r(x0, 60, w, 60, '#dfe6e2'); for (let x = 0; x < w; x += 9) r(x0 + x, 60, 1, 60, '#c2ccc8'); for (let y = 60; y > 0; y -= 9) r(x0, y, w, 1, '#c2ccc8'); r(x0, 62, w, 2, '#a05a3c'); } r(x0, 4, w, 4, '#4a3226');
@@ -13659,6 +13753,7 @@ function montarLugar9c(P) {
     g.save(); g.translate(w, 0); g.scale(-1, 1); for (const [x0, y0, x1, y1] of K9.furos) r(X9(x0) - 4, y1 * TX + 4, (x1 - x0) * TX + 8, (y1 - y0) * TX + (y0 ? 8 : 4), '#5a3c24'); furar(g, h);
     [[1, '#c86a5a'], [2, '#e0d0a8'], [3, '#8ab0a0']].forEach(([i, c]) => { const [x0, y0, x1, y1] = K9.furos[i]; cortina(r, X9(x0), X9(x1), y0 * TX, y1 * TX, c); r(X9((x0 + x1) / 2) - 1, y1 * TX, 2, (y1 - y0) * TX, '#5a3c24'); }); g.restore();
   }, (u, v) => [9 - u * 18, (1 - v) * 2.9, 0.2]);
+  yield* folga();
   const retrato = imgs.lmParado;
   T.fundo = casa(18, 2.9, (r, g, w, h) => {
     parede(r, 0, 216, 0); parede(r, 216, 216, 1); parede(r, 432, 216, 2); for (let i = 0; i < 40; i++) r(h2(i, 1) * w, 66 + h2(i, 2) * 34, 4, 1, 'rgba(70,40,30,.16)');
@@ -13667,28 +13762,43 @@ function montarLugar9c(P) {
     const q = X9(-0.1); r(q, 80, 17, 22, '#f0e8d8'); r(q, 80, 17, 6, '#a8382e'); for (let i = 0; i < 12; i++) r(q + 2 + i % 4 * 4, 71 - (i / 4 | 0) * 4, 2, 2, '#8a8a92'); const c = X9(-1.5); r(c - 12, 74, 25, 4, '#d8b468'); r(c - 6, 82, 13, 9, '#c8a050'); r(c - 6, 76, 13, 2, '#8a3a2a');   // calendario e chapeu de palha
     const k = X9(3.5); r(k, 84, 52, 3, '#7a5232'); for (let i = 0; i < 7; i++) { const a = 9 - i % 3; r(k + 2 + i * 7, 84 + a, 6, a, ['#c85a4a', '#d8a850', '#5a8a7a', '#c8c0b0'][i % 4]); r(k + 2 + i * 7, 85 + a, 6, 1, '#f0e8d8'); } for (let i = 0; i < 3; i++) { r(X9(6.15) + i * 11, 84, 1, 6, '#3a2a20'); r(X9(6.15) + i * 11 - 4, 78, 9, 8 - i, ['#4a4a52', '#8a4a32', '#5a5a62'][i]); }
   }, (u, v) => [u * 18 - 9, (1 - v) * 2.9, 6.6]);
+  yield* folga();
   T.chaoC = casa(18, 6.6, (r, g, w, h) => {   // v = 0 no fundo
     r(0, h, w, h, '#7e553a'); for (let y = 0; y < h; y += 8) { r(0, y, w, 1, '#5c3a28'); for (let x = (y % 24) * 5; x < w; x += 64) r(x, y + 8, 1, 8, '#5c3a28'); if (y % 24 === 8) r(0, y + 7, w, 6, '#84593c'); }
     r(432, h, 216, h, '#a8968a'); for (let x = 432; x < 648; x += 14) for (let y = 0; y < h; y += 14) r(x, y + 14, 13, 13, ((x - 432) / 14 + y / 14) % 2 ? '#b8a898' : '#8a5a48');
     r(X9(-6.3), 175, 96, 80, '#8a3a4a'); r(X9(-6.3) + 3, 172, 90, 74, '#a85060'); r(X9(-6.3) + 8, 167, 80, 64, '#8a3a4a'); r(X9(-6.3) + 12, 163, 72, 56, '#c87a6a');   // tapete da sala
     const p = X9(-0.42), z = 4.72 * TX; for (const d of [0, 8]) { r(p + d, z + 10, 5, 9, '#c86a8a'); r(p + d + 1, z + 9, 3, 4, '#e8a0b8'); }   // o chinelo dela
   }, (u, v) => [u * 18 - 9, 0.02, 6.6 - v * 6.6]);
-  T.forro = P.textura(18 * TX, 6.6 * TX, (r, g, w, h) => { r(0, h, w, h, '#7a5638'); for (let y = 0; y < h; y += 9) r(0, y, w, 1, '#54381f'); for (let x = 0; x < w; x += 72) r(x, h, 5, h, '#5a3c24'); }, (u, v) => { const l = luzCasa(u * 18 - 9, 2.45, v * 6.6); l[0] *= 0.8; l[1] *= 0.8; l[2] *= 0.8; return l; });
+  yield* folga();
+  T.forro = textura(18 * TX, 6.6 * TX, (r, g, w, h) => { r(0, h, w, h, '#7a5638'); for (let y = 0; y < h; y += 9) r(0, y, w, 1, '#54381f'); for (let x = 0; x < w; x += 72) r(x, h, 5, h, '#5a3c24'); }, (u, v) => { const l = luzCasa(u * 18 - 9, 2.45, v * 6.6); l[0] *= 0.8; l[1] *= 0.8; l[2] *= 0.8; return l; });
+  yield* folga();
   const divisoria = (x, sala, vira) => casa(6.6, 2.9, (r, g, w, h) => { parede(r, 0, w, sala); const a = (vira ? 6.6 - K9.vao[1] : K9.vao[0]) * TX, b = (K9.vao[1] - K9.vao[0]) * TX; r(a - 4, K9.vao[2] * TX + 4, b + 8, K9.vao[2] * TX + 4, '#5a3c24'); g.clearRect(Math.round(a), Math.round(h - K9.vao[2] * TX), Math.round(b), Math.round(K9.vao[2] * TX)); }, (u, v) => [x, (1 - v) * 2.9, vira ? 6.6 * (1 - u) : 6.6 * u]);
   T.div = K9.div.map((x, i) => [divisoria(x - 0.12, i, true), divisoria(x + 0.12, i + 1, false)]);
+  yield* folga();
   T.lados = [casa(6.6, 2.9, (r, g, w) => parede(r, 0, w, 0), (u, v) => [-8.9, (1 - v) * 2.9, u * 6.6]), casa(6.6, 2.9, (r, g, w) => parede(r, 0, w, 2), (u, v) => [8.9, (1 - v) * 2.9, 6.6 - u * 6.6])];
-  T.oitao = P.textura(6.6 * TX, 4.5 * TX, (r, g, w, h) => { r(0, h, w, h, '#b89874'); r(0, 18, w, 18, '#9a6a48'); for (let i = 0; i < 80; i++) r(h2(i, 14) * w, 20 + h2(i, 15) * 130, 5, 2, '#a88a68'); });
-  T.telha = P.textura(18.8 * TX, 5.4 * TX, (r, g, w, h) => { r(0, h, w, h, '#8a4a32'); for (let y = 0; y < h; y += 10) for (let x = -(y % 20) / 2; x < w; x += 10) { const c = h2(x * 7 + y, 3); r(x, y + 9, 7, 9, c > 0.8 ? '#a05c40' : c > 0.4 ? '#94523a' : '#884832'); r(x, y + 9, 2, 9, '#b06a4a'); r(x + 7, y + 10, 3, 10, '#5a2c22'); r(x, y + 1, 7, 1, '#5a2c22'); } });
-  T.cimento = P.textura(18 * 18, 1.7 * 18, (r, g, w, h) => { r(0, h, w, h, '#8a7a6a'); for (let i = 0; i < 90; i++) r(h2(i, 21) * w, h2(i, 22) * h, 4, 1, i % 2 ? '#9a8a78' : '#75675a'); }, (u, v) => luzFora(u * 18 - 9, 0, -v * 1.7));
-  T.porta = P.textura(1.4 * TX, 2.2 * TX, (r, g, w, h) => { r(0, h, w, h, '#6e4a2c'); for (const [x, y] of [[5, 72], [28, 72], [5, 36], [28, 36]]) { r(x, y, 17, 30, '#5f3f26'); r(x, y, 17, 1, '#4a301c'); } r(44, 40, 3, 5, '#e0c27a'); });
+  yield* folga();
+  T.oitao = textura(6.6 * TX, 4.5 * TX, (r, g, w, h) => { r(0, h, w, h, '#b89874'); r(0, 18, w, 18, '#9a6a48'); for (let i = 0; i < 80; i++) r(h2(i, 14) * w, 20 + h2(i, 15) * 130, 5, 2, '#a88a68'); });
+  yield* folga();
+  T.telha = textura(18.8 * TX, 5.4 * TX, (r, g, w, h) => { r(0, h, w, h, '#8a4a32'); for (let y = 0; y < h; y += 10) for (let x = -(y % 20) / 2; x < w; x += 10) { const c = h2(x * 7 + y, 3); r(x, y + 9, 7, 9, c > 0.8 ? '#a05c40' : c > 0.4 ? '#94523a' : '#884832'); r(x, y + 9, 2, 9, '#b06a4a'); r(x + 7, y + 10, 3, 10, '#5a2c22'); r(x, y + 1, 7, 1, '#5a2c22'); } });
+  yield* folga();
+  T.cimento = textura(18 * 18, 1.7 * 18, (r, g, w, h) => { r(0, h, w, h, '#8a7a6a'); for (let i = 0; i < 90; i++) r(h2(i, 21) * w, h2(i, 22) * h, 4, 1, i % 2 ? '#9a8a78' : '#75675a'); }, (u, v) => luzFora(u * 18 - 9, 0, -v * 1.7));
+  yield* folga();
+  T.porta = textura(1.4 * TX, 2.2 * TX, (r, g, w, h) => { r(0, h, w, h, '#6e4a2c'); for (const [x, y] of [[5, 72], [28, 72], [5, 36], [28, 36]]) { r(x, y, 17, 30, '#5f3f26'); r(x, y, 17, 1, '#4a301c'); } r(44, 40, 3, 5, '#e0c27a'); });
+  yield* folga();
   // ---------- moveis ----------
   const mov = (n, w, h, pos, f) => { T[n] = casa(w, h, f, pos); }, RET = ['#e0b060', '#6a94a4', '#c86a5a', '#e8dcc0', '#7a9a6a'];
   mov('sofa', 1.9, 0.95, (u, v) => [-8.7 + u * 1.9, 0.95 * (1 - v), 5.4], (r, g, w, h) => { r(0, h, w, h, '#6a3a34'); r(3, h - 2, w - 6, 18, '#8a4e44'); r(0, 25, 9, 25, '#7a443c'); r(w - 9, 25, 9, 25, '#7a443c'); r(9, 17, w - 18, 9, '#9a5a4e'); r(w / 2, 17, 1, 9, '#6a3a34'); r(3, 3, 5, 3, '#2a1a16'); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) r(18 + i * 5, h - j * 5, 5, 5, ['#e8c878', '#c86a5a', '#7aa0a8', '#f0e4cc'][(i + j) % 4]); });
+  yield* folga();
   mov('mesinha', 0.95, 0.5, (u, v) => [-4.3, 0.5 * (1 - v), 5.7], (r, g, w, h) => { r(0, h, w, 4, '#8a6238'); r(2, h - 4, 3, h, '#5a3c24'); r(w - 5, h - 4, 3, h, '#5a3c24'); r(5, 6, w - 10, 2, '#5a3c24'); r(5, h - 4, w - 10, h - 8, '#3a261a'); });
+  yield* folga();
   mov('tvCaixa', 0.86, 0.78, () => [-4.3, 0.9, 5.7], (r, g, w, h) => { r(0, h, w, h, '#3a3034'); r(1, h - 1, w - 2, h - 2, '#2a2428'); r(26, 22, 2, 2, '#c8a060'); r(26, 15, 2, 2, '#8a8a8a'); });
-  T.chiado = [0, 1, 2, 3].map(f => P.textura(23, 22, (r, g, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = hash(x + f * 13, y + f * 7, 5); r(x, h - y, 1, 1, q > 0.62 ? '#dfe6f6' : q > 0.3 ? '#8a94b0' : '#343a50'); } })); T.tvMorta = P.textura(23, 22, (r, g, w, h) => { r(0, h, w, h, '#0e1018'); r(3, h - 3, 7, 1, '#3a4258'); r(3, h - 4, 1, 4, '#262c3c'); });
+  yield* folga();
+  T.chiado = [0, 1, 2, 3].map(f => textura(23, 22, (r, g, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = hash(x + f * 13, y + f * 7, 5); r(x, h - y, 1, 1, q > 0.62 ? '#dfe6f6' : q > 0.3 ? '#8a94b0' : '#343a50'); } })); T.tvMorta = textura(23, 22, (r, g, w, h) => { r(0, h, w, h, '#0e1018'); r(3, h - 3, 7, 1, '#3a4258'); r(3, h - 4, 1, 4, '#262c3c'); });
+  yield* folga();
   mov('camaF', 2.1, 0.66, (u, v) => [-2.6 + u * 2.1, 0.66 * (1 - v), 4.9], (r, g, w, h) => { r(0, h, w, h, '#e8e0d0'); r(20, h, w - 20, h - 6, '#b85a5a'); for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) r(21 + i * 6, h - 1 - j * 6, 5, 5, RET[(i * 2 + j) % 5]); r(0, 7, w, 7, '#5a3c24'); });
+  yield* folga();
   mov('camaC', 2.1, 1.5, (u, v) => [-2.6 + u * 2.1, 0.7, 6.4 - v * 1.5], (r, g, w, h) => { r(0, h, w, h, '#e8e0d0'); r(3, h - 4, 15, h - 9, '#ffffff'); r(3, 7, 15, 2, '#c8ccd4'); for (let i = 0; i < 10; i++) for (let j = 0; j < 9; j++) r(21 + i * 6, h - 1 - j * 6, 5, 5, RET[(i * 2 + j) % 5]); });
+  yield* folga();
   T.armario = [0, 1, 2, 3, 4, 5].map(q => casa(1.2, 2.3, (r, g, w, h) => {
     const ab = Math.min(1, q / 3), b = q === 4 ? 2 : q === 5 ? -2 : 0; r(0, h, w, h, '#5a3820'); r(2, h - 2, w - 4, h - 5, '#7a5232');
     if (q) {   // roupa dela de um lado; do outro, um cabide vazio que balanca
@@ -13697,38 +13807,57 @@ function montarLugar9c(P) {
     }
     const l = Math.round((w / 2 - 2) * (1 - ab * 0.82)); r(2, h - 2, l, h - 6, '#8a6040'); r(2 + l - 1, h - 2, 1, h - 6, '#5a3820'); r(w - 2 - l, h - 2, l, h - 6, '#8a6040'); r(w - 2 - l, h - 2, 1, h - 6, '#5a3820'); if (!q) { r(w / 2 - 4, 44, 2, 6, '#e0c27a'); r(w / 2 + 2, 44, 2, 6, '#e0c27a'); }
   }, (u, v) => [1.1 + u * 1.2, 2.3 * (1 - v), 5.7]));
+  yield* folga();
   mov('fogao', 1.1, 0.95, (u, v) => [6 + u * 1.1, 0.95 * (1 - v), 5.7], (r, g, w, h) => { r(0, h, w, h, '#a05a3c'); for (let y = 5; y < h; y += 6) r(0, y, w, 1, '#7e4430'); r(0, h, w, 4, '#c8c0b0'); r(9, 24, 18, 16, '#1c1210'); r(12, 12, 13, 4, '#5a2418'); r(14, 13, 4, 1, '#c86030'); });
+  yield* folga();
   T.geladeira = [0, 1].map(q => casa(0.85, 2.15, (r, g, w, h) => { r(0, h, w, h, '#6a8a8a'); r(1, h - 1, w - 2, h - 1, '#9ac0ba'); r(1, h - 1, w - 2, 2, '#d0ece4'); r(1, 50, w - 2, 1, '#5a7a7a'); r(3, 70, 2, 14, '#e8ecec'); r(3, 44, 2, 14, '#e8ecec'); if (q) { r(12, 69, 15, 14, '#3a4a48'); r(13, 68, 13, 12, '#f8f0d4'); for (let i = 0; i < 4; i++) r(15, 65 - i * 2, 9 - i % 2 * 3, 1, '#6a78b0'); r(18, 70, 3, 3, '#e04a3a'); } }, (u, v) => [7.55 + u * 0.85, 2.15 * (1 - v), 5.7]));
+  yield* folga();
   T.toalha = casa(1.4, 0.24, (r, g, w, h) => { for (let i = 0; i < 9; i++) { r(i * 6, h, 6, 5 + i % 2, '#f0e4d0'); r(i * 6, h, 3, 5, '#d86a5a'); } }, (u, v) => [4.6 + u * 1.4, 0.8, 3]);
+  yield* folga();
   T.tampo = casa(1.4, 0.9, (r, g, w, h) => { r(0, h, w, h, '#f0e4d0'); for (let i = 0; i < 9; i++) r(i * 6, h, 3, h, '#e08a7a'); for (let j = 0; j < 6; j++) r(0, j * 6 + 3, w, 3, 'rgba(216,106,90,.45)'); }, (u, v) => [4.6 + u * 1.4, 0.82, 3.9 - v * 0.9]);
+  yield* folga();
   // ---------- coisas pequenas viram figura ----------
   const fig = (n, w, h, f) => { const t = P.tela(w, h), g = t.getContext('2d'); f((x, y, a, b, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(h - y), Math.round(a), Math.round(b)); }, g, w, h); return P.folha(n, t, w); };
   for (let q = 0; q < 4; q++) fig('prato' + q, 40, 34, r => { const k = q / 3, s = Math.round(k * 14), d = Math.round(k * 5); r(4, 5, 32, 3, '#e8ecf0'); r(8, 2, 24, 2, '#a8b0b8'); if (q) { r(10, 14, 21, 10, '#c88a4a'); r(10, 14, 21, 3, '#8a4a2a'); r(10, 9, 21, 1, '#f0d8a8'); r(24, 14, 7, 10, '#1a1412'); r(24, 5, 7, 1, '#e8c078'); } r(6 + d, 17 + s, 28, 5, '#f4f0e8'); r(3 + d, 12 + s, 34, 8 - d / 2, '#e4e0dc'); for (let i = 0; i < 6; i++) r(5 + i * 6 + d, 11 + s, 3, 1, '#7a9ad0'); });   // o bolo, com uma fatia ja cortada
+  yield* folga();
   fig('chaleira', 18, 16, r => { r(3, 11, 12, 11, '#3a4a6a'); r(6, 14, 6, 3, '#3a4a6a'); r(15, 9, 3, 2, '#3a4a6a'); r(4, 10, 4, 1, '#7a90b8'); });
+  yield* folga();
   fig('bilhetinho', 8, 6, r => { r(0, 6, 8, 6, '#1b1310'); r(1, 5, 6, 4, '#f2ead2'); r(3, 5, 1, 4, '#c9bd9c'); });
+  yield* folga();
   fig('lampadinha', 12, 14, r => { r(5, 14, 2, 5, '#3a2a20'); r(2, 10, 8, 3, '#8a9a78'); r(4, 7, 4, 4, '#fff6d8'); });
+  yield* folga();
   fig('mariposa', 3, 2, r => { r(0, 2, 1, 1, '#f8e8c0'); r(1, 1, 1, 1, '#c8a878'); r(2, 2, 1, 1, '#f8e8c0'); });
+  yield* folga();
   fig('balde', 16, 18, r => { r(1, 14, 14, 14, '#7a828c'); r(0, 15, 16, 2, '#a8b0ba'); r(3, 18, 10, 1, '#5a626c'); });
+  yield* folga();
   for (let v = 0; v < 3; v++) fig('arvore' + v, 110, 130, (r, g) => {
     const c = [['#26382a', '#30482e', '#3e5a34'], ['#2a3c30', '#34503a', '#46643e'], ['#2c3826', '#3c4c2c', '#525e34']][v]; r(50, 56, 9, 56, '#4a3424'); r(56, 56, 3, 56, '#36261c'); for (let i = 0; i < 5; i++) r(59 + i * 3, 50 + i * 4, 4, 4, '#4a3424');
     for (let q = 0; q < 3; q++) for (let i = 0; i < 26 - q * 5; i++) { const a = h2(i + v * 40, 30 + q) * 6.28, d = Math.sqrt(h2(i + v * 40, 33 + q)), x = 55 + Math.cos(a) * d * (38 - q * 7) - q * 4, y = 86 + q * 9 - Math.sin(a) * d * (26 - q * 6), s = Math.round(9 - q * 1.5 + h2(i, 36) * 7); for (let j = -Math.round(s * 0.7); j <= s * 0.7; j++) { const l = Math.round(Math.sqrt(1 - (j / (s * 0.72)) ** 2 || 0) * s); if (l > 0) r(x - l, y + j, l * 2, 1, c[q]); } }
   });
+  yield* folga();
   // o trigo da familia: eles plantam e moem ali mesmo (LM, 23/12/2026). Um canteiro pequeno entre o quintal e a estrada
   for (let v = 0; v < 2; v++) fig('trigo' + v, 24, 38, r => { for (let i = 0; i < 9; i++) { const x = 1 + i * 2.6 + h2(i, 60 + v), a = 22 + h2(i, 62 + v) * 9, t = h2(i, 64 + v) > 0.5 ? 1 : -1; r(x, a, 1, a, i % 3 ? '#b08a40' : '#8f7a3a'); if (i % 3 === 1) r(x + t, a - 8, 1, 6, '#97803a'); r(x - 0.4 + t * 0.6, a + 6, 2, 7, i % 2 ? '#e3bf66' : '#d2a94e'); r(x + t, a + 7, 1, 4, '#f3dc94'); r(x - 0.4, a + 1, 1, 2, '#8a6428'); } });
+  yield* folga();
   for (let v = 0; v < 2; v++) fig('mato' + v, 20, 14, r => { for (let i = 0; i < 9; i++) r(1 + i * 2, 4 + h2(i, 40 + v) * 10, 1, 14, ['#4a5a30', '#5e6e3a', '#788248', '#8a7a48'][(i + v) % 4]); });
-  T.coop = P.textura(108, 63, r => { r(0, 63, 108, 63, '#6a4a30'); for (let i = 0; i < 14; i++) r(i * 8, 63, 1, 63, '#54391f'); r(10, 52, 56, 34, '#1c1514'); for (let i = 0; i <= 14; i++) r(10 + i * 4, 52, 1, 34, '#8a8e88'); for (let i = 0; i <= 8; i++) r(10, 52 - i * 4, 56, 1, '#8a8e88'); r(8, 54, 60, 2, '#a87a48'); r(8, 18, 60, 2, '#a87a48'); r(80, 30, 18, 30, '#1c1412'); r(79, 31, 20, 1, '#a87a48'); });
-  T.escada = P.textura(15, 120, (r, g, w, h) => { r(0, h, 3, h, '#8a6238'); r(12, h, 3, h, '#8a6238'); r(0, h, 1, h, '#a87a48'); r(12, h, 1, h, '#a87a48'); for (let y = 6; y < h; y += 10) r(2, y + 3, 11, 3, '#b88a54'); });
+  yield* folga();
+  T.coop = textura(108, 63, r => { r(0, 63, 108, 63, '#6a4a30'); for (let i = 0; i < 14; i++) r(i * 8, 63, 1, 63, '#54391f'); r(10, 52, 56, 34, '#1c1514'); for (let i = 0; i <= 14; i++) r(10 + i * 4, 52, 1, 34, '#8a8e88'); for (let i = 0; i <= 8; i++) r(10, 52 - i * 4, 56, 1, '#8a8e88'); r(8, 54, 60, 2, '#a87a48'); r(8, 18, 60, 2, '#a87a48'); r(80, 30, 18, 30, '#1c1412'); r(79, 31, 20, 1, '#a87a48'); });
+  yield* folga();
+  T.escada = textura(15, 120, (r, g, w, h) => { r(0, h, 3, h, '#8a6238'); r(12, h, 3, h, '#8a6238'); r(0, h, 1, h, '#a87a48'); r(12, h, 1, h, '#a87a48'); for (let y = 6; y < h; y += 10) r(2, y + 3, 11, 3, '#b88a54'); });
+  yield* folga();
   // a escopeta: nas costas (de lado e de tras) e no colo. Folha de 100x100 com o pe em (50, 96)
-  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); arma('escTras', 17, -47, 1, -43); arma('escColo', 32, -12, 1, -4);
-  arma('escPe', 21, -39, 1, -79); arma('escPeTras', 19, -36, 1, -98);   // em pe do lado dele, a coronha na telha: assim, de costas, se ve a escopeta inteira (no colo so a ponta passava do joelho e parecia uma peca solta)
+  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); yield; arma('escTras', 17, -47, 1, -43); yield; arma('escColo', 32, -12, 1, -4); yield;
+  arma('escPe', 21, -39, 1, -79); yield; arma('escPeTras', 19, -36, 1, -98);   // em pe do lado dele, a coronha na telha: assim, de costas, se ve a escopeta inteira (no colo so a ponta passava do joelho e parecia uma peca solta)
   { // o carro de sempre (sistemas/veiculos.js): 0 a 5 com alguem no volante e as rodas girando, 6 parado e vazio, com a cadeirinha la atras
     const m = modeloDoCarro(COR_CARRO), M = CARROS[m], A0 = arteCarro(m, COR_CARRO), o = arteRoda(M.r, 'carro'), c = P.tela(A0.w * 7, A0.ay + 1), q = c.getContext('2d');
-    for (let i = 0; i < 7; i++) { const a = arteCarro(m, COR_CARRO, i === 6), f = (24 - i * 4) % 24 * (i < 6 ? 1 : 0); q.drawImage(a.cv, i * a.w, 0); for (const rx of M.rodas) { const x = i * a.w + a.ax + rx, y = a.ay - M.r; q.drawImage(o.pneu.cv, x - M.r, y - M.r); q.drawImage(o.tira, f * o.da, 0, o.da, o.da, x - o.aro, y - o.aro, o.da, o.da); } }
-    P.folha('carro', c, A0.w); }
+    for (let i = 0; i < 7; i++) { yield; const a = arteCarro(m, COR_CARRO, i === 6), f = (24 - i * 4) % 24 * (i < 6 ? 1 : 0); q.drawImage(a.cv, i * a.w, 0); for (const rx of M.rodas) { const x = i * a.w + a.ax + rx, y = a.ay - M.r; q.drawImage(o.pneu.cv, x - M.r, y - M.r); q.drawImage(o.tira, f * o.da, 0, o.da, o.da, x - o.aro, y - o.aro, o.da, o.da); } }
+    yield; P.folha('carro', c, A0.w); yield; }
   P.folha('galinha', imgs.galinha, 32);
+  yield* folga();
+  yield* folga();
   // ---------- ceu: duas chapas prontas (madrugada e sol nascendo) que se misturam com o dia ----------
   const SW = 2048, SH = 170, ceus = [0, 1].map(() => new Float32Array(SW * SH * 3)), morro = new Uint8Array(SW * SH), CE = [[[0.05, 0.065, 0.17], [0.13, 0.12, 0.27], [0.24, 0.19, 0.33], [0.78, 0.4, 0.3]], [[0.26, 0.4, 0.62], [0.55, 0.56, 0.7], [0.74, 0.6, 0.62], [1.02, 0.72, 0.4]]];
   for (let x = 0; x < SW; x++) {
+    if (x % 12 === 11) yield;
     const az = x / SW * Math.PI * 2, s = 0.5 + 0.5 * Math.cos(az - K9.sol), m1 = 0.055 + 0.03 * Math.sin(az * 5 + 1) + 0.013 * Math.sin(az * 14) + 0.004 * Math.sin(az * 47), m2 = 0.022 + 0.014 * Math.sin(az * 8 + 4) + 0.006 * Math.sin(az * 31);
     for (let y = 0; y < SH; y++) {
       const el = y / 250, i = (y * SW + x) * 3, t = Math.sqrt(el / 0.68), nv = N1[((y * 3) & 255) * 256 + ((x >> 2) & 255)] * 0.7 + N2[((y * 5) & 255) * 256 + ((x >> 1) & 255)] * 0.3, nuvem = cl((nv - 0.52) * 5) * cl(el * 9) * cl(1.5 - el * 2);
@@ -13756,7 +13885,7 @@ function montarLugar9c(P) {
     if (Q < -9 ? Math.abs(e - 0.7) < 0.2 : ch && Math.abs(Math.abs(Q + 8.5) - 0.7) < 0.2) { r *= 0.8; g *= 0.78; b *= 0.78; } if (Q < -9 && e < 0.28) { r = mix(r, 0.4, 0.5); g = mix(g, 0.4, 0.5); b *= 0.8; }
     o[a] = r; o[a + 1] = g; o[a + 2] = b;
   };
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) chaoCor(x / 8 - MX, y / 8 + MZ0, (y * MW + x) * 3, mapa9);
+  for (let y = 0; y < MH; y++) { if (y % 4 === 3) yield; for (let x = 0; x < MW; x++) chaoCor(x / 8 - MX, y / 8 + MZ0, (y * MW + x) * 3, mapa9); }
   const oc = new Float32Array(3);
   S.chao = (X, Q, d, o) => {
     const x = (X + MX) * 8 | 0, y = (Q - MZ0) * 8 | 0; let r, g, b; if (x >= 0 && x < MW && y >= 0 && y < MH) { const i = (y * MW + x) * 3; r = mapa9[i]; g = mapa9[i + 1]; b = mapa9[i + 2]; } else { chaoCor(X, Q, 0, oc); r = oc[0]; g = oc[1]; b = oc[2]; }
@@ -13970,6 +14099,13 @@ function acaoCena9Cinema(p) {
   const esta = cena, segue = () => { if (cena === esta) proximoPasso(); }; P.rodar(roteiroCinema9, segue).catch(e => { console.error(e); segue(); });   // um erro no meio da cena nao pode prender a historia no preto
   return true;
 }
+// o sitio em 3D aos poucos: trabalha ate o instante "ate" (ou um pedacinho so) e devolve true quando acabou
+function adiantarSitio9(ate) {
+  const P = palcoDoJogo(); if (!P || P.sitio9) return true;
+  const obra = P.obra9 || (P.obra9 = montarLugar9c(P));
+  try { do { const r = obra.next(); if (r.done) { P.sitio9 = r.value; P.obra9 = null; return true; } } while (performance.now() < ate); } catch (e) { P.obra9 = null; throw e; }
+  return false;
+}
 const passosC9 = () => [].concat(...['sitio9', 'casa9', 'quintal9'].map(k => CENAS[k].passos));
 const falaC9 = (quem, pedaco) => passosC9().find(p => p.fala === quem && p.texto.includes(pedaco)).texto;
 
@@ -14003,7 +14139,8 @@ async function roteiroCinema9(P, liga) {
   await P.traz(DADOS.cut8b, ['lmBackRun', 'lmSobe', 'lmPata']); await P.traz(DADOS.cena9); await P.traz(DADOS.costas);
   for (const q of ['lm', 'rilley', 'frankie', 'chaz']) P.doJogo(q + 'Parado', q + 'Andar'); P.doJogo('lmCorrer', 'lmManca');
   if (!P.A.lmCaras) { P.caras('lm', ['triste', 'surpreso', 'assustado', 'feliz']); P.caras('rilley', ['triste', 'surpreso']); P.caras('frankie', ['triste', 'surpreso']); }
-  const S = P.lugar = P.sitio9 || (P.sitio9 = montarLugar9c(P)); S.zera(); const INFO = P.info = { olhou: [], dobras: 0, parte: 'chegada', manca: manco, chazLonge: longe };
+  await P.fatias(() => adiantarSitio9(performance.now() + 24));   // o que o fim da 8B nao deu conta de montar
+  const S = P.lugar = P.sitio9; S.zera(); const INFO = P.info = { olhou: [], dobras: 0, parte: 'chegada', manca: manco, chazLonge: longe };
   S.escada = { b: [12.7, 0, -2.85], t: [12.7, 3.25, -2.25], u: [0.24, 0, -0.34] }; S.galinhas = [{ x: -3.2, z: -4.4, v: 0 }, { x: 1.6, z: -5.6, v: 0 }, { x: 10.6, z: -4.2, v: 0 }, { x: 9.4, z: -5, v: 0 }];
   const lm = P.ator('lm', { x: 2, z: -7.5, rumo: -PI / 2, costas: 'lmBackRun', manca: manco, oculto: true, arma: 'costas' }), ri = P.ator('rilley', { x: -1.4, z: -7.3, rumo: -PI / 2, costas: 'rilleyCostas', oculto: true }), fr = P.ator('frankie', { x: -0.7, z: -7.3, rumo: -PI / 2, costas: 'frankieCostas', oculto: true }), ch = P.ator('chaz', { x: -0.1, z: -7.3, rumo: -PI / 2, costas: 'chazCostas', oculto: true }), vivos = [ri, fr, ch].filter(a => historia.mortos.indexOf(a.id) < 0);
   // poses: gesto(folha, quadros, ritmo) fica trocando de quadro sozinho
@@ -18305,12 +18442,13 @@ function muPeca(tipo, I, o) {
 }
 
 // ---------- o fundo inteiro ----------
-function muPintarFundo(I) {
+function muPintarFundo(I) { const g = muFundoAos(I); let r; do r = g.next(); while (!r.done); return r.value; }
+function* muFundoAos(I) {   // em pedacos, pra quem pode esperar (sistemas/origem.js)
   const F = folhaV(MU.larg + MU.sobra * 2, MU.fundo - MU.topo, MU.sobra, -MU.topo), P = muPincel(F, I), R = DM.rua;
-  muChao(P); muCasa(P, -372, 116, 100, '#a8b89a', '#6a4a5a', 25); muCasa(P, -250, 118, 108, '#c88a9a', '#5a7a6a', 21); muCasa(P, -128, 100, 96, '#e0c07a', '#8a4a3c', 22); muEsquina(P, -26, 78);
+  muChao(P); yield; muCasa(P, -372, 116, 100, '#a8b89a', '#6a4a5a', 25); muCasa(P, -250, 118, 108, '#c88a9a', '#5a7a6a', 21); yield; muCasa(P, -128, 100, 96, '#e0c07a', '#8a4a3c', 22); muEsquina(P, -26, 78);
   P.r(296, 180, 12, 66, '#6e6270'); P.r(552, 136, 12, 110, '#5c5262'); for (const x of [-258, -134, MU.larg + 144, MU.larg + 260]) P.r(x, 170, 10, 76, '#54505e');   // o vao escuro entre uma parede e a outra
-  muMuro(P); muObra(P); muPraca(P); muPadaria(P); muPredio(P); muMercado(P);
-  muEsquina(P, MU.larg - 52, 78); muCasa(P, MU.larg + 30, 116, 100, '#8ab0b8', '#a85a3c', 23); muCasa(P, MU.larg + 150, 112, 112, '#d8a088', '#4a5a88', 24); muCasa(P, MU.larg + 268, 116, 98, '#c8b47a', '#5a7a6a', 26);
+  yield; muMuro(P); muObra(P); yield; muPraca(P); muPadaria(P); yield; muPredio(P); yield; muMercado(P); yield;
+  muEsquina(P, MU.larg - 52, 78); muCasa(P, MU.larg + 30, 116, 100, '#8ab0b8', '#a85a3c', 23); yield; muCasa(P, MU.larg + 150, 112, 112, '#d8a088', '#4a5a88', 24); muCasa(P, MU.larg + 268, 116, 98, '#c8b47a', '#5a7a6a', 26);
   return F.cv;
 }
 // o muro do ponto: alguem pintou um sol se pondo
@@ -18691,6 +18829,7 @@ function mundoAntes() { return mundo.ativo && muIdade() === 0; }
 const muCoberto = u => DM.coberto.some(([a, b]) => u >= a && u <= b);
 const muInfo = t => ({ idade: DM.tempos[t].idade, coisas: DM.tempos[t].coisas || {} });
 const muFundos = {}; let muAoLonge = {};
+function* muPrepararAos(t) { const I = muInfo(t); if (!muFundos[t]) muFundos[t] = yield* muFundoAos(I); if (!muAoLonge[t]) { yield; muAoLonge[t] = muLonge(I); yield; } }   // o mesmo, em pedacos
 function muPreparar(t) { const I = muInfo(t); if (!muFundos[t]) muFundos[t] = muPintarFundo(I); if (!muAoLonge[t]) muAoLonge[t] = muLonge(I); }
 
 // ---------- entrar e sair ----------
@@ -19126,7 +19265,7 @@ const OR_NOTAS = { trigo: [[.8, 'sol', 1, .5], [1.5, 're', 1, .45], [2.2, 'si', 
 const orVez = (k, em) => { const O = cena.or; if (O.tp < em || O.fez[k]) return false; O.fez[k] = true; return true; };
 const orPedra = t => { const k = Math.max(0, t - 1.2); return k < 2 ? k * k / 4 : k - 1; };   // a pedra do moinho sai do zero: ate ali ele ainda podia nao ligar
 function passoOrigem(dt) {
-  const O = cena.or; if (!O || cena.def.cenario !== 'origem') return; if (!O.pronto && O.espera < 2.5) { O.espera += dt; return; }
+  const O = cena.or; if (!O || cena.def.cenario !== 'origem') return; if (!O.pronto && O.espera < 2.5) { O.espera += dt; return; } if (O.esquenta) return;
   O.t += dt; let r = O.t, i = 0; while (i < OR_PLANOS.length && r >= OR_PLANOS[i][1]) { r -= OR_PLANOS[i][1]; i++; }
   if (i >= OR_PLANOS.length) { orCalar(); cena.or = null; if (naHistoria) proximoPasso(); else sairDaCena(false); return; }
   if (i !== O.i) { O.i = i; O.fez = {}; if (OR_PLANOS[i][0] !== 'moinho') orAmbiente(OR_PLANOS[i][0]); else somAmbiente([{ som: 'amb_vento', vol: .25 }]); evento('origem_plano', { plano: OR_PLANOS[i][0] }); } O.tp = r; O.dura = OR_PLANOS[i][1]; const n = OR_PLANOS[i][0]; let z = 0, tx = 1;
@@ -19145,9 +19284,22 @@ function passoOrigem(dt) {
 }
 
 // ---------- desenho ----------
+// a rua, o carro, a espiga e as folhas viradas pesam na primeira vez que aparecem, e cada plano engasgava ao abrir. Entao, com a tela
+// ainda preta, um quadro de cada plano e desenhado escondido, um pouco por vez; o relogio da abertura so anda depois
+let orQuente = false;
+function* orEsquentar(O) {
+  yield* muPrepararAos('antes');
+  for (const [n, ...ts] of [['trigo', 1, 7], ['mosca', 4, 10.4], ['cozinha', 1], ['conta', 5.6], ['janela', 1], ['moinho', 2.5], ['entrega', 0, 3, 5], ['forno', 2], ['fila', 0, 3.5, 8.8], ['mesa', 0, 5.4, 11]]) for (const t of ts) { OR_DESENHO[n](t, O); yield; }
+}
+function orEsquentando(O) {
+  if (orQuente) return false; if (!O.esquenta) O.esquenta = orEsquentar(O);
+  const ate = performance.now() + 10; let r; ctx.save();
+  try { do r = O.esquenta.next(); while (!r.done && performance.now() < ate); } catch (e) { console.error(e); r = { done: true }; }
+  ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; px(ctx, 0, 0, vistaL, vistaA, '#07050c'); if (r.done) { orQuente = true; O.esquenta = null; } return true;
+}
 const OR_SECO = { conta: 1, janela: 1 };   // corte seco: a mesma noite, o mesmo lugar
 function desenharOrigem() {
-  const O = cena.or; px(ctx, 0, 0, vistaL, vistaA, '#07050c'); cena.luzDoLugar = 'como aconteceu'; if (!O || !O.pronto) return; if (!muFundos.antes) muPreparar('antes');
+  const O = cena.or; px(ctx, 0, 0, vistaL, vistaA, '#07050c'); cena.luzDoLugar = 'como aconteceu'; if (!O || !O.pronto) return; if (orEsquentando(O)) return; if (!muFundos.antes) muPreparar('antes');
   const n = OR_PLANOS[O.i][0], prox = (OR_PLANOS[O.i + 1] || [''])[0], t = O.tp || 0; OR_DESENHO[n](t, O); const a = OR_SECO[n] ? 1 : t / .45, b = OR_SECO[prox] || n === 'mesa' ? 1 : (O.dura - t) / .45; transicaoPixel(1 - Math.max(0, Math.min(1, a, b)));   // cada plano abre e fecha; a mesa corta seco no preto
 }
 function orGente(id, x, y, olha, quadro, cara, item, verde) {   // uma pessoa da folha, parada num quadro, com a cara que a cena pede
@@ -19343,7 +19495,8 @@ function desenharCelularNaTela() {   // chamado no fim de desenharCena
 // LACO: o relogio do jogo. Atualiza a fisica em passos fixos, desenha, e liga tudo quando as imagens carregam.
 // Tambem expoe window.jogo (pra testes e pra IA).
 
-function atualizar(dt) {
+let tInterface = 0;
+function atualizar(dt, meio) {   // meio: um passo no meio do quadro. A interface so se confere no ultimo, com o tempo que passou de verdade
   recalcEntrada(); conferirKit();
   tempo += dt;
   if (cenaAtiva()) { passoCena(dt); passoFala(dt); return; }   // cena com roteiro: a fase fica parada
@@ -19383,7 +19536,8 @@ function atualizar(dt) {
   }
   alvoCamera(j, dt, false);
   listaVisiveis = verificarVistos();
-  uiBotoes();
+  tInterface += dt; if (meio) return;
+  uiBotoes(tInterface); tInterface = 0;
   uiPerigo();   // o que esta pra matar, em poucas palavras (sistemas/bando.js)
 }
 
@@ -19401,20 +19555,21 @@ function trocarPara(prox) {
 }
 
 // ---------- laco ----------
-let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, msAtual = 0, lentos = 0;
-const LENTO_MS = 18;
+let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, msAtual = 0;
+const LENTO_MS = 18;   // quadro lento: motor/ritmo.js corta a nitidez se a maioria passar disso por 3 segundos
 function laco(agora) {
-  const dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
+  let dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora; medirFps(agora);
   if (noMenu) { desenharInicio(dt); requestAnimationFrame(laco); return; }   // no menu o jogo fica parado (motor/menu.js)
+  if (dt > 0.02 && cenaAtiva() && cena.t < 0.04 && (cena.fade > 0 || cena.funde)) dt = 1 / 60;   // o primeiro desenho de uma cena pesa (monta a arte), com a tela ainda preta: esse tempo nao come o clarear
+  aplicarNitidez();
   const ini = performance.now();
   // passos de no maximo 1/120 s que somam exatamente o tempo do quadro. Com passo fixo sobrava resto, e em tela de
   // 90 ou 120 Hz havia quadros em que o jogo andava 2 passos e outros nenhum (engasgo).
-  if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n); }
+  if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n, i < n - 1); }
   desenhar();
-  fpsN++; fpsT += dt; msSoma += performance.now() - ini;
+  const gastou = performance.now() - ini; fpsN++; fpsT += dt; msSoma += gastou; medirNitidez(gastou);
   if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0;
-    lentos = msAtual > LENTO_MS ? lentos + 1 : 0;
-    if (lentos >= 2 && RENDER > 1) { RENDER = 1; calcularVista(); evento('graficos_leves', { ms: msAtual }); }
+    segundoNitidez();
     atualizarHud(); }
   quadroN++;
   montarEstado();

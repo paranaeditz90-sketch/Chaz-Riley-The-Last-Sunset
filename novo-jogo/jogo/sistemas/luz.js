@@ -168,21 +168,20 @@ function folhaBorda(img, chave, lado, cor) {
   const k = chave + '|' + lado + '|' + cor;
   if (cacheBorda[k]) return cacheBorda[k];
   const w = img.width, h = img.height;
-  const src = novoCanvas(w, h), sg = src.getContext('2d'); sg.drawImage(img, 0, 0);
+  const src = novoCanvas(w, h), sg = src.getContext('2d', { willReadFrequently: true }); sg.drawImage(img, 0, 0);   // so pra ler: fora da placa de video, senao o celular para e espera ela
   const lido = sg.getImageData(0, 0, w, h);
   const out = novoCanvas(w, h), og = out.getContext('2d'), od = og.createImageData(w, h);
   if (!lido || !od) return null;   // sem leitura de pixel (ex.: teste sem navegador): sem borda
+  const o = od.data;
   const d = lido.data;
   const [r, g, b] = corRGB(cor);
-  const a = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : d[(y * w + x) * 4 + 3];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    if (a(x, y) < 128) continue;
-    const ladoVazio = a(x + lado, y) < 128, cimaVazio = a(x, y - 1) < 128;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+    if (d[i + 3] < 128) continue;
+    const v = x + lado, ladoVazio = v < 0 || v >= w || d[i + lado * 4 + 3] < 128, cimaVazio = y === 0 || d[i - w * 4 + 3] < 128;
     // nao vaza pra fora do quadro (cada quadro tem QL de largura)
     if (ladoVazio && ((x + lado) % QL === (lado > 0 ? 0 : QL - 1))) continue;
     if (!ladoVazio && !cimaVazio) continue;
-    const i = (y * w + x) * 4;
-    od.data[i] = r; od.data[i + 1] = g; od.data[i + 2] = b; od.data[i + 3] = ladoVazio ? 200 : 110;
+    o[i] = r; o[i + 1] = g; o[i + 2] = b; o[i + 3] = ladoVazio ? 200 : 110;
   }
   og.putImageData(od, 0, 0);
   return (cacheBorda[k] = out);

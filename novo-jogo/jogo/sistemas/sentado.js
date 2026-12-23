@@ -63,7 +63,7 @@ const sentLum = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
 // le o quadro q da folha (so funciona num navegador de verdade; sem leitura de pixel devolve null e valem os numeros padrao)
 function sentPixels(img, q) {
   try {
-    const cv = novoCanvas(QL, QA), g = cv.getContext('2d');
+    const cv = novoCanvas(QL, QA), g = cv.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, q * QL, 0, QL, QA, 0, 0, QL, QA);
     const d = g.getImageData(0, 0, QL, QA);
     return d && d.data && d.data.length === QL * QA * 4 ? d.data : null;

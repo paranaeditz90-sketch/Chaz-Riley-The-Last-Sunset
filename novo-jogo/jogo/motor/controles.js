@@ -84,8 +84,8 @@ btFalar.addEventListener('click', ev => { ev.preventDefault(); if (!cenaAtiva())
 const btTrocarArma = document.getElementById('trocarArma');
 btTrocarArma.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!cenaAtiva()) proximaArma(1); });
 let ultimoBotoes = '';
-function uiBotoes() {
-  uiInterface(1 / 60);
+function uiBotoes(dt) {
+  uiInterface(dt);
   const perigo = !dialogo.ativo && !cenaAtiva() && emPerigo(), caido = presoPorZumbi(pers[atual]) || !!pers[atual].pego;
   const zc = perigo && !caido && zumbiColado();   // zumbi colado: o botao vira Empurrar
   const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + (movelPerto ? movelPerto.id : '') + '|' + arma.id + '|' + arma.cartuchos + '|' + arma.reserva + '|' + arma.recarregando + '|' + maos.tem.length + '|' + !!zc + '|' + perigo + valvulaPerto() + mundoRotulo();

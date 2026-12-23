@@ -43,6 +43,7 @@ ARQUIVOS = [
     'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas
     'motor/salvar.js',        # o save: capitulo da historia, tentativas contra chefe, aparelho e banco da pagina
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
+    'motor/ritmo.js',         # mostrar FPS, e os graficos leves que ligam e desligam sozinhos
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
     'sistemas/luz.js',

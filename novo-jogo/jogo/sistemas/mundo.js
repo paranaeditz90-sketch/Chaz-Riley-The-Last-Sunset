@@ -13,6 +13,7 @@ function mundoAntes() { return mundo.ativo && muIdade() === 0; }
 const muCoberto = u => DM.coberto.some(([a, b]) => u >= a && u <= b);
 const muInfo = t => ({ idade: DM.tempos[t].idade, coisas: DM.tempos[t].coisas || {} });
 const muFundos = {}; let muAoLonge = {};
+function* muPrepararAos(t) { const I = muInfo(t); if (!muFundos[t]) muFundos[t] = yield* muFundoAos(I); if (!muAoLonge[t]) { yield; muAoLonge[t] = muLonge(I); yield; } }   // o mesmo, em pedacos
 function muPreparar(t) { const I = muInfo(t); if (!muFundos[t]) muFundos[t] = muPintarFundo(I); if (!muAoLonge[t]) muAoLonge[t] = muLonge(I); }
 
 // ---------- entrar e sair ----------

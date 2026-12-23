@@ -40,6 +40,7 @@ function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, se
   const emenda = modo === 'emenda', funde = modo === 'funde' ? guardarFusao(0.9) : null;
   const def = CENAS[id]; if (!def || !def.passos) return false;
   prepararCelular(def);   // sistemas/celular.js
+  prepararOnibus(def);   // sistemas/cenarios.js
   const deixada = continuar && cena.ativa ? cena : null;   // a cena de onde veio o corte
   if (dialogo.ativo && !dialogo.cena) fecharConversa();
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }

@@ -52,11 +52,13 @@ function criarPalco() {
   // ---------- texturas ----------
   const tela = P.tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
   // pinta(r, g, w, h): r(x, y, w, h, cor) com y contado de baixo pra cima, como nos cenarios do jogo. luz(u, v) opcional devolve [r,g,b] que multiplica (luz assada)
-  P.textura = (w, h, pinta, luz) => {
+  // depois (opcional): lista que recebe a conta da luz em faixas {h, faixa(y0, y1)}, pra quem monta o lugar aos poucos (cena9_lugar.js)
+  P.textura = (w, h, pinta, luz, depois) => {
     w |= 0; h |= 0; const c = tela(w, h), g = c.getContext('2d', { willReadFrequently: true });
     pinta((x, y, a, b, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(h - y), Math.round(a), Math.round(b)); }, g, w, h);
     const im = g.getImageData(0, 0, w, h).data, d = new Float32Array(w * h * 4), L = [1, 1, 1];
-    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const l = luz && im[i + 3] ? luz((x + 0.5) / w, (y + 0.5) / h) : L; for (let k = 0; k < 3; k++) { const v = im[i + k] / 255; d[i + k] = v * l[k]; } d[i + 3] = im[i + 3] / 255; }
+    const faixa = (y0, y1) => { for (let y = y0, i = y0 * w * 4; y < y1; y++) for (let x = 0; x < w; x++, i += 4) { const l = luz && im[i + 3] ? luz((x + 0.5) / w, (y + 0.5) / h) : L; for (let k = 0; k < 3; k++) { const v = im[i + k] / 255; d[i + k] = v * l[k]; } d[i + 3] = im[i + 3] / 255; } };
+    if (depois) depois.push({ h, faixa }); else faixa(0, h);
     return { d, w, h };
   };
   // ---------- paredes, pisos, telhado: um plano com textura ----------
@@ -276,20 +278,22 @@ function criarPalco() {
   Object.defineProperty(P, 'decidindo', { get: () => !!opcoes });
   // ---------- laco ----------
   const cabe = () => { const k = Math.min(larguraCss() / 960, alturaCss() / 540); $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
-  let antes = 0, raf = 0, gasto = 0, nQ = 0;
+  let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
   function laco(n) {
     if (!P.ativo) return; const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
     if (passoFn) passoFn(dt); for (const k in P.atores) { const a = P.atores[k]; a.t += dt; passoDe(a); }
     if (P.lugar && P.lugar.passo) P.lugar.passo(dt); moveCam(dt); if (P.vigia) P.vigia(dt);
-    if (!P.salta || nQ % P.salta === 0) pinta(); poeAviso(); gasto += (performance.now() - t0 - gasto) * (nQ++ < 20 ? 0.3 : 0.05); P.ms = gasto; if (gasto > 24 && nQ > 40) leve = 1; raf = requestAnimationFrame(laco);
+    if (!P.salta || nQ % P.salta === 0) pinta(); poeAviso(); nQ++; ritmo.mede(performance.now() - t0, dt); leve = ritmo.leve; P.ms = ritmo.gasto; raf = requestAnimationFrame(laco);
   }
   // rodar(roteiro, aoFim): liga a tela, toca o roteiro (funcao async) e chama aoFim com o que ele devolver. Sair no meio nao chama aoFim
   P.rodar = async (roteiro, aoFim) => {
-    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; leve = 0; gasto = 0; nQ = 0; P.T = 0; cam.rol = 0;
+    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; leve = 0; ritmo.zera(); nQ = 0; P.T = 0; cam.rol = 0;
     raiz.classList.add('on'); cabe(); addEventListener('resize', cabe); addEventListener('keydown', desce); addEventListener('keyup', sobe);
     try { await roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); }); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
   };
+  // P.fatias(passo): repete passo() ate ele devolver algo verdadeiro, soltando o navegador entre uma vez e outra (a tela ainda esta preta)
+  P.fatias = async passo => { const r = rodada; while (!passo()) { await new Promise(ok => setTimeout(ok)); vivo(r); } };
   P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); fechaOpcoes(); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
   return P;
 }

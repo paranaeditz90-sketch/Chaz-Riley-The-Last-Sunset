@@ -35,7 +35,7 @@ function acaoCena8b(p) {
     somAmbiente([{ som: 'amb_vento', vol: 0.55 }, { pontual: 'zumbi_gemido', cada: [4, 10], vol: 0.6 }, { pontual: 'latido_distante', cada: [13, 25], vol: 0.45 }, { pontual: 'vida_sirene_longe', cada: [16, 34], vol: 0.6 }]);
     cena.esperando = { tipo: 'jogavel' };
     const tela = document.getElementById('c8c'), g = tela && tela.getContext && tela.getContext('2d');
-    if (g && typeof g.createImageData === 'function' && g.createImageData(1, 1)) { cut8b = cut8b || criarCutscene8b(terminarCutscene8b, decidiu8b); cut8b.iniciar(); }
+    if (g && typeof g.createImageData === 'function' && g.createImageData(1, 1)) { cut8b = cut8b || criarCutscene8b(terminarCutscene8b, decidiu8b, folga8b); cut8b.iniciar(); }
     evento('cena_cutscene', { cena: cena.id });
     return true;
   }
@@ -56,6 +56,12 @@ function decidiu8b(escolha, machucado) {
   const C = cena.c8b; if (!C || C.decidiu) return;
   C.decidiu = escolha; C.machucado = machucado || 0;
   if (C.quem !== C.cai) mostrarRelacao({ entre: [C.quem, C.cai], delta: escolha === 'puxar' ? 1 : -PERDE_CONFIANCA8B, dur: 3.6 });
+}
+// depois da escolha, o tempo que sobra em cada quadro (ate a proxima vez que a tela atualiza) ja vai montando o sitio da Cena 9
+function folga8b(inicio) {
+  if (!cena.c8b || !cena.c8b.decidiu) return;
+  const t = performance.now(), usado = t - inicio, q = 1000 / 60, sobra = Math.ceil(usado / q) * q - usado - 4;
+  try { adiantarSitio9(t + sobra); } catch (e) { console.error(e); }
 }
 function terminarCutscene8b(r) {
   const C = cena.c8b; if (!C || !C.naCutscene || !r) return;
