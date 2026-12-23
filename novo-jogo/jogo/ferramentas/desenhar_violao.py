@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image
 import desenhar_estrelas as de
 import desenhar_cena9 as c9
+from desenhar_moradores import grava
 AQUI = os.path.dirname(os.path.abspath(__file__)); SAI = os.path.join(AQUI, '..', 'assets', 'mundo'); L, A = 80, 72
 C = dict(de.COR['chaz']); C.update(j=de.h('e0a862'), J=de.h('b87a3c'), k=de.h('8a4f26'), K=de.h('2a1410'), e=de.h('54301e'), E=de.h('7c4a2c'), f=de.h('f4dca8'), F=de.h('f8f0dc'))
 def violao(T):
@@ -44,10 +45,9 @@ if __name__ == '__main__':
     F = [corpo(b, a) for a in (0, 1) for b in (0, 1, 2)] + [corpo(1, 0, True)]; n = len(F); o = np.zeros((A * 2, L * n, 4), np.uint8)
     for i, (t, d) in enumerate(F): o[:A, i * L:(i + 1) * L] = t
     for i, f in enumerate(CAB): T = de.Tela(L, A, C); T.cola(f(), 5, 2 - 4); o[A:, i * L:(i + 1) * L] = T.t      # a cabeca na altura do quadro com r = 0
-    os.makedirs(SAI, exist_ok=True); Image.fromarray(o).save(os.path.join(SAI, 'chaz_violao.png'), optimize=True); print('chaz_violao.png', o.shape)
+    os.makedirs(SAI, exist_ok=True); grava(o, os.path.join(SAI, 'chaz_violao.png')); print('chaz_violao.png', o.shape)
     if '--contato' in sys.argv:
         z = 5; im = Image.new('RGBA', (L * n, A), (138, 146, 150, 255))
         for i, (t, d) in enumerate(F):
             im.alpha_composite(Image.fromarray(t), (i * L, 0)); k = [0, 0, 1, 2, 3, 5, 4][i]; r = d[1] - 2; im.alpha_composite(Image.fromarray(o[A:, k * L:(k + 1) * L]).crop((0, 0, L, A - max(0, r))), (i * L, max(0, r)))
-        ref = Image.open(os.path.join(de.SPR, 'chaz_parado.png')).convert('RGBA').crop((0, 0, 52, 64)); im.alpha_composite(ref, (L * n - 40, 8)) if False else None
         im.resize((im.width * z, im.height * z), 0).save(sys.argv[sys.argv.index('--contato') + 1])

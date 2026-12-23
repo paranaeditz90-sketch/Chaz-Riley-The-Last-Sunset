@@ -37,15 +37,15 @@
    [594, -3, -1, "parado"]
   ],
   "atrasBalcao": [
-   [478, -15, -1, "parado"]
+   [478, -15, 1, "parado"]
   ],
   "portaPadaria": [
-   [506, -8, -1, "trabalha"],
-   [312, -8, 1, "trabalha"]
+   [312, -8, 1, "trabalha"],
+   [446, -8, -1, "trabalha"]
   ],
   "cafe": [
-   [528, -9, 1, "segura"],
-   [540, -4, -1, "segura"]
+   [424, -9, 1, "segura"],
+   [448, -6, -1, "segura"]
   ],
   "portao": [
    [662, -13, 1, "parado"]
@@ -147,6 +147,44 @@
   "repositor": { "passos": [ ["ir", "estoque"], ["item", "caixote"], ["ir", "frutas"], ["item", null], ["fica", "trabalha", 3, 6], ["ir", "estoque"], ["fica", "trabalha", 4, 8] ] },
   "domino": { "passos": [ ["ir", "domino"], ["peca"], ["fica", null, 3, 6], ["peca"], ["fica", null, 4, 8], ["peca"], ["fica", null, 3, 7] ], "repete": 0.8 },
   "pao": { "passos": [ ["fila", "padaria", "pao"], ["come", 5, 8], ["casa", 18, 40] ] },
+  "cafe": { "passos": [ ["fila", "padaria", "xicara"], ["ir", "cafe"], ["fica", "segura", 9, 18], ["item", null] ] },
+  "mercado": { "passos": [ ["ir", "prateleira"], ["fica", null, 3, 6], ["ir", "frutas"], ["fica", null, 2, 5], ["ir", "filaCaixa"], ["fica", "parado", 2, 5], ["item", "sacola"], ["casa", 16, 36] ] },
+  "mercadoSai": { "passos": [ ["ir", "prateleira"], ["fica", null, 3, 6], ["ir", "filaCaixa"], ["fica", "parado", 2, 5], ["item", "sacola"], ["sai", 20, 45] ] },
+  "onibus": { "passos": [ ["onibus"] ] },
+  "banco": { "passos": [ ["ir", "banco"], ["item", "jornal"], ["fica", null, 14, 26], ["item", null] ] },
+  "celular": { "passos": [ ["ir", "banco"], ["item", "celular"], ["fica", "senta", 12, 22], ["item", null] ] },
+  "banca": { "passos": [ ["ir", "banca"], ["fica", null, 5, 9], ["item", "jornal"], ["sai", 18, 40] ] },
+  "correr": { "passos": [ ["corre"], ["sai", 10, 24] ] },
+  "casa": { "passos": [ ["casa", 20, 50] ] },
+  "dorme": { "passos": [ ["casa", 60, 90] ] },
+  "papoPortao": { "passos": [ ["ir", "papoPortao"], ["fica", null, 6, 12] ] },
+  "pausa": { "passos": [ ["ir", "pausaObra"], ["item", "marmita"], ["fica", null, 20, 34], ["item", null] ] },
+  "finge": { "passos": [ ["ir", "obra"], ["item", "martelo"], ["fica", "trabalha", 3, 5], ["item", null] ] },
+  "violao": { "passos": [ ["ir", "violao"], ["fica", null, 60, 110] ] },
+  "ouvir": { "passos": [ ["ir", "mureta"], ["fica", null, 16, 34] ] },
+  "vigiaE": { "cap": 1, "passos": [ ["ir", "vigiaE"], ["fica", null, 18, 34] ] },
+  "vigiaD": { "cap": 1, "passos": [ ["ir", "vigiaD"], ["fica", null, 18, 34] ] },
+  "horta": { "cap": 2, "passos": [ ["ir", "horta"], ["fica", "trabalha", 7, 14], ["fica", "parado", 1, 3] ] },
+  "galinhas": { "cap": 1, "passos": [ ["ir", "galinhas"], ["som", "galinha"], ["fica", "trabalha", 5, 9] ] },
+  "cozinha": { "cap": 2, "passos": [ ["ir", "fogo"], ["fica", null, 9, 18] ] },
+  "consertoE": { "cap": 1, "passos": [ ["ir", "consertoE"], ["item", "martelo"], ["fica", "trabalha", 5, 9], ["item", null] ] },
+  "consertoD": { "cap": 1, "passos": [ ["ir", "consertoD"], ["item", "martelo"], ["fica", "trabalha", 5, 9], ["item", null] ] },
+  "agua": {
+   "cap": 1,
+   "passos": [
+    ["ir", "vigiaD"],
+    ["item", "balde"],
+    ["fica", "parado", 2, 4],
+    ["pula", "fora"],
+    ["ir", "agua"],
+    ["enche"],
+    ["fica", "trabalha", 2, 3],
+    ["pula", "dentro"],
+    ["ir", "barril"],
+    ["fica", "trabalha", 1.6, 2.4],
+    ["item", null]
+   ]
+  },
   "peca": { "cap": 2, "passos": [ ["ir", "domino"], ["fica", null, 2, 4], ["peca"], ["fica", null, 2, 5] ] },
   "abrigo": { "passos": [ ["ir", "abrigo"], ["dentro", 14, 30] ] }
  },
@@ -189,7 +227,6 @@
    "voz": ["mu_cao", 0.92],
    "social": 0.6,
    "rotina": [
-    { "faz": "pao", "h": [6, 19], "peso": 1 },
     { "faz": "repositor", "h": [7, 20], "peso": 10 },
     { "faz": "cafe", "h": [9, 17], "peso": 1 },
     { "faz": "dorme", "h": [20, 31], "peso": 9 }
@@ -651,7 +688,7 @@
    ],
    "infectados": [
     [90, 280, 2],
-    [1500, 1740, 2],
+    [1500, 1740, 1],
     [1760, 2060, 2]
    ],
    "barricadas": [306, 1440],
@@ -665,5 +702,6 @@
    "urubus": 3,
    "lm": 1108
   }
- }
+ },
+ "_pao": "Quem come o pao da padaria vira (planos/origem_apocalipse.md). Domino1, caixa, repositor e vizinha nunca compram, e por isso sempre sobra gente; na abertura o domino1 e quem recusa. Os quatro nunca comem dele."
 }

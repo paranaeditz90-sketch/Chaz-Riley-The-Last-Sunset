@@ -62,6 +62,7 @@ function muAndar(q, u, prof, dt, corre) {
 function muPassoPlano(q, dt) {
   if (!q.plano) { q.descanso = (q.descanso === undefined ? Math.random() * 1.5 : q.descanso) - dt; q.vx = 0; if (q.descanso <= 0) { q.descanso = undefined; muPlanejar(q); } return; }
   const P = q.plano, p = P.passo; if (!p) return;
+  if ((p[0] === 'ir' || p[0] === 'fila') && !q.vaga) { muLargar(q); return; }
   if (p[0] === 'ir') { if (muAndar(q, q.vaga.u, q.vaga.prof, dt)) { q.olha = q.vaga.olha; q.assento = q.vaga.assento; muProximo(q); } return; }
   if (p[0] === 'fila') {   // anda conforme a fila anda; na frente, quem atende entrega
     const V = muVagas(p[1]); if (q.vaga.i > 0 && muLivre(p[1], q.vaga.i - 1, q)) { const i = q.vaga.i - 1; Object.assign(q.vaga, { i, u: V[i][0], prof: V[i][1] }); } if (!muAndar(q, q.vaga.u, q.vaga.prof, dt)) return; q.olha = q.vaga.olha; q.pose = 'parado'; if (q.vaga.i > 0) { P.t = 0; return; }

@@ -252,14 +252,16 @@ def folha(P, gasto):
         t = rosto(P['especie'], C, c); t = oculos(t, P['especie'], C) if P.get('oculos') else t; t = chapeu(t, P['especie'], P.get('cabeca'), cor, C, gasto); o[2 * H:, i * W:(i + 1) * W] = t
     return o, Q
 def grava(a, arq):
-    im = Image.fromarray(a); n = len(set(map(tuple, a.reshape(-1, 4)))); im = im.quantize(min(255, n), method=Image.Quantize.FASTOCTREE, dither=0) if n < 256 else im; im.save(arq, optimize=True)
+    """PNG de paleta com as cores EXATAS (o jogo compara cor de pele pixel a pixel): menos da metade do tamanho"""
+    v = (a[..., 0].astype(np.uint32) << 16) | (a[..., 1].astype(np.uint32) << 8) | a[..., 2]; v[a[..., 3] == 0] = 0xFFFFFFFF; cores_, ind = np.unique(v, return_inverse=True); ind = ind.reshape(v.shape); n = len(cores_); assert n <= 256, (arq, n)
+    im = Image.fromarray(ind.astype(np.uint8), 'P'); im.putpalette([c for k in cores_ for c in ((0, 0, 0) if k == 0xFFFFFFFF else ((int(k) >> 16) & 255, (int(k) >> 8) & 255, int(k) & 255))]); im.save(arq, optimize=True, **({'transparency': n - 1} if cores_[-1] == 0xFFFFFFFF else {}))
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--contato'); A = ap.parse_args(); os.makedirs(SAI, exist_ok=True)
     G = json.load(open(os.path.join(AQUI, '..', 'dados', 'mundo.json'), encoding='utf-8')); G = G['moradores'] + G.get('figurantes', []); meta, conta = {'quadros': NOMES, 'caras': CARAS, 'cabeca': [], 'perto': {}, 'longe': {}}, []
     for P in G:
         for g in (0, 1) if P['id'] != 'agricultor' else (0,):   # o agricultor so existe na abertura
-            o, Q = folha(P, g); Image.fromarray(o).save(os.path.join(SAI, P['id'] + ('_d' if g else '') + '.png'), optimize=True); conta.append((P, g, o, Q))
+            o, Q = folha(P, g); grava(o, os.path.join(SAI, P['id'] + ('_d' if g else '') + '.png')); conta.append((P, g, o, Q))
         meta['cabeca'] = [q[2] for q in Q]; meta['perto'][P['especie']] = [[round(v) for v in q[3]] for q in Q]; meta['longe'][P['especie']] = [[round(v) for v in q[4]] for q in Q]; E = ESP[P['especie']]; C = cores(P['especie'], P.get('pelo'))
         num = lambda c: (c[0] << 16) | (c[1] << 8) | c[2]; o1, o2 = E['olho']   # pro infectado que ja foi vizinho (sistemas/mundo.js): que cor e pele, onde fica o olho e a boca
         pele = {num(C[k]) for k in 'pslbB'} | {num(h(c)) for c in E['pelo']} | ({num(h(c)) for c in ('fbfaed', 'd8d3cd')} if P['especie'] == 'panda' else {num(h(c)) for c in ('e2b467', 'e6bb6f', 'e9c278', 'cd9b48', 'bb8740')} if P['especie'] == 'urso' else {num(h(c)) for c in ('fef6c9', 'c98a2c', 'cd9b48')})

@@ -262,6 +262,7 @@ function muPeca(tipo, I, o) {
 function muPintarFundo(I) {
   const F = folhaV(MU.larg + MU.sobra * 2, MU.fundo - MU.topo, MU.sobra, -MU.topo), P = muPincel(F, I), R = DM.rua;
   muChao(P); muCasa(P, -250, 118, 108, '#c88a9a', '#5a7a6a', 21); muCasa(P, -128, 100, 96, '#e0c07a', '#8a4a3c', 22); muEsquina(P, -26, 78);
+  P.r(296, 180, 12, 66, '#6e6270'); P.r(552, 136, 12, 110, '#5c5262');   // o vao escuro entre uma parede e a outra
   muMuro(P); muObra(P); muPraca(P); muPadaria(P); muPredio(P); muMercado(P);
   muEsquina(P, MU.larg - 52, 78); muCasa(P, MU.larg + 30, 116, 100, '#8ab0b8', '#a85a3c', 23); muCasa(P, MU.larg + 150, 112, 112, '#d8a088', '#4a5a88', 24);
   return F.cv;
