@@ -68,10 +68,14 @@ function taparLuz(A, x, y, lado) {
     A.corForma = cor; A.tampa = A.tampa || novoCanvas(A.w, A.h); const g = A.tampa.getContext('2d');
     g.globalCompositeOperation = 'source-over'; g.drawImage(A.forma, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = cor; g.fillRect(0, 0, A.w, A.h);
   }
-  for (const [g, m] of [[luzG, 'source-over'], [brilhoG, 'destination-out']]) {
-    g.save(); g.globalCompositeOperation = m; g.translate(Math.round(x), Math.round(y)); if (lado < 0) g.scale(-1, 1);
-    g.drawImage(A.tampa, -A.ax, -A.ay); g.restore();
-  }
+  x = Math.round(x); y = Math.round(y); if (x + A.w * 2 < 0 || x - A.w * 2 > vistaL) return;
+  encomenda(FILAL, pintaTampa, 'source-over', A, x, y, lado, cor); encomenda(FILAB, pintaTampa, 'destination-out', A, x, y, lado, cor);   // sistemas/luz.js
+}
+function pintaTampa(g, modo, A, x, y, lado) { g.save(); g.globalCompositeOperation = modo; g.translate(x, y); if (lado < 0) g.scale(-1, 1); g.drawImage(A.tampa, -A.ax, -A.ay); g.restore(); }
+function pintaForma(g, x, y, pts, cor) { g.globalCompositeOperation = 'source-over'; poliPx(g, pts.map(q => [x + q[0], y + q[1]]), cor); g.globalCompositeOperation = 'lighten'; }
+const TRAS_ABERTO = [[-131, -35], [-131, -56], [-123, -56], [-121, -48], [-122, -35]];
+function arteHalo(raio, cor) {   // os tres discos do halo numa figura so
+  return arteV('halo' + raio + cor, () => { const r = Math.max(1, Math.round(raio)), cv = novoCanvas(r * 2 + 3, r * 2 + 3), g = cv.getContext('2d'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 / 3; for (let i = 0; i < 3; i++) discoPx(g, r + 1, r + 1, raio * (1 - i / 3), raio * (1 - i / 3), cor); return { cv, r }; });
 }
 
 // ---------- rodas ----------
@@ -114,7 +118,7 @@ function desenharRodaV(cx, cy, r, giro, tipo) {
 // brilho de farol e lanterna. Vai direto na tela, na hora do veiculo: quem esta na calcada, na frente, tapa o brilho (nao lava a cara de ninguem)
 function haloV(x, y, raio, cor, forca) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) { ctx.globalAlpha = forca / 3; discoPx(ctx, x, y, raio * (1 - i / 3), raio * (1 - i / 3), cor); }
+  const A = arteHalo(raio, cor); ctx.globalAlpha = Math.max(0, Math.min(1, forca)); ctx.drawImage(A.cv, Math.round(x) - A.r - 1, Math.round(y) - A.r - 1);
   ctx.restore();
 }
 // facho do farol no ar: abre em leque e some aos poucos
@@ -589,8 +593,8 @@ function desenharCarroAberto(x, y, cor, giro, dentro, op) {
   porArte(A.frente, x, y);
   for (const rx of C.rodas) desenharRodaV(x + rx, y - C.r, C.r, giro || 0, 'carro');
   // as mesmas luzes do carro visto de fora (desenharCarroV). A luz do farol tem a forma do farol
-  const f = o.farol === undefined ? 1 : o.farol, fx = x + C.farol, forma = (pts, k) => { luzG.globalCompositeOperation = 'source-over'; poliPx(luzG, pts.map(q => [Math.round(x) + q[0], Math.round(y) + q[1]]), k); luzG.globalCompositeOperation = 'lighten'; };
+  const f = o.farol === undefined ? 1 : o.farol, fx = x + C.farol, forma = (pts, k) => encomenda(FILAL, pintaForma, Math.round(x), Math.round(y), pts, k);
   if (f > 0) { forma(C.lampada, misturar(LUZ.ambiente, '#ffffff', f)); haloV(fx - 4, y - 36, 17, '#fff6c0', 0.5 * f); fachoFarol(fx + 1, y - 34, 1, 90, '#ffe9a8', 0.42 * f); luzPonto(fx + 46, y - 2, 58, misturar(LUZ.ambiente, '#f0dca0', f), 3, 0.22); }
   const re = o.freia ? 1 : 0.35 + 0.4 * f;
-  forma([[C.x0, -35], [C.x0, -56], [C.x0 + 8, -56], [C.x0 + 10, -48], [C.x0 + 9, -35]], misturar(LUZ.ambiente, '#ffd8d0', re)); haloV(x + C.x0 + 2, y - 46, o.freia ? 18 : 13, '#ff3020', 0.55 * re);
+  forma(TRAS_ABERTO, misturar(LUZ.ambiente, '#ffd8d0', re)); haloV(x + C.x0 + 2, y - 46, o.freia ? 18 : 13, '#ff3020', 0.55 * re);
 }

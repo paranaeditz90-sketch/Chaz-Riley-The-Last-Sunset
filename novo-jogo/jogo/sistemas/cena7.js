@@ -356,6 +356,7 @@ function desenharCarro7() {
   const C = c7(), cfg = cena.def.carro7, meio = Math.round(vistaL / 2) - 4, tr = C.vel > 4 ? Math.round(Math.sin(C.t * 21) * 0.5 + Math.sin(C.t * 8.3) * 0.5) : 0, chaoY = topoDoLugar(146) + 114, D = C.desl;
   luzComecar('#62688c');
   ceuNoite7(chaoY - 40);
+  px(ctx, 0, chaoY - 40, vistaL, 26, NOITE7[5]);   // o ceu desce ate o chao de longe: entre as arvores nao tinha nada pintado, e aparecia o resto do quadro anterior
   const passa = (par, larg) => { const ini = Math.floor(D * par / larg) - 1, l = []; for (let k = ini; k * larg - D * par < vistaL + larg; k++) l.push([k, Math.round(k * larg - D * par)]); return l; };
   if (cfg.fora === 'avenida') {
     for (const [k, x] of passa(0.25, 40)) { const h = 40 + Math.floor(hash(k, 1, 82) * 46); px(ctx, x, chaoY - 30 - h, 34, h, k % 2 ? '#0e1222' : '#12172a'); for (let i = 0; i < 10; i++) if (hash(k, i, 83) < 0.14) px(ctx, x + 4 + (i % 4) * 8, chaoY - 26 - h + Math.floor(i / 4) * 12, 3, 4, '#c89a50'); }

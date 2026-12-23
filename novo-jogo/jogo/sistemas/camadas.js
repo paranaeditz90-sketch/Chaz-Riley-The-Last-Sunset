@@ -60,10 +60,9 @@ function faixaAcesa(nome, y, h, cor) {
 
 // ---------- o quadro de perto ----------
 const QP = { cv: null, cena: null, passo: null, ult: null, jan: null };
-const PERTO_DIRETO = { sitio6: 1 };   // os lugares que ja pintam na folha
 function comecarQuadroPerto() {   // antes de pintar o lugar. A janela e a do quadro anterior com folga: a camera anda devagar
   QP.jan = null; FP.direto = false;
-  const D = cena.dir; if (!PERTO_DIRETO[cena.def.cenario] || !direcaoLigada || !D || !(D.z > 1.004) || QP.cena !== cena.def || !QP.ult || semDirecao()) return;
+  const D = cena.dir; if (!direcaoLigada || !D || !(D.z > 1.004) || QP.cena !== cena.def || !QP.ult || semDirecao()) return;
   const W = telaCtx.canvas.width, H = telaCtx.canvas.height, m = 12 * escala, [x, y, w, h] = QP.ult;
   QP.cv = folhaDaTela(QP.cv, W, H); QP.jan = [Math.max(0, Math.floor(x - m)), Math.max(0, Math.floor(y - m)), Math.min(W, Math.ceil(x + w + m)), Math.min(H, Math.ceil(y + h + m))];
   ctx = QP.cv.getContext('2d'); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(QP.jan[0], QP.jan[1], QP.jan[2] - QP.jan[0], QP.jan[3] - QP.jan[1]); ctx.clip();
