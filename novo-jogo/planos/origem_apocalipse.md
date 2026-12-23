@@ -9,8 +9,8 @@ Depois, palavra por palavra: "Simples de resolver: Lembra que o LM mora em roça
 ## Decidido
 - É uma mosca. A família do LM planta e faz a própria farinha: o bolo da mãe é limpo.
 - O bolo da mãe NÃO está infectado (a ideia de que estava foi descartada).
+- APROVADO pelo LM ("Sim, ele percebe e vende mesmo assim"): o agricultor percebe algo errado no trigo e vende mesmo assim.
 
 ## Proposto, sem resposta
-- O agricultor vê algo errado no trigo e vende mesmo assim.
 - Texto pichado "NÃO COMA O PÃO" no depois.
 - Moinho que mistura lotes (explica o alcance).
