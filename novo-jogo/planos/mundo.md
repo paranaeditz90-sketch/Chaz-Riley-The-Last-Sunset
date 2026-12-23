@@ -9,7 +9,7 @@ No mesmo dia o LM contou como o apocalipse começou (`planos/origem_apocalipse.m
 
 ## A ideia
 
-Um quarteirão só, o do prédio dos meninos. A mesma rua em dois tempos, com cada coisa no mesmo lugar. O jogador anda por ela e
+Um quarteirão só, o do prédio onde Chaz, Rilley e Frankie moram. A mesma rua em dois tempos, com cada coisa no mesmo lugar. O jogador anda por ela e
 troca de tempo quando quiser, parado no mesmo ponto: o que ele vê é o que aconteceu com aquele pedaço de calçada.
 
 Nada é roteiro. Cada pessoa tem hora, vontade e memória, e cada vez que se entra sai uma rodada diferente.
