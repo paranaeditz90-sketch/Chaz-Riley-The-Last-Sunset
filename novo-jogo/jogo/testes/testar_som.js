@@ -44,7 +44,7 @@ setTimeout(()=>{
  ok(['onibus_chega','onibus_freio','onibus_parte','elevador_chega'].every(k=>S[k].arquivos.length&&!S[k].sintese),'onibus e elevador usam gravacao (nao a sintese)');
  ok(['pneu_cantando','buzina_distante','latido_distante'].every(k=>S[k]&&S[k].arquivos.length&&!S[k].loop),'pneu cantando, buzina e latido ao longe existem');
  const IDS=Object.keys(CE).filter(id=>CE[id].passos);
- ok(IDS.length===29&&IDS.every(id=>Array.isArray(CE[id].somAmbiente)&&CE[id].somAmbiente.length),'as 29 cenas tem ambiente ('+IDS.join(', ')+')');
+ ok(IDS.length===30&&IDS.every(id=>Array.isArray(CE[id].somAmbiente)&&CE[id].somAmbiente.length),'as 30 cenas tem ambiente ('+IDS.join(', ')+')');
  ok(IDS.every(id=>CE[id].somAmbiente.every(a=>a.som?(S[a.som]&&S[a.som].loop):(S[a.pontual]&&!S[a.pontual].loop&&a.cada&&a.cada[0]<a.cada[1]))),'cada item de ambiente aponta pra um loop ou pra um som pontual com intervalo');
  ok(CE.rua.somAmbiente.some(a=>a.pontual==='pneu_cantando')&&CE.rua.somAmbiente.some(a=>a.pontual==='buzina_distante'),'rua tem pneu cantando e buzina ao longe');
  ok(J.DADOS.fase.somAmbiente&&J.DADOS.fase.somAmbiente.length,'a fase de teste tem ambiente (vento e latido ao longe)');
