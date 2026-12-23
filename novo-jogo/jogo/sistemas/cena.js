@@ -174,7 +174,7 @@ function proximoPasso() {
   }
   if (a === 'celular') {
     const antes = cena.cel.estado;
-    cena.cel.quem = p.quem || cena.cel.quem; cena.cel.estado = p.estado; cena.cel.t = 0; cena.cel.quemLiga = p.quemLiga || cena.cel.quemLiga;
+    cena.cel.quem = p.quem || cena.cel.quem; cena.cel.estado = p.estado; cena.cel.t = 0; cena.cel.olhou = antes === 'olhando'; cena.cel.hora = p.hora || null; if (p.estado === 'olhando') som('mochila'); cena.cel.quemLiga = p.quemLiga || cena.cel.quemLiga;
     if (p.estado === 'tocando') { som('celular_toque'); cena.cel.proxToque = 1.5; evento('celular_tocou', { de: cena.cel.quemLiga, quem: p.quem }); }
     if (p.estado === 'atendido') { som('celular_atende'); evento('celular_atendido', { quem: p.quem }); }
     if (p.estado === 'guardado' && antes === 'atendido') { som('celular_desliga'); evento('celular_desligou', { quem: cena.cel.quem }); }

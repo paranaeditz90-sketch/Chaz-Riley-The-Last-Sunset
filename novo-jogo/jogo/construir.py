@@ -90,6 +90,7 @@ ARQUIVOS = [
     'sistemas/mundo_gente.js',  # modo Mundo: a rotina, a memoria e o desenho de quem mora la
     'sistemas/mundo.js',        # modo Mundo: os dois tempos, relogio, luz, chuva, carros, o violao do Chaz
     'sistemas/origem.js',       # Como aconteceu: a abertura sem fala (usa a rua e a gente do modo Mundo)
+    'sistemas/celular.js',      # o celular na tela, quando alguem olha a hora numa cena
     'motor/laco.js',
 ]
 
