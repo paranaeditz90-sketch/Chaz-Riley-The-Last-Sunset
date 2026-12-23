@@ -57,3 +57,9 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 
 - Check-in agendado nesta conversa: `trig_01B5Ffpcd8ZdRzYNM9MBib9e`, 03:10 UTC de 23/12.
 - vidIQ com 0 créditos até 01/01/2027.
+
+## Violao (LM, 23/12)
+
+- "Chaz tem uma banda com Frankie. E Chaz tem um violao. Combina bastante."
+- Proposta (ainda sem resposta): a musica da banda vira o tema do jogo; tocada no AP antes do surto, interrompida pelo alerta; volta depois faltando pedaco. Sem minigame de ritmo, sem fala nova.
+- Falta saber o que a Frankie faz na banda.
