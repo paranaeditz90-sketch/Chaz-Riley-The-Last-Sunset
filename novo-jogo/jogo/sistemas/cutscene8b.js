@@ -48,18 +48,21 @@ const pingos=[...Array(46)].map(()=>[0,0,9]);
 function prep(){const a=cam.yaw+C.sx*.004,b=cam.pit+C.sy*.004;C.c=Math.cos(a);C.s=Math.sin(a);C.cp=Math.cos(b);C.sp=Math.sin(b);C.a=a}
 function proj(x,y,z){const dx=x-cam.x,dy=y-cam.y,dz=z-cam.z,xr=dx*C.c-dz*C.s,zr=dx*C.s+dz*C.c,yr=dy*C.cp-zr*C.sp,d=dy*C.sp+zr*C.cp;return[W/2+F*xr/d,H/2-F*yr/d,d]}
 const RX=15,RZ=9,GY=-6;
+/* linhas que aparecem: as barras de cinema cobrem o resto. Com a camera torta (rol) o quadro gira, entao sobra uma folga */
+let LV0=0,LV1=H-1;
+function linhasVistas(){const m=Math.ceil(((H/2-BAR)*Math.cos(rol)+W/2*Math.abs(Math.sin(rol)))/(1+Math.abs(rol)*.62))+2;LV0=Math.max(0,H/2-m)&~1;LV1=Math.min(H-1,H/2+m)}
 /* ceu, telhado e patio: um raio por pixel */
 function mundo(){
  const {c,s,cp,sp}=C;const li=luz;
- for(let x=0;x<W;x++){const az=mod((C.a+AT[x])*330|0,SW);AZ[x]=az;PF[x]=0;for(const f of FOGO)if(Math.abs(az-f)<46)PF[x]=1}   // a coluna do ceu e se tem fogo nela: igual em toda linha
- for(let y=0;y<H;y++){if(leve&&y&1){for(const a of[R,G,B,Z])a.copyWithin(y*W,(y-1)*W,y*W);continue}const v=(H/2-y-.5)/F,dy=sp+v*cp,zr=cp-v*sp,o=y*W;
+ for(let x=0;x<W;x++){const az=mod((C.a+AT[x])*330|0,SW);AZ[x]=az;PF[x]=0;for(const f of FOGO){const d=Math.abs(az-f);if(d<46){PF[x]=1;PE[x]=1-d/46;PT[x]=.24+.05*Math.sin(T*9+f)}}}   // a coluna do ceu e o fogo dela (nunca dois na mesma): igual em toda linha
+ for(let y=LV0;y<=LV1;y++){if(leve&&y&1){for(const a of[R,G,B,Z])a.copyWithin(y*W,(y-1)*W,y*W);continue}const v=(H/2-y-.5)/F,dy=sp+v*cp,zr=cp-v*sp,o=y*W;
   const tr=dy<-1e-4?-cam.y/dy:1e9,tg=dy<-1e-4?(GY-cam.y)/dy:1e9;
   const el=dy/Math.max(.05,Math.abs(zr)),row=SH-1-Math.round(el*250+6);
   const alt=cl(el*1.5),cr=mix(.27,.06,alt)+li*.5,cg=mix(.29,.085,alt)+li*.55,cb=mix(.46,.21,alt)+li*.7;
-  if(corrida)linhaTelhados(dy,zr);
+  if(corrida)linhaTelhados(dy,zr);const f=Math.exp(-tg*.035),telhados=corrida&&TN>0;
   for(let x=0;x<W;x++){const i=o+x,u=(x+.5-W/2)/F,wx=u*c+zr*s,wz=-u*s+zr*c;
    let X=cam.x+wx*tr,Q=cam.z+wz*tr;
-   if(corrida&&TN&&telhadoCorrida(i,x,wx,wz,tr>0&&X>-RX&&X<RX&&Q>0&&Q<RZ?tr:150,li))continue;
+   if(telhados&&x>=TA&&x<=TB&&telhadoCorrida(i,x,wx,wz,tr>0&&X>-RX&&X<RX&&Q>0&&Q<RZ?tr:150,li))continue;
    if(tr>0&&tr<200&&X>-RX&&X<RX&&Q>0&&Q<RZ){
     const ti=((Q*16|0)&255)*256+((X*16|0)&255),t=TF[ti],p=TP[ti],n=neon/(1+Q*Q*.16),lu=1/(1+((X-2)*(X-2)+(Q-7)*(Q-7))*.02);
     let r=t*(.42+.5*n+.12*lu),q=t*(.47+.12*n+.15*lu),b=t*(.7+.12*n+.22*lu);
@@ -67,7 +70,7 @@ function mundo(){
     if(p>0){const w=.55+.25*Math.sin(X*5+Q*9+T*5)+.2*Math.sin(X*13-T*8),k=p*.8;r+=(.07+n*.62*w-r)*k;q+=(.09+n*.1*w+lu*.05-q)*k;b+=(.18+n*.13*w+lu*.1-b)*k}
     R[i]=r+li*.22;G[i]=q+li*.25;B[i]=b+li*.32;Z[i]=tr;continue}
    if(tg>0&&tg<60){X=cam.x+wx*tg;Q=cam.z+wz*tg;
-    if(Q>-60||corrida){const ti=(((Q*8|0)&255)*256+((X*8|0)&255))*3,f=Math.exp(-tg*.035),
+    if(Q>-60||corrida){const ti=(((Q*8|0)&255)*256+((X*8|0)&255))*3,
      p1=1.7/(1+((X-3)*(X-3)+(Q-11.5)*(Q-11.5))*.035),p2=.9/(1+((X+9)*(X+9)+(Q-17)*(Q-17))*.06),p3=neon*.9/(1+((Q+3)*(Q+3)+X*X*.05)*.08),
      so=(Q>-.5&&Q<RZ+.4&&X>-RX&&X<RX)?.25:1,L=.16*so+(corrida?.8/(1+(Q-becoZ)*(Q-becoZ)*.08):0);
      R[i]=cr+(TG[ti]*(L+(p1+p2)*.95*so+p3)-cr)*f+li*.12;G[i]=cg+(TG[ti+1]*(L*1.1+(p1+p2)*.75*so+p3*.12)-cg)*f+li*.13;B[i]=cb+(TG[ti+2]*(L*1.7+(p1+p2)*.42*so+p3*.14)-cb)*f+li*.17;Z[i]=tg;continue}}
@@ -75,14 +78,14 @@ function mundo(){
    const az=AZ[x];
    if(row>=0&&row<SH){const k=SK[row*SW+az];if(k){const e=SL[row*SW+az],h=1-row/SH;
      r=(k===1?.15:.095)+li*.12;q=(k===1?.165:.105)+li*.13;b=(k===1?.29:.2)+li*.17;if(e){r=e===1?.75:.35;q=e===1?.56:.5;b=e===1?.26:.62}}
-    if(PF[x])for(const f of FOGO){const d=Math.abs(az-f);if(d<46){const e=(1-d/46)*cl(1-(SH-1-row)/70)*(.24+.05*Math.sin(T*9+f));r+=e*1.5;q+=e*.55;b+=e*.1}}}
-   else if(row<0){const m=mod(az-520,SW),yy=-row;const d=Math.hypot(m-60,yy-34);if(d<11)r=q=b=.82-(((m*7+yy*3)%11)<2?.12:0);else if(d<34){const e=(1-(d-11)/23)*.14;r+=e;q+=e;b+=e*1.2}
+    if(PF[x]){const e=PE[x]*cl(1-(SH-1-row)/70)*PT[x];r+=e*1.5;q+=e*.55;b+=e*.1}}
+   else if(row<0){const m=mod(az-520,SW),yy=-row,d=m<95&&yy<69?Math.hypot(m-60,yy-34):99;if(d<11)r=q=b=.82-(((m*7+yy*3)%11)<2?.12:0);else if(d<34){const e=(1-(d-11)/23)*.14;r+=e;q+=e;b+=e*1.2}
     const nv=N1[(((yy*2|0)&255)*256)+((az*1+T*3|0)&255)];if(nv>.5){const e=(nv-.5)*.42;r=mix(r,.13+li*.5,e*2);q=mix(q,.13+li*.55,e*2);b=mix(b,.2+li*.7,e*2)}}
    R[i]=r;G[i]=q;B[i]=b}}
  for(const[x,y,b]of EST){const q=W/2+Math.tan(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)*F;if(q>1&&q<W-1&&Math.abs(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)<.75){const yy=H/2-(y/250+.62-C.sp/C.cp)*F|0,i=yy*W+(q|0);if(yy>0&&yy<H&&Z[i]>1e8&&B[i]<.3){R[i]+=b*.4;G[i]+=b*.42;B[i]+=b*.5}}}}
-const AT=new Float32Array(W).map((_,x)=>Math.atan((x+.5-W/2)/F)),AZ=new Int32Array(W),PF=new Uint8Array(W);
+const AT=new Float32Array(W).map((_,x)=>Math.atan((x+.5-W/2)/F)),AZ=new Int32Array(W),PF=new Uint8Array(W),PE=new Float64Array(W),PT=new Float64Array(W);
 /* faces chapadas com profundidade */
-function tri(a,b,c,r,g_,bl){const x0=Math.max(0,Math.min(a[0],b[0],c[0])|0),x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(0,Math.min(a[1],b[1],c[1])|0),y1=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+function tri(a,b,c,r,g_,bl){const x0=Math.max(0,Math.min(a[0],b[0],c[0])|0),x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(LV0,Math.min(a[1],b[1],c[1])|0),y1=Math.min(LV1,Math.ceil(Math.max(a[1],b[1],c[1])));
  const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<.01)return;const ia=1/a[2],ib=1/b[2],ic=1/c[2],cx=c[0],cy=c[1],bc=b[1]-cy,cb=cx-b[0],ca=cy-a[1],ac=a[0]-cx;
  for(let y=y0;y<=y1;y++){const uy=cb*(y+.5-cy),vy=ac*(y+.5-cy);for(let x=x0;x<=x1;x++){const px=x+.5,u=(bc*(px-cx)+uy)/den;if(u<-.001)continue;const v=(ca*(px-cx)+vy)/den,w=1-u-v;
   if(v<-.001||w<-.001)continue;const d=1/(u*ia+v*ib+w*ic),i=y*W+x;if(d<Z[i]){Z[i]=d;R[i]=r;G[i]=g_;B[i]=bl}}}}
@@ -105,15 +108,16 @@ function predio(){caixa(-RX,-.55,-.02,RX,-.02,0,[.85*neon,.18,.16],1);
  caixa(5,-.5,22.4,13,1.5,24,[.3,.34,.55]);caixa(6,1.5,22.5,12,2.4,24,[.36,.4,.63]);caixa(7.2,2.4,22.6,10.8,3,24,[.42,.46,.7]);
  for(const x of[-3,1.2,5.4])caixa(x,GY,13.4,x+.9,GY+1.7,14,[.5,.42,.3]);if(!noPatio){caixa(6.8,GY,16,10.6,GY+.8,17.9,[.6,.1,.11]);caixa(7.7,GY+.8,16.2,9.7,GY+1.4,17.7,[.35,.08,.1])}}
 /* boneco 2D no mundo 3D */
-const D255=new Float64Array(256).map((_,v)=>v/255);
+const D255=new Float64Array(256).map((_,v)=>v/255),TX=new Int32Array(W);
 function boneco(n,q,x,y,z,alt,o={}){const a=A[n];const p=proj(x,y+(o.meio||o.topo?0:alt/2),z);if(p[2]<.25)return;const e=F*alt/p[2],esc=e/a.h,w=a.fw*esc,x0=p[0]-w/2,y0=p[1]-(o.topo?o.topo*esc:e/2),d=p[2]-(o.frente||0);
  const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1,D=a.d,aw=a.w,ah=a.h,fw=a.fw,flip=o.flip,borda=o.borda>.5;
- for(let sy=Math.max(0,y0|0);sy<Math.min(H,y0+e);sy++){let ty=((sy+.5-y0)/esc)|0;if(ty<0||ty>=ah)continue;if(o.vira)ty=ah-1-ty;const bal=o.vento?Math.sin(T*4+ty*.35)*o.vento*(ty<30?1:.3)*esc:0;
-  for(let sx=Math.max(0,x0-2|0);sx<Math.min(W,x0+w+2);sx++){let tx=Math.floor((sx+.5-x0-bal)/esc);if(tx<0||tx>=fw)continue;if(flip)tx=fw-1-tx;const k=(ty*aw+fr+tx)*4;if(D[k+3]<128){if(borda&&((tx>0&&D[k-1]>127)||(tx<fw-1&&D[k+7]>127)||(ty>0&&D[k-aw*4+3]>127)||(ty<ah-1&&D[k+aw*4+3]>127))){const i=sy*W+sx;if(d<=Z[i]){Z[i]=d;R[i]=3;G[i]=2;B[i]=.1}}continue}const i=sy*W+sx;if(d>Z[i])continue;
+ const s0=Math.max(0,x0-2|0),s1=Math.min(W,x0+w+2),y9=Math.min(LV1+1,y0+e),reto=!o.vento;if(reto)for(let sx=s0;sx<s1;sx++)TX[sx]=Math.floor((sx+.5-x0)/esc);   // sem vento a coluna do desenho e a mesma em toda linha
+ for(let sy=Math.max(LV0,y0|0);sy<y9;sy++){let ty=((sy+.5-y0)/esc)|0;if(ty<0||ty>=ah)continue;if(o.vira)ty=ah-1-ty;const bal=o.vento?Math.sin(T*4+ty*.35)*o.vento*(ty<30?1:.3)*esc:0;
+  for(let sx=s0;sx<s1;sx++){let tx=reto?TX[sx]:Math.floor((sx+.5-x0-bal)/esc);if(tx<0||tx>=fw)continue;if(flip)tx=fw-1-tx;const k=(ty*aw+fr+tx)*4;if(D[k+3]<128){if(borda&&((tx>0&&D[k-1]>127)||(tx<fw-1&&D[k+7]>127)||(ty>0&&D[k-aw*4+3]>127)||(ty<ah-1&&D[k+aw*4+3]>127))){const i=sy*W+sx;if(d<=Z[i]){Z[i]=d;R[i]=3;G[i]=2;B[i]=.1}}continue}const i=sy*W+sx;if(d>Z[i])continue;
    const r=D255[D[k]]*lr,g_=D255[D[k+1]]*lg,b=D255[D[k+2]]*lb;if(al<1){R[i]=mix(R[i],r,al);G[i]=mix(G[i],g_,al);B[i]=mix(B[i],b,al)}else{Z[i]=d;R[i]=r;G[i]=g_;B[i]=b}}}}
-function sombra(x,z,r,y=0){const p=proj(x,y+.01,z);if(p[2]<.3)return;const w=F*r/p[2],h=Math.max(1,w*.28);for(let y=Math.max(0,p[1]-h|0);y<Math.min(H,p[1]+h);y++)for(let q=Math.max(0,p[0]-w|0);q<Math.min(W,p[0]+w);q++){const a=(q-p[0])/w,b=(y-p[1])/h;if(a*a+b*b<1){const i=y*W+q;if(Z[i]>p[2]-.8&&Z[i]<p[2]+.8){R[i]*=.45;G[i]*=.45;B[i]*=.5}}}}
+function sombra(x,z,r,y=0){const p=proj(x,y+.01,z);if(p[2]<.3)return;const w=F*r/p[2],h=Math.max(1,w*.28);for(let y=Math.max(LV0,p[1]-h|0);y<Math.min(LV1+1,p[1]+h);y++)for(let q=Math.max(0,p[0]-w|0);q<Math.min(W,p[0]+w);q++){const a=(q-p[0])/w,b=(y-p[1])/h;if(a*a+b*b<1){const i=y*W+q;if(Z[i]>p[2]-.8&&Z[i]<p[2]+.8){R[i]*=.45;G[i]*=.45;B[i]*=.5}}}}
 function pinta(){
- C.sx=calm?0:(Math.sin(T*61)*trem);C.sy=calm?0:(Math.cos(T*47)*trem);prep();lista=[];extra=null;if(quadro)quadro();prep();mundo();if(corrida)cidade();if(!corrida||cam.z>-82){predio();letreiro()}if(extra)extra();
+ C.sx=calm?0:(Math.sin(T*61)*trem);C.sy=calm?0:(Math.cos(T*47)*trem);prep();lista=[];extra=null;if(quadro)quadro();prep();linhasVistas();mundo();if(corrida)cidade();if(!corrida||cam.z>-82){predio();letreiro()}if(extra)extra();
  // pingos no chao
  for(const p of pingos){p[2]+=.06*vel;if(p[2]>1){p[0]=cam.x+C.s*5+(Math.random()-.5)*12;p[1]=corrida?cam.z+C.c*5+(Math.random()-.5)*9:Math.random()*RZ;p[2]=Math.random()*.3}const q=proj(p[0],corrida?.02+chaoEm(p[1]):.02,p[1]);if(q[2]>.4){const r=1+p[2]*22/q[2];for(const s of[-1,1]){const i=(q[1]|0)*W+(q[0]+s*r|0);if(q[1]>0&&q[1]<H&&q[0]+s*r>0&&q[0]+s*r<W&&Math.abs(Z[i]-q[2])<.6){R[i]+=.2;G[i]+=.22;B[i]+=.3}}}}
  lista.sort((a,b)=>b[0]-a[0]).forEach(l=>l[1]());
@@ -347,12 +351,12 @@ const lmX=z=>{let x=mix(mix(.75+.45*Math.sin(z*.13),.86,sm((z+20)/12)),.3,sm((z+
  if(E.rotas[0])x=mix(x,4.6,sm((z+147)/5.5)*(1-sm((z+134)/8)));if(E.rotas[1])x=mix(x,PONTE.x,sm((z+62.5)/8)*(1-sm((z+43)/8)));return x};
 const frX=z=>{const x=.6+1.7*Math.sin(z*.17+.8),j=(c,l)=>sm(2-Math.abs(z-c)/l);return mix(mix(x,.75,j(-107,3)),.86,j(-.5,2.5))};   // no varal e no letreiro ele passa pelo meio
 /* telhado da corrida: um raio por pixel, como no telhado do posto */
-let TN=0;
-function linhaTelhados(dy,zr){TN=0;if(dy>-1e-4)return;const{c,s}=C,u0=(.5-W/2)/F;
+let TN=0,TA=0,TB=0;   // TA e TB: de onde ate onde tem telhado nesta linha
+function linhaTelhados(dy,zr){TN=0;TA=1e9;TB=-1e9;if(dy>-1e-4)return;const{c,s}=C,u0=(.5-W/2)/F;
  for(const r of TEL){if(cam.y<=r.h)continue;const k=(r.h-cam.y)/dy;if(k>140)continue;let a=0,b=W-1;
   // o ponto anda em linha reta ao longo da linha da tela: da pra saber de onde ate onde o telhado aparece
   for(const[o,d,lo,hi]of[[cam.x+(u0*c+zr*s)*k,c*k/F,r.x0,r.x1],[cam.z+(-u0*s+zr*c)*k,-s*k/F,r.z0,r.z1]]){if(Math.abs(d)<1e-7){if(o<lo||o>hi)b=-1;continue}const p=(lo-o)/d,q=(hi-o)/d;a=Math.max(a,Math.min(p,q));b=Math.min(b,Math.max(p,q))}
-  if(b>=a){const m=TT[TN]||(TT[TN]={});m.k=k;m.a=a;m.b=b;m.r=r;TN++}}}
+  if(b>=a){const m=TT[TN]||(TT[TN]={});m.k=k;m.a=a;m.b=b;m.r=r;TN++;TA=Math.min(TA,a);TB=Math.max(TB,b)}}}
 function telhadoCorrida(i,x,wx,wz,lim,li){let t=lim,b=null;
  for(let j=0;j<TN;j++){const m=TT[j];if(x>=m.a&&x<=m.b&&m.k<t){t=m.k;b=m.r}}
  if(!b)return false;const X=cam.x+wx*t,Q=cam.z+wz*t,ti=((Q*16|0)&255)*256+((X*16|0)&255),v=TF[ti],p=TP[ti],dx=X-b.lx,dz=Math.min(Math.abs(Q-b.lz),Math.abs(Q-b.lz2)),
@@ -370,14 +374,14 @@ function chapa(eixo,pos,a0,a1,b0,b1,c,s,tex=0,e=0){
  const n=[0,0,0],m=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],w=[v[3][0]-v[0][0],v[3][1]-v[0][1],v[3][2]-v[0][2]];
  n[0]=m[1]*w[2]-m[2]*w[1];n[1]=m[2]*w[0]-m[0]*w[2];n[2]=m[0]*w[1]-m[1]*w[0];const K=n[0]*v[0][0]+n[1]*v[0][1]+n[2]*v[0][2];if(Math.abs(K)<1e-6)return;
  const P=o.map(p=>[W/2+F*p[0]/p[2],H/2-F*p[1]/p[2]]);let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
- const folga=rol?8:0;y0=Math.max(BAR-folga,Math.ceil(y0-.5));y1=Math.min(H-BAR-1+folga,Math.floor(y1-.5));const l=luz*.33*(1-e),kx=n[0]/F/K,cr=c[0]*s,cg=c[1]*s,cb=c[2]*s,lg=l*1.08,lb=l*1.35,Cs=C.s,Cc=C.c,camx=cam.x,camy=cam.y,camz=cam.z;
+ const folga=rol?8:0;y0=Math.max(BAR-folga,Math.ceil(y0-.5));y1=Math.min(H-BAR-1+folga,Math.floor(y1-.5));const l=luz*.33*(1-e),kx=n[0]/F/K,cr=c[0]*s,cg=c[1]*s,cb=c[2]*s,lg=l*1.08,lb=l*1.35,Cs=C.s,Cc=C.c,camx=cam.x,camy=cam.y,camz=cam.z;let ju0=NaN,jv0=NaN,jj=0;   // a janela da conta anterior: o sorteio de acesa ou apagada so muda de janela em janela
  for(let y=y0;y<=y1;y++){const Y=y+.5;let xa=1e9,xb=-1e9;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];if((p[1]<=Y)!==(q[1]<=Y)){const x=p[0]+(q[0]-p[0])*(Y-p[1])/(q[1]-p[1]);if(x<xa)xa=x;if(x>xb)xb=x}}
   const x0=Math.max(0,Math.ceil(xa-.5)),x1=Math.min(W-1,Math.floor(xb-.5)),vv=(H/2-Y)/F,dy=C.sp+vv*C.cp,zr=C.cp-vv*C.sp;let id=(n[0]*(x0+.5-W/2)/F+n[1]*vv+n[2])/K,r=cr,q=cg,b=cb,m=-9;
   for(let x=x0,i=y*W+x0;x<=x1;x++,i++,id+=kx){const d=1/id;if(d>=Z[i]||d<=0)continue;Z[i]=d;const f=e?1:1/(1+d*d*.0009);
    if(tex&&!(leve&&x===m+1)){r=cr;q=cg;b=cb;m=x;const u=(x+.5-W/2)/F,al=eixo===0?camz+(-u*Cs+zr*Cc)*d:camx+(u*Cc+zr*Cs)*d,h=camy+dy*d;
     if(tex===2){const k=.72+.2*Math.sin(al*7+T*4+pos)+.13*Math.sin(al*17-T*3)+.1*Math.sin(h*3+T*5);r*=k;q*=k;b*=k}
-    else{const ju=al*.45+pos*.37,jv=(h+20)*.42,cu=Math.floor(ju),cw=Math.floor(jv),fu=ju-cu,fv=jv-cw,N=N3[((h*22|0)&255)*256+((al*22|0)&255)],k=(.62+.38*cl((h-GY)/6))*(.75+.5*N);r*=k;q*=k;b*=k;
-     if(h>-5.2&&fu>.3&&fu<.72&&fv>.25&&fv<.75){const a=Math.sin(cu*12.9+cw*78.2+pos*3.1)*43758,j=a-Math.floor(a);if(j<.17){r=j<.12?.78:.3;q=j<.12?.55:.5;b=j<.12?.24:.6}else{r=.05;q=.06;b=.12}if(fv<.3){r+=.08;q+=.09;b+=.14}}
+    else{const ju=al*.45+pos*.37,jv=(h+20)*.42,cu=Math.floor(ju),cw=Math.floor(jv),fu=ju-cu,fv=jv-cw,N=N3[((h*22|0)&255)*256+((al*22|0)&255)],ha=(h-GY)/6,k=(.62+.38*(ha<0?0:ha>1?1:ha))*(.75+.5*N);r*=k;q*=k;b*=k;
+     if(h>-5.2&&fu>.3&&fu<.72&&fv>.25&&fv<.75){if(cu!==ju0||cw!==jv0){const a=Math.sin(cu*12.9+cw*78.2+pos*3.1)*43758;jj=a-Math.floor(a);ju0=cu;jv0=cw}const j=jj;if(j<.17){r=j<.12?.78:.3;q=j<.12?.55:.5;b=j<.12?.24:.6}else{r=.05;q=.06;b=.12}if(fv<.3){r+=.08;q+=.09;b+=.14}}
      else if(fv<.06){r*=.6;q*=.6;b*=.6}
      if(h<-1){const z=eixo===1?0:al-becoZ,j=.5*cl((-1-h)/5)/(1+z*z*.1);r+=j*.5;q+=j*.36;b+=j*.16}}}
    R[i]=.13+(r-.13)*f+l;G[i]=.145+(q-.145)*f+lg;B[i]=.26+(b-.26)*f+lb}}}
@@ -437,7 +441,7 @@ function frentistaFoge(){if(TOMADAS[E.tom].semFrentista)return;const r=rota(E.fz
 /* o LM machucado: cada aviso perdido conta e nao passa */
 let machucado=0,dor=0;
 const lmCorre=()=>machucado>=MUITO&&A.lmManca?'lmManca':'lmRun';
-function vermelho(){const p=machucado>1?(.1+.05*machucado)*(.7+.3*Math.sin(T*(4+machucado*.5)))*(E.modo==='pouso'?1-cl(E.t/.34):1):0;for(let y=BAR,i=BAR*W;y<H-BAR;y++){const v=(y/H-.5)*1.25;for(let x=0;x<W;x++,i++){const u=x/W-.5,e=(u*u+v*v)*2.4,k=cl(dor*(.2+e)+p*e*1.5,0,.66);R[i]=mix(R[i],.62,k);G[i]*=1-k;B[i]*=1-k*.9}}}
+function vermelho(){const p=machucado>1?(.1+.05*machucado)*(.7+.3*Math.sin(T*(4+machucado*.5)))*(E.modo==='pouso'?1-cl(E.t/.34):1):0;for(let y=BAR,i=BAR*W;y<H-BAR;y++){const v=(y/H-.5)*1.25,vv=v*v;for(let x=0;x<W;x++,i++){const u=x/W-.5,e=(u*u+vv)*2.4;let k=dor*(.2+e)+p*e*1.5;k=k<0?0:k>.66?.66:k;R[i]+=(.62-R[i])*k;G[i]*=1-k;B[i]*=1-k*.9}}}
 // arranhoes em cima dos desenhos dele: so pinta pelo, nunca olho nem contorno. n = quantos erros
 const LADO=['lmPara','lmRun','lmManca','lmTombo','lmFace','lmReach','lmIdle','lmDesliza'],COSTAS=['lmBackRun','lmBack','lmBorda'];
 const ARRANHAO={lado:[[[-13,10],[-13,11],[-14,12],[-14,13],[-13,14]],[[-32,21],[-31,22],[-30,23],[-29,24],[-31,20]],[[-9,8],[-10,9],[-9,10],[-9,11],[-10,12],[-24,41],[-23,42],[-22,43],[-23,43]]],

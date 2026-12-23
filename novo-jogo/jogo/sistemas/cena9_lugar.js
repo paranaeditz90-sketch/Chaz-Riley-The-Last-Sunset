@@ -138,7 +138,7 @@ function montarLugar9c(P) {
   let solEl = -0.06;
   S.ceu = (az, el, o) => {
     let x = az / (Math.PI * 2) * SW | 0; x = ((x % SW) + SW) % SW; const y = cl(el * 250 | 0, 0, SH - 1), j = y * SW + x, i = j * 3, a = ceus[0], b = ceus[1], k = S.dia; o[0] = a[i] + (b[i] - a[i]) * k; o[1] = a[i + 1] + (b[i + 1] - a[i + 1]) * k; o[2] = a[i + 2] + (b[i + 2] - a[i + 2]) * k;
-    if (solEl > -0.05 && !morro[j]) { let d = az - K9.sol; d -= Math.round(d / 6.28319) * 6.28319; if (d * d + (el - solEl) ** 2 < 0.0016) { o[0] = 1.25; o[1] = 1.05; o[2] = 0.66; } }
+    const h = (el - solEl) ** 2; if (h < 0.0016 && solEl > -0.05 && !morro[j]) { let d = az - K9.sol; d -= Math.round(d / 6.28319) * 6.28319; if (d * d + h < 0.0016) { o[0] = 1.25; o[1] = 1.05; o[2] = 0.66; } }
   };
   // ---------- chao de fora: mapa perto da casa e conta pra longe ----------
   const MX = 44, MZ0 = -58, MW = 704, MH = 640, mapa9 = new Float32Array(MW * MH * 3);   // 8 px por unidade

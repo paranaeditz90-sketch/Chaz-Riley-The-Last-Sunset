@@ -116,7 +116,8 @@ function criarPalco() {
   const pix = P.pix = new Float32Array(3), AT = new Float32Array(W).map((_, x) => Math.atan((x + 0.5 - W / 2) / F)), CO = new Float32Array(W).map((_, x) => Math.cos(Math.atan((x + 0.5 - W / 2) / F)));
   function ceuEChao(L) {
     const nv = P.nevoa;
-    for (let y = BAR - 8; y < H - BAR + 8; y++) {
+    const folga = cam.rol ? 8 : 0;   // camera reta: nada aparece debaixo das barras
+    for (let y = BAR - folga; y < H - BAR + folga; y++) {
       if (leve && y & 1) continue;
       const v = (H / 2 - y - 0.5) / F, dy = C.sp + v * C.cp, zr = C.cp - v * C.sp, o = y * W, t = dy < -1e-4 ? -cam.y / dy : 1e9;
       for (let x = 0; x < W; x++) {
@@ -147,16 +148,17 @@ function criarPalco() {
     P.folha(id + 'Caras', c, 52, v); A[id + 'Caras'].emo = ['', ...emocoes];
   };
   // ---------- boneco 2D no mundo ----------
-  let lista = []; const D255 = new Float64Array(256).map((_, v) => v / 255);
+  let lista = []; const D255 = new Float64Array(256).map((_, v) => v / 255), TX_ = new Int32Array(W);
   function boneco(n, q, x, y, z, alt, o) {
     const a = A[n]; if (!a) return; const p = proj(x, y + (o.meio ? 0 : alt / 2), z); if (p[2] < 0.22) return;
     const e = F * alt / p[2], esc = e / a.h, w = a.fw * esc, x0 = p[0] - w / 2, y0 = p[1] - e / 2, dz = (o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), al = o.alfa === undefined ? 1 : o.alfa;
     const l = o.brilha ? UM3 : P.lugar && P.lugar.luz ? P.lugar.luz(x, y + (o.meio ? 0 : alt * 0.5), z) : UM3, k0 = o.luz || 1, nv = P.nevoa, f = 1 / (1 + p[2] * p[2] * nv[3]), lr = l[0] * k0 * f, lg = l[1] * k0 * f, lb = l[2] * k0 * f, nr = nv[0] * (1 - f), ng = nv[1] * (1 - f), nb = nv[2] * (1 - f);
-    const fr = ((q | 0) % a.n + a.n) % a.n * a.fw, d = o.flip && a.v ? a.v : a.d, vira = o.flip && !a.v, borda = o.borda, corta = o.corta ? a.h * (1 - o.corta) : a.h, aw = a.w, fw = a.fw;
-    for (let sy = Math.max(BAR - 8, Math.ceil(y0 - 0.5)); sy < Math.min(H - BAR + 8, y0 + e); sy++) {
+    const fr = ((q | 0) % a.n + a.n) % a.n * a.fw, d = o.flip && a.v ? a.v : a.d, vira = o.flip && !a.v, borda = o.borda, corta = o.corta ? a.h * (1 - o.corta) : a.h, aw = a.w, fw = a.fw, folga = cam.rol ? 8 : 0, s0 = Math.max(0, Math.ceil(x0 - 2)), s1 = Math.min(W, x0 + w + 2), y9 = Math.min(H - BAR + folga, y0 + e), reto = !o.vento;
+    if (reto) for (let sx = s0; sx < s1; sx++) TX_[sx] = Math.floor((sx + 0.5 - x0) / esc);   // sem vento a coluna do desenho e a mesma em toda linha
+    for (let sy = Math.max(BAR - folga, Math.ceil(y0 - 0.5)); sy < y9; sy++) {
       const ty = (sy + 0.5 - y0) / esc | 0; if (ty < 0 || ty >= corta) continue; const bal = o.vento ? Math.sin(P.T * 3 + ty * 0.35) * o.vento * (ty < a.h * 0.45 ? 1 : 0.2) * esc : 0;
-      for (let sx = Math.max(0, Math.ceil(x0 - 2)); sx < Math.min(W, x0 + w + 2); sx++) {
-        let tx = Math.floor((sx + 0.5 - x0 - bal) / esc); if (tx < 0 || tx >= fw) continue; if (vira) tx = fw - 1 - tx;
+      for (let sx = s0; sx < s1; sx++) {
+        let tx = reto ? TX_[sx] : Math.floor((sx + 0.5 - x0 - bal) / esc); if (tx < 0 || tx >= fw) continue; if (vira) tx = fw - 1 - tx;
         const j = (ty * aw + fr + tx) * 4; if (d[j + 3] < 128) continue; const i = sy * W + sx; if (dz > Z[i]) continue;
         let r = D255[d[j]] * lr + nr, g = D255[d[j + 1]] * lg + ng, b = D255[d[j + 2]] * lb + nb;
         if (borda && (ty === 0 || d[j - aw * 4 + 3] < 128 || tx === 0 || d[j - 1] < 128 || tx === fw - 1 || d[j + 7] < 128)) { r += borda[0]; g += borda[1]; b += borda[2]; }   // o sol na beirada do pelo
