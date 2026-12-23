@@ -1,7 +1,7 @@
 # corpo.py: poses novas montadas por codigo em cima dos quadros oficiais (agachar, esticar, braco novo)
 import math
 from PIL import Image
-S='/mnt/project-files/novo-jogo/jogo/assets/sprites/'
+from offsets import S
 def quadro(nome,tipo,i):
     im=Image.open(S+f'{nome}_{tipo}.png').convert('RGBA'); return im.crop((i*52,0,i*52+52,64))
 def agachar(fr, y0=49, n=3):

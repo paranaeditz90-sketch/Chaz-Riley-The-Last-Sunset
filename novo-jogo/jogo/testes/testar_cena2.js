@@ -127,7 +127,7 @@ setTimeout(()=>{
  ok(amb && ambFoi,'a ambulancia passa na rua e some');
  ok(zoomMax>2.5,'mercado aproxima a camera (zoom '+zoomMax.toFixed(1)+'x)');
  ok(pegou,'Chaz pega a lata na geladeira');
- ok(abracou,'Chaz e LM se abracam (provisorio)');
+ ok(abracou,'Chaz e LM se abracam');
  ok(escopeta,'LM tira a escopeta da mochila');
  ok(cafe,'apartamento2 tem o cafe pingando');
  ok(mochilaChao,'a mochila vai pro chao antes da escopeta');

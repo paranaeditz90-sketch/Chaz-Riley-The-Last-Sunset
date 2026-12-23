@@ -4,8 +4,9 @@ sys.path.insert(0, __file__.rsplit('/',1)[0])
 from PIL import Image, ImageDraw
 from corpo import quadro, agachar, esticar, tirar_braco, braco, inclinar
 from falar import bocas
+from offsets import N
 CONT={'chaz':(14,10,34),'rilley':(28,6,12),'frankie':(18,3,15)}
-SAI='/mnt/project-files/novo-jogo/emocoes/animacoes/'
+SAI=N+'emocoes/animacoes/'
 # pulo: agachar, subir, topo, cair, pousar; altura de exemplo so pra previa
 PULO_ALTURA=[0,-10,-16,-8,0]
 def pulo(n):

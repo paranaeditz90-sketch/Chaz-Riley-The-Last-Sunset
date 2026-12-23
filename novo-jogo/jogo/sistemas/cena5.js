@@ -58,6 +58,7 @@ function assustar(quem) {
   for (const a of quem === 'todos' ? presentes() : [cena.atores[quem]]) {
     if (!a || a.anim === 'andar') continue;
     if (!a.sentado) a.pulo = 0.2;
+    if (!a.arma) porPose(a.id, 'susto', 1.1);   // encolhe com os bracos na cara (sistemas/atuacao.js)
     if (emocaoDe(a.id) !== 'bravo') mudarEmocao(a.id, 'assustado', 'cena');
   }
 }

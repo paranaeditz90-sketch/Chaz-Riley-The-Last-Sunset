@@ -225,8 +225,8 @@ setTimeout(()=>{
   while(J.atual!==0) J.trocar(); solt(); E.correrT=false;
   const c=P[0]; c.emocao='neutro';
   // botao Emocao / tecla M passa pela lista
-  const vistas=[]; for(let i=0;i<6;i++){ J.proximaEmocao(); vistas.push(c.emocao); }
-  ok(vistas.join(',')==='feliz,triste,bravo,assustado,surpreso,neutro','botao Emocao passa por feliz, triste, bravo, assustado, surpreso e volta pro normal');
+  const vistas=[]; for(let i=0;i<8;i++){ J.proximaEmocao(); vistas.push(c.emocao); }
+  ok(vistas.join(',')==='feliz,triste,bravo,assustado,surpreso,panico,chorando,neutro','botao Emocao passa por feliz, triste, bravo, assustado, surpreso, panico, chorando e volta pro normal');
   J.proximaEmocao(); ok(els.nome.textContent==='Chaz · feliz' && est().jogador.emocao==='feliz','nome em cima mostra a emocao e o estado pra IA tambem');
   ok(est().eventos.some(e=>e.tipo==='emocao'&&e.emocao==='feliz'&&e.origem==='botao'),'evento de emocao no estado');
   // desenho: a cara feliz vai por cima do corpo, na coluna certa e no deslocamento do quadro

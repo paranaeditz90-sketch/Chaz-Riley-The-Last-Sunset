@@ -272,6 +272,7 @@ function abrirFalaCena(p) {
   // emocao: a de quem fala (fica ate outra fala ou acao mudar); emocoes: {id: emocao} de outros atores
   if (p.emocao) mudarEmocao(p.fala, p.emocao, 'cena');
   for (const k in p.emocoes || {}) mudarEmocao(k, p.emocoes[k], 'cena');
+  posesDaFala(p);   // o corpo de quem fala e de quem ouve (sistemas/atuacao.js)
   const reg = { n: cena.falasVistas.length + 1, t: +tempo.toFixed(2), falante: (FALANTES[p.fala] || {}).nome || p.fala, falanteId: p.fala,
     texto: p.texto, falado, rubricas: rubricas.map(r => r.texto) };
   if (p.via) reg.via = p.via;
@@ -470,6 +471,7 @@ function estadoCena() {
   for (const k in cena.atores) {
     const a = cena.atores[k];
     const o = { x: Math.round(a.x), olhandoPara: a.olha > 0 ? 'direita' : 'esquerda', animacao: a.sentado ? 'sentado' : a.anim, emocao: a.emocao || 'neutro' };
+    if (a.pose) o.pose = a.pose.nome;
     if (a.oculto) o.naTela = false;
     if (a.silhueta) o.provisorio = 'silhueta sem sprite';
     if (a.sprite !== a.id) o.e = (DEF_ATOR[a.sprite] || {}).nome || a.sprite;

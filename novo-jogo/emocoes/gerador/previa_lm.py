@@ -5,7 +5,8 @@ import offsets, compor
 from PIL import Image
 offsets.CAIXA['lm']=(24,22,46,35); compor.OLHOS['lm']=[(24,21,35,31),(38,21,45,31)]
 from compor import folha
-D='/mnt/project-files/novo-jogo/emocoes/'
+from offsets import N
+D=N+'emocoes/'
 EM=['neutro','feliz','triste','bravo','assustado','surpreso']
 S=offsets.S; BG=(205,205,215,255)
 fol={}

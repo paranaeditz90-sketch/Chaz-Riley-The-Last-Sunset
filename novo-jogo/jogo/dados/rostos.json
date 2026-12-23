@@ -1,11 +1,13 @@
 {
- "_sobre": "Gerado por novo-jogo/emocoes/gerador/exportar.py, nao editar a mao. Cada personagem tem uma folha de rostos: pra cada emocao, 2 colunas (cara normal, cara com o olho original pro quadro piscando), depois as bocas de fala meio e aberta. quadros[folha][i] = [dx, dy, pisca]: quanto a cara andou em relacao ao parado quadro 0, e se o quadro e de piscar. Rilley e Frankie: a 2a coluna e o olho da emocao meio fechado, e depois das bocas vem uma coluna por emocao com o olho fechado (pisca 2).",
+ "_sobre": "Gerado por novo-jogo/emocoes/gerador/exportar.py, nao editar a mao. Cada personagem tem uma folha de rostos: pra cada emocao, 2 colunas (cara normal, cara com o olho original pro quadro piscando), depois as bocas de fala meio e aberta. quadros[folha][i] = [dx, dy, pisca]: quanto a cara andou em relacao ao parado quadro 0, e se o quadro e de piscar. Rilley e Frankie: a 2a coluna e o olho da emocao meio fechado, e depois das bocas vem uma coluna por emocao com o olho fechado (pisca 2). panico e chorando (novas.py): a 2a coluna e a cara tremendo e o soluco de olho fechado, que o jogo alterna sozinho. lagrimas = [x, de, ate] por onde cada lagrima desce.",
  "emocoes": [
   "feliz",
   "triste",
   "bravo",
   "assustado",
-  "surpreso"
+  "surpreso",
+  "panico",
+  "chorando"
  ],
  "bocas": [
   "meio",
@@ -14,6 +16,18 @@
  "personagens": {
   "chaz": {
    "folha": "chazRostos",
+   "lagrimas": [
+    [
+     25,
+     30,
+     34
+    ],
+    [
+     41,
+     30,
+     33
+    ]
+   ],
    "quadros": {
     "parado": [
      [
@@ -239,6 +253,18 @@
   },
   "rilley": {
    "folha": "rilleyRostos",
+   "lagrimas": [
+    [
+     25,
+     29,
+     33
+    ],
+    [
+     39,
+     28,
+     32
+    ]
+   ],
    "quadros": {
     "parado": [
      [
@@ -464,6 +490,18 @@
   },
   "frankie": {
    "folha": "frankieRostos",
+   "lagrimas": [
+    [
+     24,
+     28,
+     33
+    ],
+    [
+     40,
+     28,
+     32
+    ]
+   ],
    "quadros": {
     "parado": [
      [
@@ -689,6 +727,18 @@
   },
   "lm": {
    "folha": "lmRostos",
+   "lagrimas": [
+    [
+     26,
+     31,
+     35
+    ],
+    [
+     42,
+     31,
+     34
+    ]
+   ],
    "quadros": {
     "parado": [
      [
