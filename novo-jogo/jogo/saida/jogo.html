@@ -9680,8 +9680,8 @@ function esconderRelacao() { toastRel = null; relFila.length = 0; if (relEl) rel
 // (botao, replay) volta pra essa foto (ou pro comeco, se nunca passou por ela).
 const relFotos = {};
 function relacoesAoComecar(id, continuar) {
-  if (continuar) { relFotos[id] = JSON.stringify(relacoes); return; }   // a historia seguiu: o aviso que esta na tela atravessa o corte e acaba o tempo dele
   esconderRelacao();
+  if (continuar) { relFotos[id] = JSON.stringify(relacoes); return; }
   for (const k in relacoes) delete relacoes[k];
   Object.assign(relacoes, JSON.parse(relFotos[id] || '{}'));
 }
