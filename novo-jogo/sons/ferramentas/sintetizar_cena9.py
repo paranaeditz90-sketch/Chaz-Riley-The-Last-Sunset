@@ -1,6 +1,8 @@
 """Sons da Cena 9, a roca (pasta sons/roca/). Tudo sintetizado aqui, do zero, menos os passarinhos: esses sao a gravacao CC0
 'Ambient Bird Sounds', de isaiah658 (opengameart.org/content/ambient-bird-sounds), cortada em loop.
 Uso: python3 sintetizar_cena9.py [birds-isaiah658.ogg]   (precisa de numpy e ffmpeg; sem o .ogg, os passarinhos ficam como estao)
+DESDE 23/12/2026 nada daqui toca mais no jogo: o LM pediu sons reais, e processar_roca.py cortou gravacoes no lugar (rodar este aqui
+poe os sinteticos por cima delas).
 Nada fica abaixo de ~150 Hz: tem que dar pra ouvir no alto-falante do celular."""
 import json, os, subprocess, sys
 import numpy as np

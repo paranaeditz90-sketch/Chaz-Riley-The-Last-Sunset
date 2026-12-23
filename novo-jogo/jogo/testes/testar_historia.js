@@ -42,7 +42,7 @@ setTimeout(()=>{
    if(c.fim){ R.fim=c.id; R.texto=c.fimTexto; break; }
    if(R.cenas[R.cenas.length-1]!==c.id) R.cenas.push(c.id);
    R.porCena[c.id]=(R.porCena[c.id]||0)+dt; if(c.fade>=0.95) R.preto+=dt;
-   const d=J.dialogo, K=c.c7||{}, q9=c.c9||{}, joga=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel', at=c.c2&&c.c2.jog&&c.atores[c.c2.jog.quem];
+   const d=J.dialogo, K=c.c7||{}, joga=!d.ativo&&c.esperando&&c.esperando.tipo==='jogavel', at=c.c2&&c.c2.jog&&c.atores[c.c2.jog.quem];
    let dir=0;
    if(d.escolha){ if(d.t>0.6) J.escolher(op[d.escolha]||0); }
    else if(d.ativo&&d.mostrado>=d.texto.length&&k%40===0){ R.falas++; J.avancarFala(); }
@@ -53,9 +53,7 @@ setTimeout(()=>{
     if(c.id==='avenida7'&&t==='Empurrar') J.fazerAcaoCena();
     if(c.id==='posto8'){ const G=K.posto, lm=c.atores.lm, cfg=c.def.posto8, p=cfg.pontos.find(p=>!G.pegos[p.id]); const alvo=p?p.x:G.cheios&&(G.cheios>=2||!G.vazios)?cfg.carro:G.entregues>=3?cfg.carro:cfg.caminhao;
      if(t&&(t==='Procurar'||t==='Encher galão'&&alvo===cfg.caminhao||t==='Empurrar'||/^Ir/.test(t)&&G.entregues>=3)) J.fazerAcaoCena(); dir=Math.abs(alvo-lm.x)<8?0:Math.sign(alvo-lm.x); }
-    if(c.id==='sitio9'){ const x=c.atores.lm.x; dir=Math.abs(x)<=4?0:x>0?-1:1; if(!dir&&K.acao) J.fazerAcaoCena(); }
-    if(c.id==='casa9'){ const n=c.def.casa9.coisas.find(o=>o.id==='bilhete'); dir=q9.olhando||q9.leitura?0:Math.abs(n.x-c.atores.lm.x)<5?0:Math.sign(n.x-c.atores.lm.x); if(q9.leitura||!dir) J.fazerAcaoCena(); }
-   } else if(c.id==='casa9'&&q9.leitura) J.fazerAcaoCena();
+   }   // a Cena 9 (cinema9) roda no palco, que precisa de tela: quem joga ela inteira e testar_cena9_cinema.js
    if(c.c8b&&c.c8b.naCutscene) J.terminarCutscene8b({escolha:op.telhado||'puxar'});
    if(c.c6&&c.c6.decidindo&&c.tPasso>0.5) J.decidirEscada(op.escada||'tempo');
    E.dirT=dir>0; E.esqT=dir<0;
@@ -69,7 +67,7 @@ setTimeout(()=>{
  const resumo=R=>R.falas+' falas, '+(R.t/60).toFixed(1)+' min, preto '+R.preto.toFixed(1)+' s, maior parada '+R.maxParado.toFixed(1)+' s em '+R.ondeParado;
  const F=historia({arma1:0,arma2:0,fugirOuBarrar:1});
  ok(!F.travou&&!F.saiuCedo&&F.fim==='sitio6','fugir: do Jogar ate o sitio sem travar nem sair no meio ('+(F.travou||F.saiuCedo||F.fim)+'; '+resumo(F)+')');
- ok(JSON.stringify(F.cenas)===JSON.stringify([...COMECO,'escada6','garagem6','carro7','avenida7','carro8','posto8','foto8','telhado8b','sitio9','casa9','quintal9','sitio6']),'fugir: as cenas na ordem ('+F.cenas.join(' > ')+')');
+ ok(JSON.stringify(F.cenas)===JSON.stringify([...COMECO,'escada6','garagem6','carro7','avenida7','carro8','posto8','foto8','telhado8b','cinema9','sitio6']),'fugir: as cenas na ordem ('+F.cenas.join(' > ')+')');
  if(process.argv[2]==='tempos') console.log(Object.entries(F.porCena).map(([k,v])=>k+' '+v.toFixed(0)+'s').join(', '));
  ok(els.btIrFase.textContent==='Menu principal'&&els.btRever.textContent==='Voltar ao começo do capítulo','no fim da historia os botoes sao da historia');
  const V=historia({arma1:0,arma2:0,fugirOuBarrar:1,escada:'abaixar',telhado:'atras'});
@@ -86,7 +84,7 @@ setTimeout(()=>{
    J.comecarHistoria('medio'); ok(J.historia.urso===null,'comecar de novo esquece a escolha'); }
  // ---- pular cena por cena, do comeco ao fim: nunca cai no menu antes da hora ----
  J.comecarHistoria('medio'); const pulos=[J.cena.id]; for(let n=0;n<40&&J.cena.ativa;n++){ for(let i=0;i<60;i++) J.atualizar(dt); const id=J.cena.id; J.pularCena(); if(J.cena.ativa) pulos.push(J.cena.id); else { pulos.push('menu depois de '+id); } }
- ok(pulos[pulos.length-1]==='menu depois de sitio6'&&pulos.includes('onibus')&&pulos.includes('casa9'),'"Pular cena" passa por tudo e so volta pro menu no fim ('+pulos.join(' > ')+')');
+ ok(pulos[pulos.length-1]==='menu depois de sitio6'&&pulos.includes('onibus')&&pulos.includes('cinema9')&&!pulos.some(p=>['sitio9','casa9','quintal9'].includes(p)),'"Pular cena" passa por tudo e so volta pro menu no fim ('+pulos.join(' > ')+')');
 
  console.log(errs.length?'\n'+errs.length+' FALHA(S)':'\nTUDO OK'); process.exit(errs.length?1:0);
 },300);

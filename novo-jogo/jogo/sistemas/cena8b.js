@@ -40,7 +40,7 @@ function acaoCena8b(p) {
     return true;
   }
   if (a === 'seguir8b') {
-    const para = historia.foto === 'jogar' ? 'fotoChao8' : 'sitio9';
+    const para = historia.foto === 'jogar' ? 'fotoChao8' : 'cinema9';
     cena.cortePara = para; cena.fadeAlvo = 1;
     const reg = cenasVistas[cena.id]; if (reg) reg.terminou = true;
     evento('cena_corte', { de: cena.id, para }); cena.esperando = { tipo: 'corte' }; return true;

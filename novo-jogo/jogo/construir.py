@@ -130,6 +130,10 @@ def folhas_escada6():
     pasta = caminho('assets/escada6'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_escada.py
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
 
+def folhas_costas():
+    """Chaz, Rilley e Frankie de costas (ferramentas/desenhar_costas.py): quadros de 64, 0 parado, 1 a 4 andando, 5 olhando pra cima"""
+    return {q + 'Costas': [64, data_uri(caminho('assets/sprites', q + '_costas.png')).split(',', 1)[1]] for q in ('chaz', 'rilley', 'frankie')}
+
 def partes_rato():
     pasta = caminho('assets/chefes/partes')   # ferramentas/cortar_rato.py
     return {f[:-4]: data_uri(os.path.join(pasta, f)) for f in sorted(os.listdir(pasta)) if f.endswith('.png')}
@@ -280,6 +284,7 @@ def main():
         'cut8b': cutscene8b(),
         'cena9': folhas_cena9(),
         'escada6': folhas_escada6(),
+        'costas': folhas_costas(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'capitulos': dados('capitulos.json')['capitulos'],
     }

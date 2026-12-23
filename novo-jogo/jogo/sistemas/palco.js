@@ -188,7 +188,8 @@ function criarPalco() {
     const fala = P.falando === a.id && P.tFala < P.durFala, solta = (n, q, y = 0, alt = 0) => { const S = A[n]; if (S) P.poe(n, q, a.x, a.y + y - S.pe * PXU, a.z, alt || S.h * PXU, L); };   // do mesmo tamanho de pixel, com o pe no chao
     const G_ = typeof a.gesto === 'function' ? a.gesto(fala) : a.gesto;   // [folha, quadro, virado?]: uma pose que manda no corpo
     if (G_) { if (G_[2] !== undefined) L.flip = G_[2]; solta(G_[0], G_[1]); }
-    else if (a.costas && a.deCostas) { const q = andando ? (a.dist / (a.corre ? 0.3 : 0.17) | 0) % 8 : 0; L.flip = false; solta(a.costas, q, a.manca && andando && q < 4 ? -0.07 : 0); }
+    else if (a.costas && a.deCostas) { const seis = (A[a.costas] || {}).n === 6, q = seis ? (andando ? 1 + (a.dist / 0.29 | 0) % 4 : a.olhaCima ? 5 : 0) : andando ? (a.dist / (a.corre ? 0.3 : 0.17) | 0) % 8 : 0;   // 6 quadros: <nome>_costas.png (parado, 4 andando, olhando pra cima)
+      L.flip = false; solta(a.costas, q, a.manca && andando && q < 4 ? -0.07 : 0); }
     else if (andando) solta(a.id + (a.manca && A[a.id + 'Manca'] ? 'Manca' : a.corre && A[a.id + 'Correr'] ? 'Correr' : 'Andar'), a.dist / (a.corre ? 0.3 : 0.15) | 0);
     else { const S = A[a.id + 'Caras']; if (S && (a.cara || fala)) solta(a.id + 'Caras', Math.max(0, S.emo.indexOf(a.cara)) * 3 + (fala ? 1 + (P.T * 8 | 0) % 2 : 0)); else solta(a.id + 'Parado', a.t / 0.14 | 0); }
     if (a.extra) a.extra(a, L);

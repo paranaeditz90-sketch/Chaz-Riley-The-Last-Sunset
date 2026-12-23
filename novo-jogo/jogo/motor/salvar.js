@@ -15,6 +15,7 @@ const horaBoa = v => typeof v === 'number' && isFinite(v) && v > 0 && v < 1e14 ?
 function limparMortos(l) { const ids = ['chaz', 'rilley', 'frankie', 'lm']; return Array.isArray(l) ? ids.filter(id => l.includes(id)) : []; }
 function limparHistoria(h) {
   if (!objeto(h) || !horaBoa(h.quando) || !DIFS.includes(h.dif)) return null;
+  if (h.cena === 'sitio9') h = Object.assign({}, h, { cena: 'cinema9' });   // salvo de antes de 23/12/2026: a Cena 9 antiga saiu da historia
   const cap = CAPITULOS.find(c => c.cenas.includes(h.cena)); if (!cap) return null;
   const e = objeto(h.estado) ? h.estado : {}, H = objeto(e.historia) ? e.historia : {}, R = objeto(e.relacoes) ? e.relacoes : {}, rel = {};
   const um = (v, l) => l.includes(v) ? v : null;

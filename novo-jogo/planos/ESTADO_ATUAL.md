@@ -73,7 +73,7 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 
 ## Cena 9 (cinema): o que falta
 
-- Arte (pedir ao LM): folhas de costas de Rilley, Frankie e Chaz; LM virando a cabeça de costas, sentando, andando devagar e mancando de costas.
-- Ninguém ouviu a trilha (violão dedilhado sintetizado; prévia em `sons/roca/`).
-- No último quadro só a ponta da escopeta aparece e parece uma peça solta.
+- Já é a Cena 9 da história, com sons gravados (CC0), as costas do Gemini e a escopeta inteira no último quadro.
+- Arte que ajudaria (pedir ao LM): LM virando a cabeça de costas, sentando, andando devagar e mancando de costas.
+- Ninguém ouviu a trilha (violão dedilhado sintetizado; prévia em `sons/roca/`) nem os sons novos.
 - Não testada em celular de verdade.

@@ -559,6 +559,12 @@ function desenharSitio6() {
   // cerca remendada
   for (let x = -100; x < 200; x += 16) { const torto = Math.round(hash(x, 3, 67) * 3); px(ctx, ox + x, chaoY - 26 + torto, 3, 20 - torto, '#6a4a30'); }
   px(ctx, ox - 100, chaoY - 22, 300, 2, '#7a5a3a'); px(ctx, ox - 100, chaoY - 14, 300, 2, '#7a5a3a'); px(ctx, ox + 132, chaoY - 24, 18, 14, '#5a6a72'); px(ctx, ox + 134, chaoY - 22, 14, 1, '#8a9aa2');
+  // o trigo deles, do lado da casa: a familia do LM sempre plantou e moeu ali mesmo (o mesmo canteiro da Cena 9, sistemas/cena9_lugar.js)
+  px(ctx, ox - 194, chaoY - 9, 88, 9, '#7a5c3a');
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 28; i++) {
+    const x = ox - 192 + i * 3 + j % 2 + Math.floor(hash(i, j, 59) * 2), y = chaoY - 8 + j * 3, h = 15 + Math.floor(hash(i, j + 4, 59) * 6), v = Math.round(Math.sin(cena.t * 1.3 + i * 0.35 + j) * 1.2);
+    px(ctx, x, y - h, 1, h, (i + j) % 3 ? '#a8843c' : '#8a7638'); px(ctx, x + (v > 0 ? 0 : -1) + v, y - h - 5, 2, 6, (i + j) % 2 ? '#dcb65c' : '#c99f46'); px(ctx, x + v, y - h - 6, 1, 2, '#efd68a');
+  }
   // a casa: parede de barro, janela, porta e o telhado onde o LM fica
   const r = (x, y, w, h, cor) => px(ctx, ox + x, chaoY - y, w, h, cor);
   r(-74, 50, 110, 50, '#c8a882'); r(-74, 50, 110, 2, '#8a6a4a'); for (let i = 0; i < 18; i++) r(-70 + Math.floor(hash(i, 4, 67) * 100), 6 + Math.floor(hash(i, 5, 67) * 40), 4, 2, '#b89470');

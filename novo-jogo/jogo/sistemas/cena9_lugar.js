@@ -9,7 +9,7 @@ const estrada9c = z => 3.2 + 0.1 * z + 14.8 * Math.exp((z + 10) / 11) + 4.5 * Ma
 const dentro9c = (x, y, z) => z > 0.1 && z < 6.5 && x > -8.95 && x < 8.95 && y < 2.95;
 
 function montarLugar9c(P) {
-  const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0 }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
+  const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0, carroVel: 0, carroVazio: 0 }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
   // ---------- luz de dentro: o azul da madrugada pelas janelas e portas, a lampada quente da cozinha ----------
   const L3 = [0, 0, 0], F3 = [0, 0, 0];
   const luzCasa = (x, y, z) => {
@@ -107,12 +107,18 @@ function montarLugar9c(P) {
     const c = [['#26382a', '#30482e', '#3e5a34'], ['#2a3c30', '#34503a', '#46643e'], ['#2c3826', '#3c4c2c', '#525e34']][v]; r(50, 56, 9, 56, '#4a3424'); r(56, 56, 3, 56, '#36261c'); for (let i = 0; i < 5; i++) r(59 + i * 3, 50 + i * 4, 4, 4, '#4a3424');
     for (let q = 0; q < 3; q++) for (let i = 0; i < 26 - q * 5; i++) { const a = h2(i + v * 40, 30 + q) * 6.28, d = Math.sqrt(h2(i + v * 40, 33 + q)), x = 55 + Math.cos(a) * d * (38 - q * 7) - q * 4, y = 86 + q * 9 - Math.sin(a) * d * (26 - q * 6), s = Math.round(9 - q * 1.5 + h2(i, 36) * 7); for (let j = -Math.round(s * 0.7); j <= s * 0.7; j++) { const l = Math.round(Math.sqrt(1 - (j / (s * 0.72)) ** 2 || 0) * s); if (l > 0) r(x - l, y + j, l * 2, 1, c[q]); } }
   });
+  // o trigo da familia: eles plantam e moem ali mesmo (LM, 23/12/2026). Um canteiro pequeno entre o quintal e a estrada
+  for (let v = 0; v < 2; v++) fig('trigo' + v, 24, 38, r => { for (let i = 0; i < 9; i++) { const x = 1 + i * 2.6 + h2(i, 60 + v), a = 22 + h2(i, 62 + v) * 9, t = h2(i, 64 + v) > 0.5 ? 1 : -1; r(x, a, 1, a, i % 3 ? '#b08a40' : '#8f7a3a'); if (i % 3 === 1) r(x + t, a - 8, 1, 6, '#97803a'); r(x - 0.4 + t * 0.6, a + 6, 2, 7, i % 2 ? '#e3bf66' : '#d2a94e'); r(x + t, a + 7, 1, 4, '#f3dc94'); r(x - 0.4, a + 1, 1, 2, '#8a6428'); } });
   for (let v = 0; v < 2; v++) fig('mato' + v, 20, 14, r => { for (let i = 0; i < 9; i++) r(1 + i * 2, 4 + h2(i, 40 + v) * 10, 1, 14, ['#4a5a30', '#5e6e3a', '#788248', '#8a7a48'][(i + v) % 4]); });
   T.coop = P.textura(108, 63, r => { r(0, 63, 108, 63, '#6a4a30'); for (let i = 0; i < 14; i++) r(i * 8, 63, 1, 63, '#54391f'); r(10, 52, 56, 34, '#1c1514'); for (let i = 0; i <= 14; i++) r(10 + i * 4, 52, 1, 34, '#8a8e88'); for (let i = 0; i <= 8; i++) r(10, 52 - i * 4, 56, 1, '#8a8e88'); r(8, 54, 60, 2, '#a87a48'); r(8, 18, 60, 2, '#a87a48'); r(80, 30, 18, 30, '#1c1412'); r(79, 31, 20, 1, '#a87a48'); });
   T.escada = P.textura(15, 120, (r, g, w, h) => { r(0, h, 3, h, '#8a6238'); r(12, h, 3, h, '#8a6238'); r(0, h, 1, h, '#a87a48'); r(12, h, 1, h, '#a87a48'); for (let y = 6; y < h; y += 10) r(2, y + 3, 11, 3, '#b88a54'); });
   // a escopeta: nas costas (de lado e de tras) e no colo. Folha de 100x100 com o pe em (50, 96)
-  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); arma('escTras', 17, -47, 1, -43); arma('escColo', 32, -12, 1, -4); arma('escColoTras', 33, -12, 1, -5);
-  { const m = modeloDoCarro(COR_CARRO), M = CARROS[m], a = arteCarro(m, COR_CARRO), c = P.tela(a.w, a.ay + 1), q = c.getContext('2d'), o = arteRoda(M.r, 'carro'); q.drawImage(a.cv, 0, 0); for (const rx of M.rodas) { const x = a.ax + rx, y = a.ay - M.r; q.drawImage(o.pneu.cv, x - M.r, y - M.r); q.drawImage(o.tira, 0, 0, o.da, o.da, x - o.aro, y - o.aro, o.da, o.da); } P.folha('carro', c); }
+  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); arma('escTras', 17, -47, 1, -43); arma('escColo', 32, -12, 1, -4);
+  arma('escPe', 21, -39, 1, -79); arma('escPeTras', 19, -36, 1, -98);   // em pe do lado dele, a coronha na telha: assim, de costas, se ve a escopeta inteira (no colo so a ponta passava do joelho e parecia uma peca solta)
+  { // o carro de sempre (sistemas/veiculos.js): 0 a 5 com alguem no volante e as rodas girando, 6 parado e vazio, com a cadeirinha la atras
+    const m = modeloDoCarro(COR_CARRO), M = CARROS[m], A0 = arteCarro(m, COR_CARRO), o = arteRoda(M.r, 'carro'), c = P.tela(A0.w * 7, A0.ay + 1), q = c.getContext('2d');
+    for (let i = 0; i < 7; i++) { const a = arteCarro(m, COR_CARRO, i === 6), f = (24 - i * 4) % 24 * (i < 6 ? 1 : 0); q.drawImage(a.cv, i * a.w, 0); for (const rx of M.rodas) { const x = i * a.w + a.ax + rx, y = a.ay - M.r; q.drawImage(o.pneu.cv, x - M.r, y - M.r); q.drawImage(o.tira, f * o.da, 0, o.da, o.da, x - o.aro, y - o.aro, o.da, o.da); } }
+    P.folha('carro', c, A0.w); }
   P.folha('galinha', imgs.galinha, 32);
   // ---------- ceu: duas chapas prontas (madrugada e sol nascendo) que se misturam com o dia ----------
   const SW = 2048, SH = 170, ceus = [0, 1].map(() => new Float32Array(SW * SH * 3)), morro = new Uint8Array(SW * SH), CE = [[[0.05, 0.065, 0.17], [0.13, 0.12, 0.27], [0.24, 0.19, 0.33], [0.78, 0.4, 0.3]], [[0.26, 0.4, 0.62], [0.55, 0.56, 0.7], [0.74, 0.6, 0.62], [1.02, 0.72, 0.4]]];
@@ -191,7 +197,8 @@ function montarLugar9c(P) {
   }
   const escada = E => { const u = E.u || [0.42, 0, 0], k = [E.b[0] - E.t[0], E.b[1] - E.t[1], E.b[2] - E.t[2]]; P.chapa([E.t[0] - u[0] / 2, E.t[1] - u[1] / 2, E.t[2] - u[2] / 2], u, k, T.escada, { m: [mFora[0] * 1.25, mFora[1] * 1.2, mFora[2]] }); };
   const ARV = [[-15, -4, 0, 5.2], [-13, 9, 1, 6], [18.5, 6, 2, 5.5], [21, -4, 0, 5], [-19, -16, 1, 5.6], [-4, 13, 2, 6.4], [8, 14, 0, 6], [-15, -34, 1, 5], [26, -30, 2, 6], [-22, -48, 0, 6], [14, -52, 1, 5], [-20, -70, 2, 6], [30, -66, 0, 6], [-34, -80, 1, 7], [18, -95, 2, 6], [-14, -110, 0, 7], [40, -120, 1, 8]];
-  const MATO = [...Array(110)].map((_, i) => [h2(i, 50) * 60 - 28, h2(i, 51) * 66 - 54, 0.3 + h2(i, 52) * 0.35]).filter(([x, z]) => !(x > -10 && x < 16 && z > -11.5) && !(z < -9 && Math.abs(x - estrada9c(z)) < 1.8));
+  const MATO = [...Array(110)].map((_, i) => [h2(i, 50) * 60 - 28, h2(i, 51) * 66 - 54, 0.3 + h2(i, 52) * 0.35]).filter(([x, z]) => !(x > -10 && x < 16 && z > -11.5) && !(x > -9 && x < 3 && z < -12.5 && z > -19.5) && !(z < -9 && Math.abs(x - estrada9c(z)) < 1.8));
+  const TRIGO = []; for (let j = 0; j < 8; j++) for (let i = 0; i < 12; i++) TRIGO.push([-6.4 + i * 0.54 + (j % 2) * 0.27 + h2(i + j * 17, 66) * 0.16, -13.6 - j * 0.6, 0.92 + h2(i + j * 17, 67) * 0.2, (i + j * 5) % 2]);
   S.coisas = () => {
     const c = P.cam, casaDentro = dentro9c(c.x, c.y, c.z), k = S.dia, d = sm(k);
     amb[0] = mix(0.4, 1.02, d); amb[1] = mix(0.41, 0.84, d); amb[2] = mix(0.62, 0.72, d); P.nevoa[0] = mix(0.24, 0.86, d); P.nevoa[1] = mix(0.2, 0.64, d); P.nevoa[2] = mix(0.34, 0.5, d); P.nevoa[3] = mix(0.0005, 0.00016, d); solEl = mix(-0.075, 0.115, cl((k - 0.45) / 0.55));
@@ -209,7 +216,8 @@ function montarLugar9c(P) {
     P.poe('lampadinha', 0, lx, ly - 0.12, lz, 14 * Q, { sombra: 0, brilha: 1 }); P.brilho(lx, ly, lz - 0.05, 0.75, [0.62, 0.44, 0.2], 0.75 * (1 - 0.1 * Math.abs(Math.sin(T_ * 9) * Math.sin(T_ * 2.3))));
     for (let i = 0; i < 2; i++) { const a = T_ * (3.1 + i) + i * 2; P.poe('mariposa', 0, lx + Math.sin(a) * 0.17, ly + Math.cos(a * 1.7) * 0.12, lz - 0.12 - Math.cos(a) * 0.1, 2 * Q, { sombra: 0, meio: 1, brilha: 1, luz: 0.8 }); }
     for (const [x, z, n, a] of ARV) P.poe('arvore' + n, 0, x, 0, z, a, { sombra: a * 0.36, vento: 0.35 }); MATO.forEach(([x, z, a], i) => { if (Math.abs(z - c.z) < 34) P.poe('mato' + i % 2, 0, x, 0, z, a, { sombra: 0, vento: 0.5 }); });
-    P.poe('balde', 0, 5.75, 0, -1.2, 18 * Q); P.poe('carro', 0, S.carroX, S.carroVel ? Math.abs(Math.sin(S.carroX * 3)) * 0.03 : 0, K9.carro[1], P.A.carro.h * Q * 1.12, { flip: 1, sombra: 2 });
+    if (Math.cos(P.C.a) < 0.7) for (const [x, z, a, v] of TRIGO) P.poe('trigo' + v, 0, x, 0, z, a, { sombra: 0, vento: 0.9, luz: 0.66 + 0.1 * S.dia });
+    P.poe('balde', 0, 5.75, 0, -1.2, 18 * Q); P.poe('carro', S.carroVel ? (S.carroX * 2.6 | 0) % 6 : S.carroVazio ? 6 : 0, S.carroX, S.carroVel ? Math.abs(Math.sin(S.carroX * 3)) * 0.03 : 0, K9.carro[1], P.A.carro.h * Q * 1.12, { flip: 1, sombra: 2 });
     if (S.carroVel) for (let i = 0; i < 9; i++) { const v = (T_ * 0.8 + i / 9) % 1, x = S.carroX + 2 + v * 2.6, z = -8.4 + (i % 3) * 0.2; P.depois(P.proj(x, 0.3, z)[2], () => { const p = P.proj(x, 0.15 + v * 0.7, z); if (p[2] > 0.3) P.clarao(p[0], p[1], P.F * (0.25 + v * 0.6) / p[2], [0.3, 0.23, 0.17], (1 - v) * 0.55); }); }   // poeira da estrada
     if (S.farol > 0) P.brilho(S.carroX - 2.05, 0.62, -8.6, 1.5, [0.95, 0.8, 0.5], 0.8 * S.farol);
     S.galinhas.forEach((q, i) => { const t = T_ + i * 1.7; P.poe('galinha', q.v ? 4 + (T_ * 7 | 0) % 2 : (t * 0.45) % 2 < 1 ? (t * 2 | 0) % 2 : 2 + (t * 5 | 0) % 2, q.x, -P.A.galinha.pe * Q, q.z, 32 * Q, { flip: q.v < 0 || (!q.v && i % 2), sombra: 0.22, piso: 0 }); });

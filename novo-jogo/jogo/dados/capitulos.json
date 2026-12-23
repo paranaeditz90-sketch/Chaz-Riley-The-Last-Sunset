@@ -4,6 +4,6 @@
     {"id": "noite", "nome": "A noite normal", "cenas": ["elevador", "rua", "apartamento3", "corredor4"]},
     {"id": "alerta", "nome": "O alerta", "cenas": ["apartamento5", "apartamento6"]},
     {"id": "estrada", "nome": "A estrada", "cenas": ["carro7", "carro8", "telhado8b"]},
-    {"id": "roca", "nome": "A roça", "cenas": ["sitio9", "sitio6"]}
+    {"id": "roca", "nome": "A roça", "cenas": ["cinema9", "sitio6"]}
   ]
 }

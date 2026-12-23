@@ -335,9 +335,29 @@ Páginas conferidas em 22/12/2026, sem cláusula sobre IA. **Nenhum foi escolhid
 |---|---|---|---|---|
 | amb_passaros.mp3 | 13 | opengameart.org/content/ambient-bird-sounds, isaiah658 (cortado em loop) | CC0 | não |
 | mus9_*.mp3 (a música da Cena 9 cinema) | 5 a 24 | composta e sintetizada do zero por `ferramentas/compor_cena9.py` | nosso | não |
-| todos os outros (galo, galinha, papel, porta, armário, degrau, escada, telha, pano, chiado da TV) | 0.2 a 3 | sintetizados do zero por `ferramentas/sintetizar_cena9.py` | nosso | não |
+| galo_1.mp3 | 2.8 | Freesound 43382 "Rooster chicken calls_2", AGFX | CC0 | não |
+| galo_2.mp3 | 2.2 | Freesound 200339 "Rooster crow", jsbarrett | CC0 | não |
+| galo_longe.mp3 (o galo do vizinho, abafado) | 2.0 | Freesound 435508 "Rooster Crow 1", BenjaminNelan | CC0 | não |
+| galinha_1.mp3 | 1.6 | Freesound 607245 "Chicken", D4XX | CC0 | não |
+| galinha_2.mp3, galinha_3.mp3, amb_galinheiro.mp3 (loop) | 0.9 a 5.7 | Freesound 456803 "Chicken clucking", Breviceps | CC0 | não |
+| amb_grilos.mp3 (loop) | 14 | Freesound 175020 "AMBIENCE NIGHT FIELD CRICKET 01", sengjinn | CC0 | não |
+| grilo.mp3 (um grilo perto) | 3.1 | Freesound 753272 "Single Cricket Chirping, Close Perspective 02", HECKFRICKER | CC0 | não |
+| amb_mato.mp3 (loop, vento no trigo) | 14 | Freesound 447810 "Wheat Field Ambience", florianreichelt | CC0 | não |
+| amb_chiado_tv.mp3 (loop) | 6 | Freesound 50500 "TV Static", Gaiamuse | CC0 | não |
+| papel_abre.mp3 | 0.9 | Freesound 447931 "Unfold a map", Breviceps | CC0 | não |
+| papel_dobra_1.mp3, papel_dobra_2.mp3 | 0.5 | Freesound 371897 "Paper Crinkle", Jofae | CC0 | não |
+| papel_dobra_3.mp3, papel_teima.mp3 | 0.5 | Freesound 360646 "Paper drawn with rustle", Mafon2 | CC0 | não |
+| porta_range.mp3 | 1.3 | Freesound 219492 "Door - Creak 02", JarredGibb | CC0 | não |
+| armario_range.mp3 | 1.6 | Freesound 844103 "old_wardrobe_open_dry", perspektywa_tn | CC0 | não |
+| degrau_1 a 3.mp3, escada_encosta.mp3 | 0.3 a 0.4 | Freesound 344196 "ladder" (gente subindo uma escada de madeira), MalMan35 | CC0 | não |
+| telha_1.mp3 | 0.3 | Freesound 353793 "Clank from two clay pots", Ironlink15 | CC0 | não |
+| telha_2.mp3 | 0.4 | Freesound 249547 "roof_slide1", FngerSounds | CC0 | não |
+| pano.mp3 | 1.1 | Freesound 19291 "foley cloth rustle", martian | CC0 | não |
 
-Página dos passarinhos conferida em 22/12/2026. Não achei gravação CC0 de galo nem de galinha (a do OpenGameArt é CC-BY). **Nada foi escolhido de ouvido**: o LM precisa ouvir.
+O LM pediu sons reais (23/12/2026): o que era sintetizado por `ferramentas/sintetizar_cena9.py` foi trocado por gravação, cortada por
+`ferramentas/processar_roca.py` (a receita de cada arquivo está lá; os originais não ficam no repositório). A licença foi conferida na página
+de cada som (freesound.org/s/NÚMERO) em 23/12/2026; página dos passarinhos, em 22/12/2026. O florianreichelt gostaria de ser marcado, mas não
+exige. **Nada foi escolhido de ouvido** (só pela onda, pelo espectro e pela descrição): o LM precisa ouvir.
 
 ## Chefe, o rato do esgoto (rato/)
 
