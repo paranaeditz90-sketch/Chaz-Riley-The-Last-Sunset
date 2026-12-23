@@ -9,7 +9,7 @@ const estrada9c = z => 3.2 + 0.1 * z + 14.8 * Math.exp((z + 10) / 11) + 4.5 * Ma
 const dentro9c = (x, y, z) => z > 0.1 && z < 6.5 && x > -8.95 && x < 8.95 && y < 2.95;
 
 function montarLugar9c(P) {
-  const { TX, cl, mix, sm, N1, N2, N3 } = P, S = { dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0 };
+  const { TX, cl, mix, sm, N1, N2, N3 } = P, INICIO = () => ({ dia: 0, portaA: 0, portaC: 0, tv: 1, armario: 0, cabide: 0, pano: 0, bilhete: true, naMesa: false, escada: null, galinhas: [], carroX: 24, faisca: 0, clarao: 0, farol: 0 }), S = INICIO(); S.zera = () => Object.assign(S, INICIO());   // zera: o sitio fica pronto na memoria, so volta ao comeco da cena
   // ---------- luz de dentro: o azul da madrugada pelas janelas e portas, a lampada quente da cozinha ----------
   const L3 = [0, 0, 0], F3 = [0, 0, 0];
   const luzCasa = (x, y, z) => {

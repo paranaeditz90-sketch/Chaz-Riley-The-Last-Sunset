@@ -50,8 +50,8 @@ async function roteiroCinema9(P, liga) {
   await P.traz(DADOS.cut8b, ['lmBackRun', 'lmSobe', 'lmPata']); await P.traz(DADOS.cena9);
   for (const q of ['lm', 'rilley', 'frankie', 'chaz']) P.doJogo(q + 'Parado', q + 'Andar'); P.doJogo('lmCorrer', 'lmManca');
   if (!P.A.lmCaras) { P.caras('lm', ['triste', 'surpreso', 'assustado', 'feliz']); P.caras('rilley', ['triste', 'surpreso']); P.caras('frankie', ['triste', 'surpreso']); }
-  const S = P.lugar = montarLugar9c(P), INFO = P.info = { olhou: [], dobras: 0, parte: 'chegada', manca: manco, chazLonge: longe };
-  S.escada = { b: [12.7, 0, -2.85], t: [12.7, 3.25, -2.25] }; S.galinhas = [{ x: -3.2, z: -4.4, v: 0 }, { x: 1.6, z: -5.6, v: 0 }, { x: 10.6, z: -4.2, v: 0 }, { x: 9.4, z: -5, v: 0 }];
+  const S = P.lugar = P.sitio9 || (P.sitio9 = montarLugar9c(P)); S.zera(); const INFO = P.info = { olhou: [], dobras: 0, parte: 'chegada', manca: manco, chazLonge: longe };
+  S.escada = { b: [12.7, 0, -2.85], t: [12.7, 3.25, -2.25], u: [0.24, 0, -0.34] }; S.galinhas = [{ x: -3.2, z: -4.4, v: 0 }, { x: 1.6, z: -5.6, v: 0 }, { x: 10.6, z: -4.2, v: 0 }, { x: 9.4, z: -5, v: 0 }];
   const lm = P.ator('lm', { x: 2, z: -7.5, rumo: -PI / 2, costas: 'lmBackRun', manca: manco, oculto: true, arma: 'costas' }), ri = P.ator('rilley', { x: -1.4, z: -7.3, rumo: -PI / 2, oculto: true }), fr = P.ator('frankie', { x: -0.7, z: -7.3, rumo: -PI / 2, oculto: true }), ch = P.ator('chaz', { x: -0.1, z: -7.3, rumo: -PI / 2, oculto: true }), vivos = [ri, fr, ch].filter(a => historia.mortos.indexOf(a.id) < 0);
   // poses: gesto(folha, quadros, ritmo) fica trocando de quadro sozinho
   const gesto = (n, qs, s = 0.9) => () => [n, qs[(P.T / s | 0) % qs.length]], G9 = (...q) => gesto('lmGesto', q), falando = (n, quieto, fala, s = 1.4) => f => [n, f ? fala[(P.T * 8 | 0) % fala.length] : quieto[(P.T / s | 0) % quieto.length]];
@@ -161,7 +161,7 @@ async function roteiroCinema9(P, liga) {
   let av = 0; const saida = [[7.3, 5.5, 3.4], [7.3, 1.5, PI - 0.06], [7.3, -2.2, 2.6], [8.1, -5.4, 1.25], [8.4, -6.6, 0.95]]; P.camera(() => { const u = cl(av) * 3 + 1, i = Math.min(3, u | 0), k = sm(u - i), a = saida[i], b = saida[i + 1] || a, x = mix(a[0], b[0], k), z = mix(a[1], b[1], k); return { x, y: 1.45, z, yaw: lm.x > x + 0.3 ? mix(mix(a[2], b[2], k), Math.atan2(lm.x + 0.3 - x, lm.z - z), 0.8) : mix(a[2], b[2], k), pit: 0 }; }, 0.6);
   let la = false; await P.ate((dt, t) => { av = t / 4.4; rilleyPega(dt); olhamLm(); la = la || P.vai(lm, 12.35, -3.3, vel(1.6), dt); if (t > 1.2) P.vai(fr, 3.2, -5.6, 1.3, dt); return la && av > 0.8; }); lm.rumo = 0;
   const E = S.escada, b0 = [...E.b], t0 = [...E.t]; toca('degrau', 1.3); toca('galinha', 1.4); lm.tras = true; lm.gesto = () => ['lmSobe', 1, false];
-  const deita = k => { const y = 0.6, x = lm.x, z = lm.z - 0.17; E.b = [mix(b0[0], x + 1.45, k), mix(b0[1], y, k), mix(b0[2], z, k)]; E.t = [mix(t0[0], x - 1.8, k), mix(t0[1], y + 0.06, k), mix(t0[2], z, k)]; E.u = [0.42 * (1 - k), -0.34 * k, 0]; };
+  const deita = k => { const y = 0.6, x = lm.x, z = lm.z - 0.17; E.b = [mix(b0[0], x + 1.45, k), mix(b0[1], y, k), mix(b0[2], z, k)]; E.t = [mix(t0[0], x - 1.8, k), mix(t0[1], y + 0.06, k), mix(t0[2], z, k)]; E.u = [0.24 * (1 - k), -0.34 * k, -0.34 * (1 - k)]; };
   const leva = () => ['lmLeva', lm.vel > 0.1 ? lm.dist / 0.15 | 0 : 0];
   await P.plano(1.1, (k, t, dt) => { av = 1; rilleyPega(dt); deita(sm(k)); if (k > 0.5 && !lm.leva) { lm.tras = false; lm.leva = true; lm.rumo = -PI / 2; lm.gesto = leva; } });
   // volta com ela, a camera abre ate a casa inteira

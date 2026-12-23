@@ -45,3 +45,14 @@ Rilley: *com o bilhete na mão* Esperando.
 Passarinhos (gravação CC0) e vento; galo, galinha, papel, porta, armário, degrau, telha e chiado da TV sintetizados
 (`sons/ferramentas/sintetizar_cena9.py`). Os passos tocam só nesta cena (`passoSom`): nas outras ainda esperam aprovação do LM.
 A mãe não aparece nem em foto: não tem desenho dela.
+
+## Versão cinema (prova da versão 2, 23/12/2026)
+Botão "Cena 9 (cinema)", fora da ordem da história. As mesmas falas, palavra por palavra (o jogo lê de `dados/cena9.json`). Código: `sistemas/palco.js`,
+`cena9_lugar.js` e `cena9_cinema.js`; poses em `ferramentas/desenhar_cena9.py`; música em `sons/ferramentas/compor_cena9.py`.
+- Uma tomada só, sem corte: lâmpada da varanda, sítio, porta, sala, quarto, cozinha, quintal, telhado, estrada.
+- Dos vídeos que o LM mandou (só o jeito de filmar): câmera por trás do ombro com profundidade, alguém passando na frente da câmera, a porta clara no fim do
+  escuro, o aviso preso na coisa, as mãos em primeiro plano. Os cortes rápidos de perseguição ficaram de fora: aqui a casa é devagar.
+- O bilhete e as dobras são vistos pelos olhos do LM; Rilley espera na porta, fora de foco.
+- Música: violão, um motivo de duas notas que caem (o jeito de chamar a mãe de longe). A casa devolve o motivo em pedaços, um por coisa olhada; a TV, o bilhete,
+  as dobras e a escada ficam sem música. Na estrada ele toca inteiro, e na última vez a segunda nota não vem. Pode virar o tema da banda do Chaz com a Frankie.
+  Para ouvir: `sons/roca/previa_motivo_cena9.mp3`.

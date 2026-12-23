@@ -3,7 +3,7 @@
   "cenas": {
     "cinema9": {
       "titulo": "Cena 9 (cinema): a roça",
-      "somAmbiente": [],
+      "somAmbiente": [{"som": "amb_vento", "vol": 0.55}, {"som": "amb_passaros", "vol": 0.9}],
       "cenario": "cinema9",
       "atores": {
         "lm": {
