@@ -36,6 +36,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | Botões e teclado | `motor/controles.js` |
 | Mostrar FPS e os gráficos leves, que ligam e desligam sozinhos | `motor/ritmo.js` |
 | A última conta de cada ponto da 8B e do palco (vinheta, cor, granulado), por tabela | `motor/revelar.js` |
+| A 8B e o palco pela placa de vídeo (WebGL2). Sem placa, vale o desenho por código. Mudou o desenho de um, muda o do outro e roda `node ferramentas/comparar_placa.js c8b` e `c9` | `motor/placa3d.js` |
 | Menu inicial (PC na mesa, teclas e páginas; a arte fica em `menu_arte.js`, a letra em `assets/fonte/`) | `motor/menu.js` |
 | A luta que passa atrás das escolhas do menu (planos, câmera, cenários; usa as folhas do jogo) | `motor/menu_luta.js` |
 | Como a cena roda (passos, pular, tela "continua") | `sistemas/cena.js` |
