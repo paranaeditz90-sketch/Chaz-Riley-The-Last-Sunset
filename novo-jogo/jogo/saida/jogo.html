@@ -19287,7 +19287,7 @@ function celularArte(quem, hora) {
     // a pata que segura: o polegar de um lado, os dedos do outro
     const dedo = (x, y, l, vira) => { r(x, y, l, 11, P.contorno); r(x + 1, y + 1, l - 2, 9, P.cor); r(x + 1, y + 7, l - 2, 3, P.sombra); r(vira ? x + 1 : x + l - 3, y + 3, 2, 5, misturar(P.cor, '#ffffff', 0.16)); };
     for (let i = 0; i < 4; i++) dedo(CEL_W - 9 + (i === 0 || i === 3 ? 2 : 0), 78 + i * 12, 18 - (i === 3 ? 3 : 0), true); dedo(-9, 88, 18, false); r(-7, 99, 9, 24, P.contorno); r(-6, 98, 7, 24, P.cor); return c;
-  }, brilho = novoCanvas(190, 170), b = brilho.getContext('2d'); for (let i = 0; i < 5; i++) { b.globalAlpha = 0.09; elipsePx(b, 95, 85, 92 - i * 13, 82 - i * 12, '#b088b8'); }   // a luz da tela no escuro, em degraus
+  }, brilho = novoCanvas(190, 170), b = brilho.getContext('2d'); b.fillStyle = 'rgba(150,120,170,0.22)'; for (let y = 0; y < 170; y++) for (let x = 0; x < 190; x++) { const f = 1 - Math.hypot((x - 95) / 95, (y - 85) / 85); if (f > 0 && f * 1.1 > bayer(x, y) + 0.02) b.fillRect(x, y, 1, 1); }   // a luz da tela no escuro, em pontinhos
   return celArte[k] = { off: pinta(false), on: pinta(true), brilho };
 }
 function prepararCelular(def) {   // pinta no comeco da cena, com a tela ainda preta: na hora nao engasga
