@@ -1,0 +1,22 @@
+{
+  "_como_funciona": "Cena 9 (cinema): prova da versao 2. A mesma Cena 9 (falas, bilhete e coisas da casa vem de cena9.json), filmada sem corte no palco da 8B (sistemas/palco.js, cena9_lugar.js e cena9_cinema.js). Fora da ordem da historia: so o botao 'Cena 9 (cinema)'.",
+  "cenas": {
+    "cinema9": {
+      "titulo": "Cena 9 (cinema): a roça",
+      "somAmbiente": [{"som": "amb_vento", "vol": 0.55}, {"som": "amb_passaros", "vol": 0.9}],
+      "cenario": "cinema9",
+      "atores": {
+        "lm": {
+          "x": 0,
+          "olha": 1,
+          "oculto": true
+        }
+      },
+      "passos": [
+        {
+          "acao": "cinema9"
+        }
+      ]
+    }
+  }
+}

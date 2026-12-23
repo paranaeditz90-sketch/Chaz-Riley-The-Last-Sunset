@@ -1107,6 +1107,7 @@ function desenharCena() {
   else if (c === 'avenida7') desenharAvenida7();
   else if (c === 'posto8') desenharPosto8();
   else if (c === 'telhado8b') desenharTelhado8b();   // sistemas/cena8b.js
+  else if (c === 'cinema9') { px(ctx, 0, 0, vistaL, vistaA, '#000'); cena.luzDoLugar = 'madrugada na roca'; }   // sistemas/cena9_cinema.js cobre a tela
   else if (c === 'sitio9') desenharSitio9();   // sistemas/cena9.js
   else if (c === 'casa9') desenharCasa9();
   else px(ctx, 0, 0, vistaL, vistaA, '#1b1310');

@@ -221,3 +221,25 @@ body.fimDeMissao #controles,body.fimDeMissao #topo,body.fimDeMissao #missaoHud,b
 @keyframes c8sobe{from{transform:translateY(24px);opacity:0}}
 @media(prefers-reduced-motion:reduce){#cut8b .op{animation:none}}
 body.noMenu #cut8b{display:none!important}
+/* O palco (sistemas/palco.js): a mesma tela da 8B pras outras cenas, com dois botoes de segurar pra andar */
+#palco{position:fixed;inset:0;display:none;z-index:2;overflow:hidden;background:#05060b;color:#f2efe6;font:28px/1 var(--letra);-webkit-user-select:none;user-select:none;touch-action:none}
+#palco.on{display:block}
+#palco *{box-sizing:border-box}
+#pls{position:absolute;left:50%;top:50%;width:960px;height:540px;transform-origin:0 0;overflow:hidden;background:#000}
+#palco #plc{position:static;width:960px;height:540px;image-rendering:pixelated;display:block}
+#palco button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;min-width:0;min-height:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}
+#palco button:focus-visible{outline:4px solid #ffd23e;outline-offset:4px}
+#palco [hidden]{display:none!important}
+#plleg{position:absolute;left:60px;right:60px;bottom:14px;min-height:44px;text-align:center;font-size:36px;text-shadow:3px 3px 0 #000,-2px 0 0 #000,0 -2px 0 #000;pointer-events:none}
+#plleg b{font-weight:400;margin-right:10px}
+#palco .flu{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;padding:16px;z-index:1}
+#palco .aviso span{background:#0b0b12;border:3px solid #f2efe6;padding:4px 12px 7px;font-size:30px;white-space:nowrap}
+#palco .aviso svg{width:64px;height:64px;shape-rendering:crispEdges}
+#palco .aviso:active span{background:#ffd23e;color:#14101f;border-color:#ffd23e}
+#palco #plesq,#palco #pldir{position:absolute;bottom:58px;width:104px;height:104px;display:grid;place-items:center;background:rgba(11,11,18,.5);border:3px solid rgba(242,239,230,.6)}
+#palco .seg svg{width:58px;height:58px}
+#palco #plesq.on,#palco #pldir.on{background:rgba(255,210,62,.55);border-color:#ffd23e}
+#palco #plesq{left:26px}
+#palco #pldir{left:146px}
+#pls.frente .seg svg{transform:rotate(-90deg)}
+body.noMenu #palco{display:none!important}

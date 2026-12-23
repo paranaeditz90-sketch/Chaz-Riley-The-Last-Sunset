@@ -34,7 +34,7 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 
 ## Em andamento (agentes desta sessão; numa conversa nova eles não avisam)
 
-- `ad4111106f49a42e7`: Cena 9 (cinema), com trilha original. Worktree `.claude/worktrees/agent-ad4111106f49a42e7`.
+- `ad4111106f49a42e7`: TERMINOU e foi juntado. "Cena 9 (cinema)" abre de dentro do jogo: Fase de teste > Menu > Cena 9 (cinema). Nenhum agente rodando.
 - `a26d343a214b7e674`: TERMINOU e foi juntado (rostos de pânico e choro, poses nas cenas 2, 5 a 8). Escolhas de atuação pro LM aprovar: Frankie chorando no volante e Chaz chorando com a foto.
 
 ## Esperando o LM
@@ -70,3 +70,10 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - Legenda do criador: o instrumento favorito do Chaz é a kalimba.
 - Enquadramento: porta, pata da visita em primeiro plano, altura do olho (o mesmo que o LM gosta).
 - Proposta sem resposta: Chaz leva uma kalimba (cabe na mochila, não copia o TLOU2) e a guitarra é da Frankie. O LM tinha dito que o Chaz tem um violão.
+
+## Cena 9 (cinema): o que falta
+
+- Arte (pedir ao LM): folhas de costas de Rilley, Frankie e Chaz; LM virando a cabeça de costas, sentando, andando devagar e mancando de costas.
+- Ninguém ouviu a trilha (violão dedilhado sintetizado; prévia em `sons/roca/`).
+- No último quadro só a ponta da escopeta aparece e parece uma peça solta.
+- Não testada em celular de verdade.

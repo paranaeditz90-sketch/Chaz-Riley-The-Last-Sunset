@@ -62,6 +62,9 @@ ARQUIVOS = [
     'sistemas/cena9.js',      # Cena 9: a roca, a casa vazia, o bilhete e o telhado (usa cena6, cena7 e as folhas da 8B)
     'sistemas/atuacao.js',    # o corpo dos personagens nas cenas: susto, patas na boca, mao tremendo, agachado, o abraco
     'sistemas/direcao.js',    # a camera das cenas de historia: enquadra quem fala, barras, fusao entre lugares
+    'sistemas/palco.js',       # o palco: o jeito de filmar da 8B em pecas, pras cenas do capitulo
+    'sistemas/cena9_lugar.js', # o sitio da mae do LM em 3D, por fora e por dentro (pro palco)
+    'sistemas/cena9_cinema.js', # Cena 9 (cinema): a mesma cena filmada no palco, sem corte. So no botao dela
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -115,6 +118,12 @@ def cutscene8b():
         quadros = json.load(f)
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in quadros.items()}
 
+
+def folhas_cena9():
+    """As poses da Cena 9 (cinema), feitas em ferramentas/desenhar_cena9.py: {nome: [largura do quadro, png, png virado]}."""
+    pasta = caminho('assets/cena9'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
+    b = lambda n: data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]
+    return {n: [fw, b(n)] + ([b(n + '_v')] if os.path.exists(os.path.join(pasta, n + '_v.png')) else []) for n, fw in q.items()}
 
 def partes_rato():
     pasta = caminho('assets/chefes/partes')   # ferramentas/cortar_rato.py
@@ -240,7 +249,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {}))
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {}))
 
     D = {
         'imagens': imagens,
@@ -264,6 +273,7 @@ def main():
         'missao': dados('missao.json'),
         'companheiros': dados('companheiros.json'),
         'cut8b': cutscene8b(),
+        'cena9': folhas_cena9(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'capitulos': dados('capitulos.json')['capitulos'],
     }
