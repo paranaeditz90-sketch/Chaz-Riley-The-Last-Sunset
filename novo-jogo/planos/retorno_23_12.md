@@ -52,3 +52,7 @@ E sabe a Frankie? Ela deveria dizer "Acabou." Aí o LM diz: "O que?" Aí a Frank
 Capturas: `33c9ffab-image.jpg` (Frankie no banco, algo por cima), `017b67b6-image.jpg` (celular 18:00), `6fb574db-image.jpg` (fala "Acabou."), `17d58366-image.jpg` (LM no telhado, "voando").
 Vídeos: `d1c3f9ef-75215.mp4` (Chaz entra no mercado; morador e Chaz indo e voltando), `af593a40-75214.mp4` (preso no orelhão, andando parado), `e4970a12-75218.mp4` (companheiros indo e voltando um em cima do outro, "depois").
 Todos em `/root/.claude/uploads/2098481c-1709-57de-b451-b9c805e27874/`.
+
+## Falas dos moradores: APROVADAS pelo LM ("Aprovo")
+Antes: vizinha→Chaz "De novo essa parte? Aprende o resto, menino." · velho do dominó sobre Frankie "Essa aí olha como quem tá cobrando dinheiro." · caixa→Rilley "Café de novo? Tu bebe isso ou passa no pelo?" · estudante→Frankie "A banda de vocês ainda existe?" · operário "Olha o buraco. Faz oito meses que a prefeitura vem amanhã."
+3 anos depois: vizinha→Chaz "Aquele papagaio ainda assobia tua música. Só até a metade." · repositor→Chaz "Trouxe daquele trigo de vocês? Do limpo?" · caixa→Rilley "Tem café. Não pergunta de quando." · velho do dominó→Frankie "Ainda cobrando todo mundo com o olho." · velho do dominó sobre o LM "Teu amigo lá em cima não dorme, não?"
