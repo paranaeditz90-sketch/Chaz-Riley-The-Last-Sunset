@@ -1,7 +1,7 @@
 // O PALCO: o jeito de filmar da cutscene da 8B (sistemas/cutscene8b.js), em pecas que qualquer cena do capitulo pode usar.
 // A 8B continua com o codigo dela, sem mudar nada. Aqui ficam: a tela 480x270 com as barras de cinema, a camera (com mola: anda
 // de um enquadramento pro outro sem corte), paredes, pisos e moveis em perspectiva com textura e luz assada, atores 2D que escolhem
-// o desenho pela camera (de lado ou de costas), falas, sons, violao sintetizado, primeiro plano desfocado e trechos jogaveis.
+// o desenho pela camera (de lado ou de costas), falas, sons, musica, primeiro plano desfocado e trechos jogaveis.
 // Quem usa entrega um "lugar": {luz(x,y,z), fundo(), coisas(), atores(dt)} e um roteiro async. Exemplo: sistemas/cena9_cinema.js.
 //
 // Medidas: x pra direita, y pra cima, z pra longe (yaw 0 olha pra +z; yaw PI olha pra -z). Personagem = 64 px = 1,75. TX px = 1.
@@ -25,7 +25,7 @@ function criarPalco() {
   }
   const N1 = ruido(256, 8), N2 = ruido(256, 32), N3 = ruido(256, 96);
   // ---------- estado ----------
-  const P = { W, H, F, TX, PXU, BAR, R, G, B, Z, N1, N2, N3, cl, mix, sm, rnd, T: 0, ativo: false, lugar: null, atores: {}, nevoa: [0.3, 0.3, 0.4, 0.0004], cor: 1, corAlvo: 1, escuro: 1, escuroAlvo: 0, quente: 0, desfoca: 0, sobre: null, trem: 0, ms: 0 };
+  const P = { W, H, F, TX, PXU, BAR, R, G, B, Z, N1, N2, N3, cl, mix, sm, rnd, T: 0, ativo: false, lugar: null, atores: {}, nevoa: [0.3, 0.3, 0.4, 0.0004], cor: 1, corAlvo: 1, escuro: 1, escuroAlvo: 0, quente: 0, desfoca: 0, sobre: null, trem: 0, ms: 0, salta: 0 };   // salta: so pro teste, pinta 1 quadro a cada n
   // ---------- camera ----------
   const cam = P.cam = { x: 0, y: 1.4, z: 0, yaw: 0, pit: 0, rol: 0 }, vCam = { x: 0, y: 0, z: 0, yaw: 0, pit: 0, rol: 0 };
   let alvoCam = null, tempoCam = 0.6, C = { c: 1, s: 0, cp: 1, sp: 0 }; P.C = C;
@@ -145,7 +145,7 @@ function criarPalco() {
   let lista = [];
   function boneco(n, q, x, y, z, alt, o) {
     const a = A[n]; if (!a) return; const p = proj(x, y + (o.meio ? 0 : alt / 2), z); if (p[2] < 0.22) return;
-    const e = F * alt / p[2], esc = e / a.h, w = a.fw * esc, x0 = p[0] - w / 2, y0 = p[1] - e / 2, dz = p[2] - (o.frente || 0), al = o.alfa === undefined ? 1 : o.alfa;
+    const e = F * alt / p[2], esc = e / a.h, w = a.fw * esc, x0 = p[0] - w / 2, y0 = p[1] - e / 2, dz = (o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), al = o.alfa === undefined ? 1 : o.alfa;
     const l = o.brilha ? UM3 : P.lugar && P.lugar.luz ? P.lugar.luz(x, y + (o.meio ? 0 : alt * 0.5), z) : UM3, k0 = o.luz || 1, nv = P.nevoa, f = 1 / (1 + p[2] * p[2] * nv[3]), lr = l[0] * k0 * f, lg = l[1] * k0 * f, lb = l[2] * k0 * f, nr = nv[0] * (1 - f), ng = nv[1] * (1 - f), nb = nv[2] * (1 - f);
     const fr = ((q | 0) % a.n + a.n) % a.n * a.fw, d = o.flip && a.v ? a.v : a.d, vira = o.flip && !a.v, borda = o.borda, corta = o.corta ? a.h * (1 - o.corta) : a.h;
     for (let sy = Math.max(BAR - 8, Math.ceil(y0 - 0.5)); sy < Math.min(H - BAR + 8, y0 + e); sy++) {
@@ -160,8 +160,8 @@ function criarPalco() {
     }
   }
   const sombra = P.sombra = (x, z, r, y = 0, f = 0.5) => { const p = proj(x, y + 0.01, z); if (p[2] < 0.3) return; const w = F * r / p[2], h = Math.max(1, w * cl(Math.abs(cam.y - y) / p[2], 0.08, 1)); for (let sy = Math.max(0, p[1] - h | 0); sy < Math.min(H, p[1] + h); sy++) for (let q = Math.max(0, p[0] - w | 0); q < Math.min(W, p[0] + w); q++) { const a = (q - p[0]) / w, b = (sy - p[1]) / h, s = a * a + b * b; if (s < 1) { const i = sy * W + q; if (Math.abs(Z[i] - p[2]) < 0.7 + r) { const k = s < 0.55 ? f : f + (1 - f) * 0.45; R[i] *= k; G[i] *= k; B[i] *= k; } } } };
-  // poe na fila (de longe pra perto). o: {flip, frente, luz, meio, alfa, vento, borda, corta, brilha, sombra: raio (0 = sem), piso: altura do chao}
-  P.poe = (n, q, x, y, z, alt, o = {}) => { const p = proj(x, y, z); if (p[2] < 0.1) return; if (o.sombra !== 0 && !o.meio) lista.push([p[2] + 50, () => sombra(x, z, o.sombra || alt * 0.27, o.piso === undefined ? y : o.piso)]); lista.push([p[2] - (o.frente || 0), () => boneco(n, q, x, y, z, alt, o)]); };
+  // poe na fila (de longe pra perto). o: {flip, frente, luz, meio, alfa, vento, borda, corta, brilha, prof: a altura que vale pra decidir quem esta na frente (as pecas do mesmo corpo usam a mesma), sombra: raio (0 = sem), piso: altura do chao}
+  P.poe = (n, q, x, y, z, alt, o = {}) => { const p = proj(x, y, z); if (p[2] < 0.1) return; if (o.sombra !== 0 && !o.meio && !(o.alfa < 0.5)) lista.push([p[2] + 50, () => sombra(x, z, o.sombra || alt * 0.27, o.piso === undefined ? y : o.piso)]); lista.push([(o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), () => boneco(n, q, x, y, z, alt, o)]); };
   // brilho somado (lampada, sol, farol). prof: some se tiver coisa na frente
   P.brilho = (x, y, z, raio, cor, f = 1) => lista.push([0.01, () => { const p = proj(x, y, z); if (p[2] < 0.2) return; const cx = cl(p[0] | 0, 0, W - 1), cy = cl(p[1] | 0, 0, H - 1); if (p[0] > -40 && p[0] < W + 40 && Z[cy * W + cx] < p[2] - 0.35) return; P.clarao(p[0], p[1], F * raio / p[2], cor, f); }]);
   P.clarao = (cx, cy, r, cor, f) => { for (let y = Math.max(0, cy - r | 0); y < Math.min(H, cy + r); y++) for (let x = Math.max(0, cx - r | 0); x < Math.min(W, cx + r); x++) { const s = ((x - cx) ** 2 + (y - cy) ** 2) / (r * r); if (s < 1) { const k = (1 - s) ** 2 * f, i = y * W + x; R[i] += cor[0] * k; G[i] += cor[1] * k; B[i] += cor[2] * k; } } };
@@ -176,10 +176,10 @@ function criarPalco() {
   };
   const passoDe = a => { const n = Math.floor(a.dist / (a.corre ? 0.8 : 0.58)); if (n !== a.nPasso) { a.nPasso = n; if (a.vel > 0.1 && !a.oculto && P.aoPisar) P.aoPisar(a); } };
   function desenhaAtor(a) {
-    if (a.oculto) return;
+    if (a.oculto || a.alfa < 0.04) return;   // alfa: some aos poucos quando a camera entra nos olhos dele
     const r = a.rumo - C.a, lado = Math.sin(r), fundo = Math.cos(r);   // o desenho certo pra camera de agora; com folga, pra nao piscar de um pro outro
     if (a.costas) { if (fundo > 0.78) a.deCostas = true; else if (fundo < 0.6) a.deCostas = false; } if (Math.abs(lado) > 0.18) a.vira = lado < 0;
-    const andando = a.vel > 0.12, L = { flip: a.vira, piso: a.y, borda: a.borda, frente: a.frente || 0, luz: a.luz };
+    const andando = a.vel > 0.12, L = { flip: a.vira, piso: a.y, borda: a.borda, frente: a.frente || 0, luz: a.luz, alfa: a.alfa, prof: a.y + 0.9, sombra: a.sombra };
     const fala = P.falando === a.id && P.tFala < P.durFala, solta = (n, q, y = 0, alt = 0) => { const S = A[n]; if (S) P.poe(n, q, a.x, a.y + y - S.pe * PXU, a.z, alt || S.h * PXU, L); };   // do mesmo tamanho de pixel, com o pe no chao
     const G_ = typeof a.gesto === 'function' ? a.gesto(fala) : a.gesto;   // [folha, quadro, virado?]: uma pose que manda no corpo
     if (G_) { if (G_[2] !== undefined) L.flip = G_[2]; solta(G_[0], G_[1]); }
@@ -236,14 +236,9 @@ function criarPalco() {
   P.COR = { lm: '#c9a4d6', chaz: '#7f8cff', frankie: '#ff9166', rilley: '#e0566a' };
   // ---------- som ----------
   P.volume = (ev, v, tau = 0.8) => { const l = ambTocando.get(ev), s = SONS[ev]; if (l && audioCtx) l.ganho.gain.setTargetAtTime((s.volume == null ? 1 : s.volume) * v, audioCtx.currentTime, tau); const d = ambDesejado.find(a => a.som === ev); if (d) d.vol = v; };
-  // uma corda de violao feita na hora (Karplus-Strong). A melodia e nossa. Notas acima de 200 Hz: o alto-falante do celular nao da conta de mais grave
-  const cordas = {};
-  P.corda = (f, atraso = 0, vol = 0.5) => {
-    if (!audioPronto()) return; const sr = audioCtx.sampleRate;
-    if (!cordas[f]) { const n = sr * 3.2 | 0, b = audioCtx.createBuffer(1, n, sr), d = b.getChannelData(0), N = Math.round(sr / f), l = new Float32Array(N); let a = 0; for (let i = 0; i < N; i++) { a = a * 0.55 + (Math.random() * 2 - 1) * 0.45; l[i] = a; } let p = 0, m = 0; for (let i = 0; i < n; i++) { const q = (p + 1) % N, v = l[p]; l[p] = (l[p] + l[q]) * 0.4985; p = q; d[i] = v * Math.min(1, i / 60) * Math.min(1, (n - i) / 9000); m = Math.max(m, Math.abs(d[i])); } for (let i = 0; i < n; i++) d[i] *= 0.9 / (m || 1); cordas[f] = b; }
-    const s = audioCtx.createBufferSource(), g = audioCtx.createGain(); s.buffer = cordas[f]; g.gain.value = vol; s.connect(g).connect(canais.sfx); s.start(audioCtx.currentTime + atraso); soando.push(s);
-  };
-  let soando = [];
+  // P.musica('evento', volume): toca um trecho de musica (um de cada vez; o novo abafa o velho). P.musica(null) cala
+  let tocando = null; P.musica = (ev, volume = 1) => { calaMusica(0.35); if (ev) { tocando = tocarSom(ev, { volume }); if (typeof window.aoSom === 'function') window.aoSom(ev, {}); } };
+  const calaMusica = tau => { const t = tocando; tocando = null; if (t) try { const a = audioCtx.currentTime; t.ganho.gain.setTargetAtTime(0, a, tau); t.fonte.stop(a + tau * 6); } catch (e) {} };
   // ---------- tempo e controles ----------
   let passoFn = null, rodada = 0; const vivo = r => { if (r !== rodada) throw 'fim'; };
   // plano(seg, fn): roda fn(k de 0 a 1, t, dt) por "seg" segundos. ate(fn): roda fn(dt, t) ate ela devolver algo verdadeiro (trecho jogavel, andar ate ali)
@@ -275,7 +270,7 @@ function criarPalco() {
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
     if (passoFn) passoFn(dt); for (const k in P.atores) { const a = P.atores[k]; a.t += dt; passoDe(a); }
     if (P.lugar && P.lugar.passo) P.lugar.passo(dt); moveCam(dt); if (P.vigia) P.vigia(dt);
-    pinta(); poeAviso(); gasto += (performance.now() - t0 - gasto) * (nQ++ < 20 ? 0.3 : 0.05); P.ms = gasto; if (gasto > 24 && nQ > 40) leve = 1; raf = requestAnimationFrame(laco);
+    if (!P.salta || nQ % P.salta === 0) pinta(); poeAviso(); gasto += (performance.now() - t0 - gasto) * (nQ++ < 20 ? 0.3 : 0.05); P.ms = gasto; if (gasto > 24 && nQ > 40) leve = 1; raf = requestAnimationFrame(laco);
   }
   // rodar(roteiro, aoFim): liga a tela, toca o roteiro (funcao async) e chama aoFim com o que ele devolver. Sair no meio nao chama aoFim
   P.rodar = async (roteiro, aoFim) => {
@@ -283,6 +278,6 @@ function criarPalco() {
     raiz.classList.add('on'); cabe(); addEventListener('resize', cabe); addEventListener('keydown', desce); addEventListener('keyup', sobe);
     try { await roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); }); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
   };
-  P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); for (const s of soando) try { s.stop(); } catch (e) {} soando = []; P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
+  P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
   return P;
 }

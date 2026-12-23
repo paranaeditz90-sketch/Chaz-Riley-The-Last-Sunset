@@ -3,8 +3,9 @@
 // Casa: x -9..9, z 0 (frente) a 6,6 (fundo). Sala, quarto e cozinha em fila, com vao largo entre uma e outra. Varanda na frente.
 const K9 = { zF: 6.6, H: 2.9, vao: [1.9, 5.3, 2.25], div: [-3, 3], porta: -6.9, portaC: 7.3, anda: 4.3, lampada: [-5.75, 1.98, -0.16], mesa: [4.6, 3, 6, 3.9, 0.82], lampC: [5.3, 2.12, 3.45], telhado: 4.6, sol: Math.PI + 0.1,
   furos: [[-7.6, 0, -6.2, 2.2], [-5, 1, -3.7, 1.95], [-0.7, 1, 0.7, 1.95], [4, 1, 5.2, 1.95], [6.6, 0, 8, 2.2]], carro: [-1.4, -8.5], galinheiro: [12, -2.2, 15, -0.2, 1.75] };
+const POSTES9 = [-8.8, -4.75, -2.2, 2.2, 5.95, 8.8];
 const telha9c = z => 4.5 - Math.abs(z - 3.3) * 0.35;
-const estrada9c = z => 4.6 + 12.4 * Math.exp((z + 10) / 14) + 9 * Math.sin((z + 10) * 0.045) * (1 - Math.exp((z + 10) / 30));
+const estrada9c = z => 3.2 + 0.1 * z + 14.8 * Math.exp((z + 10) / 11) + 4.5 * Math.sin((z + 10) * 0.085) * (1 - Math.exp((z + 10) / 12)) * Math.exp((z + 10) / 160);   // sai do quintal, faz a curva e vai serpenteando pro lado onde o sol nasce
 const dentro9c = (x, y, z) => z > 0.1 && z < 6.5 && x > -8.95 && x < 8.95 && y < 2.95;
 
 function montarLugar9c(P) {
@@ -18,6 +19,7 @@ function montarLugar9c(P) {
       const X = x + z * 0.12, Y = y + z * 0.3; if (z > 0.3 && X > x0 && X < x1 && Y > y0 && Y < y1 && (!y0 || Math.abs(X - (x0 + x1) / 2) > 0.05)) { r += 0.2; g += 0.17; b += 0.22; }   // o desenho da janela no chao
     }
     const lx = x - K9.lampC[0], ly = y - K9.lampC[1], lz = z - K9.lampC[2], k = (x > 3 ? 1.25 : 0.42) / (1 + (lx * lx + ly * ly + lz * lz) * 0.24); r += k; g += k * 0.76; b += k * 0.42;
+    const teto = v => (v < 0.8 ? v : 0.8 + (v - 0.8) * 0.3); r = teto(r); g = teto(g); b = teto(b);   // perto da lampada nao estoura
     const ao = 0.72 + 0.28 * cl(Math.min(y, 2.9 - y) / 0.45); L3[0] = r * ao; L3[1] = g * ao; L3[2] = b * ao; return L3;
   };
   // ---------- luz de fora: assada = so a lampada da varanda e a luz que sai da cozinha; o resto muda com o dia ----------
@@ -26,7 +28,7 @@ function montarLugar9c(P) {
   const luzFora = (x, y, z) => { const k = lampadas(x, y, z); F3[0] = 1 + k; F3[1] = 1 + k * 0.72; F3[2] = 1 + k * 0.3; return F3; };
   S.luz = (x, y, z) => {
     if (dentro9c(x, y, z)) {
-      const l = luzCasa(x, y, z); let r = l[0] * 1.12 + 0.12, g = l[1] * 1.12 + 0.12, b = l[2] * 1.12 + 0.14;
+      const l = luzCasa(x, y, z); let r = l[0] * 1.05 + 0.1, g = l[1] * 1.05 + 0.1, b = l[2] * 1.05 + 0.12;
       if (S.tv && x < -3) { const k = S.faisca * 0.55 / (1 + ((x + 4.3) ** 2 + (z - 5.8) ** 2) * 0.35); r += k * 0.7; g += k * 0.8; b += k * 1.1; } F3[0] = r; F3[1] = g; F3[2] = b; return F3;
     }
     const k = lampadas(x, y, z) * 0.75; F3[0] = (amb[0] + 0.14) * 1.12 + k * 0.62; F3[1] = (amb[1] + 0.12) * 1.12 + k * 0.44; F3[2] = (amb[2] + 0.1) * 1.1 + k * 0.2; return F3;
@@ -34,13 +36,13 @@ function montarLugar9c(P) {
   // ---------- texturas: r(x, y, w, h, cor), y de baixo pra cima, 36 px por unidade ----------
   const h2 = (i, k) => hash(i, k, 67), T = {}, casa = (w, h, f, pos) => P.textura(w * TX, h * TX, f, (u, v) => luzCasa(...pos(u, v)));
   const X9 = x => (x + 9) * TX, furar = (g, h) => { for (const [x0, y0, x1, y1] of K9.furos) g.clearRect(Math.round(X9(x0)), Math.round(h - y1 * TX), Math.round((x1 - x0) * TX), Math.round((y1 - y0) * TX)); };
-  T.frente = P.textura(18 * TX, 3.4 * TX, (r, g, w, h) => {
+  T.frente = P.textura(18 * TX, 3.3 * TX, (r, g, w, h) => {
     r(0, h, w, h, '#c8a882'); r(0, h, w, 8, '#a8865e'); r(0, 18, w, 18, '#a8744e'); r(0, 19, w, 1, '#8a5a3c');
     for (let i = 0; i < 170; i++) r(h2(i, 4) * w, 24 + h2(i, 5) * 84, 5, 2, '#b89470'); for (let i = 0; i < 12; i++) r(h2(i, 8) * w, 18 + h2(i, 9) * 9, 12, 3, '#b0926c');
     for (const [x0, y0, x1, y1] of K9.furos) { const a = X9(x0), b = (x1 - x0) * TX; r(a - 4, y1 * TX + 5, b + 8, (y1 - y0) * TX + (y0 ? 10 : 5), '#5a3c24'); r(a - 4, y1 * TX + 5, b + 8, 1, '#7a5634'); if (y0) r(a - 7, y0 * TX - 3, b + 14, 4, '#8a6a4a'); }
     furar(g, h); for (const [x0, y0, x1, y1] of K9.furos) if (y0) { r(X9((x0 + x1) / 2) - 1, y1 * TX, 2, (y1 - y0) * TX, '#5a3c24'); for (let i = 0; i < 6; i++) { r(X9(x0) + 1 + i * 8, y0 * TX + 4, 6, 7, '#a05a3c'); r(X9(x0) + 2 + i * 8, y0 * TX + 9, 4, 5, i % 2 ? '#c85a6a' : '#5a8a4a'); } }   // latas com flor
     r(X9(K9.lampada[0]) - 2, 78, 4, 4, '#3a2a20');
-  }, (u, v) => luzFora(u * 18 - 9, (1 - v) * 3.4, 0));
+  }, (u, v) => luzFora(u * 18 - 9, (1 - v) * 3.3, 0));
   const parede = (r, x0, w, sala) => {
     if (sala === 0) { r(x0, 104, w, 104, '#d2b48c'); r(x0, 38, w, 38, '#7c9a88'); r(x0, 39, w, 2, '#5a7466'); } else if (sala === 1) { r(x0, 104, w, 104, '#a8b8c4'); r(x0, 38, w, 38, '#8898a8'); r(x0, 39, w, 2, '#6a7888'); }
     else { r(x0, 104, w, 104, '#e0d2b0'); r(x0, 60, w, 60, '#dfe6e2'); for (let x = 0; x < w; x += 9) r(x0 + x, 60, 1, 60, '#c2ccc8'); for (let y = 60; y > 0; y -= 9) r(x0, y, w, 1, '#c2ccc8'); r(x0, 62, w, 2, '#a05a3c'); } r(x0, 4, w, 4, '#4a3226');
@@ -109,7 +111,7 @@ function montarLugar9c(P) {
   T.coop = P.textura(108, 63, r => { r(0, 63, 108, 63, '#6a4a30'); for (let i = 0; i < 14; i++) r(i * 8, 63, 1, 63, '#54391f'); r(10, 52, 56, 34, '#1c1514'); for (let i = 0; i <= 14; i++) r(10 + i * 4, 52, 1, 34, '#8a8e88'); for (let i = 0; i <= 8; i++) r(10, 52 - i * 4, 56, 1, '#8a8e88'); r(8, 54, 60, 2, '#a87a48'); r(8, 18, 60, 2, '#a87a48'); r(80, 30, 18, 30, '#1c1412'); r(79, 31, 20, 1, '#a87a48'); });
   T.escada = P.textura(15, 120, (r, g, w, h) => { r(0, h, 3, h, '#8a6238'); r(12, h, 3, h, '#8a6238'); r(0, h, 1, h, '#a87a48'); r(12, h, 1, h, '#a87a48'); for (let y = 6; y < h; y += 10) r(2, y + 3, 11, 3, '#b88a54'); });
   // a escopeta: nas costas (de lado e de tras) e no colo. Folha de 100x100 com o pe em (50, 96)
-  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); arma('escTras', 21, -33, 1, -26); arma('escColo', 32, -12, 1, -4); arma('escColoTras', 38, -11, 1, -5);
+  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); arma('escTras', 17, -47, 1, -43); arma('escColo', 32, -12, 1, -4); arma('escColoTras', 33, -12, 1, -5);
   { const m = modeloDoCarro(COR_CARRO), M = CARROS[m], a = arteCarro(m, COR_CARRO), c = P.tela(a.w, a.ay + 1), q = c.getContext('2d'), o = arteRoda(M.r, 'carro'); q.drawImage(a.cv, 0, 0); for (const rx of M.rodas) { const x = a.ax + rx, y = a.ay - M.r; q.drawImage(o.pneu.cv, x - M.r, y - M.r); q.drawImage(o.tira, 0, 0, o.da, o.da, x - o.aro, y - o.aro, o.da, o.da); } P.folha('carro', c); }
   P.folha('galinha', imgs.galinha, 32);
   // ---------- ceu: duas chapas prontas (madrugada e sol nascendo) que se misturam com o dia ----------
@@ -137,8 +139,8 @@ function montarLugar9c(P) {
   const chaoCor = (X, Q, a, o) => {
     const n = N2[((Q * 9 | 0) & 255) * 256 + ((X * 9 | 0) & 255)], n1 = N1[((Q * 2.2 | 0) & 255) * 256 + ((X * 2.2 | 0) & 255)], n3 = N3[((Q * 8 | 0) & 255) * 256 + ((X * 8 | 0) & 255)];
     let r = 0.36 + 0.16 * (n1 - 0.5) + 0.12 * (n - 0.5) + 0.1 * (n3 - 0.5), g = r * 1.05, b = r * 0.55;   // capim seco
-    const quintal = sm((11 - Math.abs(X - 2)) / 3) * sm((Q + 11.5) / 3), ch = Math.abs(Q + 8.5) < 1.7 && X > -4 && X < 17 ? 1 : 0, e = Q < -9 ? Math.abs(X - estrada9c(Q)) : 9, l = 1.25 + n * 0.3;
-    const terra = cl(Math.max(cl((n1 - 0.62) * 5) * 0.5, quintal * (0.55 + n1 * 0.6), ch, e < l ? 1 : e < l + 0.4 ? 0.5 : 0)), t = 0.55 + 0.12 * (n - 0.5) + 0.12 * (n3 - 0.5); r = mix(r, t, terra); g = mix(g, t * 0.77, terra); b = mix(b, t * 0.54, terra);
+    const quintal = sm((11 - Math.abs(X - 2)) / 3) * sm((Q + 11.5) / 3), ch = Math.abs(Q + 8.5) < 1.7 && X > -4 && X < 17 ? 1 : 0, e = Q < -9 ? Math.abs(X - estrada9c(Q)) : 9, longe = cl((-11 - Q) / 8), l = 1.25 + n * 0.3 + longe * 0.55;
+    const terra = cl(Math.max(cl((n1 - 0.62) * 5) * 0.5, quintal * (0.55 + n1 * 0.6), ch, e < l ? 1 : e < l + 0.4 ? 0.5 : 0)), t = 0.62 + 0.12 * (n - 0.5) + 0.12 * (n3 - 0.5); const claro = 1 + longe * 0.42; r = mix(r, t * claro, terra); g = mix(g, t * 0.77 * claro, terra); b = mix(b, t * 0.54 * claro, terra);   // longe, a terra seca clareia: a estrada tem que se ver do telhado
     if (Q < -9 ? Math.abs(e - 0.7) < 0.2 : ch && Math.abs(Math.abs(Q + 8.5) - 0.7) < 0.2) { r *= 0.8; g *= 0.78; b *= 0.78; } if (Q < -9 && e < 0.28) { r = mix(r, 0.4, 0.5); g = mix(g, 0.4, 0.5); b *= 0.8; }
     o[a] = r; o[a + 1] = g; o[a + 2] = b;
   };
@@ -151,7 +153,7 @@ function montarLugar9c(P) {
   };
   // ---------- tudo que e parede, telhado e movel ----------
   const mFora = [1, 1, 1], mTelha = [1, 1, 1], UM = { um: 1 }, PORTE = [0.42, 0.29, 0.18];
-  const postes = () => { for (const x of [-8.8, -5.45, -3, 3, 5.95, 8.8]) P.bloco(x - 0.06, 0, -1.66, x + 0.06, 2.72, -1.54, PORTE, mFora); };
+  const postes = () => { for (const x of POSTES9) P.bloco(x - 0.06, 0, -1.66, x + 0.06, 2.72, -1.54, PORTE, mFora); };
   const folhaPorta = (x, lado, a) => { const m = P.cam.z > 0.1 ? [0.62, 0.6, 0.66] : [amb[0] * 1.6, amb[1] * 1.35, amb[2] * 1.05]; P.chapa([x, 2.2, 0.12], [Math.cos(a) * 1.4 * lado, 0, Math.sin(a) * 1.4], [0, -2.2, 0], T.porta, { m }); };
   function interior() {
     const c = P.chapa, z = K9.zF, H = K9.H;
@@ -171,14 +173,14 @@ function montarLugar9c(P) {
   }
   function exterior() {
     const c = P.chapa, a = amb; mFora[0] = a[0]; mFora[1] = a[1]; mFora[2] = a[2]; const td = S.dia * S.dia; mTelha[0] = a[0] * (1 + td * 0.25); mTelha[1] = a[1] * (1 + td * 0.1); mTelha[2] = a[2];
-    if (P.cam.z < 0.1) c([-9, 3.4, 0], [18, 0, 0], [0, -3.4, 0], T.frente, { um: 1, m: mFora });
+    if (P.cam.z < 0.1) c([-9, 3.3, 0], [18, 0, 0], [0, -3.3, 0], T.frente, { um: 1, m: mFora });
     for (const [x0, y0, x1, y1] of K9.furos) { c([x0, y1, 0], [0, 0, 0.2], [0, y0 - y1, 0], [0.36, 0.26, 0.19]); c([x1, y1, 0], [0, 0, 0.2], [0, y0 - y1, 0], [0.28, 0.2, 0.15]); c([x0, y1, 0], [x1 - x0, 0, 0], [0, 0, 0.2], [0.2, 0.14, 0.1]); if (y0) c([x0, y0, 0], [x1 - x0, 0, 0], [0, 0, 0.2], [0.44, 0.33, 0.24]); }
     folhaPorta(-7.6, 1, S.portaA * 1.72); folhaPorta(8, -1, S.portaC * 1.72); c([-9, 0.012, 0], [18, 0, 0], [0, 0, -1.7], T.cimento, { m: mFora });
     if (P.cam.y < 2.9) c([-9.4, telha9c(-1.7) - 0.03, -1.7], [18.8, 0, 0], [0, 0.6, 1.7], [0.34 * a[0], 0.24 * a[1], 0.2 * a[2]]);   // o forro da varanda
     postes(); if (dentro9c(P.cam.x, P.cam.y, P.cam.z)) { cercas(); if (S.escada) escada(S.escada); return; }
     for (const d of [1, -1]) c([-9 * d, 4.5, d > 0 ? 6.6 : 0], [0, 0, -6.6 * d], [0, -4.5, 0], T.oitao, { um: 1, m: mFora, pts: [[0.5, 0], [1, 0.256], [1, 1], [0, 1], [0, 0.256]] });
     c([-9.4, 4.5, 3.3], [18.8, 0, 0], [0, -1.75, -5], T.telha, { m: mTelha }); c([9.4, 4.5, 3.3], [-18.8, 0, 0], [0, -1.365, 3.9], T.telha, { m: [mTelha[0] * 0.8, mTelha[1] * 0.8, mTelha[2] * 0.9] });
-    P.bloco(-9.4, 4.44, 3.2, 9.4, 4.56, 3.4, [0.66, 0.38, 0.27], mTelha); P.bloco(-9.4, 2.62, -1.72, 9.4, 2.74, -1.68, [0.44, 0.24, 0.17], mFora); c([-9, 3.2, 6.6], [18, 0, 0], [0, -3.2, 0], [0.6, 0.48, 0.36], { m: mFora });
+    P.bloco(-9.4, 4.44, 3.2, 9.4, 4.56, 3.4, [0.66, 0.38, 0.27], mTelha); P.bloco(-9.4, 2.62, -1.72, 9.4, 2.74, -1.68, [0.44, 0.24, 0.17], mFora); if (P.cam.z > 6.6) c([9, 3.2, 6.68], [-18, 0, 0], [0, -3.2, 0], [0.6, 0.48, 0.36], { m: mFora });
     { const [x0, z0, x1, z1, h] = K9.galinheiro; P.bloco(x0, 0, z0, x1, h, z1, { f: T.coop, x: [0.38, 0.27, 0.18] }, mFora); P.bloco(x0 - 0.2, h, z0 - 0.3, x1 + 0.2, h + 0.12, z1 + 0.2, [0.52, 0.28, 0.2], mFora); }
     cercas(); if (S.escada) escada(S.escada);
   }
@@ -188,17 +190,17 @@ function montarLugar9c(P) {
     if (P.cam.z > 8) return; for (let i = 0; i < 15; i++) { const x = -16 + i * 2.6; P.bloco(x - 0.05, 0, 9.5, x + 0.05, 1.05, 9.6, CS, mFora); } for (const y of [0.9, 0.5]) P.chapa([-16, y, 9.54], [38, 0, 0], [0, -0.07, 0], CS, { m: mFora });
   }
   const escada = E => { const u = E.u || [0.42, 0, 0], k = [E.b[0] - E.t[0], E.b[1] - E.t[1], E.b[2] - E.t[2]]; P.chapa([E.t[0] - u[0] / 2, E.t[1] - u[1] / 2, E.t[2] - u[2] / 2], u, k, T.escada, { m: [mFora[0] * 1.25, mFora[1] * 1.2, mFora[2]] }); };
-  const ARV = [[-15, -4, 0, 5.2], [-13, 9, 1, 6], [18.5, 6, 2, 5.5], [21, -4, 0, 5], [-19, -16, 1, 5.6], [-4, 13, 2, 6.4], [8, 14, 0, 6], [-9, -34, 1, 5], [26, -30, 2, 6], [-22, -48, 0, 6], [14, -52, 1, 5], [-3, -70, 2, 6], [30, -66, 0, 6], [-34, -80, 1, 7], [18, -95, 2, 6], [-14, -110, 0, 7], [40, -120, 1, 8]];
+  const ARV = [[-15, -4, 0, 5.2], [-13, 9, 1, 6], [18.5, 6, 2, 5.5], [21, -4, 0, 5], [-19, -16, 1, 5.6], [-4, 13, 2, 6.4], [8, 14, 0, 6], [-15, -34, 1, 5], [26, -30, 2, 6], [-22, -48, 0, 6], [14, -52, 1, 5], [-20, -70, 2, 6], [30, -66, 0, 6], [-34, -80, 1, 7], [18, -95, 2, 6], [-14, -110, 0, 7], [40, -120, 1, 8]];
   const MATO = [...Array(110)].map((_, i) => [h2(i, 50) * 60 - 28, h2(i, 51) * 66 - 54, 0.3 + h2(i, 52) * 0.35]).filter(([x, z]) => !(x > -10 && x < 16 && z > -11.5) && !(z < -9 && Math.abs(x - estrada9c(z)) < 1.8));
   S.coisas = () => {
     const c = P.cam, casaDentro = dentro9c(c.x, c.y, c.z), k = S.dia, d = sm(k);
-    amb[0] = mix(0.4, 1.02, d); amb[1] = mix(0.41, 0.84, d); amb[2] = mix(0.62, 0.72, d); P.nevoa[0] = mix(0.24, 0.86, d); P.nevoa[1] = mix(0.2, 0.64, d); P.nevoa[2] = mix(0.34, 0.5, d); P.nevoa[3] = 0.0005; solEl = mix(-0.075, 0.115, cl((k - 0.45) / 0.55));
+    amb[0] = mix(0.4, 1.02, d); amb[1] = mix(0.41, 0.84, d); amb[2] = mix(0.62, 0.72, d); P.nevoa[0] = mix(0.24, 0.86, d); P.nevoa[1] = mix(0.2, 0.64, d); P.nevoa[2] = mix(0.34, 0.5, d); P.nevoa[3] = mix(0.0005, 0.00016, d); solEl = mix(-0.075, 0.115, cl((k - 0.45) / 0.55));
     S.faisca = 0.55 + 0.45 * Math.abs(Math.sin(P.T * 23) * Math.sin(P.T * 7)); if (casaDentro || (c.y < 2.9 && c.z < 0.2 && c.z > -15.5)) interior(); exterior();
   };
   S.figuras = () => {
     const c = P.cam, casaDentro = dentro9c(c.x, c.y, c.z), T_ = P.T, [lx, ly, lz] = K9.lampada, Q = P.PXU;
     if (casaDentro || (c.z > -8 && c.y < 2.9)) {
-      P.poe('prato' + Math.round(S.pano * 3), 0, 5.3, K9.mesa[4] - 0.06, 3.42, 34 * Q, { sombra: 0 }); P.poe('chaleira', 0, 6.75, 0.95, 6, 16 * Q, { sombra: 0 }); if (S.naMesa) P.poe('bilhetinho', 0, 5.83, K9.mesa[4] - 0.02, 3.6, 6 * Q, { sombra: 0 });
+      P.poe('prato' + Math.round(S.pano * 3), 0, 5.3, K9.mesa[4] - 0.06, 3.42, 34 * Q * 0.62, { sombra: 0, luz: 0.8 }); P.poe('chaleira', 0, 6.75, 0.95, 6, 16 * Q, { sombra: 0 }); if (S.naMesa) P.poe('bilhetinho', 0, 5.83, K9.mesa[4] - 0.02, 3.6, 6 * Q, { sombra: 0 });
       P.poe('lampadinha', 0, K9.lampC[0], 2.02, K9.lampC[2], 14 * Q, { sombra: 0, brilha: 1 }); if (c.x > 1.5 || casaDentro) P.brilho(K9.lampC[0], K9.lampC[1] - 0.04, K9.lampC[2], 0.95, [0.5, 0.36, 0.17], 0.55);
       if (S.tv) P.brilho(-4.37, 0.92, 5.7, 1.5, [0.2, 0.25, 0.42], 0.6 * S.faisca);
       if (casaDentro) for (let i = 0; i < 26; i++) { const f = K9.furos[i % 5], a = i * 1.7, z = 0.5 + (i * 0.71 + T_ * 0.03) % 3.4; P.ponto((f[0] + f[2]) / 2 + Math.sin(T_ * 0.21 + a) * 0.6, 1.75 - z * 0.25 + Math.sin(T_ * 0.3 + a * 2) * 0.35, z, [0.13, 0.12, 0.13], 0.008); }   // poeira na luz das janelas
@@ -222,7 +224,7 @@ function montarLugar9c(P) {
 // onde a camera nao pode estar: o teste usa pra garantir que ela nunca atravessa parede, telhado ou movel
 function batida9c(c) {
   const F = K9, d = 0.1;
-  if (c.y < 0.15) return 'chao'; if (c.x > -9.4 && c.x < 9.4 && c.z > -1.75 && c.z < 7.2 && Math.abs(c.y - telha9c(c.z)) < 0.16) return 'telhado';
+  if (c.y < 0.15) return 'chao'; if (c.y < 2.8 && Math.abs(c.z + 1.6) < 0.2 && POSTES9.some(x => Math.abs(c.x - x) < 0.22)) return 'poste'; if (c.x > -9.4 && c.x < 9.4 && c.z > -1.75 && c.z < 7.2 && Math.abs(c.y - telha9c(c.z)) < 0.16) return 'telhado';
   const naCasa = c.x > -9 && c.x < 9; if (naCasa && c.z > -0.1 && c.z < 0.3 && c.y < 3.3 && !F.furos.some(f => c.x > f[0] + d && c.x < f[2] - d && c.y > f[1] + (f[1] ? d : 0) && c.y < f[3] - d)) return 'parede da frente';
   if (naCasa && Math.abs(c.z - 6.6) < 0.15 && c.y < 3.3) return 'parede do fundo'; if (naCasa && c.z > 0.2 && c.z < 6.6 && Math.abs(c.y - 2.9) < 0.1) return 'forro'; if (Math.abs(Math.abs(c.x) - 9) < 0.12 && c.z > 0 && c.z < 6.6 && c.y < 3.3) return 'parede do lado';
   if (c.z > 0 && c.z < 6.6 && c.y < 2.9) for (const x of F.div) if (Math.abs(c.x - x) < 0.12 + d && (c.z < F.vao[0] + d || c.z > F.vao[1] - d || c.y > F.vao[2] - d)) return 'divisoria';

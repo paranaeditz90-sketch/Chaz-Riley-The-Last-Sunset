@@ -1,0 +1,66 @@
+// Testes da Cena 9 (cinema) no jogo montado. Uso: node testes/testar_cena9_cinema.js
+// Joga a cena inteira no palco (sistemas/palco.js), com o laco dela de verdade, segurando os botoes de andar e tocando nos avisos: olhando tudo
+// e indo direto pro bilhete, com o LM machucado e o Chaz de mal. A tela e de mentira (guarda cor nenhuma), mas todas as contas de desenho rodam.
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','saida','jogo.html'),'utf8'), code=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const noop=()=>{};
+const dadosDe=(w,h)=>{const d=new Uint8ClampedArray(w*h*4);for(let i=0;i<d.length;i+=16){d[i]=d[i+1]=d[i+2]=120;d[i+3]=255}return d};
+const contexto=c=>new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),getImageData:(x,y,w,h)=>({data:dadosDe(w,h)}),putImageData:noop,measureText:t=>({width:t.length*9})},{get:(t,k)=>k in t?t[k]:noop,set:(t,k,v)=>{t[k]=v;return true}});
+function el(id){const o={id,style:{},textContent:'',children:[],hidden:false,ouve:{},width:0,height:0,
+ classList:{_s:new Set(),toggle(c,v){v===undefined?(this._s.has(c)?this._s.delete(c):this._s.add(c)):(v?this._s.add(c):this._s.delete(c))},add(c){this._s.add(c)},remove(c){this._s.delete(c)},contains(c){return this._s.has(c)}},
+ addEventListener(e,f){(o.ouve[e]=o.ouve[e]||[]).push(f)},getBoundingClientRect:()=>({left:0,top:0,width:100,height:80}),setPointerCapture:noop,querySelector:()=>o.filho||(o.filho=el('filho')),
+ appendChild(c){this.children.push(c)},get childElementCount(){return this.children.length}};
+ o.getContext=()=>o.ctx||(o.ctx=contexto(o));Object.defineProperty(o,'innerHTML',{get(){return ''},set(v){o.children=[]}}); return o;}
+const els={}, errs=[]; let quadros=[], relogio=0; const tocou=[], janela={};
+const sandbox={console,Math,JSON,Date,Object,Array,Map,Set,Proxy,Promise,Float32Array,Uint32Array,Uint8Array,Uint8ClampedArray,setTimeout,clearInterval,setInterval:noop,
+ document:{getElementById:id=>els[id]||(els[id]=el(id)),createElement:()=>el('c'),createTextNode:t=>({textContent:t}),addEventListener:noop,documentElement:{requestFullscreen:null},body:el('body')},
+ navigator:{}, screen:{}, performance:{now:()=>relogio}, requestAnimationFrame:f=>{quadros.push(f);return quadros.length}, cancelAnimationFrame:noop,
+ Image:class{set src(v){this._s=v;this.width=v.length>0?832:0;this.height=64;setTimeout(()=>this.onload&&this.onload(),0)}}};
+sandbox.window=sandbox; sandbox.innerWidth=915; sandbox.innerHeight=412; sandbox.devicePixelRatio=2.6; sandbox.addEventListener=(e,f)=>(janela[e]=janela[e]||[]).push(f); sandbox.removeEventListener=noop; sandbox.aoSom=e=>tocou.push(e);
+vm.createContext(sandbox); vm.runInContext(code,sandbox);
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+
+(async()=>{
+ await espera(80);
+ const J=sandbox.jogo, ok=(c,m)=>{console.log((c?'OK  ':'FALHA ')+m); if(!c) errs.push(m)};
+ const C=J.DADOS.cenas, D=C.cinema9, S=J.DADOS.sons, src=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'), roteiro=src('sistemas/cena9_cinema.js');
+ const FALAS=[].concat(...['sitio9','casa9','quintal9'].map(k=>C[k].passos)).filter(p=>p.fala).map(p=>p.texto);
+ ok(D&&D.passos.length===1&&/id="btCena9c">Cena 9 \(cinema\)</.test(html),'botao proprio "Cena 9 (cinema)"');
+ ok(!J.ORDEM_HISTORIA.includes('cinema9')&&J.ORDEM_HISTORIA.includes('sitio9')&&!Object.values(C).some(c=>(c.passos||[]).some(p=>p.para==='cinema9')),'fora da ordem da historia; a Cena 9 normal continua la');
+ ok(!/P\.diz\('\w+', '|P\.fala\('\w+', '/.test(roteiro),'nenhuma fala escrita no codigo: todas vem de dados/cena9.json');
+ const mus=['mus9_chegada','mus9_casa_1','mus9_casa_2','mus9_casa_3','mus9_casa_4','mus9_bolo','mus9_estrada']; ok(mus.every(m=>S[m]&&S[m].arquivos.length===1),'a musica da cena tem arquivo');
+ ok(['lmGesto','lmLeva','lmSenta','lmCostas','lmSentaCostas','rilleyGesto','frankieGesto','chazGesto'].every(n=>J.DADOS.cena9[n]),'as poses novas vao no jogo montado');
+ async function jogar(op){
+  J.sairDaCena(false); J.historia.mortos.length=0; J.historia.machucado=op.machucado||0; J.relacaoDe('chaz','lm').amizade=op.amizade||6; tocou.length=0; quadros=[];
+  J.comecarCena('cinema9',true); for(let i=0;i<400&&!(J.palco&&J.palco.ativo&&J.palco.lugar&&quadros.length);i++) await espera(5);
+  const P=J.palco; P.salta=6; const R={partes:[],avisos:[],preto:0,yMax:0,velMax:0,foraDoLugar:[]}; let botao=null, xAntes=null;
+  const aperta=(id,ev)=>(els[id].ouve[ev]||[]).forEach(f=>f({preventDefault:noop}));
+  for(let k=0;k<6500&&P.ativo;k++){
+   relogio+=50; const q=quadros; quadros=[]; q.forEach(f=>f(relogio)); await null; await null; await null; await null;
+   const I=P.info, lm=P.atores.lm; if(!I||!lm) continue; if(R.partes[R.partes.length-1]!==I.parte) R.partes.push(I.parte);
+   if(k>25&&P.escuro>0.9&&I.parte!=='esperando') R.preto++; R.yMax=Math.max(R.yMax,lm.y); if(I.parte==='procura'&&P.dir) R.velMax=Math.max(R.velMax,lm.vel);
+   if(![P.cam.x,P.cam.y,P.cam.z,P.cam.yaw,lm.x,lm.y,lm.z].every(Number.isFinite)) { R.foraDoLugar.push(I.parte); break; }
+   if(I.parte==='esperando') R.fim={arma:lm.arma,gesto:lm.gesto()[0],chaz:[P.atores.chaz.x,P.atores.chaz.gesto?P.atores.chaz.gesto()[1]:null],rilley:P.atores.rilley.papel,dia:P.lugar.dia,z:P.cam.z,yaw:P.cam.yaw};
+   const a=P.avisoAgora, quer=a&&(op.tudo||!['Olhar a foto','Desligar a TV','Olhar a cama','Abrir o armário','Levantar o pano'].includes(a.texto));
+   if(quer){ if(botao){aperta(botao,'pointerup');botao=null} R.avisos.push(a.texto); els.plp.onclick(); continue; }
+   if(!els.pldir.hidden&&!botao){ botao='pldir'; aperta(botao,'pointerdown'); } if(els.pldir.hidden&&botao){ aperta(botao,'pointerup'); botao=null; }
+  }
+  R.ditas=[...P.ditas]; R.info=P.info; R.batidas=P.batidas; R.acabou=!P.ativo&&J.cena.fim; R.seg=P.T; R.som=new Set(tocou); R.passos=tocou.filter(s=>s==='passo').length; return R;
+ }
+ let R=await jogar({tudo:true});
+ ok(R.acabou,'joga do comeco ao fim ('+R.seg.toFixed(0)+' s: '+R.partes.join(' > ')+')');
+ ok(JSON.stringify(R.ditas)===JSON.stringify(FALAS),'as 6 falas, palavra por palavra e na ordem');
+ ok(R.info.olhou.join()==='retrato,tv,cama,armario,prato,bilhete'&&R.avisos[0]==='Entrar'&&R.avisos.includes('Baixar o bilhete'),'a procura e jogavel: '+R.avisos.join(', '));
+ ok(R.info.dobras===5,'cinco dobras, e a sexta nao vai'); ok(R.preto===0,'nenhum corte preto antes do fim');
+ ok(!R.batidas.length&&!R.foraDoLugar.length,'a camera nao atravessa parede, telhado, poste nem movel '+JSON.stringify(R.batidas.slice(0,6)));
+ ok(R.yMax>4&&R.info.noTelhado&&R.info.sentou&&R.fim.arma==='coloTras'&&R.fim.gesto==='lmSentaCostas','sobe no telhado, senta com a escopeta no colo');
+ ok(R.fim.z>5&&Math.abs(R.fim.yaw-Math.PI)<0.2&&R.fim.dia>0.95,'acaba por tras dele, olhando a estrada, com o sol nascido'); ok(R.fim.rilley===true,'Rilley termina com o bilhete na mao');
+ const faltou=['galo','galinha','papel_abre','papel_dobra','papel_teima','porta_range','armario_range','degrau','escada_encosta','telha','pano','passo','tv_desliga','choro_lm',...mus].filter(s=>!R.som.has(s)); ok(!faltou.length&&R.passos>30,'os sons e a musica tocam '+faltou);
+ const vel=R.velMax, perto=R.fim.chaz;
+ R=await jogar({machucado:4,amizade:2});
+ ok(R.acabou&&R.info.olhou.join()==='bilhete','da pra ir direto no bilhete'); ok(R.info.manca&&R.velMax<vel*0.75&&R.som.has('grito_dor_cachorro_grande'),'machucado: manca, anda devagar ('+R.velMax.toFixed(2)+' contra '+vel.toFixed(2)+') e escorrega um degrau');
+ ok(R.info.chazLonge&&R.fim.chaz[0]>perto[0]+1&&R.fim.chaz[1]===3,'Chaz de mal: fica longe e nao olha pra cima '+JSON.stringify([perto,R.fim.chaz])); ok(!R.batidas.length,'camera livre nesse caminho tambem '+JSON.stringify(R.batidas.slice(0,6)));
+ // sair no meio limpa tudo
+ J.comecarCena('cinema9'); await espera(60); J.sairDaCena(true); ok(!J.palco.ativo&&!els.palco.classList.contains('on'),'pular a cena fecha o palco');
+ console.log(errs.length?'FALHAS: '+errs.length:'TUDO OK'); process.exit(errs.length?1:0);
+})().catch(e=>{console.log('FALHA erro no teste: '+(e.stack||e));process.exit(1)});
