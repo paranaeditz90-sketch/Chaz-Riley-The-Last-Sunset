@@ -13,6 +13,10 @@ const entre = (a, b, k) => a + (b - a) * k;
 
 // o que ficou no apartamento depois da luta: porta no chao, cinco corpos e sangue
 function montarRestos() {
+  if (cena.lutaAntes) {   // veio direto da luta da Cena 5: os corpos e o sangue sao os dela
+    cena.luta = Object.assign(cena.lutaAntes, { ativa: false, z: [], preso: 0, clarao: 0, recuo: 0 });
+    cena.portaQuebrada = 1; c6().verPorta = true; return;
+  }
   const L = cena.luta = { ativa: false, quem: 'lm', total: 5, mortos: 5, nasceram: 5, t: 0, fimT: 0, prox: 9, z: [], corpos: [], gotas: [], manchas: [], pocas: [], cart: 0, clarao: 0, recuo: 0, preso: 0, tiros: 0 };
   [[44, 0, 1, false], [66, 1, 1, true], [88, 0, -1, false], [54, 1, -1, false], [100, 0, 1, true]].forEach(([x, cabeca, olha, semCabeca], i) => {
     L.corpos.push({ folha: folhaChao({ cabeca }), x, olha, semCabeca, t: 9, vx: 0, n: i });

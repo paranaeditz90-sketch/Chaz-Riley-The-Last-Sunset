@@ -36,8 +36,9 @@ function novoAtor(id, def) {
 }
 
 // comeca uma cena. continuar = true quando veio de um corte (a sequencia segue)
-function comecarCena(id, continuar) {
+function comecarCena(id, continuar, emenda) {
   const def = CENAS[id]; if (!def || !def.passos) return false;
+  const deixada = continuar && cena.ativa ? cena : null;   // a cena de onde veio o corte
   if (dialogo.ativo && !dialogo.cena) fecharConversa();
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
   const atores = {};
@@ -61,11 +62,12 @@ function comecarCena(id, continuar) {
     objetos: {}, efeitos: [],
     cel: { quem: null, estado: 'guardado', t: 0, quemLiga: '' },
     catraca: 0, vista: def.vistaInicial || 'dentro', vistaAntes: def.vistaInicial || 'dentro', tVista: 0, misturaVista: 1,
-    fade: continuar ? 1 : 0, fadeAlvo: 0, cortePara: null,
-    camX: null, reserva: 0,
+    fade: continuar && !emenda ? 1 : 0, fadeAlvo: 0, cortePara: null,
+    camX: emenda && deixada ? deixada.camX : null, reserva: emenda && deixada ? deixada.reserva : 0,
     falasVistas: [], rubricasVistas: [],
     falando: null
   };
+  if (emenda && deixada) emendar(deixada);
   if (def.mochilaInicial) cena.objetos.mochila = Object.assign({ de: 'lm', onde: 'chao', x: 0, cai: 0 }, def.mochilaInicial);   // a mochila ja esta no lugar (passou um tempo entre as cenas)
   if (typeof limparCena5 === 'function') limparCena5();
   if (typeof relacoesAoComecar === 'function') relacoesAoComecar(id, continuar);   // rever uma cena nao soma ponto de amizade de novo
@@ -82,6 +84,17 @@ function comecarCena(id, continuar) {
   somAmbiente(def.somAmbiente || []);   // o que toca de fundo nessa cena (loops com fade)
   proximoPasso();
   return true;
+}
+
+// emenda: a cena nova e o mesmo lugar no mesmo instante. Cada um fica onde estava e anda ate a marca dele
+function emendar(antes) {
+  for (const k in cena.atores) {
+    const a = cena.atores[k], v = antes.atores[k]; if (!v || v.oculto || a.oculto) continue;
+    const marca = a.x, olha = a.olha;
+    Object.assign(a, { x: v.x, x0: v.x, olha: v.olha, dy: v.dy, dy0: v.dy, sentado: v.sentado && a.sentado, emocao: v.emocao });
+    if (Math.abs(marca - a.x) > 3) { a.alvoX = marca; a.aoChegar = [{ acao: 'olhar', quem: k, para: olha }]; }
+  }
+  if (antes.luta && antes.luta.corpos && antes.luta.corpos.length) cena.lutaAntes = antes.luta;   // os corpos ficam onde cairam
 }
 
 function fecharCaixaCena() {
@@ -175,9 +188,10 @@ function proximoPasso() {
   if (a === 'som') { som(p.evento); proximoPasso(); return; }
   if (a === 'corte') {
     if (!CENAS[p.para]) { mostrarFim(''); return; }
-    cena.cortePara = p.para; cena.fadeAlvo = 1;
     const reg = cenasVistas[cena.id]; if (reg) reg.terminou = true;
     evento('cena_corte', { de: cena.id, para: p.para });
+    if (p.emenda) { comecarCena(p.para, true, true); return; }   // mesmo lugar, mesma hora: segue sem escurecer
+    cena.cortePara = p.para; cena.fadeAlvo = 1;
     cena.esperando = { tipo: 'corte' }; return;
   }
   if (a === 'fim') { mostrarFim(p.texto || ''); return; }
@@ -282,6 +296,8 @@ function mostrarFim(texto) {
   const reg = cenasVistas[cena.id]; if (reg) reg.terminou = true;
   document.getElementById('fimTexto').textContent = texto;
   document.getElementById('fimCena').classList.add('on');
+  document.getElementById('btIrFase').textContent = naHistoria ? 'Menu principal' : 'Jogar a fase de teste';
+  document.getElementById('btRever').textContent = naHistoria ? 'Voltar ao começo do capítulo' : 'Ver a cena de novo';
   evento('cena_fim', { cena: cena.id, pulou: false });
 }
 
@@ -500,9 +516,9 @@ function estadoCena() {
 
 // ---------- botoes da cena ----------
 document.getElementById('btPularCena').addEventListener('click', ev => { ev.preventDefault(); pularCena(); });
-document.getElementById('btIrFase').addEventListener('click', ev => { ev.preventDefault(); sairDaCena(false); });
+document.getElementById('btIrFase').addEventListener('click', ev => { ev.preventDefault(); sairDaCena(false); if (naHistoria) abrirInicio(); });
 const CENA_INICIO = CENAS.abrirAoIniciar && CENAS[CENAS.abrirAoIniciar] ? CENAS.abrirAoIniciar : Object.keys(CENAS).find(k => CENAS[k] && CENAS[k].passos);
-document.getElementById('btRever').addEventListener('click', ev => { ev.preventDefault(); sairDaCena(false); comecarCena(CENA_INICIO); });
+document.getElementById('btRever').addEventListener('click', ev => { ev.preventDefault(); const id = cena.id; if (naHistoria && continuarHistoria()) return; sairDaCena(false); comecarCena(naHistoria ? CENA_INICIO : id); });
 const btCena = document.getElementById('btCena');
 if (CENA_INICIO) { btCena.textContent = CENAS.botao || 'Ver cena'; btCena.addEventListener('click', ev => { ev.preventDefault(); comecarCena(CENA_INICIO); }); }
 else btCena.style.display = 'none';

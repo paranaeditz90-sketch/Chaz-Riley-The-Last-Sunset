@@ -42,9 +42,11 @@ setTimeout(()=>{
  // joga a cena inteira. e1/e2: opcao (0 pegar, 1 nao pegar); demora: segundos parado na segunda escolha
  function jogar(e1,e2,op){
   op=op||{}; J.sairDaCena(false); const ini=J.tempo; J.comecarCena('apartamento5');
-  const R={ini,falas:[],sons:[],ev:new Map(),opcoes:{},t:0,alerta:new Set(),avisos:[],maxVivos:0,armaNoMeio:null}; const s0=sonsTocados.length; let av=null;
+  const R={ini,falas:[],sons:[],ev:new Map(),opcoes:{},t:0,alerta:new Set(),avisos:[],maxVivos:0,armaNoMeio:null}; const s0=sonsTocados.length; let av=null, ult=null;
   for(let k=0;k<120*400;k++){
    const cc=J.cena; if(!cc.ativa||cc.fim) break;
+   if(cc.id!=='apartamento5'){ R.seguiu=cc.id; R.corpos=cc.luta&&cc.luta.corpos.length; break; }
+   ult=cc;
    if(cc.alerta) R.alerta.add(cc.alerta.estado);
    if(op.ok&&cc.alerta&&cc.alerta.estado==='esperandoOk'&&cc.alerta.t>0.6) J.apertarOkAlerta();
    if(J.dialogo.escolha){
@@ -60,7 +62,7 @@ setTimeout(()=>{
    J.atualizar(dt); R.t+=dt;
   }
   E.esqT=false; J.desenhar();
-  R.falas=J.cena.falasVistas.map(f=>[f.falanteId,f.texto]); R.sons=sonsTocados.slice(s0); R.eventos=[...R.ev.values()].filter(x=>x.t>=R.ini); R.fim=J.cena.fim; R.est=J.montarEstado().cena; R.lm=J.cena.atores.lm; R.quebrou=!!J.cena.portaQuebrada; R.luta=J.cena.luta;
+  R.falas=ult.falasVistas.map(f=>[f.falanteId,f.texto]); R.sons=sonsTocados.slice(s0); R.eventos=[...R.ev.values()].filter(x=>x.t>=R.ini); R.fim=R.seguiu==='apartamento6'; R.est=J.montarEstado().cena; R.lm=ult.atores.lm; R.quebrou=!!ult.portaQuebrada; R.luta=ult.luta;
   R.rel=k=>((R.est.relacoes||{})[k]||{amizade:5}).amizade; return R;
  }
  const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -80,7 +82,7 @@ setTimeout(()=>{
  ok(A.lutou&&A.quebrou&&A.sons.includes('porta_arromba')&&A.sons.filter(x=>x==='porta_pancada').length>=6,'os zumbis batem e arrombam a porta');
  ok(A.luta.total===5&&A.luta.mortos===5&&A.eventos.filter(e=>e.tipo==='cena_zumbi_morreu').length===5,'sao 5 zumbis e os 5 caem ('+A.luta.tiros+' tiros)');
  ok(A.maxVivos<=3,'no maximo 3 dentro do AP ao mesmo tempo ('+A.maxVivos+')');
- ok(A.fim&&els.fimCena.classList.contains('on')&&!sandbox.document.body.classList.contains('cenaLuta'),'termina em continua e os controles da luta somem ('+A.t.toFixed(0)+' s)');
+ ok(A.fim&&A.corpos===5&&!els.fimCena.classList.contains('on')&&!sandbox.document.body.classList.contains('cenaLuta'),'segue pra Cena 6 sem tela de continua, com os 5 corpos no chao, e os controles da luta somem ('+A.t.toFixed(0)+' s)');
 
  // 2) nao pega nenhuma vez
  const B=jogar(1,1);
@@ -88,12 +90,12 @@ setTimeout(()=>{
  ok(B.alerta.has('fechado'),'sem o jogador apertar, o LM aperta o OK sozinho');
  ok(B.rel('frankie+lm')===7&&B.rel('chaz+lm')===7&&B.rel('lm+rilley')===3,'nao pegar nas duas: Frankie +2, Chaz +2, Rilley -2 (e a cena rejogada nao soma com a anterior)');
  ok(B.sons.includes('chave'),'a Rilley tranca a porta');
- ok(!B.lutou&&!B.quebrou&&!B.lm.arma&&B.sons.filter(x=>x==='tiro_corredor').length===6&&B.fim,'sem arma: so o som dos tiros no corredor, a porta aguenta');
+ ok(B.sons.filter(x=>x==='tiro_corredor').length===6&&B.lutou&&B.quebrou&&B.lm.arma&&B.fim,'sem arma: os tiros no corredor, silencio, e a porta cede: ele corre ate a mochila e a historia chega na Cena 6 do mesmo jeito');
 
  // 3) pega e depois guarda
  const G=jogar(0,1);
  ok(igual(G.opcoes.arma2,['Ficar com a arma na mão','Guardar a arma por enquanto.'])&&G.armaNoMeio,'com a arma na mao, os botoes mudam de texto: '+G.opcoes.arma2.join(' / '));
- ok(!G.lm.arma&&!G.lutou&&G.fim,'guardar a arma: ela volta pra mochila e nao tem luta');
+ ok(G.lutou&&G.fim,'guardar a arma: ela volta pra mochila, e ele tem que buscar de novo');
  ok(G.rel('frankie+lm')===5&&G.rel('lm+rilley')===5&&G.rel('chaz+lm')===6,'pegar e guardar: Frankie e Rilley voltam pro 5, Chaz +1');
 
  // 4) nao pega, demora, e so pega depois

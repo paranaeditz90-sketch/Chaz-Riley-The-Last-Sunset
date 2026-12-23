@@ -301,11 +301,19 @@ function paginaDificuldade() {
 const ORDEM_HISTORIA = ['elevador', 'rua', 'apartamento3', 'corredor4', 'apartamento5', 'apartamento6', 'carro7', 'carro8', 'telhado8b', 'sitio9', 'sitio6'];
 const PARTE_DA_HISTORIA = { escada6: 'apartamento6', garagem6: 'apartamento6', avenida7: 'carro7', posto8: 'carro8', foto8: 'carro8', fotoTurma8: 'carro8', fotoChao8: 'telhado8b', casa9: 'sitio9', quintal9: 'sitio9' };   // pedaco de cena -> a cena dele
 let naHistoria = false;
-function pularCena() {
+// a proxima cena de verdade: o corte que vem depois do passo de agora; quem corta por codigo (a 8B) segue a ordem
+function proximaDaHistoria() {
+  const ps = (cena.def && cena.def.passos) || [];
+  for (let k = Math.max(0, cena.i); k < ps.length; k++) if (ps[k].acao === 'corte' && CENAS[ps[k].para]) return ps[k].para;
+  if (ps.some(p => p.acao === 'fim')) return null;
   const i = ORDEM_HISTORIA.indexOf(PARTE_DA_HISTORIA[cena.id] || cena.id);
+  return i >= 0 ? ORDEM_HISTORIA[i + 1] || null : null;
+}
+function pularCena() {
+  const prox = naHistoria ? proximaDaHistoria() : null;
   sairDaCena(true);
   if (!naHistoria) return;
-  if (i >= 0 && i + 1 < ORDEM_HISTORIA.length) { relFotos[ORDEM_HISTORIA[i + 1]] = JSON.stringify(relacoes); comecarCena(ORDEM_HISTORIA[i + 1]); }   // pular nao apaga a amizade
+  if (prox) { relFotos[prox] = JSON.stringify(relacoes); comecarCena(prox); }   // pular nao apaga a amizade
   else abrirInicio();
 }
 function comecarHistoria(d) {

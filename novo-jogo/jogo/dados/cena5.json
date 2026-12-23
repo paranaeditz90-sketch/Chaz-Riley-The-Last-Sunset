@@ -135,7 +135,7 @@
         {"acao": "esperar", "seg": 1.2},
         {"acao": "emocao", "quem": "lm", "emocao": "assustado"},
         {"acao": "esperar", "seg": 2.2},
-        {"acao": "fim", "texto": "continua..."},
+        {"acao": "corte", "para": "apartamento6", "emenda": true, "_encenacao": "a historia segue sem tela preta: a Parte 6 comeca com os corpos no chao"},
 
         {"acao": "rotulo", "id": "nao2"},
         {"acao": "guardarArma", "quem": "lm", "em": 222},
@@ -147,7 +147,21 @@
         {"acao": "susto", "quem": "todos"},
         {"acao": "olharPara", "alvo": "porta", "quem": "todos", "seg": 1.4},
         {"acao": "tiros", "som": "tiro_corredor", "vezes": 1, "cada": 0.4, "seg": 3, "_encenacao": "um ultimo tiro e silencio"},
-        {"acao": "fim", "texto": "continua..."}
+        {"acao": "pancada", "forca": 1, "_encenacao": "sem a arma na mao tambem chega nos corpos da Parte 6: a porta cede, e o LM tem que correr ate a mochila com eles ja entrando"},
+        {"acao": "susto", "quem": "todos"},
+        {"acao": "esperar", "seg": 0.5},
+        {"acao": "andar", "quem": "rilley", "ate": 206, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "rilley", "para": -1}},
+        {"acao": "andar", "quem": "chaz", "ate": 240, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "chaz", "para": -1}},
+        {"acao": "andar", "quem": "frankie", "ate": 268, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "frankie", "para": -1}},
+        {"acao": "emocao", "quem": "lm", "emocao": "assustado"},
+        {"acao": "pancada", "forca": 2},
+        {"acao": "pegarArma", "quem": "lm", "em": 222},
+        {"acao": "olhar", "quem": "lm", "para": -1},
+        {"acao": "arrombar", "seg": 1.5, "rubrica": "zumbis arrombam a porta. 5 zumbis"},
+        {"acao": "luta", "quem": "lm", "zumbis": 5, "de": 66, "ate": 214},
+        {"acao": "esperar", "seg": 1.2},
+        {"acao": "esperar", "seg": 2.2},
+        {"acao": "corte", "para": "apartamento6", "emenda": true}
       ]
     }
   }

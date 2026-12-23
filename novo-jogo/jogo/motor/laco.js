@@ -109,7 +109,7 @@ window.jogo = { FIS, G, V0, OFF, pers, ent, cam, mapa, T, atualizar, trocar, mon
   itens, inventario, pegarItem, get itemPerto() { return itemPerto; }, mudarEmocao, emocaoDe, proximaEmocao, bocaDe, spritePers, ROSTOS,
   comecarCena, sairDaCena, historia, fazerAcaoCena, estadoCena, separarRubricas, cenaAtiva, orientarConversa, get cena() { return cena; },
   DADOS, get atual() { return atual; }, get tempo() { return tempo; } };
-Object.defineProperties(window.jogo, { ARMA: { get: () => ARMA }, arma: { get: () => arma }, maos: { get: () => maos }, mochila: { get: () => mochila } });   // de quem esta sendo controlado
+Object.defineProperties(window.jogo, { naHistoria: { get: () => naHistoria }, noMenu: { get: () => noMenu }, ARMA: { get: () => ARMA }, arma: { get: () => arma }, maos: { get: () => maos }, mochila: { get: () => mochila } });   // de quem esta sendo controlado
 Object.assign(window.jogo, { kits, kitDe, comoSe, sanidade, mudarSanidade, ficouLouco, amigoPerto, darDaMochila, passarMunicao, ligarCompanheiros, estadoCompanheiros, demoraAmigo, balasEm });   // o grupo
 Object.assign(window.jogo, { andy, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
@@ -120,5 +120,5 @@ window.jogo.segurar = { empunhar, OMBROS };   // arma na pata: corpo sem braco e
 window.jogo.corpo = { campoDe, ancoraFerida, projetarLinha, pontoLinha, quadroFerido, quadrosFeridos, nivelDor, sofrendo, fazerCareta, caraDeDor, curvarDeDor, ritmoRecarga, posFerida };   // feridas no corpo e a dor em toda acao, pra teste
 window.jogo.hud = { sinaisHud, danosDe, pintarEstrago, HUD_ALVOS, humorHud, iconeEstado, cicatrizesHud };   // a interface machucada (motor/hud_ferido.js), pra teste
 Object.assign(window.jogo, { terminarCutscene8b, missao, comecarMissao, sairMissao, estadoMissao, diretor, chamarBando, contarMunicao, pegarMunicao, DIF, fazerRuido, solido });   // missao, bandos e municao contada
-Object.assign(window.jogo, { chefe, esperto, poseDoRato, montarRato, rcCorpo, ondas: () => chefe.ondas, comecarChefe, sairChefe, estadoChefe, abrirValvula, valvulaPerto, CR, VALVULAS, ARENA, estadoSalvo, continuarHistoria, comecarHistoria, limparSalvo, ligarBanco, relacoes, relacaoDe, ORDEM_HISTORIA, CAPITULOS, veSalvo: () => salvo, vista: () => ({ l: vistaL, a: vistaA, escala }) });   // chefe e save, pra teste
+Object.assign(window.jogo, { chefe, esperto, poseDoRato, montarRato, rcCorpo, ondas: () => chefe.ondas, comecarChefe, sairChefe, estadoChefe, abrirValvula, valvulaPerto, CR, VALVULAS, ARENA, estadoSalvo, continuarHistoria, comecarHistoria, pularCena, comecarTeste, abrirInicio, limparSalvo, ligarBanco, relacoes, relacaoDe, ORDEM_HISTORIA, CAPITULOS, veSalvo: () => salvo, vista: () => ({ l: vistaL, a: vistaA, escala }) });   // chefe e save, pra teste
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste
