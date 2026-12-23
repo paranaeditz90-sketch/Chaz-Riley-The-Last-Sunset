@@ -34,6 +34,6 @@ Falas novas aprovadas, exatamente assim, no caminho "não atirar":
 
 Nenhuma outra fala nova.
 
-## Desenhos de costas (Gemini), em `jogo/assets/fonte/costas/`
+## Desenhos de costas (Gemini), em `jogo/assets/gemini/costas/`
 LM: "Chaz: ele errou só na cor, tu corrige com o LM por cima (eles são quase iguais, mas vê o que tu acha melhor)" e "Frankie: Ficou levemente diferente o rabo dela (menos cheio)".
 Decisão: manter o desenho do Chaz e trocar pelas cores exatas dele (o rabo e a orelha são dele, não do LM); encher o rabo da Frankie como no sprite de frente; Rilley como está.
