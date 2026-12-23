@@ -39,6 +39,7 @@ function novoAtor(id, def) {
 function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, sem corte), 'funde' (fusao) ou nada (sai do preto)
   const emenda = modo === 'emenda', funde = modo === 'funde' ? guardarFusao(0.9) : null;
   const def = CENAS[id]; if (!def || !def.passos) return false;
+  prepararCelular(def);   // sistemas/celular.js
   const deixada = continuar && cena.ativa ? cena : null;   // a cena de onde veio o corte
   if (dialogo.ativo && !dialogo.cena) fecharConversa();
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }

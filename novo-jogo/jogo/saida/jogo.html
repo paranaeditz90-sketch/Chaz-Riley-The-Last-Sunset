@@ -5686,6 +5686,7 @@ function novoAtor(id, def) {
 function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, sem corte), 'funde' (fusao) ou nada (sai do preto)
   const emenda = modo === 'emenda', funde = modo === 'funde' ? guardarFusao(0.9) : null;
   const def = CENAS[id]; if (!def || !def.passos) return false;
+  prepararCelular(def);   // sistemas/celular.js
   const deixada = continuar && cena.ativa ? cena : null;   // a cena de onde veio o corte
   if (dialogo.ativo && !dialogo.cena) fecharConversa();
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
@@ -19286,13 +19287,17 @@ function celularArte(quem, hora) {
     // a pata que segura: o polegar de um lado, os dedos do outro
     const dedo = (x, y, l, vira) => { r(x, y, l, 11, P.contorno); r(x + 1, y + 1, l - 2, 9, P.cor); r(x + 1, y + 7, l - 2, 3, P.sombra); r(vira ? x + 1 : x + l - 3, y + 3, 2, 5, misturar(P.cor, '#ffffff', 0.16)); };
     for (let i = 0; i < 4; i++) dedo(CEL_W - 9 + (i === 0 || i === 3 ? 2 : 0), 78 + i * 12, 18 - (i === 3 ? 3 : 0), true); dedo(-9, 88, 18, false); r(-7, 99, 9, 24, P.contorno); r(-6, 98, 7, 24, P.cor); return c;
-  }; return celArte[k] = { off: pinta(false), on: pinta(true) };
+  }, brilho = novoCanvas(190, 170), b = brilho.getContext('2d'); for (let i = 0; i < 5; i++) { b.globalAlpha = 0.09; elipsePx(b, 95, 85, 92 - i * 13, 82 - i * 12, '#b088b8'); }   // a luz da tela no escuro, em degraus
+  return celArte[k] = { off: pinta(false), on: pinta(true), brilho };
+}
+function prepararCelular(def) {   // pinta no comeco da cena, com a tela ainda preta: na hora nao engasga
+  for (const p of def.passos || []) if (p.acao === 'celular' && p.estado === 'olhando') celularArte(p.quem || 'lm', p.hora || (def.rua || {}).hora || '18:00');
 }
 function desenharCelularNaTela() {   // chamado no fim de desenharCena
   const C = cena.cel; if (!C || !(C.estado === 'olhando' || (C.estado === 'guardado' && C.olhou))) return; const quem = C.quem || 'lm', A = celularArte(quem, C.hora || (cena.def.rua || {}).hora || '18:00'), t = C.t, sai = C.estado === 'guardado';
   const sobe = sai ? 1 - Math.min(1, t / 0.26) : Math.min(1, t / 0.42), k = sai ? sobe * sobe : 1 - Math.pow(1 - sobe, 3) + Math.sin(sobe * Math.PI) * 0.05, luz = sai ? 0 : Math.max(0, Math.min(1, (t - 0.5) / 0.22)); if (sai && t >= 0.26) return;
   const f = cena.atores[quem] && cena.atores[quem].olha < 0 ? -1 : 1, x = Math.round(vistaL * (f > 0 ? 0.7 : 0.3) - A.off.width / 2), topo = Math.max(26, Math.round(vistaA * 0.13)), y = Math.round(topo + (vistaA - topo + 6) * (1 - k) + (sai ? 0 : Math.sin(cena.t * 1.7) * 0.8));
-  ctx.setTransform(escala, 0, 0, escala, 0, 0); if (luz > 0) { ctx.globalAlpha = Math.round(luz * 4) / 4 * 0.5; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(muHalo(190, 170, '#8a6a9a', 0.9), x + A.off.width / 2 - 95, y - 34); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  ctx.setTransform(escala, 0, 0, escala, 0, 0); if (luz > 0) { ctx.globalAlpha = Math.round(luz * 4) / 4; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(A.brilho, x + A.off.width / 2 - 95, y - 34); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   ctx.drawImage(A.off, x, y); if (luz > 0) { ctx.globalAlpha = Math.round(luz * 4) / 4; ctx.drawImage(A.on, x, y); ctx.globalAlpha = 1; }   // a tela acende em 4 degraus
 }
 
