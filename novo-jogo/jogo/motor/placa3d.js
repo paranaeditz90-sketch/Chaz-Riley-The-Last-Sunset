@@ -77,9 +77,12 @@ uniform sampler2D ruidos; uniform usampler2D janelas; uniform vec3 cam; uniform 
 const float GY = -6.;
 void main(){
   float d = 1. / gl_FragCoord.w; gl_FragDepth = min(1., ${PL_PERTO} * gl_FragCoord.w); vec3 c = vc; if (vq.x < 0.) { cor = vec4(c, 0.); return; }   // eixo -1: tri()
-  float e = vq.w, f = e > 0. ? 1. : 1. / (1. + d * d * .0009), l = luz * .33 * (1. - e), pos = vq.z;
+  // a distancia sai da conta do plano, nao do triangulo: o tampo de cada predio fica 0,001 abaixo do telhado e o arredondamento da placa nao ve isso
+  float u = (gl_FragCoord.x - ${PL_W / 2}.) / ${PL_F}., vv = (${PL_H / 2}. - gl_FragCoord.y) / ${PL_F}., dy = C.w + vv * C.z, zr = C.z - vv * C.w, e = vq.w, pos = vq.z;
+  d = vq.x < .5 ? (pos - cam.x) / (u * C.x + zr * C.y) : vq.x < 1.5 ? (pos - cam.z) / (-u * C.y + zr * C.x) : (pos - cam.y) / dy; if (d <= 0.) discard; gl_FragDepth = min(1., ${PL_PERTO} / d);
+  float f = e > 0. ? 1. : 1. / (1. + d * d * .0009), l = luz * .33 * (1. - e);
   if (vq.y != 0.) {
-    float u = (gl_FragCoord.x - ${PL_W / 2}.) / ${PL_F}., vv = (${PL_H / 2}. - gl_FragCoord.y) / ${PL_F}., dy = C.w + vv * C.z, zr = C.z - vv * C.w, al = vq.x < .5 ? cam.z + (-u * C.y + zr * C.x) * d : cam.x + (u * C.x + zr * C.y) * d, h = cam.y + dy * d;
+    float al = vq.x < .5 ? cam.z + (-u * C.y + zr * C.x) * d : cam.x + (u * C.x + zr * C.y) * d, h = cam.y + dy * d;
     if (vq.y < 0.) c *= .72 + .2 * sin(al * 7. + T * 4. + pos) + .13 * sin(al * 17. - T * 3.) + .1 * sin(h * 3. + T * 5.);
     else {
       float ju = al * .45 + pos * .37, jv = (h + 20.) * .42, cu = floor(ju), cw = floor(jv), fu = ju - cu, fv = jv - cw, N = texelFetch(ruidos, ivec2(int(al * 22.) & 255, int(h * 22.) & 255), 0).w;
