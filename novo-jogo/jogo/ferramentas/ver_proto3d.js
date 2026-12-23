@@ -1,0 +1,33 @@
+// Fotografa e mede o sitio 3D (sistemas/proto3d.js) num celular em pe de mentira (412x915, DPR 2,6, toque). A placa daqui e a de mentira do
+// navegador (SwiftShader): serve pra imagem e pro tempo do CODIGO por quadro, nao pra velocidade da placa.
+// Uso: node ferramentas/ver_proto3d.js <pasta das fotos> [medir] [lento=4]     (lento: quantas vezes frear o processador, como um celular)
+const { chromium } = require('playwright'), path = require('path');
+const pasta = process.argv[2], medir = process.argv.includes('medir'), lento = +((process.argv.find(a => /^lento=/.test(a)) || '=4').split('=')[1]);
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), cx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: medir ? 1 : 2.6, isMobile: true, hasTouch: true }), p = await cx.newPage(), erros = [];
+  p.on('pageerror', e => { erros.push(String(e)); console.log('ERRO', e.stack || String(e)); }); p.on('console', m => (m.type() === 'error' || /placa/.test(m.text())) && console.log('console:', m.text().slice(0, 700)));
+  await p.addInitScript(() => { window.placaDeTeste = true; }); await p.goto('file://' + path.join(__dirname, '..', 'saida', 'jogo.html'), { timeout: 180000 });
+  await p.waitForFunction(() => window.jogo && document.getElementById('carregando').style.display === 'none', null, { timeout: 180000 }); await p.evaluate(() => document.getElementById('btAviso18').click()); await p.waitForTimeout(1200);
+  const foto = async n => { if (pasta) await p.screenshot({ path: path.join(pasta, n + '.png') }); }, E = f => p.evaluate(f), espera = ms => p.waitForTimeout(ms);
+  await foto('menu'); await E(() => { document.getElementById('btContinuar').hidden = false; document.getElementById('continuarOnde').textContent = 'A roça · Médio'; document.getElementById('btJogar').textContent = 'Novo jogo'; document.getElementById('teclasMenu').classList.add('seis'); }); await espera(900); await foto('menu_salvo'); await p.evaluate(() => document.getElementById('btSitio3d').click()); const t0 = Date.now(); await p.waitForFunction(() => jogo.sitio3d.E && jogo.sitio3d.E.intro > 0, null, { timeout: 120000 }); console.log('abriu em', Date.now() - t0, 'ms');
+  if (!medir) {
+    const ate = async s => p.waitForFunction(s => !jogo.sitio3d.E.intro || jogo.sitio3d.E.intro > s, s, { timeout: 120000 });
+    await ate(1.2); await foto('abertura1'); await ate(4.1); await foto('abertura2'); await ate(6.3); await foto('abertura3'); await p.waitForFunction(() => !jogo.sitio3d.E.intro, null, { timeout: 120000 }); await espera(1500); await foto('primeira1');
+    const poe = (x, z, yaw, vista = 0) => p.evaluate(([x, z, yaw, vista]) => { const E = jogo.sitio3d.E; E.lm.x = x; E.lm.z = z; E.yaw = E.yawA = yaw; E.lm.rumo = yaw; E.pit = E.pitA = -0.03; E.vista = vista; E.k = vista ? 0.98 : 0.02; E.armaK = vista ? 0 : 1; E.rastro = []; for (let i = 24; i >= 0; i--) E.rastro.push({ x: x - Math.sin(yaw) * 0.22 * i, z: z - Math.cos(yaw) * 0.22 * i }); E.esperam = false; E.amigos.forEach((a, i) => { a.x = x - Math.sin(yaw) * (2.4 + i * 0.8) + (i - 1) * 0.8; a.z = z - Math.cos(yaw) * (2.4 + i * 0.8); }); }, [x, z, yaw, vista]);
+    const inf = (d, o = {}) => p.evaluate(([d, o]) => { const S = jogo.sitio3d, E = S.E; E.infectados.length = 0; const z = S.nasceInfectado3d(E); z.x = E.lm.x + Math.sin(E.lm.rumo + (o.a || 0)) * d; z.z = E.lm.z + Math.cos(E.lm.rumo + (o.a || 0)) * d; Object.assign(z, o); return 1; }, [d, o]);
+    await poe(3.4, -7.2, 0.1); await espera(700); await foto('primeira_casa'); await poe(4, -6, 3.1); await inf(4.5); await espera(600); await foto('primeira_infectado');
+    await E(() => { const E = jogo.sitio3d.E, f = jogo.sitio3d.passoProto3d; E.espera = 0; E.alcanca = 0; jogo.sitio3d.atirarProto3d(); window.__p = E.P.salta; }); await foto('primeira_tiro'); await espera(500); await foto('primeira_bombeada'); await espera(1500); await foto('primeira_abatido');
+    await E(() => { jogo.arma.cartuchos = 2; jogo.sitio3d.recarregarProto3d(); }); await espera(900); await foto('primeira_recarga');
+    await poe(1.7, 4.4, 0.05); await espera(700); await foto('primeira_armario'); await poe(4.4, -5.2, 0.05, 1); await espera(900); await foto('cima_casa'); await poe(5, -6, 3.0, 1); await inf(3.6, { a: 0.5 }); await espera(700); await foto('cima_infectado');
+    await E(() => { const E = jogo.sitio3d.E; E.espera = 0; jogo.sitio3d.atirarProto3d(); }); await foto('cima_tiro'); await poe(0.3, 3.4, 0.2, 1); await espera(700); await foto('cima_dentro'); await poe(6, 3, 2.9, 1); await espera(700); await foto('cima_dentro2'); await E(() => document.getElementById('p3bolsa').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 5, bubbles: true }))); await espera(500); await foto('mochila');
+  } else {
+    await E(() => { jogo.sitio3d.E.pulaIntro = true; }); await p.waitForFunction(() => !jogo.sitio3d.E.intro); const c = await cx.newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: lento });
+    for (const [nome, vista, x, z, yaw] of [['primeira pessoa, quintal pra estrada', 0, 3.4, -5, 3.0], ['primeira pessoa, quintal pra casa', 0, 3.4, -8, 0.1], ['primeira pessoa, dentro de casa', 0, 0, 3.4, 0.4], ['de cima, quintal', 1, 3.4, -6, 3.0], ['de cima, dentro de casa', 1, 0, 3.4, 0.2]]) {
+      const r = await p.evaluate(async ([vista, x, z, yaw]) => {
+        const S = jogo.sitio3d, E = S.E; E.lm.x = x; E.lm.z = z; E.yaw = E.yawA = E.lm.rumo = yaw; E.vista = E.k = vista; E.vida = 1e6; E.infectados.length = 0; for (let i = 0; i < 2; i++) { const q = S.nasceInfectado3d(E); q.x = x + i * 2 - 1; q.z = z + (z < 0 ? -5 : 1.4); } const T = [], raf = window.requestAnimationFrame; let soma = 0, t = 0;
+        window.requestAnimationFrame = f => raf(n => { const a = performance.now(); f(n); soma += performance.now() - a; }); await new Promise(ok => { let k = 0; const q = () => { if (k++ > 12) T.push(soma); soma = 0; if (k < 130) raf(q); else ok(); }; raf(q); }); window.requestAnimationFrame = raf; T.sort((a, b) => a - b); return { meio: T[T.length >> 1], p95: T[T.length * 0.95 | 0], pior: T[T.length - 1], pecas: placaInfo() }; function placaInfo() { return E.P.ms; }
+      }, [vista, x, z, yaw]); console.log(nome.padEnd(40), 'codigo por quadro (freado ' + lento + 'x): meio ' + r.meio.toFixed(1) + ' ms, 95% ' + r.p95.toFixed(1) + ' ms, pior ' + r.pior.toFixed(1) + ' ms');
+    }
+  }
+  console.log(erros.length ? 'COM ERROS: ' + erros.length : 'sem erros de pagina'); await b.close();
+})();

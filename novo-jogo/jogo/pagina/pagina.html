@@ -25,6 +25,7 @@
       <button id="btJogar" class="tecla sol">Jogar</button>
       <button id="btMissao" class="tecla sol">Missão</button>
       <button id="btMundo" class="tecla sol">Mundo</button>
+      <button id="btSitio3d" class="tecla sol">Sítio 3D</button>
       <button id="btTeste" class="tecla">Fase de teste</button>
       <button id="btOpcoes" class="tecla">Opções</button>
       <button id="btCreditos" class="tecla">Créditos</button>
@@ -227,6 +228,28 @@
 <div id="plch" hidden>Tempo <i id="plpc">6</i></div>
 <button class="seg" id="plesq" hidden aria-label="voltar"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 7v26L9 20z" fill="#f2efe6"/></svg></button><button class="seg" id="pldir" hidden aria-label="seguir"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 7v26l17-13z" fill="#f2efe6"/></svg></button>
 </div></div>
+<div id="p3" hidden>
+  <div id="p3carrega">carregando...</div>
+  <div id="p3jogo" hidden>
+    <div id="p3toque"></div>
+    <div id="p3anel"><i id="p3bola"></i></div>
+    <i id="p3mira"></i>
+    <div id="p3saude"><em>vida</em><span><i id="p3vida"></i></span></div>
+    <div id="p3cantos">
+      <button id="p3bolsa" class="redondo" aria-label="Mochila"><canvas class="placa"></canvas><canvas class="ic"></canvas></button>
+      <button id="p3sair" class="redondo" aria-label="Sair"><canvas class="placa"></canvas><b>X</b></button>
+    </div>
+    <div id="p3botoes">
+      <button id="p3agir"></button>
+      <button id="p3visao" class="redondo" aria-label="Trocar de visão"><canvas class="placa"></canvas><span class="miolo"><canvas class="ic"></canvas><small>Visão</small></span></button>
+      <div class="fileira">
+        <button id="p3recarga" class="redondo" aria-label="Recarregar"><canvas class="placa"></canvas><canvas class="ic"></canvas></button>
+        <button id="p3atirar" class="redondo" aria-label="Atirar"><canvas class="placa"></canvas><span class="miolo"><span class="cx-arma"><canvas class="ic"></canvas></span><small>Atirar</small><small id="p3balas">6/12</small></span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="p3nao" hidden><div><p>O Sítio 3D precisa da placa de vídeo (WebGL2), e ela não respondeu neste aparelho. O resto do jogo funciona normal.</p><button id="p3naoVoltar" class="bt">Voltar</button></div></div>
 <div id="perigo" aria-live="assertive"></div>
 <div id="fps" hidden></div>
 <div id="missaoHud"><div id="missaoRelogio"><i id="missaoSol"></i></div><b id="missaoTempo"></b><span id="missaoObjetivo"></span></div>

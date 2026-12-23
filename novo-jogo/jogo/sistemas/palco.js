@@ -180,7 +180,14 @@ function criarPalco() {
   }
   const sombra = P.sombra = (x, z, r, y = 0, f = 0.5) => { const p = proj(x, y + 0.01, z); if (p[2] < 0.3) return; const w = F * r / p[2], h = Math.max(1, w * cl(Math.abs(cam.y - y) / p[2], 0.08, 1)); if (placa) { placa.sombra(p[0], p[1], w, h, p[2], 0.7 + r, f, f, f, 0.55); return; } for (let sy = Math.max(0, p[1] - h | 0); sy < Math.min(H, p[1] + h); sy++) for (let q = Math.max(0, p[0] - w | 0); q < Math.min(W, p[0] + w); q++) { const a = (q - p[0]) / w, b = (sy - p[1]) / h, s = a * a + b * b; if (s < 1) { const i = sy * W + q; if (Math.abs(Z[i] - p[2]) < 0.7 + r) { const k = s < 0.55 ? f : f + (1 - f) * 0.45; R[i] *= k; G[i] *= k; B[i] *= k; } } } };
   // poe na fila (de longe pra perto). o: {flip, frente, luz, meio, alfa, vento, borda, corta, brilha, prof: a altura que vale pra decidir quem esta na frente (as pecas do mesmo corpo usam a mesma), sombra: raio (0 = sem), piso: altura do chao}
-  P.poe = (n, q, x, y, z, alt, o = {}) => { const p = proj(x, y, z); if (p[2] < 0.1) return; if (o.sombra !== 0 && !o.meio && !(o.alfa < 0.5)) lista.push([p[2] + 50, () => sombra(x, z, o.sombra || alt * 0.27, o.piso === undefined ? y : o.piso)]); lista.push([(o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), () => boneco(n, q, x, y, z, alt, o)]); };
+  // P.emPe (sitio jogavel, sistemas/proto3d.js): a camera olha pra baixo e o boneco continua de frente pra ela, com o pe no lugar certo do chao. Fora da tela nem entra na fila
+  const poeEmPe = (n, q, x, y, z, alt, o) => {
+    const p = proj(x, y, z), d = p[2]; if (d < 0.22) return; const e = F * alt / d; if (p[0] < -e || p[0] > W + e || p[1] - e * 1.2 > H || p[1] < -e * 0.6) return;
+    if (o.sombra !== 0 && !o.meio && !(o.alfa < 0.5)) lista.push([d + 50, () => sombra(x, z, o.sombra || alt * 0.22, o.piso === undefined ? y : o.piso)]);
+    if (o.meio) { lista.push([d - (o.frente || 0), () => boneco(n, q, x, y, z, alt, o)]); return; }
+    const m = alt / 2, k = -C.sp * m; o.prof = undefined; lista.push([d - (o.frente || 0), () => boneco(n, q, x + k * C.s, y + C.cp * m - m, z + k * C.c, alt, o)]);
+  };
+  P.poe = (n, q, x, y, z, alt, o = {}) => { if (P.emPe) { poeEmPe(n, q, x, y, z, alt, o); return; } const p = proj(x, y, z); if (p[2] < 0.1) return; if (o.sombra !== 0 && !o.meio && !(o.alfa < 0.5)) lista.push([p[2] + 50, () => sombra(x, z, o.sombra || alt * 0.27, o.piso === undefined ? y : o.piso)]); lista.push([(o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), () => boneco(n, q, x, y, z, alt, o)]); };
   // brilho somado (lampada, sol, farol). prof: some se tiver coisa na frente
   P.brilho = (x, y, z, raio, cor, f = 1) => lista.push([0.01, () => { const p = proj(x, y, z); if (p[2] < 0.2) return; if (placa) { const r = F * raio / p[2], g = cam.rol ? 8 : 0; placa.bola(0, p[0], p[1], r, r, cor, f, p[0] > -40 && p[0] < W + 40 ? p[2] - 0.35 : -1, BAR - g, H - BAR + g); return; } const cx = cl(p[0] | 0, 0, W - 1), cy = cl(p[1] | 0, 0, H - 1); if (p[0] > -40 && p[0] < W + 40 && Z[cy * W + cx] < p[2] - 0.35) return; P.clarao(p[0], p[1], F * raio / p[2], cor, f); }]);
   P.clarao = (cx, cy, r, cor, f) => { if (placa) { placa.bola(0, cx, cy, r, r, cor, f); return; } for (let y = Math.max(0, cy - r | 0); y < Math.min(H, cy + r); y++) for (let x = Math.max(0, cx - r | 0); x < Math.min(W, cx + r); x++) { const s = ((x - cx) ** 2 + (y - cy) ** 2) / (r * r); if (s < 1) { const k = (1 - s) ** 2 * f, i = y * W + x; R[i] += cor[0] * k; G[i] += cor[1] * k; B[i] += cor[2] * k; } } };
@@ -227,10 +234,10 @@ function criarPalco() {
     if (L.luzes) L.luzes();
     const df = Math.round(P.desfoca * 4); if (df > 0) G3.borra(df, 1 - 0.55 * P.desfoca);
     let papel = null; if (P.sobre) { if (!cvSobre) { cvSobre = tela(W, H); gSobre = cvSobre.getContext('2d', { willReadFrequently: true }); } gSobre.clearRect(0, 0, W, H); P.sobre(gSobre); papel = cvSobre; }
-    REV.claro = (1 - P.escuro) * 1.12; REV.cor = P.cor; REV.quente = P.quente; REV.rol = cam.rol; REV.papel = papel; G3.revela(REV);
+    REV.claro = (1 - P.escuro) * 1.12; REV.cor = P.cor; REV.quente = P.quente; REV.rol = cam.rol; REV.papel = papel; REV.dor = P.dor; G3.revela(REV);
   }
   function pinta() {
-    const G3 = P.lugar && P.lugar.placa && placa3d(); if (G3) try { if (G3.lugarPronto(P.lugar)) { pintaPlaca(G3, P.lugar); placa = null; G3.mostra(tela2); return; } } catch (e) { placa = null; G3.falhou(e); } if (placaUnica) placaUnica.esconde(tela2);
+    const G3 = P.lugar && P.lugar.placa && placa3d(); if (G3) try { if (G3.lugarPronto(P.lugar)) { pintaPlaca(G3, P.lugar); placa = null; P.semPlaca = false; G3.mostra(tela2); return; } } catch (e) { placa = null; G3.falhou(e); } if (P.soPlaca) { P.semPlaca = true; return; } if (placaUnica) placaUnica.esconde(tela2);   // soPlaca: modo que so roda na placa de video. Quem ligou avisa na tela
     prep(); lista = []; Z.fill(1e9); const L = P.lugar; if (!L) return;
     L.coisas(); ceuEChao(L);
     for (const k in P.atores) desenhaAtor(P.atores[k]);
@@ -299,7 +306,7 @@ function criarPalco() {
   };
   Object.defineProperty(P, 'decidindo', { get: () => !!opcoes });
   // ---------- laco ----------
-  const cabe = () => { const k = Math.min(larguraCss() / 960, alturaCss() / 540); $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
+  const cabe = P.cabe = () => { const k = P.cheio ? Math.max(larguraCss() / 960, alturaCss() / (2 * (H - 2 * BAR))) : Math.min(larguraCss() / 960, alturaCss() / 540); P.zoom = k; $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
   let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
   function laco(n) {
     if (!P.ativo) return; const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
@@ -310,12 +317,13 @@ function criarPalco() {
   }
   // rodar(roteiro, aoFim): liga a tela, toca o roteiro (funcao async) e chama aoFim com o que ele devolver. Sair no meio nao chama aoFim
   P.rodar = async (roteiro, aoFim) => {
-    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; leve = 0; ritmo.zera(); nQ = 0; P.T = 0; cam.rol = 0;
+    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; P.emPe = P.soPlaca = P.semPlaca = P.cheio = false; P.dor = null; leve = 0;   // cheio: a imagem cobre a tela toda, sem barras (sistemas/proto3d.js)
+     ritmo.zera(); nQ = 0; P.T = 0; cam.rol = 0;
     raiz.classList.add('on'); cabe(); addEventListener('resize', cabe); addEventListener('keydown', desce); addEventListener('keyup', sobe);
     try { await roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); }); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
   };
   // P.fatias(passo): repete passo() ate ele devolver algo verdadeiro, soltando o navegador entre uma vez e outra (a tela ainda esta preta)
   P.fatias = async passo => { const r = rodada; while (!passo()) { await new Promise(ok => setTimeout(ok)); vivo(r); } };
-  P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); fechaOpcoes(); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
+  P.parar = () => { const f = P.aoParar; P.aoParar = null; if (f) f(); rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); fechaOpcoes(); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
   return P;
 }

@@ -1,0 +1,29 @@
+{
+  "_sobre": "O sitio em 3D jogavel (prototipo do '2D em 3D', planos/prototipo_3d.md). E o '3 anos depois': o LM esperando a estrada, e um infectado vem mancando. Codigo: sistemas/proto3d*.js. O lugar e o da Cena 9 (sistemas/cena9_lugar.js). Medidas em unidades do palco: um personagem tem 1,75.",
+  "cenas": {
+    "proto3d": {
+      "titulo": "Sítio 3D",
+      "somAmbiente": [{"som": "amb_mato", "vol": 0.55}, {"som": "amb_passaros", "vol": 0.7}, {"som": "amb_galinheiro", "vol": 0.3}, {"pontual": "galo_longe", "cada": [40, 80], "vol": 1}],
+      "cenario": "cinema9",
+      "atores": {},
+      "passos": [{"acao": "proto3d"}]
+    }
+  },
+  "dia": 0.8,
+  "comeco": {"x": 3.4, "z": -7.2, "olha": 3.02},
+  "_amigos": "onde cada um espera no quintal, olhando a estrada, ate o LM andar (quem, x, z)",
+  "amigos": [["chaz", 0.7, -8.4], ["rilley", 6.2, -9.2], ["frankie", 8, -7.8]],
+  "olho": 1.24,
+  "andar": 2.2,
+  "correr": 4.1,
+  "_cima": "inclina = quanto a camera olha pra baixo (radianos; 1,57 seria reta). longe = distancia: 8,203 deixa 1 pixel do sprite = 1 pixel da tela, sem falhar contorno",
+  "cima": {"inclina": 0.88, "longe": 8.203, "sobe": 0.95, "troca": 0.6},
+  "sensivel": 0.0052,
+  "vida": 100,
+  "arma": {"cartuchos": 6, "reserva": 12, "alcance": 20, "perto": 5.5, "abre": 0.32, "cartucho": 0.62, "fecha": 0.26},
+  "mochila": {"curativo": 1},
+  "cura": {"curativo": 60, "comida": 20, "refri": 10},
+  "acha": {"cartuchos": 6},
+  "_infectado": "vem do fim da estrada mancando. O barulho da escopeta chama o proximo (intervalo em segundos), no maximo 'juntos' ao mesmo tempo",
+  "infectado": {"primeiro": 7, "nasceZ": -33, "manca": 0.95, "persegue": 1.55, "ve": 8, "vida": 14, "alcance": 1.15, "preparo": 0.45, "espera": 1.3, "mordida": 34, "proximo": [22, 36], "juntos": 2, "pancadas": 5}
+}

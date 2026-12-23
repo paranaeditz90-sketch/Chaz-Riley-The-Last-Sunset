@@ -68,6 +68,7 @@ function desenharIconeNoChao(nome, x, chao) { pintarIcone(ctx, nome, Math.round(
 
 // ---------- usar e largar ----------
 function usarDaMochila(id, ehArma) {
+  if (proto3dAtivo()) return usarNoProto3d(id);   // sistemas/proto3d.js
   const e = pers[atual];
   if (cenaAtiva() || dialogo.ativo) return false;
   if (ehArma) { const r = equipar(id); if (r) arma.mostrar = Math.max(arma.mostrar, 2); return r; }   // a arma sai das costas pra pata (sistemas/arma.js)
@@ -85,6 +86,7 @@ function usarDaMochila(id, ehArma) {
   return false;
 }
 function largarDaMochila(id, ehArma) {
+  if (proto3dAtivo()) return largarNoProto3d(id, ehArma);
   const e = pers[atual];
   if (ehArma) {
     if (maos.tem.length < 2) { avisar('Não dá pra ficar sem arma nenhuma'); return false; }

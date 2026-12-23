@@ -86,14 +86,14 @@ function botaoEspaco(s, aoTocar, classe) {
 // ---------- a mochila aberta (o jogo nao para: o personagem agacha e mexe nela) ----------
 let escolhido = 0;
 function abrirMochila() {
-  if (cenaAtiva() || dialogo.ativo) return;
+  if ((cenaAtiva() && !proto3dAtivo()) || dialogo.ativo) return;
   fecharPaineis(); escolhido = 0; mochilaAberta = true; soltarTudo(); ent.correrToque = false;
   mochilaEl.classList.add('aberto'); som('mochila', { quem: pers[atual].id }); evento('abriu_mochila', {}); pintarMochila();
 }
 function pintarMochila() {
   const grade = el('mochilaGrade'); if (!grade) return;
-  const lista = mochilaEspacosLista(), e = pers[atual], q = amigoPerto();
-  el('mochilaTitulo').textContent = e.nome + ' · ' + (mochila.tem ? 'Mochila' : 'Bolsos') + '  ' + mochilaUsados() + '/' + mochilaEspacos();
+  const lista = mochilaEspacosLista(), e = pers[atual], q = proto3dAtivo() ? null : amigoPerto();
+  el('mochilaTitulo').textContent = (proto3dAtivo() ? 'LM' : e.nome) + ' · ' + (mochila.tem ? 'Mochila' : 'Bolsos') + '  ' + mochilaUsados() + '/' + mochilaEspacos();
   grade.innerHTML = '';
   lista.forEach((s, i) => grade.appendChild(botaoEspaco(s, () => { escolhido = i; pintarMochila(); }, i === escolhido ? 'sel' : '')));
   const s = lista[escolhido];

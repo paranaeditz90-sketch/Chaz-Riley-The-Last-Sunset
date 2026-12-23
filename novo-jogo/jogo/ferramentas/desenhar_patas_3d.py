@@ -121,7 +121,7 @@ if __name__ == '__main__':
             if P.get('fogo'): clarao(im, boca, *P['fogo'])
             s.paste(im, (W * i, 0))
         s.save(os.path.join(SAI, nome + '.png'), optimize=True); folhas[nome] = s
-    json.dump({n: W for n in folhas}, open(os.path.join(SAI, 'quadros.json'), 'w'))
+    f = os.path.join(SAI, 'quadros.json'); j = json.load(open(f)) if os.path.exists(f) else {}; j.update({n: W for n in folhas}); json.dump(j, open(f, 'w'))
     if len(sys.argv) > 1:
         v = Image.new('RGBA', (W * 4 + 12, (H + SOBRA + 4) * 4), (120, 132, 110, 255))
         for a, s in enumerate(folhas.values()):
