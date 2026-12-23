@@ -11,6 +11,7 @@ def ler(*p): return open(caminho(*p), encoding='utf-8').read()
 # ordem importa: cada arquivo pode usar o que veio antes
 ARQUIVOS = [
     'motor/base.js',
+    'motor/revelar.js',      # a ultima conta de cada ponto dos dois desenhistas em 3D, por tabela
     'motor/fisica.js',
     'motor/mapa.js',
     'motor/personagens.js',

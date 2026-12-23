@@ -51,6 +51,7 @@ const RX=15,RZ=9,GY=-6;
 /* ceu, telhado e patio: um raio por pixel */
 function mundo(){
  const {c,s,cp,sp}=C;const li=luz;
+ for(let x=0;x<W;x++){const az=mod((C.a+AT[x])*330|0,SW);AZ[x]=az;PF[x]=0;for(const f of FOGO)if(Math.abs(az-f)<46)PF[x]=1}   // a coluna do ceu e se tem fogo nela: igual em toda linha
  for(let y=0;y<H;y++){if(leve&&y&1){for(const a of[R,G,B,Z])a.copyWithin(y*W,(y-1)*W,y*W);continue}const v=(H/2-y-.5)/F,dy=sp+v*cp,zr=cp-v*sp,o=y*W;
   const tr=dy<-1e-4?-cam.y/dy:1e9,tg=dy<-1e-4?(GY-cam.y)/dy:1e9;
   const el=dy/Math.max(.05,Math.abs(zr)),row=SH-1-Math.round(el*250+6);
@@ -60,31 +61,31 @@ function mundo(){
    let X=cam.x+wx*tr,Q=cam.z+wz*tr;
    if(corrida&&TN&&telhadoCorrida(i,x,wx,wz,tr>0&&X>-RX&&X<RX&&Q>0&&Q<RZ?tr:150,li))continue;
    if(tr>0&&tr<200&&X>-RX&&X<RX&&Q>0&&Q<RZ){
-    const ti=(mod(Q*16|0,256))*256+mod(X*16|0,256),t=TF[ti],p=TP[ti],n=neon/(1+Q*Q*.16),lu=1/(1+((X-2)*(X-2)+(Q-7)*(Q-7))*.02);
+    const ti=((Q*16|0)&255)*256+((X*16|0)&255),t=TF[ti],p=TP[ti],n=neon/(1+Q*Q*.16),lu=1/(1+((X-2)*(X-2)+(Q-7)*(Q-7))*.02);
     let r=t*(.42+.5*n+.12*lu),q=t*(.47+.12*n+.15*lu),b=t*(.7+.12*n+.22*lu);
-    const px=X-1.1,pz=Q-4.7,pd=px*px+pz*pz;if((pd<4.4&&(pd>3.4||(pd<1.7&&pd>1.1)))||(Math.abs(px-pz)<.14&&pd>3.4&&pd<9)){const k=N3[ti]>.3?.8:.25;r=mix(r,.72,k);q=mix(q,.34,k);b=mix(b,.08,k)}
-    if(p>0){const w=.55+.25*Math.sin(X*5+Q*9+T*5)+.2*Math.sin(X*13-T*8);r=mix(r,.07+n*.62*w,p*.8);q=mix(q,.09+n*.1*w+lu*.05,p*.8);b=mix(b,.18+n*.13*w+lu*.1,p*.8)}
+    const px=X-1.1,pz=Q-4.7,pd=px*px+pz*pz;if((pd<4.4&&(pd>3.4||(pd<1.7&&pd>1.1)))||(Math.abs(px-pz)<.14&&pd>3.4&&pd<9)){const k=N3[ti]>.3?.8:.25;r+=(.72-r)*k;q+=(.34-q)*k;b+=(.08-b)*k}
+    if(p>0){const w=.55+.25*Math.sin(X*5+Q*9+T*5)+.2*Math.sin(X*13-T*8),k=p*.8;r+=(.07+n*.62*w-r)*k;q+=(.09+n*.1*w+lu*.05-q)*k;b+=(.18+n*.13*w+lu*.1-b)*k}
     R[i]=r+li*.22;G[i]=q+li*.25;B[i]=b+li*.32;Z[i]=tr;continue}
    if(tg>0&&tg<60){X=cam.x+wx*tg;Q=cam.z+wz*tg;
-    if(Q>-60||corrida){const ti=((mod(Q*8|0,256))*256+mod(X*8|0,256))*3,f=Math.exp(-tg*.035),
+    if(Q>-60||corrida){const ti=(((Q*8|0)&255)*256+((X*8|0)&255))*3,f=Math.exp(-tg*.035),
      p1=1.7/(1+((X-3)*(X-3)+(Q-11.5)*(Q-11.5))*.035),p2=.9/(1+((X+9)*(X+9)+(Q-17)*(Q-17))*.06),p3=neon*.9/(1+((Q+3)*(Q+3)+X*X*.05)*.08),
      so=(Q>-.5&&Q<RZ+.4&&X>-RX&&X<RX)?.25:1,L=.16*so+(corrida?.8/(1+(Q-becoZ)*(Q-becoZ)*.08):0);
-     R[i]=mix(cr,TG[ti]*(L+(p1+p2)*.95*so+p3),f)+li*.12;G[i]=mix(cg,TG[ti+1]*(L*1.1+(p1+p2)*.75*so+p3*.12),f)+li*.13;B[i]=mix(cb,TG[ti+2]*(L*1.7+(p1+p2)*.42*so+p3*.14),f)+li*.17;Z[i]=tg;continue}}
+     R[i]=cr+(TG[ti]*(L+(p1+p2)*.95*so+p3)-cr)*f+li*.12;G[i]=cg+(TG[ti+1]*(L*1.1+(p1+p2)*.75*so+p3*.12)-cg)*f+li*.13;B[i]=cb+(TG[ti+2]*(L*1.7+(p1+p2)*.42*so+p3*.14)-cb)*f+li*.17;Z[i]=tg;continue}}
    Z[i]=1e9;let r=cr,q=cg,b=cb;
-   const az=mod((C.a+AT[x])*330|0,SW);
+   const az=AZ[x];
    if(row>=0&&row<SH){const k=SK[row*SW+az];if(k){const e=SL[row*SW+az],h=1-row/SH;
      r=(k===1?.15:.095)+li*.12;q=(k===1?.165:.105)+li*.13;b=(k===1?.29:.2)+li*.17;if(e){r=e===1?.75:.35;q=e===1?.56:.5;b=e===1?.26:.62}}
-    for(const f of FOGO){const d=Math.abs(az-f);if(d<46){const e=(1-d/46)*cl(1-(SH-1-row)/70)*(.24+.05*Math.sin(T*9+f));r+=e*1.5;q+=e*.55;b+=e*.1}}}
+    if(PF[x])for(const f of FOGO){const d=Math.abs(az-f);if(d<46){const e=(1-d/46)*cl(1-(SH-1-row)/70)*(.24+.05*Math.sin(T*9+f));r+=e*1.5;q+=e*.55;b+=e*.1}}}
    else if(row<0){const m=mod(az-520,SW),yy=-row;const d=Math.hypot(m-60,yy-34);if(d<11)r=q=b=.82-(((m*7+yy*3)%11)<2?.12:0);else if(d<34){const e=(1-(d-11)/23)*.14;r+=e;q+=e;b+=e*1.2}
     const nv=N1[(((yy*2|0)&255)*256)+((az*1+T*3|0)&255)];if(nv>.5){const e=(nv-.5)*.42;r=mix(r,.13+li*.5,e*2);q=mix(q,.13+li*.55,e*2);b=mix(b,.2+li*.7,e*2)}}
    R[i]=r;G[i]=q;B[i]=b}}
  for(const[x,y,b]of EST){const q=W/2+Math.tan(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)*F;if(q>1&&q<W-1&&Math.abs(mod((x/330)-C.a+Math.PI,SW/330)-Math.PI)<.75){const yy=H/2-(y/250+.62-C.sp/C.cp)*F|0,i=yy*W+(q|0);if(yy>0&&yy<H&&Z[i]>1e8&&B[i]<.3){R[i]+=b*.4;G[i]+=b*.42;B[i]+=b*.5}}}}
-const AT=new Float32Array(W).map((_,x)=>Math.atan((x+.5-W/2)/F));
+const AT=new Float32Array(W).map((_,x)=>Math.atan((x+.5-W/2)/F)),AZ=new Int32Array(W),PF=new Uint8Array(W);
 /* faces chapadas com profundidade */
 function tri(a,b,c,r,g_,bl){const x0=Math.max(0,Math.min(a[0],b[0],c[0])|0),x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0]))),y0=Math.max(0,Math.min(a[1],b[1],c[1])|0),y1=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));
- const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<.01)return;const ia=1/a[2],ib=1/b[2],ic=1/c[2];
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5,u=((b[1]-c[1])*(px-c[0])+(c[0]-b[0])*(py-c[1]))/den,v=((c[1]-a[1])*(px-c[0])+(a[0]-c[0])*(py-c[1]))/den,w=1-u-v;
-  if(u<-.001||v<-.001||w<-.001)continue;const d=1/(u*ia+v*ib+w*ic),i=y*W+x;if(d<Z[i]){Z[i]=d;R[i]=r;G[i]=g_;B[i]=bl}}}
+ const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<.01)return;const ia=1/a[2],ib=1/b[2],ic=1/c[2],cx=c[0],cy=c[1],bc=b[1]-cy,cb=cx-b[0],ca=cy-a[1],ac=a[0]-cx;
+ for(let y=y0;y<=y1;y++){const uy=cb*(y+.5-cy),vy=ac*(y+.5-cy);for(let x=x0;x<=x1;x++){const px=x+.5,u=(bc*(px-cx)+uy)/den;if(u<-.001)continue;const v=(ca*(px-cx)+vy)/den,w=1-u-v;
+  if(v<-.001||w<-.001)continue;const d=1/(u*ia+v*ib+w*ic),i=y*W+x;if(d<Z[i]){Z[i]=d;R[i]=r;G[i]=g_;B[i]=bl}}}}
 function caixa(x0,y0,z0,x1,y1,z1,c,e=0){const p=[];for(const y of[y0,y1])for(const[x,z]of[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){const q=proj(x,y,z);if(q[2]<.12)return;p.push(q)}
  const l=luz*.35,f=(i,j,k,m,s)=>{const r=c[0]*s+l*(1-e),h=c[1]*s+l*(1-e),b=c[2]*s+l*(1-e);tri(p[i],p[j],p[k],r,h,b);tri(p[i],p[k],p[m],r,h,b)};
  if(cam.z<z0)f(0,1,5,4,1);if(cam.z>z1)f(2,3,7,6,e?.42:.62);if(cam.x<x0)f(3,0,4,7,.55);if(cam.x>x1)f(1,2,6,5,.5);if(cam.y>y1)f(4,5,6,7,e?.75:1.25);if(cam.y<y0)f(0,1,2,3,.35)}
@@ -104,11 +105,12 @@ function predio(){caixa(-RX,-.55,-.02,RX,-.02,0,[.85*neon,.18,.16],1);
  caixa(5,-.5,22.4,13,1.5,24,[.3,.34,.55]);caixa(6,1.5,22.5,12,2.4,24,[.36,.4,.63]);caixa(7.2,2.4,22.6,10.8,3,24,[.42,.46,.7]);
  for(const x of[-3,1.2,5.4])caixa(x,GY,13.4,x+.9,GY+1.7,14,[.5,.42,.3]);if(!noPatio){caixa(6.8,GY,16,10.6,GY+.8,17.9,[.6,.1,.11]);caixa(7.7,GY+.8,16.2,9.7,GY+1.4,17.7,[.35,.08,.1])}}
 /* boneco 2D no mundo 3D */
+const D255=new Float64Array(256).map((_,v)=>v/255);
 function boneco(n,q,x,y,z,alt,o={}){const a=A[n];const p=proj(x,y+(o.meio||o.topo?0:alt/2),z);if(p[2]<.25)return;const e=F*alt/p[2],esc=e/a.h,w=a.fw*esc,x0=p[0]-w/2,y0=p[1]-(o.topo?o.topo*esc:e/2),d=p[2]-(o.frente||0);
- const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1;
- for(let sy=Math.max(0,y0|0);sy<Math.min(H,y0+e);sy++){let ty=((sy+.5-y0)/esc)|0;if(ty<0||ty>=a.h)continue;if(o.vira)ty=a.h-1-ty;const bal=o.vento?Math.sin(T*4+ty*.35)*o.vento*(ty<30?1:.3)*esc:0;
-  for(let sx=Math.max(0,x0-2|0);sx<Math.min(W,x0+w+2);sx++){let tx=Math.floor((sx+.5-x0-bal)/esc);if(tx<0||tx>=a.fw)continue;if(o.flip)tx=a.fw-1-tx;const k=(ty*a.w+fr+tx)*4;if(a.d[k+3]<128){if(o.borda>.5&&((tx>0&&a.d[k-1]>127)||(tx<a.fw-1&&a.d[k+7]>127)||(ty>0&&a.d[k-a.w*4+3]>127)||(ty<a.h-1&&a.d[k+a.w*4+3]>127))){const i=sy*W+sx;if(d<=Z[i]){Z[i]=d;R[i]=3;G[i]=2;B[i]=.1}}continue}const i=sy*W+sx;if(d>Z[i])continue;
-   const r=a.d[k]/255*lr,g_=a.d[k+1]/255*lg,b=a.d[k+2]/255*lb;if(al<1){R[i]=mix(R[i],r,al);G[i]=mix(G[i],g_,al);B[i]=mix(B[i],b,al)}else{Z[i]=d;R[i]=r;G[i]=g_;B[i]=b}}}}
+ const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1,D=a.d,aw=a.w,ah=a.h,fw=a.fw,flip=o.flip,borda=o.borda>.5;
+ for(let sy=Math.max(0,y0|0);sy<Math.min(H,y0+e);sy++){let ty=((sy+.5-y0)/esc)|0;if(ty<0||ty>=ah)continue;if(o.vira)ty=ah-1-ty;const bal=o.vento?Math.sin(T*4+ty*.35)*o.vento*(ty<30?1:.3)*esc:0;
+  for(let sx=Math.max(0,x0-2|0);sx<Math.min(W,x0+w+2);sx++){let tx=Math.floor((sx+.5-x0-bal)/esc);if(tx<0||tx>=fw)continue;if(flip)tx=fw-1-tx;const k=(ty*aw+fr+tx)*4;if(D[k+3]<128){if(borda&&((tx>0&&D[k-1]>127)||(tx<fw-1&&D[k+7]>127)||(ty>0&&D[k-aw*4+3]>127)||(ty<ah-1&&D[k+aw*4+3]>127))){const i=sy*W+sx;if(d<=Z[i]){Z[i]=d;R[i]=3;G[i]=2;B[i]=.1}}continue}const i=sy*W+sx;if(d>Z[i])continue;
+   const r=D255[D[k]]*lr,g_=D255[D[k+1]]*lg,b=D255[D[k+2]]*lb;if(al<1){R[i]=mix(R[i],r,al);G[i]=mix(G[i],g_,al);B[i]=mix(B[i],b,al)}else{Z[i]=d;R[i]=r;G[i]=g_;B[i]=b}}}}
 function sombra(x,z,r,y=0){const p=proj(x,y+.01,z);if(p[2]<.3)return;const w=F*r/p[2],h=Math.max(1,w*.28);for(let y=Math.max(0,p[1]-h|0);y<Math.min(H,p[1]+h);y++)for(let q=Math.max(0,p[0]-w|0);q<Math.min(W,p[0]+w);q++){const a=(q-p[0])/w,b=(y-p[1])/h;if(a*a+b*b<1){const i=y*W+q;if(Z[i]>p[2]-.8&&Z[i]<p[2]+.8){R[i]*=.45;G[i]*=.45;B[i]*=.5}}}}
 function pinta(){
  C.sx=calm?0:(Math.sin(T*61)*trem);C.sy=calm?0:(Math.cos(T*47)*trem);prep();lista=[];extra=null;if(quadro)quadro();prep();mundo();if(corrida)cidade();if(!corrida||cam.z>-82){predio();letreiro()}if(extra)extra();
@@ -119,14 +121,9 @@ function pinta(){
  if(chuva)for(const p of gotas){const v=p[2]*(3+13*vel);p[1]+=v;p[0]-=v*.18;if(p[1]>H){p[1]=-10;p[0]=Math.random()*(W+50)}if(p[0]<0)p[0]+=W;const n=2+p[2]*15*vel|0;for(let k=0;k<n;k++){const y=p[1]-k|0,x=p[0]+k*.18|0;if(y>=0&&y<H&&x>=0&&x<W){const i=y*W+x,a=.16+.2*p[2];R[i]+=a*.55;G[i]+=a*.62;B[i]+=a*.8}}}
  if(cena2d)cena2d();
  if(corrida&&(dor>.02||machucado>1))vermelho();
- const D=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],qz=26,claro=(1-escuro)*1.12,rc=Math.cos(rol),rs=Math.sin(rol),rz=1/(1+Math.abs(rol)*.62);
- for(let y=0,i=0;y<H;y++){const vy=(y/H-.5),bar=y<BAR||y>=H-BAR;for(let x=0;x<W;x++,i++){if(bar){out[i]=0xff000000;continue}
-  let j=i;if(rol){const X=(x-W/2)*rz,Y=(y-H/2)*rz;const u=X*rc+Y*rs+W/2|0,w=Y*rc-X*rs+H/2|0;j=cl(w,0,H-1)*W+cl(u,0,W-1)}
-  let r=R[j],q=G[j],b=B[j];if(r>1.05&&b<.15){out[i]=0xff22c8ff;continue}const m=r*.35+q*.45+b*.2,vx=x/W-.5,vg=(1-(vx*vx*1.5+vy*vy*1.3)*(1.15+(1-cor)*.5))*claro;r=mix(m*.84,r,cor);q=mix(m*.96,q,cor);b=mix(m*1.34,b,cor);
-  const d=(D[(y&3)*4+(x&3)]/16-.5)/qz;r=((Math.sqrt(cl(r*vg*1.02))+d)*qz+.5|0)/qz;q=((Math.sqrt(cl(q*vg*1.02))+d)*qz+.5|0)/qz;b=((Math.sqrt(cl(b*vg*1.02))+d)*qz+.5|0)/qz;
-  out[i]=0xff000000|(cl(b*b)*255<<16)|(cl(q*q)*255<<8)|(cl(r*r)*255)}}
+ REV.claro=(1-escuro)*1.12;REV.cor=cor;REV.rol=rol;revelar(out,R,G,B,REV);   // vinheta, cor e granulado: motor/revelar.js
  g.putImageData(im,0,0)}
-const BAR=22;let cena2d=null;
+const BAR=22,REV={W,H,BAR,claro:1,cor:1,rol:0,fator:1.02,amarelo:true};let cena2d=null;
 const poe=(n,q,x,y,z,alt,o)=>{const p=proj(x,y,z);if(!o?.meio&&y>-.05&&y<.4)sombra(x,z,alt*.3);lista.push([p[2]-(o?.frente||0),()=>boneco(n,q,x,y,z,alt,o)])};
 /* ---------- som feito na hora ---------- */
 let ac=null,mudo=false,mestre,filtro,zum;
@@ -358,11 +355,11 @@ function linhaTelhados(dy,zr){TN=0;if(dy>-1e-4)return;const{c,s}=C,u0=(.5-W/2)/F
   if(b>=a){const m=TT[TN]||(TT[TN]={});m.k=k;m.a=a;m.b=b;m.r=r;TN++}}}
 function telhadoCorrida(i,x,wx,wz,lim,li){let t=lim,b=null;
  for(let j=0;j<TN;j++){const m=TT[j];if(x>=m.a&&x<=m.b&&m.k<t){t=m.k;b=m.r}}
- if(!b)return false;const X=cam.x+wx*t,Q=cam.z+wz*t,ti=(mod(Q*16|0,256))*256+mod(X*16|0,256),v=TF[ti],p=TP[ti],dx=X-b.lx,dz=Math.min(Math.abs(Q-b.lz),Math.abs(Q-b.lz2)),
+ if(!b)return false;const X=cam.x+wx*t,Q=cam.z+wz*t,ti=((Q*16|0)&255)*256+((X*16|0)&255),v=TF[ti],p=TP[ti],dx=X-b.lx,dz=Math.min(Math.abs(Q-b.lz),Math.abs(Q-b.lz2)),
   lu=1.5/(1+(dx*dx+dz*dz)*.07),n=neon/(1+Q*Q*.012),f=1/(1+t*t*.0009),bo=Math.min(X-b.x0,b.x1-X,Q-b.z0,b.z1-Q)<.28?1.45:1;
  let r=v*(.40+.42*n+.62*lu)*b.c[0]*bo,q=v*(.46+.1*n+.52*lu)*b.c[1]*bo,l=v*(.7+.1*n+.3*lu)*b.c[2]*bo;
- if(p>0&&bo===1){const w=.6+.13*Math.sin(X*5+Q*9+T*5)+.07*Math.sin(X*13-T*8);r=mix(r,.07+(n*.5+lu*.4)*w,p*.8);q=mix(q,.09+(n*.08+lu*.4)*w,p*.8);l=mix(l,.19+(n*.12+lu*.22)*w,p*.8)}
- R[i]=mix(.13,r,f)+li*.22;G[i]=mix(.145,q,f)+li*.25;B[i]=mix(.26,l,f)+li*.32;Z[i]=t;return true}
+ if(p>0&&bo===1){const w=.6+.13*Math.sin(X*5+Q*9+T*5)+.07*Math.sin(X*13-T*8),k=p*.8;r+=(.07+(n*.5+lu*.4)*w-r)*k;q+=(.09+(n*.08+lu*.4)*w-q)*k;l+=(.19+(n*.12+lu*.22)*w-l)*k}
+ R[i]=.13+(r-.13)*f+li*.22;G[i]=.145+(q-.145)*f+li*.25;B[i]=.26+(l-.26)*f+li*.32;Z[i]=t;return true}
 /* parede ou tampo chapado, com corte perto da camera. eixo 0: x fixo, 1: z fixo, 2: y fixo. tex 1 = janelas, 2 = pano no varal */
 function chapa(eixo,pos,a0,a1,b0,b1,c,s,tex=0,e=0){
  const pts=eixo===0?[[pos,b0,a0],[pos,b0,a1],[pos,b1,a1],[pos,b1,a0]]:eixo===1?[[a0,b0,pos],[a1,b0,pos],[a1,b1,pos],[a0,b1,pos]]:[[a0,pos,b0],[a1,pos,b0],[a1,pos,b1],[a0,pos,b1]];
@@ -373,17 +370,17 @@ function chapa(eixo,pos,a0,a1,b0,b1,c,s,tex=0,e=0){
  const n=[0,0,0],m=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],w=[v[3][0]-v[0][0],v[3][1]-v[0][1],v[3][2]-v[0][2]];
  n[0]=m[1]*w[2]-m[2]*w[1];n[1]=m[2]*w[0]-m[0]*w[2];n[2]=m[0]*w[1]-m[1]*w[0];const K=n[0]*v[0][0]+n[1]*v[0][1]+n[2]*v[0][2];if(Math.abs(K)<1e-6)return;
  const P=o.map(p=>[W/2+F*p[0]/p[2],H/2-F*p[1]/p[2]]);let y0=1e9,y1=-1e9;for(const p of P){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
- const folga=rol?8:0;y0=Math.max(BAR-folga,Math.ceil(y0-.5));y1=Math.min(H-BAR-1+folga,Math.floor(y1-.5));const l=luz*.33*(1-e),kx=n[0]/F/K,cr=c[0]*s,cg=c[1]*s,cb=c[2]*s;
+ const folga=rol?8:0;y0=Math.max(BAR-folga,Math.ceil(y0-.5));y1=Math.min(H-BAR-1+folga,Math.floor(y1-.5));const l=luz*.33*(1-e),kx=n[0]/F/K,cr=c[0]*s,cg=c[1]*s,cb=c[2]*s,lg=l*1.08,lb=l*1.35,Cs=C.s,Cc=C.c,camx=cam.x,camy=cam.y,camz=cam.z;
  for(let y=y0;y<=y1;y++){const Y=y+.5;let xa=1e9,xb=-1e9;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];if((p[1]<=Y)!==(q[1]<=Y)){const x=p[0]+(q[0]-p[0])*(Y-p[1])/(q[1]-p[1]);if(x<xa)xa=x;if(x>xb)xb=x}}
   const x0=Math.max(0,Math.ceil(xa-.5)),x1=Math.min(W-1,Math.floor(xb-.5)),vv=(H/2-Y)/F,dy=C.sp+vv*C.cp,zr=C.cp-vv*C.sp;let id=(n[0]*(x0+.5-W/2)/F+n[1]*vv+n[2])/K,r=cr,q=cg,b=cb,m=-9;
   for(let x=x0,i=y*W+x0;x<=x1;x++,i++,id+=kx){const d=1/id;if(d>=Z[i]||d<=0)continue;Z[i]=d;const f=e?1:1/(1+d*d*.0009);
-   if(tex&&!(leve&&x===m+1)){r=cr;q=cg;b=cb;m=x;const u=(x+.5-W/2)/F,al=eixo===0?cam.z+(-u*C.s+zr*C.c)*d:cam.x+(u*C.c+zr*C.s)*d,h=cam.y+dy*d;
+   if(tex&&!(leve&&x===m+1)){r=cr;q=cg;b=cb;m=x;const u=(x+.5-W/2)/F,al=eixo===0?camz+(-u*Cs+zr*Cc)*d:camx+(u*Cc+zr*Cs)*d,h=camy+dy*d;
     if(tex===2){const k=.72+.2*Math.sin(al*7+T*4+pos)+.13*Math.sin(al*17-T*3)+.1*Math.sin(h*3+T*5);r*=k;q*=k;b*=k}
     else{const ju=al*.45+pos*.37,jv=(h+20)*.42,cu=Math.floor(ju),cw=Math.floor(jv),fu=ju-cu,fv=jv-cw,N=N3[((h*22|0)&255)*256+((al*22|0)&255)],k=(.62+.38*cl((h-GY)/6))*(.75+.5*N);r*=k;q*=k;b*=k;
      if(h>-5.2&&fu>.3&&fu<.72&&fv>.25&&fv<.75){const a=Math.sin(cu*12.9+cw*78.2+pos*3.1)*43758,j=a-Math.floor(a);if(j<.17){r=j<.12?.78:.3;q=j<.12?.55:.5;b=j<.12?.24:.6}else{r=.05;q=.06;b=.12}if(fv<.3){r+=.08;q+=.09;b+=.14}}
      else if(fv<.06){r*=.6;q*=.6;b*=.6}
      if(h<-1){const z=eixo===1?0:al-becoZ,j=.5*cl((-1-h)/5)/(1+z*z*.1);r+=j*.5;q+=j*.36;b+=j*.16}}}
-   R[i]=mix(.13,r,f)+l;G[i]=mix(.145,q,f)+l*1.08;B[i]=mix(.26,b,f)+l*1.35}}}
+   R[i]=.13+(r-.13)*f+l;G[i]=.145+(q-.145)*f+lg;B[i]=.26+(b-.26)*f+lb}}}
 function bloco(x0,y0,z0,x1,y1,z1,c,tex=0,e=0){if(Math.max(z0-cam.z,cam.z-z1,0)>95||(C.c>.9&&z1<cam.z)||(C.c<-.9&&z0>cam.z))return;
  if(cam.z<z0)chapa(1,z0,x0,x1,y0,y1,c,1,tex,e);else if(cam.z>z1)chapa(1,z1,x0,x1,y0,y1,c,.7,tex,e);
  if(cam.x<x0)chapa(0,x0,z0,z1,y0,y1,c,.72,tex,e);else if(cam.x>x1)chapa(0,x1,z0,z1,y0,y1,c,.66,tex,e);
