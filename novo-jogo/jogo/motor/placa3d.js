@@ -197,7 +197,7 @@ function criarPlaca3d() {
     X.quadro = textura(gl.RGBA16F, W, H); X.troca = textura(gl.RGBA16F, W, H); X.distancia = textura(gl.DEPTH32F_STENCIL8, W, H);
     const quadro = (c, d) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c, 0); if (d) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, d, 0); if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && !gl.isContextLost()) quebrou = true; return f; };
     fb.quadro = quadro(X.quadro, X.distancia); fb.tinta = quadro(X.quadro); fb.troca = quadro(X.troca);
-    X.folhas = textura(gl.RGBA8, 2048, 2048); X.paredes = textura(gl.RGBA16F, 2048, 1024); X.papel = textura(gl.RGBA8, W, H); papelOk = false; folhas.zera(); paredes.zera();
+    X.folhas = textura(gl.RGBA8, 2048, 2048); X.paredes = textura(gl.RGBA16F, 2048, 1536); X.papel = textura(gl.RGBA8, W, H); papelOk = false; folhas.zera(); paredes.zera();
     vazio = gl.createVertexArray();
     for (const n in PL_FILAS) { const f = PL_FILAS[n], v = gl.createVertexArray(), b = gl.createBuffer(), l = f.at.reduce((a, q) => a + q, 0); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); let o = 0; f.at.forEach((q, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, q, gl.FLOAT, false, l * 4, o * 4); if (f.inst) gl.vertexAttribDivisor(i, 1); o += q; }); F[n] = { nome: n, v, b, l, d: new Float32Array(l * f.max), n: 0, max: f.max, inst: !!f.inst, prog: f.prog }; }
     gl.bindVertexArray(null);
@@ -205,7 +205,9 @@ function criarPlaca3d() {
   function programa(fontes) { const p = gl.createProgram(); fontes.forEach((f, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, f); gl.compileShader(s); gl.attachShader(p, s); }); gl.linkProgram(p); return { p, u: {} }; }
   function textura(fmt, w, h) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, w, h); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }
   const manda = (t, x, y, w, h, fmt, tipo, d) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, fmt, tipo, d); };
-  G.texturaDe = (w, h, canais, d) => { const t = textura([0, gl.R32F, gl.RG32F, gl.RGB32F, gl.RGBA32F][canais], w, h); manda(t, 0, 0, w, h, [0, gl.RED, gl.RG, gl.RGB, gl.RGBA][canais], gl.FLOAT, d); return t; };
+  // canais: 1 = bytes (Uint8Array), 3 e 4 = Float32Array. texturaMais manda as linhas y ate y + l
+  G.texturaDe = (w, h, canais, d) => { const t = textura(canais === 1 ? gl.R8 : canais === 3 ? gl.RGB32F : gl.RGBA32F, w, h); if (d) G.texturaMais(t, w, canais, d, 0, h); return t; };
+  G.texturaMais = (t, w, canais, d, y, l) => manda(t, 0, y, w, l, canais === 1 ? gl.RED : canais === 3 ? gl.RGB : gl.RGBA, canais === 1 ? gl.UNSIGNED_BYTE : gl.FLOAT, d.subarray(y * w * canais, (y + l) * w * canais));
   // atlas: junta todas as folhas numa textura so, em prateleiras. A chave e o proprio vetor de pontos: folha nova (o LM arranhado) ganha lugar novo
   function atlas(nome, L, A, tipo) {
     let onde = new WeakMap(), prat = [], topo = 0;
@@ -215,7 +217,7 @@ function criarPlaca3d() {
       e = [p.x, p.y]; p.x += w; manda(X[nome], e[0], e[1], w, h, gl.RGBA, tipo, tipo === gl.UNSIGNED_BYTE ? new Uint8Array(d.buffer, d.byteOffset, d.length) : d); onde.set(chave, e); return e;
     } };
   }
-  const folhas = atlas('folhas', 2048, 2048, gl.UNSIGNED_BYTE), paredes = atlas('paredes', 2048, 1024, gl.FLOAT);
+  const folhas = atlas('folhas', 2048, 2048, gl.UNSIGNED_BYTE), paredes = atlas('paredes', 2048, 1536, gl.FLOAT);
   G.guardaParede = t => { if (!perdida && !quebrou) paredes.de(t, t.d, t.w, t.h); };   // manda antes da hora (cena9_lugar.js), pra nao pesar no primeiro quadro
   // ---------- usar ----------
   const u = (p, n) => (p.u[n] !== undefined ? p.u[n] : (p.u[n] = gl.getUniformLocation(p.p, n)));
@@ -247,8 +249,12 @@ function criarPlaca3d() {
     if (perdida || quebrou || gl.isContextLost()) return false; if (conferida) return true;
     for (const n in P) if (paralelo && !gl.getProgramParameter(P[n].p, paralelo.COMPLETION_STATUS_KHR)) return false;
     for (const n in P) if (!gl.getProgramParameter(P[n].p, gl.LINK_STATUS)) { if (!gl.isContextLost()) { quebrou = true; console.warn('placa 3D:', n, gl.getProgramInfoLog(P[n].p), gl.getAttachedShaders(P[n].p).map(s => gl.getShaderInfoLog(s)).join('\n')); } return false; }
-    conferida = true; return true;
+    for (const n in P) conhece(P[n]); conferida = true; esquenta(); return true;
   };
+  // perguntar o lugar de cada variavel faz o jogo esperar a placa. Pergunta tudo de uma vez, com a tela preta, e nao no meio da cena
+  function conhece(p) { for (let i = 0, n = gl.getProgramParameter(p.p, gl.ACTIVE_UNIFORMS); i < n; i++) { const q = gl.getActiveUniform(p.p, i).name.replace('[0]', ''); u(p, q); } }
+  // a primeira vez que cada programa pinta tambem pesa (a placa termina de montar ele ali): pinta uma peca vazia de cada um
+  function esquenta() { G.comeca(); for (const n of ['chapa', 'boneco', 'bonecoAlfa', 'sombra', 'bola', 'ponto', 'pingo', 'chuva', 'estrela']) { const o = fila(n, F[n].inst ? 1 : 3); F[n].d.fill(0, o, o + F[n].l * F[n].n); } G.borra(1, 1); G.revela({ claro: 0, cor: 1 }); }
   G.falhou = e => { quebrou = true; console.warn('placa 3D parou, segue o desenho por codigo:', e); };
   G.vez = () => vez;   // muda quando a placa volta de uma perda: o que foi guardado nela tem que ir de novo
   // liga a tela da placa no lugar da outra (as duas tem o mesmo tamanho na pagina)
@@ -289,14 +295,15 @@ function criarPlaca3d() {
     for (let i = 1; i < n - 1; i++) for (const k of [0, i, i + 1]) { const p = pts[k]; d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = p[3]; d[o + 4] = p[4]; if (cor) d[o + 5] = d[o + 6] = d[o + 7] = d[o + 8] = 0; else { d[o + 5] = e[0]; d[o + 6] = e[1]; d[o + 7] = tex.w; d[o + 8] = tex.h; } d[o + 9] = mr; d[o + 10] = mg; d[o + 11] = mb; d[o + 12] = ru; d[o + 13] = rv; d[o + 14] = marcas; o += 15; }
   };
   // ceu e chao do lugar: L.placa = {glsl: as funcoes chao(X, Q, t) e ceu(az, el), texturas(): {nome: [w, h, canais, dados]}, valores(): {nome: numero ou lista}}
-  // lugarPronto(L): manda o programa e as texturas dele (uma vez) e diz se ja da pra usar. Dá pra chamar antes da cena, pra ir adiantando
+  // lugarPronto(L): manda o programa e as texturas dele (uma vez) e diz se ja da pra usar. Um quarto de textura por chamada, pra nao pesar: da pra ir chamando antes da cena
   G.lugarPronto = L => {
     const D = L.placa; if (!D) return false;
     if (D.vez !== vez) {
-      D.vez = vez; D.conferido = false; D.tex = {}; const T = D.texturas(), nomes = Object.keys(T); for (const n of nomes) D.tex[n] = G.texturaDe(...T[n]); D.col = new Float32Array(W * 4); D.texCol = textura(gl.RGBA32F, W, 1);
+      const T = D.texturas(), nomes = Object.keys(T); D.vez = vez; D.conferido = false; D.tex = {}; D.falta = []; for (const n of nomes) { const [w, h, k, d] = T[n], y1 = Math.ceil(h / 4); for (let y = 0; y < h; y += y1) D.falta.push([n, w, h, k, d, y, Math.min(y1, h - y)]); } D.col = new Float32Array(W * 4); D.texCol = textura(gl.RGBA32F, W, 1);
       D.p = programa([PL_VCHEIA, PL_CAB + 'uniform sampler2D colunas; uniform vec4 nevoa, C; uniform vec3 cam;' + nomes.map(n => 'uniform sampler2D ' + n + ';').join('') + D.glsl + PL_LUGAR]);
     }
-    if (!D.conferido) { if (paralelo && !gl.getProgramParameter(D.p.p, paralelo.COMPLETION_STATUS_KHR)) return false; if (!gl.getProgramParameter(D.p.p, gl.LINK_STATUS)) { if (gl.isContextLost()) return false; throw new Error('fundo do lugar: ' + gl.getAttachedShaders(D.p.p).map(q => gl.getShaderInfoLog(q)).join('\n')); } D.conferido = true; }
+    if (D.falta.length) { const [n, w, h, k, d, y, l] = D.falta.shift(); if (!y) D.tex[n] = G.texturaDe(w, h, k); G.texturaMais(D.tex[n], w, k, d, y, l); if (D.falta.length) return false; }
+    if (!D.conferido) { if (paralelo && !gl.getProgramParameter(D.p.p, paralelo.COMPLETION_STATUS_KHR)) return false; if (!gl.getProgramParameter(D.p.p, gl.LINK_STATUS)) { if (gl.isContextLost()) return false; throw new Error('fundo do lugar: ' + gl.getAttachedShaders(D.p.p).map(q => gl.getShaderInfoLog(q)).join('\n')); } conhece(D.p); D.conferido = true; }
     return true;
   };
   G.fundoDoLugar = (L, cam, C, AT, CO) => {

@@ -200,8 +200,8 @@ function* montarLugar9c(P) {
   // o mesmo ceu e o mesmo chao de S.ceu e S.chao, na linguagem da placa de video (motor/placa3d.js). Mudou um, muda o outro
   S.placa = {
     texturas() {
-      const junta = (n, f) => { const d = new Float32Array(n * 4); for (let i = 0; i < n; i++) f(d, i * 4, i); return d; }, ceu = q => junta(SW * SH, (d, j, i) => { d[j] = ceus[q][i * 3]; d[j + 1] = ceus[q][i * 3 + 1]; d[j + 2] = ceus[q][i * 3 + 2]; d[j + 3] = morro[i]; });
-      return { ceu0: [SW, SH, 4, ceu(0)], ceu1: [SW, SH, 4, ceu(1)], mapa: [MW, MH, 3, mapa9], rui: [256, 256, 4, junta(65536, (d, j, i) => { d[j] = N1[i]; d[j + 1] = N2[i]; d[j + 2] = N3[i]; })] };
+      const r = new Float32Array(65536 * 3); for (let i = 0; i < 65536; i++) { r[i * 3] = N1[i]; r[i * 3 + 1] = N2[i]; r[i * 3 + 2] = N3[i]; }
+      return { ceu0: [SW, SH, 3, ceus[0]], ceu1: [SW, SH, 3, ceus[1]], morros: [SW, SH, 1, morro], mapa: [MW, MH, 3, mapa9], rui: [256, 256, 3, r] };
     },
     valores: () => ({ dia: S.dia, solEl, amb: [amb[0], amb[1], amb[2]] }),
     glsl: `
@@ -209,8 +209,8 @@ uniform float dia, solEl; uniform vec3 amb;
 float sm(float k){ k = clamp(k, 0., 1.); return k * k * (3. - 2. * k); }
 float estrada(float z){ return 3.2 + .1 * z + 14.8 * exp((z + 10.) / 11.) + 4.5 * sin((z + 10.) * .085) * (1. - exp((z + 10.) / 12.)) * exp((z + 10.) / 160.); }
 vec3 ceu(float az, float el){
-  int x = int(az / 6.283185307179586 * ${SW}.) % ${SW}; if (x < 0) x += ${SW}; ivec2 p = ivec2(x, clamp(int(el * 250.), 0, ${SH - 1})); vec4 a = texelFetch(ceu0, p, 0); vec3 c = a.rgb + (texelFetch(ceu1, p, 0).rgb - a.rgb) * dia;
-  float h = (el - solEl) * (el - solEl), d = az - ${K9.sol}; d -= floor(d / 6.28319 + .5) * 6.28319; if (solEl > -.05 && a.a < .5 && d * d + h < .0016) c = vec3(1.25, 1.05, .66); return c;
+  int x = int(az / 6.283185307179586 * ${SW}.) % ${SW}; if (x < 0) x += ${SW}; ivec2 p = ivec2(x, clamp(int(el * 250.), 0, ${SH - 1})); vec3 a = texelFetch(ceu0, p, 0).rgb, c = a + (texelFetch(ceu1, p, 0).rgb - a) * dia;
+  float h = (el - solEl) * (el - solEl), d = az - ${K9.sol}; d -= floor(d / 6.28319 + .5) * 6.28319; if (solEl > -.05 && d * d + h < .0016 && texelFetch(morros, p, 0).r == 0.) c = vec3(1.25, 1.05, .66); return c;
 }
 vec3 chaoLonge(float X, float Q){
   float n = texelFetch(rui, ivec2(int(X * 9.) & 255, int(Q * 9.) & 255), 0).y, n1 = texelFetch(rui, ivec2(int(X * 2.2) & 255, int(Q * 2.2) & 255), 0).x, n3 = texelFetch(rui, ivec2(int(X * 8.) & 255, int(Q * 8.) & 255), 0).z;
@@ -294,7 +294,7 @@ vec3 chao(float X, float Q, float d){
     if (S.clarao > 0) P.clarao(P.W * 0.62, P.H * 0.42, 420, [1.3, 0.95, 0.6], S.clarao);
   };
   // ja manda pra placa de video as paredes e o ceu, um por vez, pra nao pesar no primeiro quadro
-  const todas = x => (Array.isArray(x) ? x.flatMap(todas) : x && x.d ? [x] : []), G3 = placa3d(); if (G3) { G3.lugarPronto(S); yield; for (const t of Object.values(T).flatMap(todas)) { G3.guardaParede(t); yield; } }
+  const todas = x => (Array.isArray(x) ? x.flatMap(todas) : x && x.d ? [x] : []), G3 = placa3d(); if (G3) { do { G3.lugarPronto(S); yield; } while (S.placa.falta && S.placa.falta.length); for (const t of Object.values(T).flatMap(todas)) { G3.guardaParede(t); yield; } }
   S.passo = dt => { for (const q of S.galinhas) if (q.v) { q.x += q.v * dt; if (q.ate !== undefined && (q.v > 0 ? q.x > q.ate : q.x < q.ate)) q.v = 0; } };
   return S;
 }
