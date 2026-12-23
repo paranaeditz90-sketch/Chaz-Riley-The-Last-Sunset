@@ -4,10 +4,13 @@ Palavra por palavra: "Cena: Um agricultor cultiva trigo para fazer farinha. Por�
 
 Também dele, no mesmo dia: se não clicar na escolha da escada, o LM atira.
 
-## Ajustes propostos (NÃO aprovados)
-- O ovo tem que aguentar o forno (casca que resiste ao calor).
-- A farinha vai pra um moinho que mistura lotes e abastece a região toda.
-- O agricultor vê algo errado no trigo e vende mesmo assim (dívida).
-- Os quatro não comeram: nenhuma cena mostra pão; Rilley faz café.
-- Gancho: o único alimento com farinha na história é o bolo da mãe do LM ("Tem bolo"). Decidir se ela comeu.
-- Contar sem explicar: prólogo mudo, notícia na TV, padaria no modo mundo (antes e depois, com "NÃO COMA O PÃO").
+Depois, palavra por palavra: "Simples de resolver: Lembra que o LM mora em roça? Eles tem o próprio trigo e fazem ali mesmo. O trigo infectado não chegou até ali." E de inspiração o filme "Cooties: a epidemia" (mosca põe ovos na carne; crianças comem e viram zumbis). (As fontes que achei sobre o filme falam de um frango com vírus processado em nugget, sem mosca.)
+
+## Decidido
+- É uma mosca. A família do LM planta e faz a própria farinha: o bolo da mãe é limpo.
+- O bolo da mãe NÃO está infectado (a ideia de que estava foi descartada).
+
+## Proposto, sem resposta
+- O agricultor vê algo errado no trigo e vende mesmo assim.
+- Texto pichado "NÃO COMA O PÃO" no depois.
+- Moinho que mistura lotes (explica o alcance).
