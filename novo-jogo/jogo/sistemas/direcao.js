@@ -35,11 +35,8 @@ function planoDaCena() {
     const q = quemNaTela('lm'); if (q) return { x: q.telaX, y: q.telaY - 40, z: base * (P.escolha || 1.5), rapidez: 0.45, nome: 'escolha' };
   }
   if (C && C.abraco) { const p = quemNaTela(C.abraco.a), q = quemNaTela(C.abraco.b); if (p && q) return { x: (p.telaX + q.telaX) / 2, y: p.telaY - 34, z: base * (P.abraco || 1.7), rapidez: 2.2, nome: 'abraco' }; }
-  const passo = cena.def.passos[cena.i], foco = passo && passo.acao === 'esperar' && passo.foco;   // no silencio a camera escolhe um rosto (sistemas/atuacao.js)
-  if (foco) {
-    let quem = foco, t = cena.tPasso; if (Array.isArray(foco)) { quem = foco[foco.length - 1][0]; for (const [id, seg] of foco) { if (t < seg) { quem = id; break; } t -= seg; } }
-    const q = quemNaTela(quem); if (q) return { x: q.telaX + (q.olha || 1) * 8, y: q.telaY - (q.sentado ? 30 : 34), z: Math.min(base * (P.foco || 1.7), L.max || 9), rapidez: 0.7, nome: 'foco', linha: 'foco' + cena.i + quem, so: true };
-  }
+  const foco = focoDaCena(), qf = foco && quemNaTela(foco);   // no silencio a camera escolhe um rosto (sistemas/atuacao.js)
+  if (qf) return { x: qf.telaX + (qf.olha || 1) * 8, y: qf.telaY - (qf.sentado ? 30 : 34), z: Math.min(base * (P.foco || 1.7), L.max || 9), rapidez: 0.7, nome: 'foco', linha: 'foco' + cena.i + foco, so: true };
   const F = cena.falando;
   if (F && dialogo.ativo) {
     const falam = FALA_JUNTO(F.quem).map(quemNaTela).filter(Boolean);

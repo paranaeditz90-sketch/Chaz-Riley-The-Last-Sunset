@@ -7,7 +7,7 @@
 import importlib
 from desenho import Cara
 
-SOMBRA_P={'chaz':(70,34,150,255),'rilley':(70,34,150,255),'lm':(74,50,92,255),'frankie':(58,17,24,255)}
+SOMBRA_P={'chaz':(70,34,150,255),'rilley':(70,34,150,255),'lm':(37,26,32,255),'frankie':(58,17,24,255)}
 LAGRIMAS={'chaz':[[25,30,34],[41,30,33]],'rilley':[[25,29,33],[39,28,32]],'lm':[[26,31,35],[42,31,34]],'frankie':[[24,28,33],[40,28,32]]}
 
 def _mapa(c, x0, y0, linhas):

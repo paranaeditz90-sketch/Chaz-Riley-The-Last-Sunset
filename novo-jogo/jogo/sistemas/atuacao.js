@@ -82,6 +82,18 @@ function passoAtuacao(dt) {
     }
   }
 }
+// depois do tiro da escada a arma treme na mao dele (a.treme)
+function tremorDaArma(a, ang) {
+  const t = a.treme ? Math.sin(cena.t * 41) + Math.sin(cena.t * 67) : 0;
+  return { ang: ang + (t > 0.7 ? 5 : t < -0.9 ? -5 : 0), coice: t > 1.2 ? 1 : 0 };
+}
+// em quem a camera fica no silencio: "foco" do passo de esperar
+function focoDaCena() {
+  const p = cena.def && cena.def.passos[cena.i]; if (!p || p.acao !== 'esperar' || !p.foco) return null;
+  if (!Array.isArray(p.foco)) return p.foco;
+  let t = cena.tPasso; for (const [id, seg] of p.foco) { if (t < seg) return id; t -= seg; }
+  return p.foco[p.foco.length - 1][0];
+}
 // a arma abaixada na pata de perto, na pose de olhar a propria mao; os bracos que passam na frente da cara
 function frenteDaPose(a, dx, dy, q) {
   const f = a.olha < 0 ? -1 : 1;
@@ -103,5 +115,7 @@ function desenharAbraco(a, sx, yPe) {
   const meio = fino(sx + (outro.x - A.x) / 2), f = A.olha < 0 ? -1 : 1;
   sombraPe(meio, yPe, 40, 0.3);
   ctx.drawImage((f < 0 ? espelho : imgs).abracoChazLm, quadroAbraco(B.t) * LQ, 0, LQ, QA, meio - LQ / 2, yPe - 62, LQ, QA);
+  const M = (DADOS.atuacao.abraco || [])[quadroAbraco(B.t)];   // a mochila continua nas costas do LM
+  if (M && outro.mochila) { const x = meio - LQ / 2 + (f > 0 ? M[0] : LQ - QL - M[0]); desenharMochila(x, yPe - 62 + M[1], -f); }
   for (const e of cena.efeitos) if (e.tipo === 'coracao' && e.quem === A.id && e.t < 1.5) { ctx.globalAlpha = 1 - e.t / 1.5; desenharCoracao(meio - 3, yPe - 70 - Math.round(e.t * 12), '#ff6a8a'); ctx.globalAlpha = 1; }
 }

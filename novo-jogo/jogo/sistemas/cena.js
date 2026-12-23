@@ -471,6 +471,7 @@ function estadoCena() {
   for (const k in cena.atores) {
     const a = cena.atores[k];
     const o = { x: Math.round(a.x), olhandoPara: a.olha > 0 ? 'direita' : 'esquerda', animacao: a.sentado ? 'sentado' : a.anim, emocao: a.emocao || 'neutro' };
+    if (a.pose) o.pose = a.pose.nome;
     if (a.oculto) o.naTela = false;
     if (a.silhueta) o.provisorio = 'silhueta sem sprite';
     if (a.sprite !== a.id) o.e = (DEF_ATOR[a.sprite] || {}).nome || a.sprite;

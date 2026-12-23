@@ -350,6 +350,7 @@ function acaoFuga6(p) {
   }
   if (a === 'ursoSobe') { C.seguem = null; C.urso = { x: 440, de: 440, ate: p.ate, t: 0, seg: p.seg || 3, q: 0, estado: 'sobe' }; som('passo', {}); return dura(); }
   if (a === 'urso') { if (C.urso) { C.urso.estado = 'fixo'; C.urso.q = p.estado; } return segue(); }
+  if (a === 'mirar' && at && p.baixar) { at.mirando = false; return segue(); }
   if (a === 'mirar' && at) { at.mirando = true; at.arma = true; at.olha = 1; som('bomba'); return segue(); }
   if (a === 'ursoPasso') { if (C.urso) { C.urso.estado = 'passo'; C.urso.q = 5; C.urso.de = C.urso.x; C.urso.ate = C.urso.x - 16; C.urso.t = 0; C.urso.seg = 0.5; } som('passo', {}); return dura(); }
   if (a === 'tiro6') {   // a camera nao mostra ele: mostra a Frankie
@@ -461,7 +462,7 @@ function desenharEscada6() {
   for (const o of C.objs || []) if (o.t > 0) { const pulo = o.rola && o.t < 1.4 ? Math.abs(Math.sin(o.t * 9)) * 7 * (1 - o.t / 1.4) : 0; objeto6(o.q, ox + o.x, oy + dyEscada(o.x) - pulo); }
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, oy);
   const chv = cena.atores.chaz;
-  if (chv && chv.pose && chv.pose.nome === 'agachado') { luzPonto(ox + chv.x + chv.olha * 18, oy + chv.dy - 16, 26, '#e8eeff', 3, 1); objeto6(5, ox + chv.x + chv.olha * 20, oy + chv.dy - 8); }   // a chave na pata
+  if (chv && chv.pose && chv.pose.nome === 'agachado') { luzPonto(ox + chv.x + chv.olha * 14, oy + chv.dy - 18, 30, '#e8eeff', 3, 1); objeto6(5, ox + chv.x + chv.olha * 19, oy + chv.dy); }   // a chave na pata
   // a lanterna do celular do Chaz
   const ch = cena.atores.chaz;
   if (ch && !ch.pose) {
@@ -472,6 +473,7 @@ function desenharEscada6() {
   if (lm) luzPonto(ox + lm.x + 20, oy + lm.dy - 24, 58, '#c8d0ee', 4, 0.8);
   if (U) luzPonto(ox + U.x, oy + dyEscada(U.x) - 26, 52, '#d8ccb8', 4, 0.8);
   if (t && fk) luzPonto(ox + fk.x + 8, oy + fk.dy - 36, 46, t.t < 0.22 ? '#fff0c0' : '#a4a8cc', 3, 1);   // o clarao do tiro no rosto dela, e depois so o que sobra
+  const fc = !t && cena.atores[focoDaCena()]; if (fc) luzPonto(ox + fc.x + fc.olha * 6, oy + fc.dy - 34, 44, '#a4a8cc', 3, 0.9);   // no silencio a luz fica em quem a camera mostra
   luzPonto(dx - 6, oy - 30, Math.round(44 + 14 * pisca), '#7090ff', 4, 0.9);
   luzAplicar(0.55);
   ctx.restore();

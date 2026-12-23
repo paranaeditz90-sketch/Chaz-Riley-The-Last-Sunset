@@ -206,6 +206,22 @@
      "acao": "restos"
     },
     {
+     "acao": "emocao",
+     "quem": "chaz",
+     "emocao": "panico",
+     "_encenacao": "a cara com que cada um saiu da luta"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "panico"
+    },
+    {
+     "acao": "emocao",
+     "quem": "rilley",
+     "emocao": "assustado"
+    },
+    {
      "acao": "esperar",
      "seg": 1.6
     },
@@ -219,8 +235,13 @@
     {
      "acao": "recuar",
      "quem": "chaz",
-     "ate": 200,
+     "ate": 196,
      "_encenacao": "ele da um passo pra tras"
+    },
+    {
+     "acao": "recuar",
+     "quem": "frankie",
+     "ate": 244
     },
     {
      "fala": "chaz",
@@ -293,7 +314,8 @@
     {
      "acao": "andar",
      "quem": "chaz",
-     "ate": 132
+     "ate": 88,
+     "_encenacao": "para na frente do corpo, com a cara pra camera (antes ele ficava atras do LM)"
     },
     {
      "acao": "olhar",
@@ -313,6 +335,12 @@
      "texto": "Não olha.",
      "emocao": "neutro",
      "para": "chaz"
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1,
+     "_encenacao": "responde sem tirar o olho do corpo"
     },
     {
      "fala": "chaz",
@@ -1125,7 +1153,9 @@
     {
      "fala": "lm",
      "texto": "*escopeta levantada* Fica aí.",
-     "emocao": "bravo"
+     "emocao": "bravo",
+     "para": false,
+     "_encenacao": "de frente pro urso, sem virar pros outros"
     },
     {
      "acao": "urso",
@@ -1139,12 +1169,16 @@
     {
      "fala": "lm",
      "texto": "Fica. Aí.",
-     "emocao": "bravo"
+     "emocao": "bravo",
+     "para": false,
+     "_encenacao": "de frente pro urso, sem virar pros outros"
     },
     {
      "fala": "frankie",
      "texto": "LM.",
-     "emocao": "assustado"
+     "emocao": "assustado",
+     "para": false,
+     "_encenacao": "o LM nao tira o olho do urso pra ouvir"
     },
     {
      "fala": "urso",
@@ -1190,6 +1224,17 @@
      "rubrica": "*Ninguém responde.*",
      "foco": [["frankie", 1.4], ["lm", 9]],
      "_encenacao": "o silencio e a resposta: a Frankie chorando, e o LM esperando alguem falar"
+    },
+    {
+     "acao": "mirar",
+     "quem": "lm",
+     "baixar": true,
+     "_encenacao": "abaixa a arma e vira pros tres"
+    },
+    {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": -1
     },
     {
      "fala": "lm",
@@ -1271,6 +1316,11 @@
      "rubrica": "*Rilley olha o braço. Olha o resto da escada, pra cima. Desce sem falar nada.*"
     },
     {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": 1
+    },
+    {
      "acao": "semBala",
      "quem": "lm",
      "seg": 1.8,
@@ -1290,7 +1340,7 @@
     {
      "acao": "andar",
      "quem": "chaz",
-     "ate": 334
+     "ate": 341
     },
     {
      "acao": "olhar",

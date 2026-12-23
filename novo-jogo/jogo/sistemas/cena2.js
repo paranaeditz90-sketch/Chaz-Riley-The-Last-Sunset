@@ -325,7 +325,7 @@ function desenharCelularOlhando(dx, dy, f) {
   px(ctx, ex - 1, ey - 1, w + 2, 10, '#1b1310'); px(ctx, ex, ey, w, 8, '#14202a'); escreverPx(ctx, hora, ex + 3, ey + 2, '#9fd6ff');
 }
 function desenharEscopetaNaMao(dx, dy, f, quem) {   // segurada com as duas patas, o cano um pouco pra baixo (sistemas/arma.js)
-  desenharArmaNoAtor(ctx, 'escopeta', quem, dx + QL / 2, dy + 63, f, { ang: 10 });
+  desenharArmaNoAtor(ctx, 'escopeta', quem, dx + QL / 2, dy + 63, f, tremorDaArma(cena.atores[quem] || {}, 10));
 }
 function desenharSetinha(x, y, f) {
   const y0 = y + Math.round(Math.sin(cena.t * 6) * 1.5);
@@ -341,7 +341,7 @@ function desenharExtraAtor(a, dx, dy, q) {
     if ((a.tPegar || 0) >= PEGAR.porQuadro * PEGAR.quadroNaMao) { const [hx, hy] = PEGAR.mao[q] || PEGAR.mao[0]; desenharLataVermelha(dx + (f < 0 ? QL - 1 - hx : hx), dy + hy); }
   } else if (a.lata && !temPose(a)) desenharLataVermelha(dx + (f > 0 ? 37 : QL - 1 - 37), dy + 48);
   if (temPose(a)) { /* a pose ja diz o que as patas fazem (sistemas/atuacao.js) */ }
-  else if (a.mirando) { const tr = a.treme ? Math.sin(cena.t * 41) + Math.sin(cena.t * 67) : 0; desenharArmaNoAtor(ctx, 'escopeta', a.id, dx + QL / 2, dy + 63, f, a.treme ? { ang: tr > 0.7 ? 5 : tr < -0.9 ? -5 : 0, coice: tr > 1.2 ? 1 : 0 } : {}); }   // apontada (Cena 6); treme depois do tiro
+  else if (a.mirando) desenharArmaNoAtor(ctx, 'escopeta', a.id, dx + QL / 2, dy + 63, f, tremorDaArma(a, 0));   // apontada (Cena 6); treme depois do tiro
   else if (a.arma === 'machado') machadoFrente(a, dx, dy);
   else if (a.arma === 'bracos') bracosFrente(a, dx, dy);
   else if (a.arma && !(typeof desenharMira === 'function' && desenharMira(a, dx, dy, f))) desenharEscopetaNaMao(dx, dy, f, a.id);   // na luta ele aponta (sistemas/cena5.js)

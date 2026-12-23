@@ -1,5 +1,5 @@
 {
- "_sobre": "Gerado por ferramentas/desenhar_atuacao.py, nao editar a mao. poses[nome] = i: primeiro quadro, rosto: um [dx, dy, angulo] por quadro.",
+ "_sobre": "Gerado por ferramentas/desenhar_atuacao.py, nao editar a mao. poses[nome] = i: primeiro quadro, rosto: um [dx, dy, angulo] por quadro. abraco: [x, y] do quadro do LM em cada quadro do abraco (a mochila dele).",
  "personagens": {
   "chaz": {
    "susto": {
@@ -259,5 +259,31 @@
     ]
    }
   }
- }
+ },
+ "abraco": [
+  [
+   32,
+   0
+  ],
+  [
+   26,
+   2
+  ],
+  [
+   25,
+   1
+  ],
+  [
+   25,
+   1
+  ],
+  [
+   26,
+   1
+  ],
+  [
+   26,
+   1
+  ]
+ ]
 }

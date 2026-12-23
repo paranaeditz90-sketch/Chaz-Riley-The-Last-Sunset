@@ -113,6 +113,10 @@ class Ator(F.Bicho):
             mk = self.pc.marca; x0, y0 = marca
             rec = np.where(fr != 0, fr, t)[y0:y0 + mk.shape[0], x0:x0 + mk.shape[1]]
             if ((mk != 0) & (rec != mk)).any(): return self.monta(dict(P, _sem=1))
+        # contorno fechado: pixel de cor encostado no vazio (fora da cabeca, que vai igual ao original) vira contorno
+        cab = np.zeros_like(t); self.cabeca(cab, P['cabeca'])
+        v = np.pad(t == 0, 1, constant_values=True); furo = (t != 0) & (t != self.k) & (cab == 0) & (v[:-2, 1:-1] | v[2:, 1:-1] | v[1:-1, :-2] | v[1:-1, 2:])
+        t[furo] = self.k
         if P.get('chao', True): assert np.where(t.any(1))[0].max() == CHAO, (self.nome, P, np.where(t.any(1))[0].max())
         return t, fr, self.rosto
 
@@ -188,7 +192,7 @@ def abraco():
         cara, piv = inclina(feliz[b.nome], b.pc.P['pescoco'], ang)
         cola(t, cara, dx, dy - (piv[1] - b.pc.P['pescoco'][1]))
         return (t[:, ::-1], fr[:, ::-1]) if espelha else (t, fr)
-    out = []
+    out, onde = [], []
     # quadro: distancia entre os dois, afunda, bracos (abre = de bracos abertos), tapinha, rabo
     for i, (dist, dy, abre, tapa, rb) in enumerate([(30, 0, 1, 0, .15), (17, 2, 0, 0, .25), (16, 1, 0, 0, -.2), (16, 1, 0, 2, .2), (17, 1, 0, 0, -.2), (17, 1, 0, 2, .2)]):
         comum = dict(h=(21, 48.5), corcunda=.4, pl=(18, 0, 0, .5), pp=(25, 0, 0, .5), rabo=rb)
@@ -202,15 +206,15 @@ def abraco():
         q = np.zeros((A, NL), np.uint32)
         xc = 40 - 26 - dist // 2; xl = 40 - (51 - 28) + (dist - dist // 2)     # o pescoco do LM espelhado cai em 51 - 28
         for camada, x in ((lt, xl), (ct, xc), (lf, xl), (cf, xc)): cola(q, camada, x, 0)
-        out.append(q)
-    return out
+        out.append(q); onde.append([xl, dy])
+    return out, onde
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--contato')
     a = ap.parse_args()
-    info, linhas = {'_sobre': 'Gerado por ferramentas/desenhar_atuacao.py, nao editar a mao. poses[nome] = i: primeiro quadro, rosto: um [dx, dy, angulo] por quadro.', 'personagens': {}}, []
+    info, linhas = {'_sobre': 'Gerado por ferramentas/desenhar_atuacao.py, nao editar a mao. poses[nome] = i: primeiro quadro, rosto: um [dx, dy, angulo] por quadro. abraco: [x, y] do quadro do LM em cada quadro do abraco (a mochila dele).', 'personagens': {}}, []
     for nome in F.IDS:
         b, qs, fs, ps = Ator(nome), [], [], {}
         for pose in QUEM[nome]:
@@ -223,7 +227,7 @@ def main():
         dq.para_img(np.concatenate(fs, 1)).save(os.path.join(SPR, nome + '_atuacao_frente.png'), optimize=True)
         info['personagens'][nome] = ps
         linhas.append((nome, b, qs, fs, ps))
-    ab = abraco()
+    ab, info['abraco'] = abraco()
     dq.para_img(np.concatenate(ab, 1)).save(os.path.join(SPR, 'abraco_chaz_lm.png'), optimize=True)
     json.dump(info, open(DADOS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if a.contato:
