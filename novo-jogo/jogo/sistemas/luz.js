@@ -38,7 +38,7 @@ function pintarFila(F) {   // devolve true se teve que pintar
   const a = F.tem, b = F.fez; let igual = !!b && a.length === b.length; for (let i = 0; igual && i < a.length; i++) if (a[i] !== b[i]) igual = false;
   if (igual) return false;
   const g = F.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  if (F === FILAL) { g.fillStyle = LUZ.ambiente; g.fillRect(0, 0, F.cv.width, F.cv.height); } else { g.clearRect(0, 0, F.cv.width, F.cv.height); F.caixa = [1e9, 1e9, -1e9, -1e9]; }
+  if (F === FILAL) { g.fillStyle = LUZ.ambiente; g.fillRect(0, 0, F.cv.width, F.cv.height); } else { const c = F.caixa; if (!b || !c) g.clearRect(0, 0, F.cv.width, F.cv.height); else if (c[2] > c[0]) g.clearRect(Math.floor(c[0]), Math.floor(c[1]), Math.ceil(c[2] - c[0]) + 2, Math.ceil(c[3] - c[1]) + 2); F.caixa = [1e9, 1e9, -1e9, -1e9]; }
   g.globalCompositeOperation = F.modo;
   for (let i = 0; i < a.length;) { const n = a[i + 1], args = a.slice(i + 2, i + 2 + n); if (!figuraDeLuz(F, a[i], args)) a[i](g, ...args); i += 2 + n; }
   F.fez = a.slice(); return true;
@@ -187,7 +187,8 @@ function luzAplicar(vinheta) {
 // cobrir x com a cor V na forca a da x*(1-a) + V*a. Multiplicar x por (1-a) + (V/x)*a da o mesmo; aqui x vale 100, o tom do meio das cenas.
 // A diferenca e de no maximo uns 5 tons no azul, so na quina da tela.
 function pintaVinhetaLuz(g, forca) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'lighten'; }
-function pintaVinhetaBrilho(g, forca) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; }
+function pintaVinhetaBrilho(g, forca) { const c = FILAB.caixa, x = Math.max(0, Math.floor(c[0])), y = Math.max(0, Math.floor(c[1])), w = Math.min(vistaL, Math.ceil(c[2])) - x, h = Math.min(vistaA, Math.ceil(c[3])) - y; if (w <= 0 || h <= 0) return;
+  g.globalCompositeOperation = 'destination-out'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), x, y, w, h, x, y, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; }
 const vinhetas = {};
 function folhaVinheta(tinta) {   // guardada ate mudar o tamanho da tela
   tinta = tinta || 'rgba(31,20,56,0.045)'; const w = vistaL, h = vistaA, chave = w + 'x' + h, F = vinhetas[tinta] || (vinhetas[tinta] = {});

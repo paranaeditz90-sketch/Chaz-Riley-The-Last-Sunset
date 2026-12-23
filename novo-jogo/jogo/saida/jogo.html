@@ -6687,7 +6687,7 @@ function pintarFila(F) {   // devolve true se teve que pintar
   const a = F.tem, b = F.fez; let igual = !!b && a.length === b.length; for (let i = 0; igual && i < a.length; i++) if (a[i] !== b[i]) igual = false;
   if (igual) return false;
   const g = F.g; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  if (F === FILAL) { g.fillStyle = LUZ.ambiente; g.fillRect(0, 0, F.cv.width, F.cv.height); } else { g.clearRect(0, 0, F.cv.width, F.cv.height); F.caixa = [1e9, 1e9, -1e9, -1e9]; }
+  if (F === FILAL) { g.fillStyle = LUZ.ambiente; g.fillRect(0, 0, F.cv.width, F.cv.height); } else { const c = F.caixa; if (!b || !c) g.clearRect(0, 0, F.cv.width, F.cv.height); else if (c[2] > c[0]) g.clearRect(Math.floor(c[0]), Math.floor(c[1]), Math.ceil(c[2] - c[0]) + 2, Math.ceil(c[3] - c[1]) + 2); F.caixa = [1e9, 1e9, -1e9, -1e9]; }
   g.globalCompositeOperation = F.modo;
   for (let i = 0; i < a.length;) { const n = a[i + 1], args = a.slice(i + 2, i + 2 + n); if (!figuraDeLuz(F, a[i], args)) a[i](g, ...args); i += 2 + n; }
   F.fez = a.slice(); return true;
@@ -6836,7 +6836,8 @@ function luzAplicar(vinheta) {
 // cobrir x com a cor V na forca a da x*(1-a) + V*a. Multiplicar x por (1-a) + (V/x)*a da o mesmo; aqui x vale 100, o tom do meio das cenas.
 // A diferenca e de no maximo uns 5 tons no azul, so na quina da tela.
 function pintaVinhetaLuz(g, forca) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'lighten'; }
-function pintaVinhetaBrilho(g, forca) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; }
+function pintaVinhetaBrilho(g, forca) { const c = FILAB.caixa, x = Math.max(0, Math.floor(c[0])), y = Math.max(0, Math.floor(c[1])), w = Math.min(vistaL, Math.ceil(c[2])) - x, h = Math.min(vistaA, Math.ceil(c[3])) - y; if (w <= 0 || h <= 0) return;
+  g.globalCompositeOperation = 'destination-out'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), x, y, w, h, x, y, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; }
 const vinhetas = {};
 function folhaVinheta(tinta) {   // guardada ate mudar o tamanho da tela
   tinta = tinta || 'rgba(31,20,56,0.045)'; const w = vistaL, h = vistaA, chave = w + 'x' + h, F = vinhetas[tinta] || (vinhetas[tinta] = {});
@@ -9191,17 +9192,17 @@ function desenharApartamento() {
   if (typeof cena6NoApartamento === 'function') cena6NoApartamento(ox, chaoY);   // comida e contagem (sistemas/cena6.js)
   if (typeof vidaApartamentoFrente === 'function') vidaApartamentoFrente(ox, chaoY, oy, teto);
   ctx.restore();
-  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   // corte: teto, chao (madeira) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
+  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#8a5a36'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#a8744a');
   for (let x = 0; x < L; x += 18) px(ctx, ox + x, chaoY + 1, 1, piso - 1, '#6a4428');
   });
   if (typeof lutaNoChao === 'function') lutaNoChao(ox, chaoY);
   camada('piso', -parede - 4, L + parede + 4, ox, ox => {
   apPiso(ox, chaoY, piso);
-  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   });
+  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   luzAplicar(0.6);
   cena.luzDoLugar = lt >= 1 ? 'luz do teto acesa (a Rilley acendeu)' : lt > 0 ? 'luz do teto acendendo' : 'apartamento escuro: so o resto do por do sol pela janela' + (aberta > 0 ? ' e a luz do corredor pela porta' : '');
 }
@@ -10784,13 +10785,13 @@ function desenharCorredor() {
   ctx.save(); ctx.beginPath(); ctx.rect(ox - parede, oy, L + parede * 2, teto + Hc + piso); ctx.clip();
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
   ctx.restore();
-  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   // corte: teto, piso (ladrilho) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
+  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#a09a8c'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#bcb6a8');
   for (let x = 0; x < L; x += 16) px(ctx, ox + x, chaoY + 1, 8, piso - 1, '#8e887a');
-  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   });
+  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   luzAplicar(0.6);
   cena.luzDoLugar = 'luz do corredor acesa (sensor)' + (aberta > 0 ? ' e a luz do AP da Frankie pela porta' : '');
 }
@@ -12325,7 +12326,7 @@ function desenharCarro7() {
   });
   if (cfg.reserva && Math.floor(cena.t * 1.7) % 2 === 0) { luzPonto(meio + PN[0] - 6, chaoY - 60, 40, '#e0904a', 4, 1); brilhoPonto(meio + PN[0] + 1, chaoY - 57, 7, '#ffa040', 0.45, 3); }
   ctx.restore();
-  luzPonto(meio - 10, chaoY - 66, 120, misturar('#5c6484', '#e8c8a0', Math.max(0, clarao)), 5, 0.7);
+  luzPonto(meio - 10, chaoY - 66, 120, misturar('#5c6484', '#e8c8a0', Math.round(Math.max(0, clarao) * 24) / 24), 5, 0.7);
   if (cfg.fora === 'posto') luzPonto(meio + 30, chaoY - 64, 100, '#8088b0', 4, 0.8);
   luzAplicar(0.45);
   if (F && (F.estado === 'frente' || F.estado === 'verso')) {   // a foto na cara da camera

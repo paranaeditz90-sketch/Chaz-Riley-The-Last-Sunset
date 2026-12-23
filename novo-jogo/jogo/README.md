@@ -34,6 +34,7 @@ Os sons não ficam aqui. Eles ficam na pasta `sons/` do projeto (`novo-jogo/sons
 | O que a IA enxerga (botão Estado) | `sistemas/estado_ia.js` |
 | Física e colisão | `motor/fisica.js` |
 | Botões e teclado | `motor/controles.js` |
+| O que não se mexe numa cena 2D fica guardado pronto (fundo, camadas que andam com a câmera, quadro de perto). Cenário novo: ponha o que é parado dentro de `camada(...)`. Confira com `node ferramentas/medir_cenas2d.js` | `sistemas/camadas.js` |
 | Mostrar FPS e os gráficos leves, que ligam e desligam sozinhos | `motor/ritmo.js` |
 | A última conta de cada ponto da 8B e do palco (vinheta, cor, granulado), por tabela | `motor/revelar.js` |
 | A 8B e o palco pela placa de vídeo (WebGL2). Sem placa, vale o desenho por código. Mudou o desenho de um, muda o do outro e roda `node ferramentas/comparar_placa.js c8b` e `c9` | `motor/placa3d.js` |

@@ -1106,17 +1106,17 @@ function desenharApartamento() {
   if (typeof cena6NoApartamento === 'function') cena6NoApartamento(ox, chaoY);   // comida e contagem (sistemas/cena6.js)
   if (typeof vidaApartamentoFrente === 'function') vidaApartamentoFrente(ox, chaoY, oy, teto);
   ctx.restore();
-  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   // corte: teto, chao (madeira) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
+  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#8a5a36'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#a8744a');
   for (let x = 0; x < L; x += 18) px(ctx, ox + x, chaoY + 1, 1, piso - 1, '#6a4428');
   });
   if (typeof lutaNoChao === 'function') lutaNoChao(ox, chaoY);
   camada('piso', -parede - 4, L + parede + 4, ox, ox => {
   apPiso(ox, chaoY, piso);
-  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   });
+  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   luzAplicar(0.6);
   cena.luzDoLugar = lt >= 1 ? 'luz do teto acesa (a Rilley acendeu)' : lt > 0 ? 'luz do teto acendendo' : 'apartamento escuro: so o resto do por do sol pela janela' + (aberta > 0 ? ' e a luz do corredor pela porta' : '');
 }

@@ -415,13 +415,13 @@ function desenharCorredor() {
   ctx.save(); ctx.beginPath(); ctx.rect(ox - parede, oy, L + parede * 2, teto + Hc + piso); ctx.clip();
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
   ctx.restore();
-  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   // corte: teto, piso (ladrilho) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
+  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#a09a8c'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#bcb6a8');
   for (let x = 0; x < L; x += 16) px(ctx, ox + x, chaoY + 1, 8, piso - 1, '#8e887a');
-  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   });
+  px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
   luzAplicar(0.6);
   cena.luzDoLugar = 'luz do corredor acesa (sensor)' + (aberta > 0 ? ' e a luz do AP da Frankie pela porta' : '');
 }

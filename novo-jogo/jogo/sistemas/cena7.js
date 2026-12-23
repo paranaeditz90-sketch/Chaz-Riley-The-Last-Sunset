@@ -402,7 +402,7 @@ function desenharCarro7() {
   });
   if (cfg.reserva && Math.floor(cena.t * 1.7) % 2 === 0) { luzPonto(meio + PN[0] - 6, chaoY - 60, 40, '#e0904a', 4, 1); brilhoPonto(meio + PN[0] + 1, chaoY - 57, 7, '#ffa040', 0.45, 3); }
   ctx.restore();
-  luzPonto(meio - 10, chaoY - 66, 120, misturar('#5c6484', '#e8c8a0', Math.max(0, clarao)), 5, 0.7);
+  luzPonto(meio - 10, chaoY - 66, 120, misturar('#5c6484', '#e8c8a0', Math.round(Math.max(0, clarao) * 24) / 24), 5, 0.7);
   if (cfg.fora === 'posto') luzPonto(meio + 30, chaoY - 64, 100, '#8088b0', 4, 0.8);
   luzAplicar(0.45);
   if (F && (F.estado === 'frente' || F.estado === 'verso')) {   // a foto na cara da camera
