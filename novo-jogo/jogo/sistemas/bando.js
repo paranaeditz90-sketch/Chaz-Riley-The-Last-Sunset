@@ -152,6 +152,7 @@ function uiPerigo() {
 }
 // olhos que brilham no escuro e, na beira da tela, de que lado vem gente (quem vai se jogar avisa com o corpo)
 function desenharChegando(cx, cy) {
+  desenharApuros(cx, cy);   // o amigo em apuros fora da tela (motor/hud_grupo.js)
   const noite = escuroDaMissao(), lados = { '-1': 0, 1: 0 };
   for (const z of zumbis) {
     const x = fino(centro(z) - cx), y = fino(z.y + z.h - cy);

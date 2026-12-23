@@ -65,7 +65,7 @@ function passoMissao(dt) {
   // alguem morreu: deixa a cena e o cartao de morte (motor/morte.js) aparecerem, depois a tela de tentar de novo
   if (M.morreu) { if (!saude[M.morreu.id] || saude[M.morreu.id].morto < 0.2) acabarMissao(false, M.morreu.nome + ' morreu', M.morreu.texto); return; }
   const m = pers.find(p => p.virou || (saude[p.id] && saude[p.id].morto > 0));
-  if (m) { M.morreu = { id: m.id, nome: m.nome, texto: m.virou ? 'A mordida infectou.' : contarMorte(m, saude[m.id].causa).join(' ') }; return; }
+  if (m) { M.morreu = { id: m.id, nome: m.nome, jogador: m === j, texto: m.virou ? 'A mordida infectou.' : contarMorte(m, saude[m.id].causa, m !== j).join(' ') }; return; }
   M.t += dt;
   if (M.t >= M.limite) { acabarMissao(false, 'Escureceu', M.chegou ? 'O carro não pegou a tempo.' : 'Não deu tempo de chegar no carro.'); return; }
   const falta = M.limite - M.t;

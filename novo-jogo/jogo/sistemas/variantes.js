@@ -84,14 +84,14 @@ function acenderFogo(x, y) {
   som('vidro_quebra'); som('fogo');
 }
 function passoPerigos(dt) {
-  const j = pers[atual], vivo = !(saude[j.id] && saude[j.id].morto > 0);
+  const alvosAgora = atacaveis();   // vale pra qualquer um do grupo (sistemas/presa.js)
   for (const z of zumbis) {
     z.golpeT = Math.max(0, z.golpeT - dt);
   }
   for (let i = perigos.tiros.length - 1; i >= 0; i--) {
     const p = perigos.tiros[i];
     p.t += dt; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    const bateu = vivo && p.x > j.x - 3 && p.x < j.x + j.w + 3 && p.y > j.y - 4 && p.y < j.y + j.h;
+    const j = alvosAgora.find(q => p.x > q.x - 3 && p.x < q.x + q.w + 3 && p.y > q.y - 4 && p.y < q.y + q.h), bateu = !!j;
     const chao = solido(Math.floor(p.x / T), Math.floor(p.y / T));
     if (p.tipo === 'vomito' && bateu) {
       const s = saudeDe(j), V = ZD.tipos.vomitador.vomito;
@@ -108,14 +108,14 @@ function passoPerigos(dt) {
   for (let i = perigos.pocas.length - 1; i >= 0; i--) {
     const q = perigos.pocas[i]; q.t += dt;
     if (q.t > q.dura) { perigos.pocas.splice(i, 1); continue; }
-    if (vivo && j.noChao && Math.abs(j.x + j.w / 2 - q.x) < 12 && Math.abs(j.y + j.h - q.y) < 4) { const s = saudeDe(j); s.enjoado = Math.max(s.enjoado || 0, 0.6); }
+    for (const j of alvosAgora) if (j.noChao && Math.abs(j.x + j.w / 2 - q.x) < 12 && Math.abs(j.y + j.h - q.y) < 4) { const s = saudeDe(j); s.enjoado = Math.max(s.enjoado || 0, 0.6); }
   }
   for (let i = perigos.fogos.length - 1; i >= 0; i--) {
     const f = perigos.fogos[i]; f.t += dt; f.tDano -= dt;
     if (f.t > f.dura) { perigos.fogos.splice(i, 1); continue; }
     if (f.tDano > 0) continue;
     f.tDano = 0.6;
-    if (vivo && Math.abs(j.x + j.w / 2 - f.x) < 22 && Math.abs(j.y + j.h - f.y) < 10) { machucar(j, 'queimadura', Math.sign(j.x - f.x) || 1); gritar(j); }
+    for (const j of alvosAgora) if (Math.abs(j.x + j.w / 2 - f.x) < 22 && Math.abs(j.y + j.h - f.y) < 10) { machucar(j, 'queimadura', Math.sign(j.x - f.x) || 1); gritar(j); }
     for (const z of zumbis) if (z.estado !== 'morto' && Math.abs(centro(z) - f.x) < 22 && Math.abs(z.y + z.h - f.y) < 10) { z.vida -= 2; z.recuo = 1; }
   }
 }

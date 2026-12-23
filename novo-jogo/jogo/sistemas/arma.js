@@ -69,7 +69,7 @@ function quebrarArma() {
 
 // barulho: o zumbi ouve ate raio px (sistemas/zumbis.js)
 function fazerRuido(x, raio, origem) {
-  const r = { id: ++ruidoN, x: Math.round(x), raio, origem, t: +tempo.toFixed(2) };
+  const r = { id: ++ruidoN, x: Math.round(x), raio, origem, quem: pers[atual].id, t: +tempo.toFixed(2) };
   ruidos.push(r); if (ruidos.length > 8) ruidos.shift();
   return r;
 }

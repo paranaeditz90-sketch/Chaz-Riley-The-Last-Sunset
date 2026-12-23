@@ -30,11 +30,18 @@ setTimeout(()=>{
  const solt=()=>{E.dirT=E.esqT=E.puloT=E.correrT=false;};
  const meio=e=>e.x+e.w/2, evs=()=>J.montarEstado().eventos, teve=t=>evs().some(e=>e.tipo===t);
  // o robo: decide a cada 0,15 s (reacao de gente), so com os botoes
- function robo(){ let t=0, preso=0, xa=0;
+ function robo(){ let t=0, preso=0, xa=0, tAp=0;
   return ()=>{ t-=dt; if(t>0) return; t=0.15; const j=P[J.atual], s=J.saude[j.id]; solt();
    if(s&&s.agarrado||j.pego){ if(j.pego) J.apertarBote(); return; }
    if(j.curando) return;
+   { const q=J.companheiroAge()&&J.amigoPerto(); if(q&&J.apuroDe(q)==='sangrando'&&!J.mochilaConta(q,'curativo')&&J.mochila.itens.curativo>0&&!J.podeCurar(j)) J.darDaMochila('curativo','coisa'); }   // amigo do lado sangrando sem curativo: da um
    const alvo=J.DADOS.missao.carro.col*16+8, noNivel=J.zumbis.filter(z=>z.estado!=='morto'&&Math.abs(z.y+z.h-j.y-j.h)<30).map(z=>({z,d:meio(z)-meio(j)})).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)), z=noNivel[0];
+   // amigo com infectado em cima: vai la, bate, atira ou empurra (gente leva uns 0,6 s pra perceber)
+   const apuro=P.find(p=>p!==j&&J.companheiroAge()&&J.apuroDe(p)==='agarrado'&&Math.abs(meio(p)-meio(j))<260&&Math.abs(p.y+p.h-j.y-j.h)<30); tAp=apuro?tAp+0.15:0;
+   if(apuro&&tAp>0.6&&!(z&&z.d&&Math.abs(z.d)<40&&z.z.alvo!==apuro.id&&z.z.presa===j.id)){ const d=meio(apuro)-meio(j), emCima=J.zumbis.filter(q=>q.alvo===apuro.id&&q.estado==='agarrando'||q.salta&&q.salta.vit===apuro.id).sort((a,b)=>Math.abs(meio(a)-meio(j))-Math.abs(meio(b)-meio(j)))[0];
+    if(emCima&&J.zumbiColado()===emCima){ J.interagir(); }
+    const dz=emCima?meio(emCima)-meio(j):d, longe=J.ARMA.tipo==='corpo'?42:115; if(Math.abs(dz)>8&&Math.sign(dz)!==j.olha){ if(dz>0) E.dirT=true; else E.esqT=true; t=0.05; return; }
+    if(Math.abs(dz)<longe&&A.espera<=0) { J.atirar(); return; } if(Math.abs(dz)>24){ if(dz>0) E.dirT=true; else E.esqT=true; const fr=Math.floor((meio(j)+Math.sign(dz)*22)/16); if(j.noChao&&J.solido(fr,Math.floor((j.y+j.h-1)/16))||!j.noChao&&j.vy<0) E.puloT=true; } return; }
    if(J.itemPerto&&J.itemPerto.tipo&&!(z&&Math.abs(z.d)<60)){ J.interagir(); return; }
    if(z&&Math.abs(z.d)<135){
      if(z.z.estado==='armando'&&Math.abs(z.d)<70&&j.noChao&&A.espera>0.2){ E.puloT=true; if(z.d>0) E.esqT=true; else E.dirT=true; return; }
@@ -47,10 +54,10 @@ setTimeout(()=>{
    const frente=Math.floor((meio(j)+lado*22)/16), pe=Math.floor((j.y+j.h-1)/16); preso=Math.abs(j.x-xa)<1?preso+1:0; xa=j.x;
    if(j.noChao&&(J.solido(frente,pe)||preso>2||(!J.solido(frente,pe+1)&&!J.solido(frente,21)))) E.puloT=true; else if(!j.noChao&&j.vy<0) E.puloT=true;
   }; }
- function partida(d,n){ semente(n); J.comecarMissao(d); const r=robo(); let maxZ=0; for(let i=0;i<120*300&&!M.fim;i++){ r(); J.atualizar(dt); if(i%60===0) maxZ=Math.max(maxZ,J.zumbis.length); } solt(); return {ganhou:M.fim&&M.fim.ganhou,titulo:M.fim&&M.fim.titulo,texto:M.fim&&M.fim.texto,t:Math.round(M.t),mortos:M.mortos,balas:A.reserva,maxZ,motor:M.motor}; }
+ function partida(d,n){ semente(n); J.comecarMissao(d); const r=robo(); let maxZ=0, pegos=0; const tinha={}; for(let i=0;i<120*300&&!M.fim;i++){ r(); J.atualizar(dt); if(i%60===0) maxZ=Math.max(maxZ,J.zumbis.length); for(const p of P){ const a=p!==P[J.atual]&&J.apuroDe(p)==='agarrado'; if(a&&!tinha[p.id]) pegos++; tinha[p.id]=a; } } solt(); return {ganhou:M.fim&&M.fim.ganhou,titulo:M.fim&&M.fim.titulo,texto:M.fim&&M.fim.texto,t:Math.round(M.t),mortos:M.mortos,balas:A.reserva,maxZ,motor:M.motor,pegos,morreu:M.morreu&&!M.fim.ganhou?(M.morreu.jogador?'jogador':'companheiro'):M.fim&&M.fim.ganhou?null:'tempo'}; }
  seg(5); J.desenhar(); if(J.cenaAtiva()) J.sairDaCena(true); seg(0.3);
  const placar=+process.argv[3]||0;
- if(process.argv[2]==='robo'){ for(const d of (process.argv[4]||'facil,medio,dificil,hardcore').split(',')){ let g=0; const por={}, l=[]; for(let n=1;n<=placar;n++){ const r=partida(d,n); if(r.ganhou) g++; else por[r.texto]=(por[r.texto]||0)+1; l.push(r); if(process.argv[5]) console.log(JSON.stringify([n,r.ganhou,Math.round(meio(P[J.atual])/16),r.t,+r.motor.toFixed(1),r.mortos,r.balas,J.ARMA.nome,evs().slice(-12).filter(e=>!/atirou|tiro_|viu|aviso|passo/.test(e.tipo)).map(e=>e.tipo+(e.tipo==='ferido'?':'+e.quem+e.tipo:'')).join(' ')])); } const med=k=>Math.round(l.reduce((s,r)=>s+r[k],0)/l.length); console.log(d,'ganhou',g+'/'+placar,'t',med('t'),'mortos',med('mortos'),'maxZ',Math.max(...l.map(r=>r.maxZ)),JSON.stringify(por)); } return; }
+ if(process.argv[2]==='robo'){ for(const d of (process.argv[4]||'facil,medio,dificil,hardcore').split(',')){ let g=0; const por={}, quem={}, l=[]; for(let n=1;n<=placar;n++){ const r=partida(d,n); if(r.ganhou) g++; else por[r.texto]=(por[r.texto]||0)+1; if(r.morreu) quem[r.morreu]=(quem[r.morreu]||0)+1; l.push(r); if(process.argv[5]) console.log(JSON.stringify([n,r.ganhou,Math.round(meio(P[J.atual])/16),r.t,+r.motor.toFixed(1),r.mortos,r.balas,J.ARMA.nome,evs().slice(-12).filter(e=>!/atirou|tiro_|viu|aviso|passo/.test(e.tipo)).map(e=>e.tipo+(e.tipo==='ferido'?':'+e.quem+e.tipo:'')).join(' ')])); } const med=k=>Math.round(l.reduce((s,r)=>s+r[k],0)/l.length); console.log(d,'ganhou',g+'/'+placar,'t',med('t'),'mortos',med('mortos'),'maxZ',Math.max(...l.map(r=>r.maxZ)),'amigos agarrados por partida',(l.reduce((s,r)=>s+r.pegos,0)/l.length).toFixed(1),'quem morreu',JSON.stringify(quem),JSON.stringify(por)); } return; }
  const c=P[0]; J.ligarCompanheiros(false);   // a cabeca dos companheiros tem teste proprio (testar_grupo.js)
  
 

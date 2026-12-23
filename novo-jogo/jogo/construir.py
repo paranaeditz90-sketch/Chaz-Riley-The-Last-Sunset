@@ -34,6 +34,7 @@ ARQUIVOS = [
     'motor/controles.js',
     'motor/hud_arte.js',      # a arte da interface: placas, icones, rachadura, sangue, faixa
     'motor/hud_ferido.js',    # a interface se machuca junto com o personagem
+    'motor/hud_grupo.js',     # os companheiros na tela: plaquinhas e o aviso de fora da tela
     'motor/interface.js',   # cartao do personagem, atalhos, menu, mochila aberta e o corpo
     'motor/aviso.js',          # aviso +18 antes do menu
     'motor/morte.js',          # cartao de morte: quem, do que e o que teria salvado
@@ -65,6 +66,7 @@ ARQUIVOS = [
     'sistemas/sangue.js',     # sangue e curativo pintados no proprio corpo, braco arrancado
     'sistemas/sofrer.js',     # a dor que continua em toda acao: careta, corpo curvado, tremor, recarga sofrida
     'sistemas/zumbis.js',
+    'sistemas/presa.js',      # em quem do grupo cada infectado vai, e o companheiro em apuros
     'sistemas/bando.js',      # dificuldade, barulho que chama bando, investida, escalar degrau e avisos de perigo
     'sistemas/bote.js',       # o bote do corredor (salta, derruba, fica por cima)
     'sistemas/efeitos.js',     # o que se ve nos inimigos: acerto, aviso, marca da variante

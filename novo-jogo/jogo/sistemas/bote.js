@@ -15,7 +15,7 @@ function tentarBote(z, j, borda) {
   if (!z.v.atropela || z.rasteja || z.tGolpe > 0 || Math.abs(z.vx) < BT.minVel || borda > BT.alcance || borda < 6) return false;
   if (emBote(j) || !j.noChao || j.acao && j.acao.trava || Math.abs((j.y + j.h) - (z.y + z.h)) >= 20) return false;
   const lado = Math.sign(centro(z) - centro(j)) || 1;   // de que lado da pessoa ele vem
-  z.estado = 'bote'; z.vx = 0; z.alerta = 0;
+  z.estado = 'bote'; z.presa = j.id; z.vx = 0; z.alerta = 0;
   z.salta = { vit: j.id, fase: 'salto', t: 0, lado, de: centro(z), toques: 0, mordeu: 0 };
   som('zumbi_agarra'); som('zumbi_gemido', { zumbi: z.id });
   evento('bote_salto', { quem: j.id, zumbi: z.id });
@@ -27,7 +27,7 @@ function soltarBote(z, salvo) {
   if (B.fase === 'preso' || B.fase === 'impacto') {
     B.fase = 'golpe'; B.t = 0; B.salvo = !!salvo; B.tipo = Math.random() < 0.5 ? 'chute' : 'soco'; B.bateu = false;
     som('golpe_leve'); evento('bote_soltou', { quem: B.vit, por: salvo ? 'parceiro' : 'propria forca', golpe: B.tipo });
-    if (dicaLutaEl && !lutaAtiva()) dicaLutaEl.classList.remove('on');
+    if (dicaLutaEl && !lutaAtiva() && B.vit === pers[atual].id) dicaLutaEl.classList.remove('on');
     return;
   }
   if (B.fase === 'salto') fimBote(z);
@@ -87,11 +87,11 @@ function passoBote(dt) {
     }
     if (B.fase === 'caido') { if (B.t >= BT.caido) fimBote(z); continue; }
     if (!e) { fimBote(z); continue; }
-    const sv = saudeDe(e), eu = e === pers[atual];
+    const sv = saudeDe(e), eu = e === pers[atual], k = ritmoFatal(B, e);   // sistemas/presa.js
     if (B.fase === 'salto') {
-      const k = Math.min(1, B.t / BT.salto), alvo = centro(e) + B.lado * 6;
-      z.x = B.de + (alvo - B.de) * k - z.w / 2; z.olha = -B.lado;
-      if (k >= 1) {
+      const q = Math.min(1, B.t / BT.salto), alvo = centro(e) + B.lado * 6;
+      z.x = B.de + (alvo - B.de) * q - z.w / 2; z.olha = -B.lado;
+      if (q >= 1) {
         const longe = Math.abs((e.y + e.h) - (z.y + z.h)) > 22 || sv.morto > 0 || emBote(e);
         if (longe) { fimBote(z); continue; }   // pulou a tempo: ele passa
         B.fase = 'impacto'; B.t = 0;
@@ -113,7 +113,7 @@ function passoBote(dt) {
         if (ent.pedido) { ent.pedido = false; apertarBote(); }
         if (dicaLutaEl) { dicaLutaEl.textContent = grupo ? 'SOLTA! Vem mais um!' : 'Aperte Pular ou Atirar'; dicaLutaEl.classList.add('on'); }
         B.toques = Math.max(0, B.toques - BT.perdePorSegundo * dt);
-      }
+      } else if (companheiroAge() && !e.semAr) B.toques += PR.toquesPorSegundo * dt;   // o companheiro se debate sozinho
       if (B.toques >= BT.toques || (!grupo && B.t >= BT.preso)) {
         if (!B.falhou && fraco(e)) {   // sem forca: uma mordida antes do golpe (sistemas/sobrevivencia.js)
           B.falhou = true; B.toques = 0; B.t = Math.min(B.t, BT.preso - AG.tentaDeNovo); z.boca = 0.3;
@@ -123,7 +123,7 @@ function passoBote(dt) {
         continue;
       }
       if (!grupo) { B.tGrupo = 0; B.mordeu = 0; continue; }   // sozinho ele nao morde: a pessoa se solta
-      B.tGrupo = (B.tGrupo || 0) + dt;
+      B.tGrupo = (B.tGrupo || 0) + dt * k;
       if (socorroNoBote(B, e, dt)) { soltarBote(z, true); continue; }
       if (B.mordeu < BT.mordidas.length && B.tGrupo >= BT.mordidas[B.mordeu]) {
         B.mordeu++; z.boca = 0.3;

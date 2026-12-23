@@ -4,7 +4,20 @@
 const morteCard = el('morteCard');
 let tMorte = 0;
 const PARTE_MORTE = { pescoco: 'no pescoço', ombro: 'no ombro', braco: 'no braço', tronco: 'no tronco', perna: 'na perna' };
-function contarMorte(e, causa) {
+// o que teria salvado um companheiro: quem le e quem estava perto dele
+function dicaDoAmigo(causa, s) {
+  if (causa === 'devorado') return 'Tirar um de cima logo no começo salva: tiro, golpe ou empurrão.';
+  if (causa === 'mordido ate morrer') return 'Dois em cima de alguém do grupo: chegue perto e tire um.';
+  if (causa === 'sangrou' && s && s.semBraco) return 'Se alguém agarrar pelas costas, tire esse de cima primeiro.';
+  if (causa === 'queimou') return 'O grupo anda atrás de você: não pare perto do fogo.';
+  if (causa === 'caiu de muito alto') return 'Desça por onde der pra descer.';
+  return 'Chegue perto e dê um curativo pela mochila.';
+}
+function contarMorte(e, causa, amigo) {
+  const l = contarMorteDe(e, causa); if (amigo && !chefeAtivo()) l[1] = dicaDoAmigo(causa, saude[e.id]);
+  return l;
+}
+function contarMorteDe(e, causa) {
   const s = saude[e.id], u = (s && s.ultimo) || {}, onde = PARTE_MORTE[u.parte] || '';
   const faca = 'Curativo estanca o sangue: aperte o botão do curativo assim que parar.';
   if (causa === 'rato_batido') return ['O rato pegou pela perna e bateu no chão até acabar.', 'Quando ele levantar, saia de perto. Pego, aperte sem parar.'];

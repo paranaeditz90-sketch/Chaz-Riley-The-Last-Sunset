@@ -192,7 +192,7 @@ function por2(P, x, y, cor) { if (x >= 0 && y >= 0 && x < P.w && y < P.h && P.de
 // ---------- icones (o contorno escuro sai sozinho) ----------
 const COR_HUD = { l: '#f1ebf8', v: '#cbbfe0', c: '#fbe6d4', C: '#d9b7a6', r: '#ff3d4f', R: '#b3152c', p: '#ffb3b3', d: '#8fd0f0', D: '#4f94c4', g: '#8fe070', G: '#4fa650', y: '#ffd76a', m: '#6b5a86' };
 const IC_HUD = {
-  gota: ['..r..', '..r..', '.rpr.', '.prr.', 'rprrR', 'rrrrR', '.rRR.'], faixa: ['.cccc', 'ccrcC', 'crrrC', 'ccrcC', 'CCCC.'], bafo: ['.dd..', 'd..d.', '...d.', 'dddd.', '.....', 'ddddd'],
+  garra: ['r..r..r', 'r..r..r', 'rr.rr.r', '.r..r..', '.rr.rr.', '..r..r.', '..R..R.'], gota: ['..r..', '..r..', '.rpr.', '.prr.', 'rprrR', 'rrrrR', '.rRR.'], faixa: ['.cccc', 'ccrcC', 'crrrC', 'ccrcC', 'CCCC.'], bafo: ['.dd..', 'd..d.', '...d.', 'dddd.', '.....', 'ddddd'],
   bem: ['.g.g.', 'ggggG', 'ggggG', '.ggG.', '..G..'], caveira: ['.lll.', 'lllll', 'l.l.l', 'lllll', '.l.l.'], ferida: ['r...r', '.r.r.', '..r..', '.r.r.', 'r...r'], fraco: ['.r.r.', 'rr.rr', 'rrr.R', '.r.R.', '..R..'],
   esquerda: Array.from({ length: 17 }, (_, y) => { const k = Math.abs(y - 8); return '.'.repeat(k) + (y < 9 ? 'l' : 'v').repeat(9 - k); }),
   pulo: Array.from({ length: 15 }, (_, y) => y < 7 ? '.'.repeat(6 - y) + 'l'.repeat(1 + y * 2) + '.'.repeat(6 - y) : '...' + (y > 11 ? 'vvvvvvv' : 'lllllvv') + '...'),

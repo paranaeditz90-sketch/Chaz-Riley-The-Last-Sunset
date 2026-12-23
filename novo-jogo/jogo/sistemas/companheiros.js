@@ -77,7 +77,7 @@ function escolherArma(p, z, quantos) {
 }
 function lutar(p, z, quantos, dt) {
   const ia = p.ia, TP = TEMPER[p.id], j = pers[atual], k = escolherArma(p, z, quantos), A = k.ARMA, d = distancia(p, z), lado = Math.sign(centro(z) - centro(p)) || p.olha;
-  const demora = demoraAmigo(p, j), borda = d - (p.w + z.w) / 2, longeDemais = Math.abs(centro(p) + lado * 10 - centro(j)) > IA.coleira;
+  const demora = demoraAmigo(p, j), borda = d - (p.w + z.w) / 2, longeDemais = !emCimaDeAlguem(z, p) && Math.abs(centro(p) + lado * 10 - centro(j)) > IA.coleira;
   if (ia.alvo !== z) { ia.alvo = z; ia.reagiu = TP.reage * demora; }
   p.olha = lado; ia.reagiu -= dt; if (ia.reagiu > 0) return;
   const ataca = () => { ia.pausa = TP.pausa * demora * CP.ritmo[dificuldade] * (0.8 + Math.random() * 0.5); comoSe(p, atirar); };
@@ -117,6 +117,13 @@ function entregar(p, pedido) {
 }
 
 // ---------- cada passo ----------
+// o que da pra evitar: fogo no chao, poca de vomito e o machado que ja subiu. true = esta saindo
+function desviar(p) {
+  const f = p.noChao && (perigos.fogos.find(q => Math.abs(centro(p) - q.x) < 32 && Math.abs(p.y + p.h - q.y) < 12) || perigos.pocas.find(q => Math.abs(centro(p) - q.x) < 18 && Math.abs(p.y + p.h - q.y) < 6));
+  if (f) { const lado = Math.sign(centro(p) - f.x) || 1; andarPara(p, terreno(p, lado) === 0 ? lado : -lado, true); return true; }
+  const m = zumbis.find(z => z.v.machado && z.estado === 'preparando' && z.presa === p.id && distancia(z, p) < 60 && mesmoChao(z, p));
+  return !!m && recuarDe(p, m, true);
+}
 function pensar(p) {
   const ia = p.ia, lista = ameacasDe(p), perto = lista[0], preso = lista.find(z => emCimaDeAlguem(z, p));
   ia.quantos = lista.length; ia.pedido = null; ia.foge = null;
@@ -134,6 +141,7 @@ function passoCompanheiro(p, lugar, dt) {
   const ia = p.ia || (p.ia = { faz: 'seguir', t: Math.random() * IA.pensa, pausa: 0, reagiu: 0, trocaEm: 0, deuEm: 0, passo: 0, alvo: null, zumbi: null, pedido: null, foge: null, quantos: 0 });
   ia.pausa -= dt; ia.t -= dt;
   if (ocupadoIA(p) || socorrendo(p)) { ia.alvo = null; return; }
+  if (desviar(p)) return;
   if (p.curando) { if (zumbis.some(z => percebeu(z) && distancia(z, p) < IA.largaCurativo && mesmoChao(z, p))) pararCurativo(p, 'perigo'); return; }
   if (ia.t <= 0) { ia.t = IA.pensa; ia.faz = pensar(p); if (ia.faz !== 'lutar') ia.alvo = ia.zumbi = null; }
   if (ia.faz === 'lutar' && ia.zumbi && ia.zumbi.estado !== 'morto' && zumbis.includes(ia.zumbi)) { lutar(p, ia.zumbi, ia.quantos, dt); return; }
@@ -155,5 +163,5 @@ function passoCompanheiros(dt) {
 }
 const olhandoAlvo = p => !!(p.ia && p.ia.alvo);   // mirando: nao vira pra olhar o jogador (motor/laco.js)
 function estadoCompanheiros() {
-  return pers.filter(p => p !== pers[atual]).map(p => { const k = kitDe(p); return { nome: p.nome, faz: p.ia ? p.ia.faz : 'parado', alvo: p.ia && p.ia.zumbi ? p.ia.zumbi.id : null, arma: k.arma.id, armas: k.maos.tem.slice(), itens: Object.assign({}, k.mochila.itens) }; });
+  return pers.filter(p => p !== pers[atual]).map(p => { const k = kitDe(p); return { nome: p.nome, vida: vidaDe(p), estado: apuroDe(p), faz: p.ia ? p.ia.faz : 'parado', alvo: p.ia && p.ia.zumbi ? p.ia.zumbi.id : null, arma: k.arma.id, armas: k.maos.tem.slice(), itens: Object.assign({}, k.mochila.itens) }; });
 }
