@@ -37,7 +37,7 @@ setTimeout(()=>{
  const FUGA=[["chaz","Mano... esse aí morava aqui do lado."],["lm","Não olha."],["chaz","Já olhei, porra."],["rilley","Mochila. Água, comida, o que der."],["frankie","*sentada no chão, descascando o esmalte*"],["rilley","Frankie."],["frankie","Tô indo. Tô indo..."],
   ["lm","Sério?"],["rilley","Cala a boca."],["chaz","Papel higiênico conta?"],["lm","Conta pra caralho."],["chaz","...Nem Chaves."],
   ["lm","Tá com quanto?"],["chaz","Oito por cento."],["lm","Samsung."],["chaz","Vai se foder."],["urso","Graças a Deus. Gente, gente, me ajuda a—"],["lm","*escopeta levantada* Fica aí."],["urso","Não, calma, isso é do vidro, eu cortei no vidro—"],["lm","Fica. Aí."],["frankie","LM."],["urso","Cara, eu só preciso subir—"],
-  ["urso","Valeu. Minha menina tá lá em cima."],["chaz","...caiu uma chave."],   // abaixar a arma: falas aprovadas pelo LM em 23/12/2026
+  ["urso","Valeu. Meu menino tá lá em cima."],["chaz","...caiu uma chave."],   // abaixar a arma: falas aprovadas pelo LM em 23/12/2026
   ["lm","...Ele tava vindo."],["lm","Ele tava VINDO, mano."],["chaz","*agachado do lado do urso* ...tem uma chave aqui."],["chaz","A gente precisa de um carro. Né?"],["rilley","O portão não abre sem luz."],["frankie","Segura em alguma coisa."],
   ["chaz","Essa porra não bota ovo faz uma semana."],["frankie","*cortando mandioca, unha roída até o talo* Ela sabe o que vem depois."],["chaz","Cadê ele?"],["frankie","Onde tu acha?"],["rilley","Tu não dormiu."],["lm","Dormi."],["rilley","LM."],["lm","...Uns vinte minuto."],["rilley","Tem gente vindo pela estrada velha."],["lm","Quantos?"],["rilley","Um. Mancando. Tá sangrando."],["rilley","Dessa vez tu olha primeiro."],["rilley","É um urso."]];
  const das=(ids,de,ate)=>[].concat(...ids.map(k=>J.DADOS.cenas[k].passos.filter(p=>p.fala).map(p=>[p.fala,p.texto])));
@@ -80,7 +80,7 @@ setTimeout(()=>{
  { const A=jogar(1,'atirar'); ok(J.historia.urso==='morto'&&JSON.stringify(A.falas)===JSON.stringify(F.falas),'escolher atirar da no mesmo caminho'); }
  { const V=jogar(1,'abaixar');
   ok(J.historia.urso==='vivo'&&V.fim&&V.id==='sitio6'&&JSON.stringify(V.cenas)===JSON.stringify(F.cenas),'abaixar a arma: a historia vai ate o fim ('+V.cenas.join(' > ')+')');
-  const i=V.falas.indexOf('Valeu. Minha menina tá lá em cima.'); ok(i>0&&V.falas[i+1]==='...caiu uma chave.'&&V.falas[i+2]==='A gente precisa de um carro. Né?','as falas aprovadas, na ordem');
+  const i=V.falas.indexOf('Valeu. Meu menino tá lá em cima.'); ok(i>0&&V.falas[i+1]==='...caiu uma chave.'&&V.falas[i+2]==='A gente precisa de um carro. Né?','as falas aprovadas, na ordem');
   ok(!V.tiro&&!V.corpo&&!V.falas.some(t=>/Ele tava|do lado do urso|tu olha primeiro/.test(t)),'sem tiro, sem corpo e sem as falas de depois do tiro');
   ok(![...V.emo].some(e=>/chorando|panico/.test(e)||/^(escada6|garagem6)/.test(e)),'ninguem chora nem fica com a cara de quem viu alguem morrer ('+[...V.emo].join(', ')+')');
   ok(V.falas[V.falas.length-1]==='É um urso.'&&V.olhaCarro&&!V.pegou,'3 anos depois: "É um urso.", ele olha o carro e nao pega a escopeta');

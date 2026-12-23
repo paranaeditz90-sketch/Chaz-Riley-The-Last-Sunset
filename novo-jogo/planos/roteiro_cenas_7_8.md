@@ -31,6 +31,8 @@ Rilley: Chaz. Deixa ele.
 *Madrugada. Posto de estrada apagado. A luz da reserva pisca no painel.*
 
 Frankie: Acabou.
+LM: O que?
+Frankie: A gasolina...
 LM: Acabou quanto?
 Frankie: Acabou acabado.
 Rilley: Sem luz a bomba não puxa. Tem que tirar de outro tanque, com mangueira.

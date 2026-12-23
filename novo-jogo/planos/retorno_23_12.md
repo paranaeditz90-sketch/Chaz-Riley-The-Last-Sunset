@@ -37,3 +37,18 @@ Nenhuma outra fala nova.
 ## Desenhos de costas (Gemini), em `jogo/assets/gemini/costas/`
 LM: "Chaz: ele errou só na cor, tu corrige com o LM por cima (eles são quase iguais, mas vê o que tu acha melhor)" e "Frankie: Ficou levemente diferente o rabo dela (menos cheio)".
 Decisão: manter o desenho do Chaz e trocar pelas cores exatas dele (o rabo e a orelha são dele, não do LM); encher o rabo da Frankie como no sprite de frente; Rilley como está.
+
+## Retorno das ~09:40 (dele), palavra por palavra
+"Troca por "Meu menino", pode ir na cidade. O bicho pode ficar."
+"Achei vários bugs, alguns de os personagens entrando na parede. Outros das IAs irem e voltaram e ficarem na mesma posição(para trás e para frente)"
+"Sugestão de melhoria: Sabe o celular do LM que diz "18:00"? Poderíamos colocar um celular na tela, mostrando a hora ao invés de so o número (com animação, claro)
+Sabe o LM no teto da casa? Fica meio estranho olhar ele lá de cima, praticamente voando.
+E sabe a Frankie? Ela deveria dizer "Acabou." Aí o LM diz: "O que?" Aí a Frankie diz: "A gasolina..." Aí depois vem a história normalmente como tá no roteiro (percebi que só a palavra "acabou" fica bem confuso)"
+"E mandei vídeos dos bugs. (Um deles também é de o personagem clicar no telefone da rua e fica travado durante uns segundos)"
+"Algumas partes da pra entender, tipo: Chaz entrando dentro do estabelecimento."
+"O que amei: a cidade ficou BEM viva! Amei mano! Só achei que poderia ter algumas falas dos moradores em relação aos personagens. E a transição entre: 3 anos atrás e agora... ficou magnífico!"
+"E percebi muitos engasgos nas cenas, consegue colocar um agente para descobrir? Pode ser o sonnet 5.6 mesmo" / "FPS baixo também"
+
+Capturas: `33c9ffab-image.jpg` (Frankie no banco, algo por cima), `017b67b6-image.jpg` (celular 18:00), `6fb574db-image.jpg` (fala "Acabou."), `17d58366-image.jpg` (LM no telhado, "voando").
+Vídeos: `d1c3f9ef-75215.mp4` (Chaz entra no mercado; morador e Chaz indo e voltando), `af593a40-75214.mp4` (preso no orelhão, andando parado), `e4970a12-75218.mp4` (companheiros indo e voltando um em cima do outro, "depois").
+Todos em `/root/.claude/uploads/2098481c-1709-57de-b451-b9c805e27874/`.

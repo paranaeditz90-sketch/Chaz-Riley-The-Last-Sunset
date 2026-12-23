@@ -413,6 +413,18 @@
     },
     {
      "fala": "lm",
+     "texto": "O que?",
+     "para": false,
+     "_sobre": "fala do LM, 23/12"
+    },
+    {
+     "fala": "frankie",
+     "texto": "A gasolina...",
+     "para": false,
+     "_sobre": "fala do LM, 23/12"
+    },
+    {
+     "fala": "lm",
      "texto": "Acabou quanto?",
      "para": false
     },
