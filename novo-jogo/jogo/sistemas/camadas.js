@@ -8,7 +8,7 @@
 //    (antes pintava a tela toda, copiava ela inteira e pintava ela de novo). Com o fundo pronto, nem isso: o "aceso" vai direto pra tela
 //    aproximado, e da folha so saem os remendos.
 const telaCtx = ctx;
-const FP = { chave: '', quer: '', cru: null, aceso: null, luz: null, brilho: null, temBrilho: false, vinheta: 0.5, caixas: [], finas: [], direto: false };
+const FP = { chave: '', quer: '', cru: null, aceso: null, luz: null, brilho: null, temBrilho: false, caixas: [], finas: [], direto: false };
 function folhaDaTela(c, w, h) { if (c && c.width === w && c.height === h) return c; const n = novoCanvas(w, h); n.getContext('2d').imageSmoothingEnabled = false; return n; }
 // roda "faz" com o desenho indo pra outra folha (mesma escala da tela)
 function desenharEm(cv, faz) {
@@ -24,7 +24,7 @@ function fundoParado(chave, ambiente, pinta, luzes, vinheta, tudo) {   // tudo: 
     luzComecar(ambiente); desenharEm(FP.cru, () => { ctx.clearRect(0, 0, vistaL, vistaA); pinta(); }); luzes();   // pintar tambem mexe na luz (o carro tapa a de tras)
     desenharEm(FP.aceso, () => { folhaInteira(FP.cru); luzAplicar(vinheta); });
     for (const [de, para] of [[luzCv, FP.luz], [brilhoCv, FP.brilho]]) { const g = para.getContext('2d'); g.clearRect(0, 0, vistaL, vistaA); g.drawImage(de, 0, 0); }
-    FP.temBrilho = LUZ.brilhou; FP.vinheta = vinheta; FP.chave = chave;
+    FP.temBrilho = LUZ.brilhou; FP.chave = chave;
   }
   LUZ.fontes = []; FP.direto = !!QP.jan && !tudo; if (!FP.direto) folhaInteira(FP.aceso); return true;
 }
@@ -46,7 +46,6 @@ function acenderRemendos() {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'multiply'; copiarCaixas(FP.luz, 1);
   if (FP.temBrilho) { ctx.globalCompositeOperation = 'lighter'; copiarCaixas(FP.brilho, 1); }
   ctx.globalCompositeOperation = 'source-over';
-  if (FP.vinheta !== false && vinhetaCv) { ctx.globalAlpha = Math.min(1, (FP.vinheta || 0.5) * 2); copiarCaixas(vinhetaCv, 1); ctx.globalAlpha = 1; }
 }
 // uma cor lisa ja com a luz do lugar, pra fumaca e nevoa que passam por cima de tudo sem abrir um remendo do tamanho da tela
 const coresAcesas = {};
@@ -54,8 +53,7 @@ function faixaAcesa(nome, y, h, cor) {
   const F = coresAcesas[nome] || (coresAcesas[nome] = {}); if (F.chave === FP.chave) return F.cv;
   F.cv = folhaDaTela(F.cv, vistaL, h); F.chave = FP.chave; const g = F.cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = cor; g.fillRect(0, 0, vistaL, h);
   g.globalCompositeOperation = 'multiply'; g.drawImage(FP.luz, 0, -y); if (FP.temBrilho) { g.globalCompositeOperation = 'lighter'; g.drawImage(FP.brilho, 0, -y); }
-  g.globalCompositeOperation = 'source-over'; if (FP.vinheta !== false) { g.globalAlpha = Math.min(1, (FP.vinheta || 0.5) * 2); g.drawImage(vinhetaCv, 0, -y); }
-  return F.cv;
+  g.globalCompositeOperation = 'source-over'; return F.cv;
 }
 
 // ---------- o quadro de perto ----------
@@ -93,7 +91,13 @@ function porDePerto(foto, x, y, w, h) {
 // A luz pedida la dentro sai todo quadro (NADA: desenho que nao desenha). Posicao tem que ser em pixel inteiro do mundo em relacao a ox.
 const CAMADAS = { cena: null, f: {} };
 const VAZIO = () => {}, METODOS = ['save', 'restore', 'beginPath', 'closePath', 'rect', 'clip', 'translate', 'scale', 'rotate', 'transform', 'setTransform', 'moveTo', 'lineTo', 'arc', 'ellipse', 'quadraticCurveTo', 'fill', 'stroke', 'strokeRect', 'clearRect'];
-const NADA = { fillRect: VAZIO, drawImage: VAZIO, fillText: VAZIO, strokeText: VAZIO }; for (const m of METODOS) NADA[m] = VAZIO;
+const NADA = { textos: [], fillStyle: '', font: '', textAlign: 'left', textBaseline: 'alphabetic', fillRect: VAZIO, drawImage: VAZIO, strokeText: VAZIO,
+  fillText(t, x, y) { if (x > -60 && x < vistaL + 60) this.textos.push([t, x, y, this.fillStyle, this.font, this.textAlign, this.textBaseline]); } };   // letra de verdade nao entra na folha (ficaria em blocos): sai por cima dela, direto na tela
+// ate onde a folha tem coisa pintada: so esse pedaco e copiado
+const MEDE = { x0: 0, y0: 0, x1: 0, y1: 0, zera() { this.x0 = this.y0 = 1e9; this.x1 = this.y1 = -1e9; }, tudo() { this.x0 = this.y0 = -1e9; this.x1 = this.y1 = 1e9; },
+  fillRect(x, y, w, h) { if (w <= 0 || h <= 0) return; if (x < this.x0) this.x0 = x; if (y < this.y0) this.y0 = y; if (x + w > this.x1) this.x1 = x + w; if (y + h > this.y1) this.y1 = y + h; },
+  drawImage(im, ...a) { if (a.length === 8) a = a.slice(4); this.fillRect(a[0], a[1], a.length > 2 ? a[2] : im.width, a.length > 2 ? a[3] : im.height); }, fillText: VAZIO, strokeText() { this.tudo(); } };
+ for (const m of METODOS) { NADA[m] = VAZIO; MEDE[m] = ['save', 'restore', 'beginPath', 'closePath', 'rect', 'clip', 'clearRect'].includes(m) ? VAZIO : function () { this.tudo(); }; }
 const VERI = { l: null, n: 0, igual: true, fillStyle: '', globalAlpha: 1, globalCompositeOperation: 'source-over', font: '',
   fillRect(x, y, w, h) { const l = this.l, n = this.n; if (l[n] !== this.fillStyle || l[n + 1] !== x || l[n + 2] !== y || l[n + 3] !== w || l[n + 4] !== h || l[n + 5] !== this.globalAlpha) { l[n] = this.fillStyle; l[n + 1] = x; l[n + 2] = y; l[n + 3] = w; l[n + 4] = h; l[n + 5] = this.globalAlpha; this.igual = false; } this.n = n + 6; },
   outro(nome, a) { const l = this.l; let n = this.n; const v = [nome, this.fillStyle, this.globalAlpha, this.globalCompositeOperation, this.font, ...a]; for (const q of v) { if (l[n] !== q) { l[n] = q; this.igual = false; } n++; } this.n = n; } };
@@ -111,9 +115,11 @@ function camada(nome, ini, fim, ox, pinta, margem) {
   const igual = VERI.igual && VERI.n === K.l.length; K.l.length = VERI.n;
   if (!igual) K.pronta = false;
   if (!igual && !nova) { pinta(ox, wx => fino(wx + ox), -ox); return; }
-  if (!K.pronta) { K.cv = folhaDaTela(K.cv, larg, H); const g = K.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, larg, H); naFolha(g); K.pronta = true; }
-  ctx = NADA; try { pinta(ox, wx => fino(wx + ox), -ox); } finally { ctx = antes; }
-  const x = X0 + ox, a = Math.max(0, Math.floor(-x)), l = Math.min(larg - a, vistaL + 2); if (l > 0) ctx.drawImage(K.cv, a, 0, l, H, x + a, 0, l, H);
+  if (!K.pronta) { K.cv = folhaDaTela(K.cv, larg, H); const g = K.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, larg, H); g.fillText = VAZIO; naFolha(g); K.pronta = true;
+    MEDE.zera(); naFolha(MEDE); K.x0 = Math.max(0, Math.floor(MEDE.x0)); K.y0 = Math.max(0, Math.floor(MEDE.y0)); K.x1 = Math.min(larg, Math.ceil(MEDE.x1)); K.y1 = Math.min(H, Math.ceil(MEDE.y1)); }
+  ctx = NADA; NADA.textos = []; try { pinta(ox, wx => fino(wx + ox), -ox); } finally { ctx = antes; }
+  const x = X0 + ox, a = Math.max(K.x0, Math.floor(-x)), l = Math.min(K.x1 - a, Math.ceil(vistaL - x - a)), h = K.y1 - K.y0; if (l > 0 && h > 0) ctx.drawImage(K.cv, a, K.y0, l, h, x + a, K.y0, l, h);
+  for (const T of NADA.textos) { ctx.fillStyle = T[3]; ctx.font = T[4]; ctx.textAlign = T[5]; ctx.textBaseline = T[6]; ctx.fillText(T[0], T[1], T[2]); } if (NADA.textos.length) ctx.textAlign = 'left';
 }
 // o mesmo, pro que fica preso na tela (ceu, chao liso) e nao anda com a camera
 function camadaDaTela(nome, pinta) { camada(nome, 0, vistaL, 0, pinta, 0); }

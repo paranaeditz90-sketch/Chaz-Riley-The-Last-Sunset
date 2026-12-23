@@ -348,7 +348,9 @@ function fotoPequena7(x, y) {   // na pata de alguem, ou no chao
 // ---------- dentro do carro, andando na rua ou parado no posto ----------
 const NOITE7 = ['#060811', '#0a0e1c', '#0f1428', '#151b36', '#1f2344', '#2f2a4c'];
 function ceuNoite7(hz, brasa) {
-  for (let i = 0; i < NOITE7.length; i++) { const y0 = Math.floor(hz * i / 6), y1 = Math.floor(hz * (i + 1) / 6); px(ctx, 0, y0, vistaL, y1 - y0 + 1, NOITE7[i]); if (i < 5) for (let x = y1 & 1; x < vistaL; x += 2) px(ctx, x, y1, 1, 1, NOITE7[i + 1]); }
+  camadaDaTela('noite', () => {
+    for (let i = 0; i < NOITE7.length; i++) { const y0 = Math.floor(hz * i / 6), y1 = Math.floor(hz * (i + 1) / 6); px(ctx, 0, y0, vistaL, y1 - y0 + 1, NOITE7[i]); if (i < 5) pontilhado(0, y1, vistaL, y1 & 1, NOITE7[i + 1]); }
+  });
   for (let i = 0; i < 60; i++) { const y = Math.floor(hash(i, 2, 81) * hz * 0.7); if (Math.sin(cena.t * (1 + hash(i, 3, 81)) + i) > -0.6) px(ctx, Math.floor(hash(i, 1, 81) * vistaL), y, 1, 1, i % 5 ? '#5a6490' : '#c8d0ee'); }
   if (brasa !== undefined) { const f = 0.85 + Math.sin(cena.t * 5) * 0.06 + Math.sin(cena.t * 13) * 0.04; ctx.globalAlpha = 0.5 * f; for (let i = 0; i < 5; i++) discoPx(ctx, brasa, hz + 4, 90 - i * 16, 34 - i * 6, ['#3a2238', '#58283a', '#7e3234', '#a8482c', '#d06a30'][i]); ctx.globalAlpha = 1; }
 }
@@ -481,10 +483,14 @@ function desenharAvenida7() {
   ceuNoite7(hz, X(470) * 0.4 + vistaL * 0.45);
   // cidade apagada: poucas janelas, uma coluna de fumaca longe
   for (let k = 0; k < 9; k++) { const t = (cena.t * 0.05 + k / 9) % 1; ctx.globalAlpha = 0.5 * (1 - t); discoPx(ctx, Math.round(vistaL * 0.62 - camX * 0.1 + t * 50), Math.round(hz - 14 - t * 70), 7 + Math.round(t * 13), 6 + Math.round(t * 9), '#1a1626'); ctx.globalAlpha = 1; }
-  for (let b = Math.floor(camX * 0.4 / 30) - 1, f = b + Math.ceil(vistaL / 30) + 3; b <= f; b++) {
-    const x = fino(b * 30 - camX * 0.4), h = 26 + Math.floor(hash(b, 1, 85) * 44); px(ctx, x, hz - h, 27, h + 24, b % 2 ? '#10142a' : '#151a32'); px(ctx, x, hz - h, 27, 1, '#2a3054');
+  const O = X(0), larga = (nome, faz) => camada(nome, cfg.inicio, cfg.fim, O, faz);   // sistemas/camadas.js
+  camada('predios', cfg.inicio * 0.4, cfg.fim * 0.4, fino(-camX * 0.4), (o, X) => {
+  for (let b = Math.floor(-o / 30) - 1, f = b + Math.ceil(vistaL / 30) + 3; b <= f; b++) {
+    const x = X(b * 30), h = 26 + Math.floor(hash(b, 1, 85) * 44); px(ctx, x, hz - h, 27, h + 24, b % 2 ? '#10142a' : '#151a32'); px(ctx, x, hz - h, 27, 1, '#2a3054');
     for (let i = 0; i < 12; i++) if (hash(b, i, 86) < 0.1) px(ctx, x + 4 + (i % 3) * 8, hz - h + 6 + Math.floor(i / 3) * 9, 3, 4, i % 2 ? '#e0a850' : '#7a90c8');
   }
+  });
+  larga('lojas', (o, X, camX) => {
   // lojas fechadas da calcada de la, com porta de aco; uma arrombada
   for (let k = Math.floor((camX - 80) / 78); k * 78 < camX + vistaL + 10; k++) {
     const x = X(k * 78), h = 40 + Math.floor(hash(k, 3, 85) * 14), y = oy + 66; px(ctx, x, y - h, 76, h, k % 2 ? '#262a40' : '#2c2a3e'); px(ctx, x, y - h, 76, 2, '#3e4262'); px(ctx, x + 6, y - 36, 64, 6, ['#4a2a34', '#2a4440', '#4a4028', '#2e3658'][((k % 4) + 4) % 4]);
@@ -492,16 +498,19 @@ function desenharAvenida7() {
     px(ctx, x + 55, y - 26, 13, 26, '#10121c');
   }
   px(ctx, 0, oy + 66, vistaL, 6, '#3a3c52'); px(ctx, 0, oy + 66, vistaL, 1, '#54587a'); px(ctx, 0, oy + 72, vistaL, vistaA, '#20222e');
-  for (let i = 0; i < 150; i++) { const wx = hash(i, 1, 87) * 780 - 100, y = oy + 74 + Math.floor(hash(i, 2, 87) * 110); px(ctx, X(wx), y, 2 + i % 3, 1, i % 3 ? '#282b38' : '#191b25'); }
+  for (let i = 0; i < 150; i++) { const wx = Math.floor(hash(i, 1, 87) * 780 - 100), y = oy + 74 + Math.floor(hash(i, 2, 87) * 110); px(ctx, X(wx), y, 2 + i % 3, 1, i % 3 ? '#282b38' : '#191b25'); }
   for (let k = -3; k < 20; k++) { px(ctx, X(k * 44), oy + 90, 20, 1, '#7a765a'); px(ctx, X(k * 44 + 16), oy + 128, 26, 2, '#7a765a'); }
+  });
   // poste piscando
   for (const wx of [40, 330, 610]) { const x = X(wx), on = wx === 330 && Math.sin(cena.t * 17) + Math.sin(cena.t * 3.1) > -0.6; px(ctx, x, oy - 26, 3, 92, '#12131e'); px(ctx, x, oy - 26, 16, 2, '#12131e'); px(ctx, x + 10, oy - 24, 8, 3, on ? '#ffe9b0' : '#3a3a48'); if (on) { luzPonto(x + 14, oy + 6, 100, '#d8b070', 5, 0.9); luzPonto(x + 14, oy + 88, 60, '#c89a60', 3, 0.3); brilhoPonto(x + 14, oy - 22, 10, '#ffe0a0', 0.4, 3); } }
   // a fila de tras: o vao entre 398 e 566 e onde a ambulancia encaixa
   [[-70, 1], [62, -1], [196, 1], [334, 1], [632, -1], [760, 1]].forEach(([wx, lado], i) => carroParado7(X(wx), fundo + (i % 2) * 2, lado, CORES_PARADAS[(i * 3) % 7], i + 3));
+  larga('batida', (o, X) => {
   // rastro de freada, vidro e oleo onde ela bateu
   for (let i = 0; i < 60; i++) px(ctx, X(A.de + 100 + i * 2), via - 3 + Math.round(Math.sin(i * 0.06) * 3), 2, 1, '#101118');
-  for (let i = 0; i < 34; i++) px(ctx, X(A.de - 60 + hash(i, 5, 87) * 70), via - 2 + Math.floor(hash(i, 6, 87) * 14), 1 + i % 2, 1, i % 3 ? '#a8bce0' : '#e8f0ff');
+  for (let i = 0; i < 34; i++) px(ctx, X(Math.floor(A.de - 60 + hash(i, 5, 87) * 70)), via - 2 + Math.floor(hash(i, 6, 87) * 14), 1 + i % 2, 1, i % 3 ? '#a8bce0' : '#e8f0ff');
   discoPx(ctx, X(A.de - 14), via + 3, 19, 3, '#0c0c14');
+  });
   const k = suave(((A.x - A.de) / (A.ate - A.de) - 0.45) / 0.55), by = Math.round(via - 14 * k);
   if (C.amb) desenharAmbBatida7(X(A.x), by, C);
   cena.vidaOrigem = { ox: X(0), chaoY: pes };
@@ -545,10 +554,17 @@ function desenharPosto8() {
   luzComecar('#848cba'); LUZ.borda = { lado: 1, cor: '#8a98d0', forca: 0.45 };
   ceuNoite7(hz);
   { const lx = Math.round(vistaL * 0.8 - camX * 0.04), ly = oy - 2; discoPx(ctx, lx, ly, 9, 9, '#d8dcf0'); discoPx(ctx, lx - 3, ly - 2, 2, 2, '#b8bedc'); discoPx(ctx, lx + 3, ly + 3, 1, 1, '#b8bedc'); luzPintar(lx - 9, ly - 9, 19, 19, '#ffffff'); brilhoPonto(lx, ly, 30, '#a0b0f0', 0.22, 5); }
-  for (let x = 0; x < vistaL; x++) { const w = x + camX * 0.2; px(ctx, x, hz - Math.round(14 + Math.sin(w * 0.021) * 9 + Math.sin(w * 0.07) * 3), 1, 34, '#0c1120'); }
-  for (let k = Math.floor((camX * 0.5 - 40) / 26); k * 26 < camX * 0.5 + vistaL + 30; k++) { if (hash(k, 1, 88) < 0.3) continue; const x = fino(k * 26 - camX * 0.5), h = 18 + Math.floor(hash(k, 2, 88) * 22); for (let y = 0; y < h; y += 3) px(ctx, x - Math.round(y / h * 8), hz + 2 - h + y, Math.round(y / h * 16) + 2, 3, '#080c16'); }
+  const O = X(0), faixa = [cfg.inicio, cfg.fim];
+  camada('morros', faixa[0] * 0.2, faixa[1] * 0.2, fino(-camX * 0.2), o => {   // sistemas/camadas.js
+  for (let x = 0; x < vistaL; x++) { const w = x - o; px(ctx, x, hz - Math.round(14 + Math.sin(w * 0.021) * 9 + Math.sin(w * 0.07) * 3), 1, 34, '#0c1120'); }
+  });
+  camada('pinheiros', faixa[0] * 0.5, faixa[1] * 0.5, fino(-camX * 0.5), (o, X) => {
+  for (let k = Math.floor((-o - 40) / 26); k * 26 < -o + vistaL + 30; k++) { if (hash(k, 1, 88) < 0.3) continue; const x = X(k * 26), h = 18 + Math.floor(hash(k, 2, 88) * 22); for (let y = 0; y < h; y += 3) px(ctx, x - Math.round(y / h * 8), hz + 2 - h + y, Math.round(y / h * 16) + 2, 3, '#080c16'); }
+  });
+  camada('posto', cfg.inicio, cfg.fim, O, (o, X) => {
+    const r = (wx, y, w, h, cor) => px(ctx, X(wx), y, w, h, cor);
   px(ctx, 0, hz, vistaL, vistaA, '#262834'); px(ctx, 0, hz, vistaL, 1, '#3c4054');
-  for (let i = 0; i < 130; i++) px(ctx, X(hash(i, 1, 89) * 860 - 80), hz + 3 + Math.floor(hash(i, 2, 89) * 120), 2 + i % 3, 1, i % 3 ? '#2e313f' : '#1d1f2a');
+  for (let i = 0; i < 130; i++) px(ctx, X(Math.floor(hash(i, 1, 89) * 860 - 80)), hz + 3 + Math.floor(hash(i, 2, 89) * 120), 2 + i % 3, 1, i % 3 ? '#2e313f' : '#1d1f2a');
   px(ctx, 0, oy + 136, vistaL, 3, '#15161e'); px(ctx, 0, oy + 139, vistaL, vistaA, '#1b1c26'); for (let k = -3; k < 18; k++) px(ctx, X(k * 52), oy + 158, 28, 2, '#6a6650');   // a estrada
   // totem de preco apagado
   r(118, oy - 22, 4, 110, '#1a1c28'); r(104, oy - 30, 32, 46, '#14151f'); r(106, oy - 28, 28, 42, '#2a2e44'); r(106, oy - 28, 28, 10, '#6a2c30'); for (let i = 0; i < 3; i++) { r(110, oy - 14 + i * 9, 20, 6, '#12131c'); r(112, oy - 12 + i * 9, 12, 2, '#3a3e50'); }
@@ -561,7 +577,7 @@ function desenharPosto8() {
   r(330, oy + 22, 122, base - oy - 22, '#343a54'); r(326, oy + 18, 130, 6, '#50587a'); r(330, oy + 30, 122, 8, '#6a2c30'); escreverPx(ctx, 'LOJA', X(382), oy + 32, '#a8a0a8');
   r(338, oy + 44, 40, 34, '#0c0e18'); r(339, oy + 45, 38, 32, '#141a2e'); for (let i = 0; i < 4; i++) { r(341, oy + 52 + i * 8, 34, 1, '#2a3048'); r(343 + i * 7, oy + 48 + i * 8, 4, 4, ['#5a3a3a', '#3a4a5a', '#5a5238', '#3a5a4a'][i]); }
   for (const [x, y, h] of [[339, 45, 12], [343, 45, 7], [348, 45, 10], [370, 45, 14], [374, 45, 8], [339, 68, 9], [345, 72, 5], [366, 70, 7]]) r(x, oy + y, 3, h, '#3e4c74');
-  for (let i = 0; i < 14; i++) r(336 + hash(i, 1, 90) * 46, base + 1 + Math.floor(hash(i, 2, 90) * 6), 2, 1, '#8ea4d0');
+  for (let i = 0; i < 14; i++) r(336 + Math.floor(hash(i, 1, 90) * 46), base + 1 + Math.floor(hash(i, 2, 90) * 6), 2, 1, '#8ea4d0');
   r(394, oy + 42, 24, base - oy - 42, '#0c0e18'); r(396, oy + 44, 20, base - oy - 44, '#090a12'); r(418, oy + 44, 5, base - oy - 44, '#46506e');   // porta aberta no escuro
   // tambores e caixa (galoes)
   r(358, base - 20, 17, 22, '#12121a'); r(359, base - 19, 15, 20, '#3e5a4c'); r(359, base - 13, 15, 1, '#2a4034'); r(359, base - 6, 15, 1, '#2a4034'); r(359, base - 19, 15, 2, '#5e7e6c'); r(378, base - 13, 20, 15, '#12121a'); r(379, base - 12, 18, 13, '#6a5236'); r(379, base - 6, 18, 1, '#4a3824');
@@ -571,6 +587,7 @@ function desenharPosto8() {
   r(498, oy + 46, 2, 4, '#8a90a8'); if (!G.pegos.borracharia) for (const [rx, ry, cor] of [[8, 11, '#0a0a10'], [7, 10, '#3a6a4a'], [5, 8, '#0a0a10'], [4, 7, '#4a8258'], [2, 5, '#2e3044']]) discoPx(ctx, X(499), oy + 60, rx, ry, cor);
   // galoes ainda nao achados
   for (const p of cfg.pontos || []) if (!G.pegos[p.id]) for (let i = 0; i < p.galoes; i++) desenharGalao(X(p.x + (p.id === 'lixeira' ? 14 : p.id === 'borracharia' ? 24 : -3) + i * 14), base + 3, false);
+  });
   // caminhao parado
   { const F = arteCaminhao7(), x = X(cfg.caminhao), y = base + 6; if (x > -130 && x < vistaL + 100) { taparLuz(F, x, y); porArte(F, x, y); for (const w of [-52, 52, 82]) desenharRodaV(x + w, y - 11, 11, 2, 'van'); } }
   for (const p of G.pocas) { discoPx(ctx, X(p.x), pes + 1, Math.round(p.r), 2, '#12121c'); px(ctx, X(p.x) - Math.round(p.r / 2), pes, Math.round(p.r / 2), 1, '#6a5a9a'); }

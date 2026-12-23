@@ -324,6 +324,7 @@ function desenharCorredor() {
   const pf = cfg.portaFrankie || 445, pg = cfg.portaGaroto || 335, ele = cfg.elevador || 225;
   const PF = cena.portas.frankie || { v: 1 }, aberta = 1 - PF.v;
   luzComecar(amb);
+  camada('corredor', -parede - 4, L + parede + 4, ox, (ox, X, camX) => {   // sistemas/camadas.js
   // fora do corredor: o predio cortado (tijolo escuro)
   px(ctx, 0, 0, vistaL, vistaA, '#4a3640');
   for (let y = -12; y < vistaA; y += 6) {
@@ -408,16 +409,19 @@ function desenharCorredor() {
     brilhoPonto(lx, oy + teto + 6, 10, '#fff0c0', 0.35, 3);
   }
   luzPonto(ex, oy + teto + 12, 34, '#ff9a5a', 3, 0.8);   // o indicador do elevador pinga um pouco de luz laranja
+  });
   luzSemRecorte();
   // atores (cortados no corredor)
   ctx.save(); ctx.beginPath(); ctx.rect(ox - parede, oy, L + parede * 2, teto + Hc + piso); ctx.clip();
   for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
   ctx.restore();
+  camada('corte', -parede - 4, L + parede + 4, ox, ox => {
   // corte: teto, piso (ladrilho) e paredes do lado
   px(ctx, ox - parede, oy, L + parede * 2, teto, '#4a3a2e');
   px(ctx, ox - parede, chaoY, L + parede * 2, piso, '#a09a8c'); px(ctx, ox - parede, chaoY, L + parede * 2, 1, '#bcb6a8');
   for (let x = 0; x < L; x += 16) px(ctx, ox + x, chaoY + 1, 8, piso - 1, '#8e887a');
   px(ctx, ox - parede, oy, parede, teto + Hc + piso, '#4a3a2e'); px(ctx, ox + L, oy, parede, teto + Hc + piso, '#4a3a2e');
+  });
   luzAplicar(0.6);
   cena.luzDoLugar = 'luz do corredor acesa (sensor)' + (aberta > 0 ? ' e a luz do AP da Frankie pela porta' : '');
 }

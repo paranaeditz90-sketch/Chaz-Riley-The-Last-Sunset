@@ -6,7 +6,7 @@
 // Cores e posicoes de cada lugar ficam em dados/cenas.json, campo "luz" de cada cena.
 
 const LUZ = { fontes: [], ambiente: '#ffffff', borda: null };
-let luzCv = null, luzG = null, brilhoCv = null, brilhoG = null, vinhetaCv = null, vinhetaChave = '';
+let luzCv = null, luzG = null, brilhoCv = null, brilhoG = null;
 
 function corRGB(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
 function corHex(r, g, b) { return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
@@ -168,6 +168,7 @@ pintaCone.caixa = (x, y0, y1, a, b) => { const m = Math.max(a, b) + 2; return [x
 
 // junta tudo por cima do que foi desenhado
 function luzAplicar(vinheta) {
+  if (vinheta !== false) { const f = Math.min(1, (vinheta || 0.5) * 2); encomenda(FILAL, pintaVinhetaLuz, f); if (LUZ.brilhou) encomenda(FILAB, pintaVinhetaBrilho, f); }
   pintarFila(FILAL); pintarFila(FILAB);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -180,19 +181,23 @@ function luzAplicar(vinheta) {
   }
   for (const p of LUZ.poeira) pintaPoeira(...p);
   ctx.globalCompositeOperation = 'source-over';
-  if (vinheta !== false) desenharVinheta(vinheta || 0.5);
   ctx.restore();
 }
-// vinheta em degraus nos cantos (fica guardada ate mudar o tamanho da tela)
-function desenharVinheta(forca) {
-  const w = vistaL, h = vistaA, chave = w + 'x' + h;
-  if (vinhetaChave !== chave) {
-    vinhetaChave = chave; vinhetaCv = novoCanvas(w, h);
-    const g = vinhetaCv.getContext('2d');
+// vinheta em degraus nos cantos. Vai DENTRO do mapa de luz (so e pintada quando a luz muda), pra nao passar mais uma folha por cima da tela inteira:
+// cobrir x com a cor V na forca a da x*(1-a) + V*a. Multiplicar x por (1-a) + (V/x)*a da o mesmo; aqui x vale 100, o tom do meio das cenas.
+// A diferenca e de no maximo uns 5 tons no azul, so na quina da tela.
+function pintaVinhetaLuz(g, forca) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'lighten'; }
+function pintaVinhetaBrilho(g, forca) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = forca; g.drawImage(folhaVinheta(), 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; }
+const vinhetas = {};
+function folhaVinheta(tinta) {   // guardada ate mudar o tamanho da tela
+  tinta = tinta || 'rgba(31,20,56,0.045)'; const w = vistaL, h = vistaA, chave = w + 'x' + h, F = vinhetas[tinta] || (vinhetas[tinta] = {});
+  if (F.chave !== chave) {
+    F.chave = chave; F.cv = novoCanvas(w, h);
+    const g = F.cv.getContext('2d');
     const degraus = 8;
     for (let i = 0; i < degraus; i++) {
       const k = i / degraus, mx = Math.round(w * (0.5 - 0.5 * (0.62 + 0.38 * (1 - k)))), my = Math.round(h * (0.5 - 0.5 * (0.5 + 0.5 * (1 - k))));
-      g.fillStyle = 'rgba(12,8,22,0.045)';
+      g.fillStyle = tinta;
       // tudo menos uma elipse no meio: pinta linha por linha fora da elipse
       const rx = w / 2 - mx, ry = h / 2 - my;
       for (let y = 0; y < h; y++) {
@@ -203,8 +208,9 @@ function desenharVinheta(forca) {
       }
     }
   }
-  ctx.globalAlpha = Math.min(1, forca * 2); ctx.drawImage(vinhetaCv, 0, 0); ctx.globalAlpha = 1;
+  return F.cv;
 }
+function desenharVinheta(forca) { ctx.globalAlpha = Math.min(1, forca * 2); ctx.drawImage(folhaVinheta('rgba(12,8,22,0.045)'), 0, 0); ctx.globalAlpha = 1; }   // por cima do que ja esta na tela, pra quem nao usa o mapa de luz
 
 // ---------- personagens: sombra no pe e luz na borda ----------
 function sombraPe(sx, pes, larg, forca) {

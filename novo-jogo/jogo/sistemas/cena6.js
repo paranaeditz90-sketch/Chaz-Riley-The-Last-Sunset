@@ -188,6 +188,7 @@ function desenharDuto() {
   const lm = cena.atores.lm, camX = atualizarCamX(-10, W), ox = -camX;
   const chaoY = topoDoLugar(96) + 66, teto = chaoY - 46;
   luzComecar('#4c5470');
+  camada('duto', -10, W, ox, (ox, X, camX) => {   // sistemas/camadas.js
   px(ctx, 0, 0, vistaL, vistaA, '#0a0a10');
   // concreto em volta, com canos e fios
   for (let y = 0; y < vistaA; y += 9) for (let x = -(((camX % 18) + 18) % 18) - (Math.floor(y / 9) % 2) * 9; x < vistaL; x += 18) px(ctx, x, y, 17, 8, hash(Math.round(x + camX), y, 62) < 0.2 ? '#17161e' : '#131219');
@@ -199,6 +200,7 @@ function desenharDuto() {
     px(ctx, sx, teto - 6, 4, 58, '#58606a'); px(ctx, sx + 4, teto, 1, 46, '#1f242c');
     for (let k = 0; k < 6; k++) px(ctx, sx + 1, teto - 3 + k * 10, 2, 2, '#8a949e');
   }
+  });
   // a saida de ventilacao no piso, com a luz la de baixo e sombra passando
   const gx = ox + G;
   if (!C.ceder) {
@@ -225,6 +227,8 @@ function desenharCorredor6() {
   const camX = atualizarCamX(-10, L + 10), ox = -camX, chaoY = topoDoLugar(Hc + 14) + 6 + Hc;
   const pisca = Math.sin(cena.t * 23) + Math.sin(cena.t * 7.7) > 1.4 ? 0.45 : 1;
   luzComecar('#8a8ca0');
+  const ex = ox + 405;
+  camada('corredor6', -10, L + 10, ox, ox => {   // sistemas/camadas.js
   px(ctx, 0, 0, vistaL, vistaA, '#17121a');
   px(ctx, ox, chaoY - Hc, L, Hc, '#b9b4a2'); px(ctx, ox, chaoY - 40, L, 40, '#7f8a7e'); px(ctx, ox, chaoY - 42, L, 2, '#5e685e'); px(ctx, ox, chaoY - Hc, L, 5, '#6e6a5c');
   for (let i = 0; i < 70; i++) px(ctx, ox + Math.floor(hash(i, 1, 63) * L), chaoY - 4 - Math.floor(hash(i, 2, 63) * (Hc - 12)), 1 + (i % 3), 1, 'rgba(60,54,44,.45)');
@@ -246,6 +250,7 @@ function desenharCorredor6() {
   brilhoPonto(ex, chaoY - 91, 18, '#60e090', 0.35, 3);
   // o buraco do duto no teto, com a tampa pendurada
   px(ctx, ox + 56, chaoY - Hc, 34, 6, '#08080c'); px(ctx, ox + 88, chaoY - Hc + 4, 4, 18, '#8a949e'); for (let k = 0; k < 4; k++) px(ctx, ox + 88, chaoY - Hc + 7 + k * 4, 4, 1, '#3a4048');
+  });
   // lampadas
   for (const x of [130, 300]) { px(ctx, ox + x - 14, chaoY - Hc + 5, 28, 3, pisca > 0.6 || x > 200 ? '#fff6dc' : '#6a6450'); luzPonto(ox + x, chaoY - Hc + 12, 110, '#e8e4cc', 5, 0.8); }
   luzPonto(ex, chaoY - 80, 60, '#80d0a0', 3, 1);
@@ -284,6 +289,7 @@ function desenharFogueira() {
   const ly = Math.round(30 + desce * 0.35);   // lua
   for (let r = 7; r > 0; r--) px(ctx, W - 36 - r, ly - Math.round(Math.sqrt(49 - (r - 1) * (r - 1))), r * 2, Math.round(Math.sqrt(49 - (r - 1) * (r - 1))) * 2, '#eceac8');
   brilhoPonto(W - 36, ly, 22, '#c8d0ff', 0.2, 4);
+  camadaDaTela('clareira', () => {   // sistemas/camadas.js
   // morros e pinheiros
   for (let x = 0; x < W; x++) { const h = Math.round(34 + Math.sin(x * 0.045 + 1) * 10 + Math.sin(x * 0.13) * 3); px(ctx, x, chaoY - h, 1, h, '#0d1a26'); }
   for (let i = 0; i < 16; i++) { const x = Math.floor(hash(i, 5, 64) * (W + 40)) - 20, h = 26 + Math.floor(hash(i, 6, 64) * 26); if (Math.abs(x - meio) < 30) continue; for (let y = 0; y < h; y += 3) { const w = Math.round((y / h) * 9) + 1; px(ctx, x - w, chaoY - h + y, w * 2, 3, '#081018'); } }
@@ -291,6 +297,7 @@ function desenharFogueira() {
   for (let i = 0; i < 60; i++) { const x = Math.floor(hash(i, 7, 64) * W); px(ctx, x, chaoY - 2, 1, 2, '#2c4432'); px(ctx, x + 2, chaoY + 3 + Math.floor(hash(i, 8, 64) * 18), 2, 1, '#2a3a2a'); }
   // troncos onde eles sentam
   for (const x of [-70, -34, 34, 70]) { px(ctx, meio + x - 11, chaoY - 10, 22, 10, '#4a3020'); px(ctx, meio + x - 10, chaoY - 10, 20, 2, '#6a4a30'); px(ctx, meio + x - 11, chaoY - 8, 3, 6, '#8a6a48'); }
+  });
   cena.vidaOrigem = { ox: meio, chaoY };
   for (const a of atoresEmOrdem()) desenharAtor(a, meio + a.x, chaoY);
   // os espetos com a carne
@@ -456,9 +463,11 @@ function desenharEscada6() {
   const t = C.tiro, fk = cena.atores.frankie, oy = base - Math.round(t && fk ? fk.dy + 14 : C.camY || 0);   // no tiro a camera corta pra Frankie (o plano perto e do sistemas/direcao.js)
   ctx.save();
   luzComecar('#4a4c66');
+  camada('parede', -40, L, ox, ox => {   // sistemas/camadas.js
   px(ctx, -200, -200, vistaL + 400, vistaA + 400, '#2b2a33');
   for (let y = -40; y < vistaA + 60; y += 12) px(ctx, -100, y + ((Math.round(-C.camY) % 12) + 12) % 12, vistaL + 200, 1, '#24232c');
   for (let i = 0; i < 60; i++) px(ctx, ox + Math.floor(hash(i, 1, 66) * (L + 80)) - 40, oy - 100 + Math.floor(hash(i, 2, 66) * 220), 2 + (i % 3), 1, '#211f28');
+  });
   // porta aberta do 3o andar: a TV azul, a mesa com o prato ainda soltando vapor
   const dx = ox + 96;
   px(ctx, dx - 24, oy - 80, 48, 80, '#4a3a2a'); px(ctx, dx - 20, oy - 76, 40, 76, '#10131f');
@@ -469,12 +478,14 @@ function desenharEscada6() {
   for (let i = 0; i < 3; i++) { const k = (cena.t * 0.5 + i * 0.33) % 1; ctx.globalAlpha = 0.5 * (1 - k); px(ctx, dx + 6 + i * 3 + Math.round(Math.sin(k * 6 + i) * 2), oy - 30 - Math.round(k * 14), 1, 3, '#e8e8f0'); ctx.globalAlpha = 1; }
   px(ctx, dx + 20, oy - 78, 9, 78, '#7a5232');
   ctx.fillStyle = '#c8c0a8'; ctx.font = '700 18px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('3', ox + 40, oy - 70); ctx.fillText('2', ox + 282, oy - 14); ctx.textAlign = 'left';
+  camada('degraus', -40, L, ox, ox => {
   // chao e degraus
   for (let x = -60; x < L + 60; x += 4) {
     const h = Math.round(dyEscada(x) / 8) * 8;
     px(ctx, ox + x, oy + h, 4, 160, '#3d3a44'); px(ctx, ox + x, oy + h, 4, 2, '#77737f');
   }
-  for (let x = -40; x < L + 40; x += 2) { const y = oy + dyEscada(x) - 34; px(ctx, ox + x, y, 2, 2, '#5a4632'); if (x % 24 === 0) px(ctx, ox + x, y + 2, 2, 32, '#3a2e24'); }
+  for (let x = -40; x < L + 40; x += 2) { const y = oy + Math.round(dyEscada(x)) - 34; px(ctx, ox + x, y, 2, 2, '#5a4632'); if (x % 24 === 0) px(ctx, ox + x, y + 2, 2, 32, '#3a2e24'); }
+  });
   cena.vidaOrigem = { ox, chaoY: oy };
   if (U) {   // o urso vem de baixo
     const img = U.olhaDir ? espelho.ursoEscada : imgs.ursoEscada, pe = oy + dyEscada(U.x); U.telaX = ox + U.x; U.telaY = pe;
