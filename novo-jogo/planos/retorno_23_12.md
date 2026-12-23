@@ -24,5 +24,16 @@ Regras: Personagens CONSISTENTES E COERENTES. Sem história engessada."
 
 "Fica o máximo que tu puder arrumando e ajustando, não temos pressa. Qualidade > pressa"
 
-## A escolha na escada (atirar ou não): ESPERANDO o sim do LM
-O caminho "não atirar" precisa de fala nova. Não implementar até ele aprovar.
+## A escolha na escada (atirar ou não): APROVADA pelo LM ("E aprovo sim")
+
+Falas novas aprovadas, exatamente assim, no caminho "não atirar":
+- LM abaixa a arma. Urso: "Valeu. Minha menina tá lá em cima." (passa correndo; cai uma chave)
+- Chaz: "...caiu uma chave."
+- "A gente precisa de um carro. Né?" (fala que já existe; agora levam o carro dele, com a cadeirinha atrás)
+- 3 anos depois, no lugar de "Dessa vez tu olha primeiro": Rilley: "É um urso." O LM olha o carro no quintal. Corta.
+
+Nenhuma outra fala nova.
+
+## Desenhos de costas (Gemini), em `jogo/assets/gemini/costas/`
+LM: "Chaz: ele errou só na cor, tu corrige com o LM por cima (eles são quase iguais, mas vê o que tu acha melhor)" e "Frankie: Ficou levemente diferente o rabo dela (menos cheio)".
+Decisão: manter o desenho do Chaz e trocar pelas cores exatas dele (o rabo e a orelha são dele, não do LM); encher o rabo da Frankie como no sprite de frente; Rilley como está.
