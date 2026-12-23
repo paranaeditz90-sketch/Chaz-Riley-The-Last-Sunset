@@ -11,6 +11,7 @@
  },
  "sprites": {
   "ursoEscada": "assets/sprites/urso_escada.png",
+  "rilleyCostas": "assets/sprites/rilley_costas.png",
   "objetosEscada": "assets/sprites/objetos_escada.png",
   "cadeirinha": "assets/sprites/cadeirinha.png",
   "galinha": "assets/sprites/galinha.png"

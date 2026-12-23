@@ -560,7 +560,9 @@ function telhadoDaRoca() {
   for (let i = 0; i < 16; i++) { const y = 8 + Math.floor(hash(i, 1, 612) * 26), x = 14 + Math.floor(hash(i, 2, 612) * (W - 28)); p(x, y, 2 + Math.floor(hash(i, 3, 612) * 4), 1, i % 3 ? '#6a6a3c' : '#5c3426'); }   // limo e telha velha
   return telhadoRoca = c;
 }
-function sombraNaTelha(x, y, olha, sentado) {   // onde o corpo encosta: escura e curta embaixo do quadril, e uma lasca embaixo do pe
+function sombraNaTelha(x, y, olha, sentado, fim) {   // fim: onde o telhado acaba (a sombra nao cai no ceu)
+  const px = (c, a, b, w, h, cor) => { w = Math.min(a + w, fim) - a; if (w > 0) { c.fillStyle = cor; c.fillRect(a, b, w, h); } };
+    // onde o corpo encosta: escura e curta embaixo do quadril, e uma lasca embaixo do pe
   x = Math.round(x); ctx.globalAlpha = 0.5; if (sentado) { px(ctx, x - 13, y - 3, 25, 3, '#2a0f16'); px(ctx, x - 10, y, 21, 1, '#2a0f16'); px(ctx, olha > 0 ? x + 8 : x - 18, y - 1, 11, 3, '#2a0f16'); } else px(ctx, x - 11, y - 2, 22, 3, '#2a0f16'); ctx.globalAlpha = 0.22; px(ctx, x - 17, y - 6, 33, 5, '#2a0f16'); ctx.globalAlpha = 1;
 }
 // O trigo balanca um ponto pra cada lado. Fica numa folha pequena, e so os pes que mudaram de lado sao pintados de novo.
@@ -581,6 +583,19 @@ function trigo6() {
   }
   return T.cv;
 }
+// Rilley leva duas canecas (a mesma da Parte 3), uma em cada pata, do chao ate o telhado; o LM pega a da frente
+function canecasDaRilley(D, C, lm, passando) {
+  const a = cena.atores.rilley, f = a.olha, X = x => f > 0 ? D.dx + x : D.dx + QL - 6 - x, anda = a.anim === 'andar' ? a.quadro % 4 < 2 ? 1 : 0 : 0, deu = lm && lm.caneca || passando;
+  canecaPx(X(16), D.dy + 47 + anda, -f, cena.t + 1.7);
+  if (!deu && !C.seguraCano) canecaPx(X(35), D.dy + 48 - anda, f, cena.t);
+}
+// subindo a escada: de costas, as patas nos degraus, e as canecas pela alca na pata de fora. So vira de lado quando ja pisou na telha
+const naEscada = a => { const S = cena.c6 && cena.c6.subida; return !!S && cena.atores[S.quem] === a && !!imgs.rilleyCostas && (S.fase === 1 || (S.fase === 2 && a.x > 35)); };
+function subindoEscada6(a, sx, chaoY) {
+  const y = Math.round(chaoY + a.dy), x = fino(sx) - 32, q = 1 + (Math.floor(-a.dy / 7) & 3); a.telaX = sx; a.telaY = y;
+  ctx.drawImage(imgs.rilleyCostas, q * 64, 0, 64, QA, x, y - 63, 64, QA);
+  canecaPx(x + 44, y - 21 - (q & 1), 1, cena.t); canecaPx(x + 49, y - 18 - (q & 1), 1, cena.t + 1.7);
+}
 function desenharSitio6() {
   const C = c6(), W = vistaL, H = vistaA;
   if (C.preto) { px(ctx, 0, 0, W, H, '#000000'); desenharTitulo6(C); cena.luzDoLugar = 'amanhecer no sitio'; return; }   // acabou: nao pinta o sitio embaixo do preto
@@ -598,11 +613,14 @@ function desenharSitio6() {
     remendos(caixas, vento.map(([x, y]) => [x, chaoY - 12 + y, 56, 3]));
   } else { luzComecar(ambiente); fundoSitio6(ox, chaoY, camX, sol, nG, r, escada); }
   ctx.drawImage(trigo6(), ox - 194, chaoY - 40);
-  let pisa = false; for (const a of [lm, ri]) if (a && a.dy < -44) { sombraNaTelha(ox + a.x, chaoY + a.dy, a.olha, a.sentado); pisa = true; }
+  let pisa = false; for (const a of [lm, ri]) if (a && a.dy < -44 && !naEscada(a)) { sombraNaTelha(ox + a.x, chaoY + a.dy, a.olha, a.sentado, ox + 46); pisa = true; }
   if (pisa) escada();   // a sombra passa por tras da escada
   // banco e tabua da mandioca
   if (fr) r(fr.x - 12, 11, 24, 11, '#6a4a2e');
-  for (const a of atoresEmOrdem()) desenharAtor(a, ox + a.x, chaoY);
+  if (!lm || !lm.caneca) C.tPassa = null; else if (C.tPassa == null) C.tPassa = cena.t;
+  const kPassa = lm && lm.caneca ? (cena.t - C.tPassa) / 0.6 : 1, passa = kPassa >= 0 && kPassa < 1 ? kPassa : null; if (passa !== null) lm.caneca = false;   // no meio do caminho entre os dois
+  for (const a of atoresEmOrdem()) if (naEscada(a)) subindoEscada6(a, ox + a.x, chaoY); else { const D = desenharAtor(a, ox + a.x, chaoY); if (a === ri && D) canecasDaRilley(D, C, lm, passa !== null); }
+  if (passa !== null) { lm.caneca = true; if (ri) { const k = suave(passa); canecaPx(Math.round(ox + entre(ri.x - 14, lm.x + 9, k)), Math.round(chaoY + lm.dy - 15 - Math.sin(k * Math.PI) * 5), 1, cena.t); } }
   if (fr) {   // tabua, mandioca e a faca subindo e descendo
     r(fr.x + 10, 15, 20, 3, '#c8a070'); r(fr.x + 12, 19, 12, 4, '#6a3a2a'); r(fr.x + 22, 19, 5, 4, '#f0e8d0');
     const corta = Math.abs(Math.sin(cena.t * 4)); r(fr.x + 20, 22 + Math.round(corta * 6), 8, 2, '#d8dce4'); r(fr.x + 16, 22 + Math.round(corta * 6), 4, 3, '#3a2a1e');
@@ -611,16 +629,11 @@ function desenharSitio6() {
   // a galinha magra, ciscando
   const g = imgs.galinha, ciclo = (cena.t * 0.45) % 3, gq = ciclo < 1 ? Math.floor(cena.t * 2) % 2 : ciclo < 2 ? 2 + Math.floor(cena.t * 5) % 2 : 4 + Math.floor(cena.t * 6) % 2;
   if (g) ctx.drawImage(g, gq * 32, 0, 32, 32, fino(ox + 10 - (ciclo > 2 ? (ciclo - 2) * 14 : 0)) - 16, chaoY - 30, 32, 32);
-  // LM e Rilley no telhado: escopeta, canecas
+  // LM e Rilley no telhado: a escopeta, e a pata dela no cano
   if (lm && C.armaColo) desenharArmaPeca(ctx, 'escopeta', ox + lm.x + 6, chaoY + lm.dy - 14, lm.olha, { ang: 0 });
   else if (lm) { desenharArmaPeca(ctx, 'escopeta', ox + lm.x + lm.olha * 16, chaoY + lm.dy - 24, lm.olha, { ang: -20 }); }
   if (lm && ri && ri.sentado) {
-    const cy = chaoY + lm.dy - 18;
     if (C.seguraCano) { const x = ox + lm.x + lm.olha * 24; px(ctx, x - 3, chaoY + lm.dy - 30, 7, 6, '#1b1310'); px(ctx, x - 2, chaoY + lm.dy - 29, 5, 4, '#7a1424'); }
-    else {   // as duas canecas sobem com Rilley; uma passa pro LM
-      const k = C.caneca ? Math.min(1, C.caneca.t) : 0;
-      objeto6(6, entre(ox + ri.x - 14, ox + lm.x + 14, k), cy + 6); objeto6(6, ox + ri.x + 10 - 22 * k, cy + 6);
-    }
   }
   // nevoa baixa da manha: com o fundo pronto ela passa por cima ja com a luz do lugar
   const nevoa = pinta => { ctx.globalAlpha = 0.16; for (const [x, y] of vento) pinta(x, y); ctx.globalAlpha = 1; };
