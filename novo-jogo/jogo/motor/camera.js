@@ -9,7 +9,7 @@ const cam = { x: 0, y: 0, alvoX: 0, alvoY: 0, frente: 0 };
 const fino = v => Math.round(v * escala) / escala;
 // O jogo desenha com no maximo RENDER pixels do canvas por pixel do mundo e o navegador amplia (image-rendering: pixelated).
 // Na resolucao cheia do celular eram ~2,6 milhoes de pixels por quadro em varias camadas: pesava quando tudo se mexia.
-let RENDER = 2;   // cai pra 1 sozinho se o quadro passar de LENTO_MS por dois segundos (motor/laco.js)
+let RENDER = 2;   // cai pra 1 sozinho num aparelho que nao aguenta, e volta quando sobra tempo (motor/ritmo.js)
 const porCss = () => (window.innerWidth && larguraDisp ? larguraDisp / larguraCss() : window.devicePixelRatio || 1);   // pixels do canvas por px de CSS
 function alvoCamera(e, dt, imediato) {
   const conv = dialogo.ativo;

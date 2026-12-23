@@ -260,12 +260,13 @@ function muPeca(tipo, I, o) {
 }
 
 // ---------- o fundo inteiro ----------
-function muPintarFundo(I) {
+function muPintarFundo(I) { const g = muFundoAos(I); let r; do r = g.next(); while (!r.done); return r.value; }
+function* muFundoAos(I) {   // em pedacos, pra quem pode esperar (sistemas/origem.js)
   const F = folhaV(MU.larg + MU.sobra * 2, MU.fundo - MU.topo, MU.sobra, -MU.topo), P = muPincel(F, I), R = DM.rua;
-  muChao(P); muCasa(P, -372, 116, 100, '#a8b89a', '#6a4a5a', 25); muCasa(P, -250, 118, 108, '#c88a9a', '#5a7a6a', 21); muCasa(P, -128, 100, 96, '#e0c07a', '#8a4a3c', 22); muEsquina(P, -26, 78);
+  muChao(P); yield; muCasa(P, -372, 116, 100, '#a8b89a', '#6a4a5a', 25); muCasa(P, -250, 118, 108, '#c88a9a', '#5a7a6a', 21); yield; muCasa(P, -128, 100, 96, '#e0c07a', '#8a4a3c', 22); muEsquina(P, -26, 78);
   P.r(296, 180, 12, 66, '#6e6270'); P.r(552, 136, 12, 110, '#5c5262'); for (const x of [-258, -134, MU.larg + 144, MU.larg + 260]) P.r(x, 170, 10, 76, '#54505e');   // o vao escuro entre uma parede e a outra
-  muMuro(P); muObra(P); muPraca(P); muPadaria(P); muPredio(P); muMercado(P);
-  muEsquina(P, MU.larg - 52, 78); muCasa(P, MU.larg + 30, 116, 100, '#8ab0b8', '#a85a3c', 23); muCasa(P, MU.larg + 150, 112, 112, '#d8a088', '#4a5a88', 24); muCasa(P, MU.larg + 268, 116, 98, '#c8b47a', '#5a7a6a', 26);
+  yield; muMuro(P); muObra(P); yield; muPraca(P); muPadaria(P); yield; muPredio(P); yield; muMercado(P); yield;
+  muEsquina(P, MU.larg - 52, 78); muCasa(P, MU.larg + 30, 116, 100, '#8ab0b8', '#a85a3c', 23); yield; muCasa(P, MU.larg + 150, 112, 112, '#d8a088', '#4a5a88', 24); muCasa(P, MU.larg + 268, 116, 98, '#c8b47a', '#5a7a6a', 26);
   return F.cv;
 }
 // o muro do ponto: alguem pintou um sol se pondo

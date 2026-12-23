@@ -678,6 +678,13 @@ function alca(x, y, ang) {
   const ex = x + Math.round(Math.sin(ang) * 6), ey = y + 6;
   px(ctx, ex - 2, ey, 5, 4, '#e0e0d6'); px(ctx, ex - 1, ey + 1, 3, 2, '#9a8e78');
 }
+const janelasDoSalao = L => { const j = []; for (let x0 = 84; x0 + 30 <= L - 4; x0 += 36) j.push([x0, 30]); return j; };
+function arteDoSalao(cfg) { const L = cfg.largura || 330, [pa, pb] = cfg.porta || [42, 74]; return arteSalao(L, cfg.altura || 84, cfg.bancos || [], [[7, 28]].concat(janelasDoSalao(L)), pa, pb); }
+// no comeco da cena, com a tela ainda preta: a arte de dentro e de fora, pra troca de vista nao engasgar
+function prepararOnibus(def) {
+  if (def.cenario !== 'onibus') return;
+  for (const A of [arteDoSalao(def.onibus || {}), arteCatraca(), arteBancoFrente(), arteOnibus(ONIBUS_GRANDE, true), arteOnibus(ONIBUS_GRANDE)]) if (A && A.cv && A.cv.width) ctx.drawImage(A.cv, 0, 0, 1, 1, 0, 0, 1, 1);
+}
 function desenharOnibusDentro() {
   const G = geomOnibus(), { cfg, L, Hc, pa, pb, teto, piso, saia, ox, oy, chaoY } = G;
   const LC = cena.def.luz || {}, amb = LC.ambiente || '#8a6c78', B = cena.bus;
@@ -691,12 +698,11 @@ function desenharOnibusDentro() {
   px(ctx, 0, pista, vistaL, 2, '#4a4038'); px(ctx, 0, pista + 2, vistaL, 1, '#1e1917');
   for (let k = fino(((desl * 2) % 40 + 40) % 40) - 40; k < vistaL; k += 40) px(ctx, k, chaoY + piso + saia + 8, 16, 2, '#cdb860');
   // janelas do salao (a primeira e a do motorista). A paisagem passa por tras e a parede, com os vidros vazados, vem por cima
-  const bancos = cfg.bancos || [], wy = oy + teto + 8, janelas = [];
-  for (let x0 = 84; x0 + 30 <= L - 4; x0 += 36) janelas.push([x0, 30]);
+  const bancos = cfg.bancos || [], wy = oy + teto + 8, janelas = janelasDoSalao(L);
   ctx.save(); ctx.beginPath(); ctx.rect(ox, wy - 2, L, 34); ctx.clip();
   paisagem(ox + 80, wy - 8, L - 84, 46, t, desl); paisagem(ox - 8, wy - 8, 88, 46, t, desl);
   ctx.restore();
-  porArte(arteSalao(L, Hc, bancos, [[7, 28]].concat(janelas), pa, pb), ox, oy + teto);
+  porArte(arteDoSalao(cfg), ox, oy + teto);
   luzPintar(ox + 7, wy, 28, 30, '#ffffff');
   janelas.forEach(([x0], k) => {
     const wx = ox + x0, ww = 30, wh = 30;

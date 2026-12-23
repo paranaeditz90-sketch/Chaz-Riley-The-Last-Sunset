@@ -1,7 +1,8 @@
 // LACO: o relogio do jogo. Atualiza a fisica em passos fixos, desenha, e liga tudo quando as imagens carregam.
 // Tambem expoe window.jogo (pra testes e pra IA).
 
-function atualizar(dt) {
+let tInterface = 0;
+function atualizar(dt, meio) {   // meio: um passo no meio do quadro. A interface so se confere no ultimo, com o tempo que passou de verdade
   recalcEntrada(); conferirKit();
   tempo += dt;
   if (cenaAtiva()) { passoCena(dt); passoFala(dt); return; }   // cena com roteiro: a fase fica parada
@@ -41,7 +42,8 @@ function atualizar(dt) {
   }
   alvoCamera(j, dt, false);
   listaVisiveis = verificarVistos();
-  uiBotoes();
+  tInterface += dt; if (meio) return;
+  uiBotoes(tInterface); tInterface = 0;
   uiPerigo();   // o que esta pra matar, em poucas palavras (sistemas/bando.js)
 }
 
@@ -59,20 +61,21 @@ function trocarPara(prox) {
 }
 
 // ---------- laco ----------
-let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, msAtual = 0, lentos = 0;
-const LENTO_MS = 18;
+let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, msAtual = 0;
+const LENTO_MS = 18;   // quadro lento: motor/ritmo.js corta a nitidez se a maioria passar disso por 3 segundos
 function laco(agora) {
-  const dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora;
+  let dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora; medirFps(agora);
   if (noMenu) { desenharInicio(dt); requestAnimationFrame(laco); return; }   // no menu o jogo fica parado (motor/menu.js)
+  if (dt > 0.02 && cenaAtiva() && cena.t < 0.04 && (cena.fade > 0 || cena.funde)) dt = 1 / 60;   // o primeiro desenho de uma cena pesa (monta a arte), com a tela ainda preta: esse tempo nao come o clarear
+  aplicarNitidez();
   const ini = performance.now();
   // passos de no maximo 1/120 s que somam exatamente o tempo do quadro. Com passo fixo sobrava resto, e em tela de
   // 90 ou 120 Hz havia quadros em que o jogo andava 2 passos e outros nenhum (engasgo).
-  if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n); }
+  if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n, i < n - 1); }
   desenhar();
-  fpsN++; fpsT += dt; msSoma += performance.now() - ini;
+  const gastou = performance.now() - ini; fpsN++; fpsT += dt; msSoma += gastou; medirNitidez(gastou);
   if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0;
-    lentos = msAtual > LENTO_MS ? lentos + 1 : 0;
-    if (lentos >= 2 && RENDER > 1) { RENDER = 1; calcularVista(); evento('graficos_leves', { ms: msAtual }); }
+    segundoNitidez();
     atualizarHud(); }
   quadroN++;
   montarEstado();

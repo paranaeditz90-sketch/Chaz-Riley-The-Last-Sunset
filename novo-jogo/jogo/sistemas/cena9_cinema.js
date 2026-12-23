@@ -14,6 +14,13 @@ function acaoCena9Cinema(p) {
   const esta = cena, segue = () => { if (cena === esta) proximoPasso(); }; P.rodar(roteiroCinema9, segue).catch(e => { console.error(e); segue(); });   // um erro no meio da cena nao pode prender a historia no preto
   return true;
 }
+// o sitio em 3D aos poucos: trabalha ate o instante "ate" (ou um pedacinho so) e devolve true quando acabou
+function adiantarSitio9(ate) {
+  const P = palcoDoJogo(); if (!P || P.sitio9) return true;
+  const obra = P.obra9 || (P.obra9 = montarLugar9c(P));
+  try { do { const r = obra.next(); if (r.done) { P.sitio9 = r.value; P.obra9 = null; return true; } } while (performance.now() < ate); } catch (e) { P.obra9 = null; throw e; }
+  return false;
+}
 const passosC9 = () => [].concat(...['sitio9', 'casa9', 'quintal9'].map(k => CENAS[k].passos));
 const falaC9 = (quem, pedaco) => passosC9().find(p => p.fala === quem && p.texto.includes(pedaco)).texto;
 
@@ -47,7 +54,8 @@ async function roteiroCinema9(P, liga) {
   await P.traz(DADOS.cut8b, ['lmBackRun', 'lmSobe', 'lmPata']); await P.traz(DADOS.cena9); await P.traz(DADOS.costas);
   for (const q of ['lm', 'rilley', 'frankie', 'chaz']) P.doJogo(q + 'Parado', q + 'Andar'); P.doJogo('lmCorrer', 'lmManca');
   if (!P.A.lmCaras) { P.caras('lm', ['triste', 'surpreso', 'assustado', 'feliz']); P.caras('rilley', ['triste', 'surpreso']); P.caras('frankie', ['triste', 'surpreso']); }
-  const S = P.lugar = P.sitio9 || (P.sitio9 = montarLugar9c(P)); S.zera(); const INFO = P.info = { olhou: [], dobras: 0, parte: 'chegada', manca: manco, chazLonge: longe };
+  await P.fatias(() => adiantarSitio9(performance.now() + 24));   // o que o fim da 8B nao deu conta de montar
+  const S = P.lugar = P.sitio9; S.zera(); const INFO = P.info = { olhou: [], dobras: 0, parte: 'chegada', manca: manco, chazLonge: longe };
   S.escada = { b: [12.7, 0, -2.85], t: [12.7, 3.25, -2.25], u: [0.24, 0, -0.34] }; S.galinhas = [{ x: -3.2, z: -4.4, v: 0 }, { x: 1.6, z: -5.6, v: 0 }, { x: 10.6, z: -4.2, v: 0 }, { x: 9.4, z: -5, v: 0 }];
   const lm = P.ator('lm', { x: 2, z: -7.5, rumo: -PI / 2, costas: 'lmBackRun', manca: manco, oculto: true, arma: 'costas' }), ri = P.ator('rilley', { x: -1.4, z: -7.3, rumo: -PI / 2, costas: 'rilleyCostas', oculto: true }), fr = P.ator('frankie', { x: -0.7, z: -7.3, rumo: -PI / 2, costas: 'frankieCostas', oculto: true }), ch = P.ator('chaz', { x: -0.1, z: -7.3, rumo: -PI / 2, costas: 'chazCostas', oculto: true }), vivos = [ri, fr, ch].filter(a => historia.mortos.indexOf(a.id) < 0);
   // poses: gesto(folha, quadros, ritmo) fica trocando de quadro sozinho

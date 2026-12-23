@@ -52,11 +52,13 @@ function criarPalco() {
   // ---------- texturas ----------
   const tela = P.tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
   // pinta(r, g, w, h): r(x, y, w, h, cor) com y contado de baixo pra cima, como nos cenarios do jogo. luz(u, v) opcional devolve [r,g,b] que multiplica (luz assada)
-  P.textura = (w, h, pinta, luz) => {
+  // depois (opcional): lista que recebe a conta da luz em faixas {h, faixa(y0, y1)}, pra quem monta o lugar aos poucos (cena9_lugar.js)
+  P.textura = (w, h, pinta, luz, depois) => {
     w |= 0; h |= 0; const c = tela(w, h), g = c.getContext('2d', { willReadFrequently: true });
     pinta((x, y, a, b, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(h - y), Math.round(a), Math.round(b)); }, g, w, h);
     const im = g.getImageData(0, 0, w, h).data, d = new Float32Array(w * h * 4), L = [1, 1, 1];
-    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { const l = luz && im[i + 3] ? luz((x + 0.5) / w, (y + 0.5) / h) : L; for (let k = 0; k < 3; k++) { const v = im[i + k] / 255; d[i + k] = v * l[k]; } d[i + 3] = im[i + 3] / 255; }
+    const faixa = (y0, y1) => { for (let y = y0, i = y0 * w * 4; y < y1; y++) for (let x = 0; x < w; x++, i += 4) { const l = luz && im[i + 3] ? luz((x + 0.5) / w, (y + 0.5) / h) : L; for (let k = 0; k < 3; k++) { const v = im[i + k] / 255; d[i + k] = v * l[k]; } d[i + 3] = im[i + 3] / 255; } };
+    if (depois) depois.push({ h, faixa }); else faixa(0, h);
     return { d, w, h };
   };
   // ---------- paredes, pisos, telhado: um plano com textura ----------
@@ -116,7 +118,8 @@ function criarPalco() {
   const pix = P.pix = new Float32Array(3), AT = new Float32Array(W).map((_, x) => Math.atan((x + 0.5 - W / 2) / F)), CO = new Float32Array(W).map((_, x) => Math.cos(Math.atan((x + 0.5 - W / 2) / F)));
   function ceuEChao(L) {
     const nv = P.nevoa;
-    for (let y = BAR - 8; y < H - BAR + 8; y++) {
+    const folga = cam.rol ? 8 : 0;   // camera reta: nada aparece debaixo das barras
+    for (let y = BAR - folga; y < H - BAR + folga; y++) {
       if (leve && y & 1) continue;
       const v = (H / 2 - y - 0.5) / F, dy = C.sp + v * C.cp, zr = C.cp - v * C.sp, o = y * W, t = dy < -1e-4 ? -cam.y / dy : 1e9;
       for (let x = 0; x < W; x++) {
@@ -147,19 +150,20 @@ function criarPalco() {
     P.folha(id + 'Caras', c, 52, v); A[id + 'Caras'].emo = ['', ...emocoes];
   };
   // ---------- boneco 2D no mundo ----------
-  let lista = [];
+  let lista = []; const D255 = new Float64Array(256).map((_, v) => v / 255), TX_ = new Int32Array(W);
   function boneco(n, q, x, y, z, alt, o) {
     const a = A[n]; if (!a) return; const p = proj(x, y + (o.meio ? 0 : alt / 2), z); if (p[2] < 0.22) return;
     const e = F * alt / p[2], esc = e / a.h, w = a.fw * esc, x0 = p[0] - w / 2, y0 = p[1] - e / 2, dz = (o.prof === undefined ? p[2] : proj(x, o.prof, z)[2]) - (o.frente || 0), al = o.alfa === undefined ? 1 : o.alfa;
     const l = o.brilha ? UM3 : P.lugar && P.lugar.luz ? P.lugar.luz(x, y + (o.meio ? 0 : alt * 0.5), z) : UM3, k0 = o.luz || 1, nv = P.nevoa, f = 1 / (1 + p[2] * p[2] * nv[3]), lr = l[0] * k0 * f, lg = l[1] * k0 * f, lb = l[2] * k0 * f, nr = nv[0] * (1 - f), ng = nv[1] * (1 - f), nb = nv[2] * (1 - f);
-    const fr = ((q | 0) % a.n + a.n) % a.n * a.fw, d = o.flip && a.v ? a.v : a.d, vira = o.flip && !a.v, borda = o.borda, corta = o.corta ? a.h * (1 - o.corta) : a.h;
-    for (let sy = Math.max(BAR - 8, Math.ceil(y0 - 0.5)); sy < Math.min(H - BAR + 8, y0 + e); sy++) {
+    const fr = ((q | 0) % a.n + a.n) % a.n * a.fw, d = o.flip && a.v ? a.v : a.d, vira = o.flip && !a.v, borda = o.borda, corta = o.corta ? a.h * (1 - o.corta) : a.h, aw = a.w, fw = a.fw, folga = cam.rol ? 8 : 0, s0 = Math.max(0, Math.ceil(x0 - 2)), s1 = Math.min(W, x0 + w + 2), y9 = Math.min(H - BAR + folga, y0 + e), reto = !o.vento;
+    if (reto) for (let sx = s0; sx < s1; sx++) TX_[sx] = Math.floor((sx + 0.5 - x0) / esc);   // sem vento a coluna do desenho e a mesma em toda linha
+    for (let sy = Math.max(BAR - folga, Math.ceil(y0 - 0.5)); sy < y9; sy++) {
       const ty = (sy + 0.5 - y0) / esc | 0; if (ty < 0 || ty >= corta) continue; const bal = o.vento ? Math.sin(P.T * 3 + ty * 0.35) * o.vento * (ty < a.h * 0.45 ? 1 : 0.2) * esc : 0;
-      for (let sx = Math.max(0, Math.ceil(x0 - 2)); sx < Math.min(W, x0 + w + 2); sx++) {
-        let tx = Math.floor((sx + 0.5 - x0 - bal) / esc); if (tx < 0 || tx >= a.fw) continue; if (vira) tx = a.fw - 1 - tx;
-        const j = (ty * a.w + fr + tx) * 4; if (d[j + 3] < 128) continue; const i = sy * W + sx; if (dz > Z[i]) continue;
-        let r = d[j] / 255 * lr + nr, g = d[j + 1] / 255 * lg + ng, b = d[j + 2] / 255 * lb + nb;
-        if (borda && (ty === 0 || d[j - a.w * 4 + 3] < 128 || tx === 0 || d[j - 1] < 128 || tx === a.fw - 1 || d[j + 7] < 128)) { r += borda[0]; g += borda[1]; b += borda[2]; }   // o sol na beirada do pelo
+      for (let sx = s0; sx < s1; sx++) {
+        let tx = reto ? TX_[sx] : Math.floor((sx + 0.5 - x0 - bal) / esc); if (tx < 0 || tx >= fw) continue; if (vira) tx = fw - 1 - tx;
+        const j = (ty * aw + fr + tx) * 4; if (d[j + 3] < 128) continue; const i = sy * W + sx; if (dz > Z[i]) continue;
+        let r = D255[d[j]] * lr + nr, g = D255[d[j + 1]] * lg + ng, b = D255[d[j + 2]] * lb + nb;
+        if (borda && (ty === 0 || d[j - aw * 4 + 3] < 128 || tx === 0 || d[j - 1] < 128 || tx === fw - 1 || d[j + 7] < 128)) { r += borda[0]; g += borda[1]; b += borda[2]; }   // o sol na beirada do pelo
         if (al < 1) { R[i] = mix(R[i], r, al); G[i] = mix(G[i], g, al); B[i] = mix(B[i], b, al); } else { Z[i] = dz; R[i] = r; G[i] = g; B[i] = b; }
       }
     }
@@ -203,7 +207,7 @@ function criarPalco() {
       for (let x = 0; x < W; x++) { let s = tmp[BAR * W + x] * raio; for (let y = 0; y <= raio; y++) s += tmp[(BAR + y) * W + x]; for (let y = BAR; y < H - BAR; y++) { a[y * W + x] = s / n; s += tmp[Math.min(H - BAR - 1, y + raio + 1) * W + x] - tmp[Math.max(BAR, y - raio) * W + x]; } }
     }
   }
-  const DIT = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const REV = { W, H, BAR, claro: 1, cor: 1, quente: 0, rol: 0 };
   function pinta() {
     prep(); lista = []; Z.fill(1e9); const L = P.lugar; if (!L) return;
     L.coisas(); ceuEChao(L);
@@ -213,20 +217,7 @@ function criarPalco() {
     if (L.luzes) L.luzes();
     const df = Math.round(P.desfoca * 4); if (df > 0) { borra(df); const k = 1 - 0.55 * P.desfoca; for (let i = 0; i < R.length; i++) { R[i] *= k; G[i] *= k; B[i] *= k; } }
     if (P.sobre) { if (!cvSobre) { cvSobre = tela(W, H); gSobre = cvSobre.getContext('2d', { willReadFrequently: true }); } gSobre.clearRect(0, 0, W, H); P.sobre(gSobre); const d = gSobre.getImageData(0, 0, W, H).data; for (let i = BAR * W; i < (H - BAR) * W; i++) { const a = d[i * 4 + 3]; if (a > 8) { const k = a / 255, l = 1 / 255; R[i] += (d[i * 4] * l * 0.92 - R[i]) * k; G[i] += (d[i * 4 + 1] * l * 0.88 - G[i]) * k; B[i] += (d[i * 4 + 2] * l * 0.86 - B[i]) * k; } } }
-    // a mesma revelacao da 8B: vinheta, cor, granulado em 26 tons
-    const qz = 26, claro = (1 - P.escuro) * 1.12, rol = cam.rol, rc = Math.cos(rol), rs = Math.sin(rol), rz = 1 / (1 + Math.abs(rol) * 0.62), cor = P.cor, qt = P.quente;
-    for (let y = 0, i = 0; y < H; y++) {
-      const vy = y / H - 0.5, bar = y < BAR || y >= H - BAR;
-      for (let x = 0; x < W; x++, i++) {
-        if (bar) { saida[i] = 0xff000000; continue; }
-        let j = i; if (rol) { const X = (x - W / 2) * rz, Y = (y - H / 2) * rz, u = X * rc + Y * rs + W / 2 | 0, w = Y * rc - X * rs + H / 2 | 0; j = cl(w, 0, H - 1) * W + cl(u, 0, W - 1); }
-        let r = R[j], q = G[j], b = B[j]; const m = r * 0.35 + q * 0.45 + b * 0.2, vx = x / W - 0.5, vg = (1 - (vx * vx * 1.5 + vy * vy * 1.3) * (1.15 + (1 - cor) * 0.5)) * claro;
-        r = m * 0.84 + (r - m * 0.84) * cor + qt * 0.05; q = m * 0.96 + (q - m * 0.96) * cor + qt * 0.022; b = m * 1.34 + (b - m * 1.34) * cor;
-        const d = (DIT[(y & 3) * 4 + (x & 3)] / 16 - 0.5) / qz;
-        r = ((Math.sqrt(cl(r * vg)) + d) * qz + 0.5 | 0) / qz; q = ((Math.sqrt(cl(q * vg)) + d) * qz + 0.5 | 0) / qz; b = ((Math.sqrt(cl(b * vg)) + d) * qz + 0.5 | 0) / qz;
-        saida[i] = 0xff000000 | (cl(b * b) * 255 << 16) | (cl(q * q) * 255 << 8) | (cl(r * r) * 255);
-      }
-    }
+    REV.claro = (1 - P.escuro) * 1.12; REV.cor = P.cor; REV.quente = P.quente; REV.rol = cam.rol; revelar(saida, R, G, B, REV);   // a mesma revelacao da 8B: vinheta, cor, granulado em 26 tons (motor/revelar.js)
     g2.putImageData(quadroIm, 0, 0);
   }
   // ---------- falas (as mesmas legendas da 8B) ----------
@@ -287,20 +278,22 @@ function criarPalco() {
   Object.defineProperty(P, 'decidindo', { get: () => !!opcoes });
   // ---------- laco ----------
   const cabe = () => { const k = Math.min(larguraCss() / 960, alturaCss() / 540); $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
-  let antes = 0, raf = 0, gasto = 0, nQ = 0;
+  let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
   function laco(n) {
     if (!P.ativo) return; const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
     if (passoFn) passoFn(dt); for (const k in P.atores) { const a = P.atores[k]; a.t += dt; passoDe(a); }
     if (P.lugar && P.lugar.passo) P.lugar.passo(dt); moveCam(dt); if (P.vigia) P.vigia(dt);
-    if (!P.salta || nQ % P.salta === 0) pinta(); poeAviso(); gasto += (performance.now() - t0 - gasto) * (nQ++ < 20 ? 0.3 : 0.05); P.ms = gasto; if (gasto > 24 && nQ > 40) leve = 1; raf = requestAnimationFrame(laco);
+    if (!P.salta || nQ % P.salta === 0) pinta(); poeAviso(); nQ++; ritmo.mede(performance.now() - t0, dt); leve = ritmo.leve; P.ms = ritmo.gasto; raf = requestAnimationFrame(laco);
   }
   // rodar(roteiro, aoFim): liga a tela, toca o roteiro (funcao async) e chama aoFim com o que ele devolver. Sair no meio nao chama aoFim
   P.rodar = async (roteiro, aoFim) => {
-    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; leve = 0; gasto = 0; nQ = 0; P.T = 0; cam.rol = 0;
+    P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; leve = 0; ritmo.zera(); nQ = 0; P.T = 0; cam.rol = 0;
     raiz.classList.add('on'); cabe(); addEventListener('resize', cabe); addEventListener('keydown', desce); addEventListener('keyup', sobe);
     try { await roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); }); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
   };
+  // P.fatias(passo): repete passo() ate ele devolver algo verdadeiro, soltando o navegador entre uma vez e outra (a tela ainda esta preta)
+  P.fatias = async passo => { const r = rodada; while (!passo()) { await new Promise(ok => setTimeout(ok)); vivo(r); } };
   P.parar = () => { rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); fechaOpcoes(); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
   return P;
 }

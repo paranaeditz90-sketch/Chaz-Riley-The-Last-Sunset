@@ -11,6 +11,7 @@ def ler(*p): return open(caminho(*p), encoding='utf-8').read()
 # ordem importa: cada arquivo pode usar o que veio antes
 ARQUIVOS = [
     'motor/base.js',
+    'motor/revelar.js',      # a ultima conta de cada ponto dos dois desenhistas em 3D, por tabela
     'motor/fisica.js',
     'motor/mapa.js',
     'motor/personagens.js',
@@ -42,6 +43,7 @@ ARQUIVOS = [
     'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas
     'motor/salvar.js',        # o save: capitulo da historia, tentativas contra chefe, aparelho e banco da pagina
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
+    'motor/ritmo.js',         # mostrar FPS, e os graficos leves que ligam e desligam sozinhos
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
     'sistemas/luz.js',

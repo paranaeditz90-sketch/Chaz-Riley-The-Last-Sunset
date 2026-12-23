@@ -27,7 +27,7 @@ const OR_NOTAS = { trigo: [[.8, 'sol', 1, .5], [1.5, 're', 1, .45], [2.2, 'si', 
 const orVez = (k, em) => { const O = cena.or; if (O.tp < em || O.fez[k]) return false; O.fez[k] = true; return true; };
 const orPedra = t => { const k = Math.max(0, t - 1.2); return k < 2 ? k * k / 4 : k - 1; };   // a pedra do moinho sai do zero: ate ali ele ainda podia nao ligar
 function passoOrigem(dt) {
-  const O = cena.or; if (!O || cena.def.cenario !== 'origem') return; if (!O.pronto && O.espera < 2.5) { O.espera += dt; return; }
+  const O = cena.or; if (!O || cena.def.cenario !== 'origem') return; if (!O.pronto && O.espera < 2.5) { O.espera += dt; return; } if (O.esquenta) return;
   O.t += dt; let r = O.t, i = 0; while (i < OR_PLANOS.length && r >= OR_PLANOS[i][1]) { r -= OR_PLANOS[i][1]; i++; }
   if (i >= OR_PLANOS.length) { orCalar(); cena.or = null; if (naHistoria) proximoPasso(); else sairDaCena(false); return; }
   if (i !== O.i) { O.i = i; O.fez = {}; if (OR_PLANOS[i][0] !== 'moinho') orAmbiente(OR_PLANOS[i][0]); else somAmbiente([{ som: 'amb_vento', vol: .25 }]); evento('origem_plano', { plano: OR_PLANOS[i][0] }); } O.tp = r; O.dura = OR_PLANOS[i][1]; const n = OR_PLANOS[i][0]; let z = 0, tx = 1;
@@ -46,9 +46,22 @@ function passoOrigem(dt) {
 }
 
 // ---------- desenho ----------
+// a rua, o carro, a espiga e as folhas viradas pesam na primeira vez que aparecem, e cada plano engasgava ao abrir. Entao, com a tela
+// ainda preta, um quadro de cada plano e desenhado escondido, um pouco por vez; o relogio da abertura so anda depois
+let orQuente = false;
+function* orEsquentar(O) {
+  yield* muPrepararAos('antes');
+  for (const [n, ...ts] of [['trigo', 1, 7], ['mosca', 4, 10.4], ['cozinha', 1], ['conta', 5.6], ['janela', 1], ['moinho', 2.5], ['entrega', 0, 3, 5], ['forno', 2], ['fila', 0, 3.5, 8.8], ['mesa', 0, 5.4, 11]]) for (const t of ts) { OR_DESENHO[n](t, O); yield; }
+}
+function orEsquentando(O) {
+  if (orQuente) return false; if (!O.esquenta) O.esquenta = orEsquentar(O);
+  const ate = performance.now() + 10; let r; ctx.save();
+  try { do r = O.esquenta.next(); while (!r.done && performance.now() < ate); } catch (e) { console.error(e); r = { done: true }; }
+  ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; px(ctx, 0, 0, vistaL, vistaA, '#07050c'); if (r.done) { orQuente = true; O.esquenta = null; } return true;
+}
 const OR_SECO = { conta: 1, janela: 1 };   // corte seco: a mesma noite, o mesmo lugar
 function desenharOrigem() {
-  const O = cena.or; px(ctx, 0, 0, vistaL, vistaA, '#07050c'); cena.luzDoLugar = 'como aconteceu'; if (!O || !O.pronto) return; if (!muFundos.antes) muPreparar('antes');
+  const O = cena.or; px(ctx, 0, 0, vistaL, vistaA, '#07050c'); cena.luzDoLugar = 'como aconteceu'; if (!O || !O.pronto) return; if (orEsquentando(O)) return; if (!muFundos.antes) muPreparar('antes');
   const n = OR_PLANOS[O.i][0], prox = (OR_PLANOS[O.i + 1] || [''])[0], t = O.tp || 0; OR_DESENHO[n](t, O); const a = OR_SECO[n] ? 1 : t / .45, b = OR_SECO[prox] || n === 'mesa' ? 1 : (O.dura - t) / .45; transicaoPixel(1 - Math.max(0, Math.min(1, a, b)));   // cada plano abre e fecha; a mesa corta seco no preto
 }
 function orGente(id, x, y, olha, quadro, cara, item, verde) {   // uma pessoa da folha, parada num quadro, com a cara que a cena pede
