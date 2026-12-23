@@ -55,7 +55,7 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 
 ## Outros
 
-- Check-in agendado nesta conversa: `trig_01B5Ffpcd8ZdRzYNM9MBib9e`, 03:10 UTC de 23/12.
+- Check-in da madrugada cancelado (os dois agentes terminaram; nada agendado).
 - vidIQ com 0 créditos até 01/01/2027.
 
 ## Violao (LM, 23/12)
