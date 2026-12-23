@@ -25,5 +25,5 @@
   "cura": {"curativo": 60, "comida": 20, "refri": 10},
   "acha": {"cartuchos": 6},
   "_infectado": "vem do fim da estrada mancando. O barulho da escopeta chama o proximo (intervalo em segundos), no maximo 'juntos' ao mesmo tempo",
-  "infectado": {"primeiro": 7, "nasceZ": -33, "manca": 0.95, "persegue": 1.55, "ve": 8, "vida": 14, "alcance": 1.15, "preparo": 0.45, "espera": 1.3, "mordida": 34, "proximo": [22, 36], "juntos": 2, "pancadas": 5}
+  "infectado": {"primeiro": 7, "nasceZ": -33, "manca": 0.95, "persegue": 1.55, "ve": 8, "vida": 14, "alcance": 1.45, "preparo": 0.45, "espera": 1.3, "mordida": 34, "proximo": [22, 36], "juntos": 2, "pancadas": 5}
 }

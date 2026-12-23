@@ -62,9 +62,13 @@ function nasceInfectado3d(E) {
   E.infectados.push(z); if (E.infectados.length > 6) E.infectados.splice(E.infectados.findIndex(q => q.morto), 1); return z;
 }
 // pra onde ele vai agora: o LM, ou a porta mais perto quando um esta dentro e o outro fora
+const naEstrada3d = q => q.z < -12.3 && Math.abs(q.x - estrada9c(q.z)) < 2.4;   // no corredor entre as duas cercas: so se entra e sai pela boca dele, no quintal
 function rumoDoInfectado3d(E, z) {
   const lm = E.lm, dl = naCasa3d(lm.x, lm.z), dz = naCasa3d(z.x, z.z);
-  if (z.z < -13.5) return { x: estrada9c(z.z + 2.5), z: z.z + 2.5 };   // ainda na estrada
+  const ez = naEstrada3d(z), el_ = naEstrada3d(lm);
+  if (ez && !(el_ && longe3d(z, lm) < 3)) { const sobe = !el_ || lm.z > z.z, a = Math.min(-11.6, z.z + (sobe ? 2.2 : -2.2)); return { x: estrada9c(a), z: a }; }   // segue a curva da estrada
+  if (el_ && !ez) { const boca = { x: estrada9c(-11.8), z: -11.6 }; return z.z < -12.3 && Math.abs(z.x - boca.x) > 1 ? { x: z.x + Math.sign(z.x - estrada9c(z.z)) * 0.3, z: z.z + 2 } : (z.z > -11.2 || Math.abs(z.x - boca.x) > 1.3) ? boca : { x: estrada9c(-13.5), z: -13.5 }; }
+  if (!el_ && lm.z < -12.3) { const m = estrada9c(-12.6), s = Math.sign(lm.x - estrada9c(lm.z)); if ((z.x - m - s * 2.8) * s < 0) return { x: m + s * 3.5, z: -11.9 }; }   // o LM no campo: da a volta na ponta da cerca
   if (dl === dz) { const parede = dl && K9.div.find(x => (z.x - x) * (lm.x - x) < 0); if (parede !== undefined && parede !== false && (z.z < 2.3 || z.z > 4.9)) return { x: z.x, z: 3.6 }; return lm; }
   const p = PORTAS3D.map(p => [Math.hypot(p.x - z.x, z.z) + Math.hypot(p.x - lm.x, lm.z) + (E.S[p.id] < 0.5 ? 4 : 0), p]).sort((a, b) => a[0] - b[0])[0][1], fora = dz ? 0.95 : -0.62;
   if (Math.abs(z.x - p.x) > 0.3 || Math.abs(z.z - fora) > 0.5 && (z.z - fora) * (dz ? 1 : -1) > 0) return { x: p.x, z: fora };

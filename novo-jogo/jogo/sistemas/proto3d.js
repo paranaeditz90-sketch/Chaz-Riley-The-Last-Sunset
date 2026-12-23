@@ -67,20 +67,22 @@ function lugarProto3d(E) {
   L.figuras = () => { S.figuras(); figuras3d(E); };
   L.passo = dt => S.passo(dt); return L;
 }
+// manda todas as folhas pra placa de uma vez, com a tela ainda preta: senao cada desenho novo (o primeiro tiro, o primeiro infectado) daria um engasgo
+function aquece3d(E) { E.quente3 = true; const G = placaUnica, A = E.P.A; if (!G || opProto3d.semPlaca) return; for (const n in A) if (/^(p3|lmFp|lmCostasArma|lmSentaCostas|lmAgacha|lmTombo|esc(Pe)?Tras|(chaz|rilley|frankie)(Costas|Parado|Andar|Correr))/.test(n)) for (const d of [A[n].d, A[n].v]) if (d) G.boneco(d, A[n].w, A[n].h, 0, 1, -99, -99, 1, 1, 0, ZERO3D, ZERO3D, 1, 0, ZERO3D, 0, 0, 0, 0); }
 function figuras3d(E) {
-  const P = E.P, U = P.PXU;
+  const P = E.P, U = P.PXU; if (!E.quente3) aquece3d(E);
   for (const z of E.infectados) {
     const l = Math.sin(Math.atan2(E.lm.x - z.x, E.lm.z - z.z) - P.C.a); if (!z.morto && Math.abs(l) > 0.12) z.vira = l < 0; const o = { flip: z.vira, sombra: 0.5 };
     if (z.morto && z.tEst > 0.12) { const A = P.A['p3Chao' + z.cab]; P.poe('p3Chao' + z.cab, z.tEst < 0.3 ? 4 : 5, z.x, -A.pe * U, z.z, 64 * U, Object.assign(o, { sombra: 0.8, piso: 0 })); continue; }
     const q = z.morto || z.estado === 'tonto' ? 19 : z.estado === 'arma' ? 16 + (P.T * 22 | 0) % 2 : z.estado === 'bote' ? 18 : (z.segue ? 8 : 0) + (z.anda ? z.ciclo | 0 : 3) % 8;
     P.poe('p3Zumbi' + z.cab, q, z.x, -2 * U - (z.anda && z.ciclo % 4 < 2 ? U : 0), z.z, 72 * U, Object.assign(o, { piso: 0 }));
   }
-  for (const g of E.gotas) P.poe(g.folha, g.q, g.x, g.y, g.z, (g.folha === 'p3Po' ? 4 : 3) * U * (g.tam || 1.2), { meio: 1, sombra: 0 });
+  for (const g of E.gotas) if (E.k > 0.5 || Math.hypot(g.x - P.cam.x, g.z - P.cam.z) > 1.4) P.poe(g.folha, g.q, g.x, g.y, g.z, (g.folha === 'p3Po' ? 4 : 3) * U * (g.tam || 1.2), { meio: 1, sombra: 0 });
   for (const i of E.soltos) P.poe('p3_' + i.id, 0, i.x, 0, i.z, 12 * U, { sombra: 0.18 });
   if (!E.pegou.mesa) P.poe('p3_comida', 0, 5.2, K9.mesa[4], 3.5, 12 * U, { sombra: 0 });
   if (E.S.armario > 0.6 && !E.pegou.armario) P.poe('p3_municao', 0, 1.55, 0.95, 5.66, 12 * U, { sombra: 0, frente: 0.05 });
-  if (E.lugar && !E.intro) P.poe('p3Seta', 0, E.lugar.x, E.lugar.y + 0.32 + Math.sin(P.T * 5) * 0.04, E.lugar.z - (E.lugar.tras || 0), 7 * U, { meio: 1, sombra: 0, brilha: 1, frente: 0.3 });
-  if (E.tTiro < 0.09) { const y = E.k < 0.5 ? E.lm.y + 1.12 : 0.8, a = E.k < 0.5 ? E.yaw : E.lm.rumo; P.brilho(E.lm.x + Math.sin(a) * 1.1, y, E.lm.z + Math.cos(a) * 1.1, E.k < 0.5 ? 0.6 : 0.7, [1.1, 0.75, 0.35], E.k < 0.5 ? 0.3 : 0.5); }
+  if (E.lugar && !E.intro) P.poe('p3Seta', 0, E.lugar.x, E.lugar.y + 0.32 + Math.sin(P.T * 5) * 0.04, E.lugar.z, 7 * U * Math.min(1, Math.hypot(E.lugar.x - P.cam.x, E.lugar.y - P.cam.y, E.lugar.z - P.cam.z) * 0.244), { meio: 1, sombra: 0, brilha: 1, frente: 0.3 });
+  if (E.tTiro < 0.09) { const y = E.k < 0.5 ? E.lm.y + 1.12 : 0.95, a = E.k < 0.5 ? E.yaw : E.lm.rumo, d = E.k < 0.5 ? 1.1 : 0.85; P.brilho(E.lm.x + Math.sin(a) * d, y, E.lm.z + Math.cos(a) * d, E.k < 0.5 ? 0.6 : 0.7, [1.1, 0.75, 0.35], E.k < 0.5 ? 0.3 : 0.5); }
   armaFp3d(E);
 }
 
@@ -89,7 +91,7 @@ function poseLm3d(E) {
   const lm = E.lm, P = E.P, r = lm.rumo - P.C.a, f = Math.cos(r), l = Math.sin(r), t = E.tTiro, anda = lm.vel > 0.12;
   if (E.intro) return ['lmSentaCostas', (P.T / 1.5 | 0) % 2, false];
   if (f > 0.72) lm.tras = true; else if (f < 0.5) lm.tras = false; if (Math.abs(l) > 0.15) lm.vira = l < 0; const v = lm.vira;
-  if (E.caiu) return ['lmTombo', Math.min(5, E.caiu * 9 | 0), v];
+  if (E.caiu) return ['lmTombo', Math.min(3, E.caiu * 9 | 0), v];
   if (E.alcanca > 0) return ['lmAgacha', E.alcanca > 0.42 || E.alcanca < 0.12 ? 0 : 1, v];
   if (lm.tras) return ['lmCostasArma', t < 0.1 ? 10 : t < 0.32 ? 9 : t < 0.58 ? 11 : anda ? 1 + (lm.dist / (lm.corre ? 0.3 : 0.17) | 0) % 8 : t < 1.4 ? 9 : 0, false];
   if (t < 0.58 || (t < 1.4 && !anda && !E.recarga)) { const g = E.alvoTela || 0, m = g < -22 ? 0 : g < -8 ? 1 : g < 8 ? 2 : g < 22 ? 3 : 4; return ['p3Mira', m * 3 + (t < 0.1 ? 1 : t > 0.32 && t < 0.58 ? 2 : 0), v]; }
@@ -124,7 +126,7 @@ function atirarProto3d() {
   if (!cima) E.coice = 0.075;
   const dano = new Map(); let po = 0;
   for (let i = 0; i < ARMAS.escopeta.chumbos; i++) {
-    const a = yaw + (Math.random() + Math.random() - 1) * 0.085, b = pit + (Math.random() + Math.random() - 1) * 0.05, y0 = cima ? 0.8 : P3.olho, bateu = vivos.find(q => { const e = Math.atan2(Math.sin(q.a - a), Math.cos(q.a - a)), h = y0 + Math.tan(b) * q.d; return Math.abs(e) * q.d < 0.36 && h > 0 && h < 1.8; });
+    const a = yaw + (Math.random() + Math.random() - 1) * 0.07, b = pit + (Math.random() + Math.random() - 1) * 0.05, y0 = cima ? 0.8 : P3.olho, bateu = vivos.find(q => { const e = Math.atan2(Math.sin(q.a - a), Math.cos(q.a - a)), h = y0 + Math.tan(b) * q.d; return Math.abs(e) * q.d < 0.36 && h > 0 && h < 1.8; });
     if (bateu) { dano.set(bateu.z, (dano.get(bateu.z) || 0) + (bateu.d < A.perto ? 2 : 1)); continue; }
     if (po++ < 4) for (let d = 0.6; d < A.alcance; d += 0.15) { const x = lm.x + Math.sin(a) * d, z = lm.z + Math.cos(a) * d, y = y0 + Math.tan(b) * d; if (y > 0.04 && !(y < 2.9 && CAIXAS3D.some((c, j) => j < 10 && x > c[0] && x < c[2] && z > c[1] && z < c[3]))) continue; for (let n = 0; n < 3; n++) E.gotas.push({ x, y: Math.max(0.05, y), z, vx: (Math.random() - 0.5) * 1.2, vy: 0.6 + Math.random(), vz: (Math.random() - 0.5) * 1.2, q: n % 2, t: 0, folha: 'p3Po', tam: 1.5 }); break; }
   }
@@ -197,10 +199,10 @@ function passoProto3d(E, dt) {
   if (P.semPlaca) { E.semPlacaT = (E.semPlacaT || 0) + dt; if (E.semPlacaT > 2.5) avisoProto3d(true); } else E.semPlacaT = 0;   // a placa caiu no meio (o celular toma de volta): espera voltar, e se nao voltar avisa
   E.tTiro += dt; E.espera -= dt; E.coice *= Math.pow(0.0008, dt); E.curva *= Math.pow(0.02, dt); E.dorT = Math.max(0, E.dorT - dt * 1.4); P.dor[0] = E.dorT; P.dor[1] = cl(1 - E.vida / P3.vida) * 0.75;
   for (const p of ['portaA', 'portaC', 'armario']) { const d = E.portas[p] - E.S[p]; E.S[p] += Math.sign(d) * Math.min(Math.abs(d), dt * 2); }
-  for (let i = E.gotas.length - 1; i >= 0; i--) { const g = E.gotas[i]; g.t += dt; g.vy -= 9 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; if (g.y < 0.03) { g.y = 0.03; g.vx = g.vz = g.vy = 0; if (g.folha === 'p3Po') g.t += 1; } if (g.t > (g.folha === 'p3Po' ? 0.5 : 9)) E.gotas.splice(i, 1); }
+  for (let i = E.gotas.length - 1; i >= 0; i--) { const g = E.gotas[i]; g.t += dt; g.vy -= 9 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.z += g.vz * dt; if (g.y < 0.03) { g.y = 0.03; g.vx = g.vz = g.vy = 0; if (g.folha === 'p3Po') g.t += 1; else if (g.q % 3) g.q = 3; } if (g.t > (g.folha === 'p3Po' ? 0.5 : 9)) E.gotas.splice(i, 1); }
   galinhas3d(E, dt);
   if (E.intro) { abertura3d(E, dt); passoAmigosParados3d(E); return; }
-  if (E.caiu) { E.caiu += dt; lm.vel = 0; if (E.caiu > 1.2) P.escuro = Math.min(1, P.escuro + dt * 3); if (E.caiu > 2.6) { recomeca3d(E, false); P.escuro = 1; } camera3d(E); return; }
+  if (E.caiu) { E.caiu += dt; lm.vel = 0; E.armaK = Math.max(0, E.armaK - dt * 2.5); el3('mira').hidden = true; if (E.caiu > 1.2) P.escuro = Math.min(1, P.escuro + dt * 3); if (E.caiu > 2.6) { recomeca3d(E, false); P.escuro = 1; } camera3d(E); return; }
   // olhar
   const tv = E.tecla, gira = (tv.dir ? 1 : 0) - (tv.esq ? 1 : 0); E.yawA += gira * dt * 2.3; const s = Math.min(1, dt * 26), ya = E.yaw; E.yaw += (E.yawA - E.yaw) * (E.k > 0.02 && E.k < 0.98 ? Math.min(1, dt * 9) : s); E.pit += (E.pitA - E.pit) * s; E.sway += (cl((E.yaw - ya) / Math.max(dt, 1e-3) * 0.12, -1, 1) - E.sway) * Math.min(1, dt * 8);
   const alvoK = E.vista; if (E.k !== alvoK) { const n = dt / P3.cima.troca; E.k = alvoK ? Math.min(1, E.k + n) : Math.max(0, E.k - n); if (E.k === alvoK) pintaHud3d(E, true); }
