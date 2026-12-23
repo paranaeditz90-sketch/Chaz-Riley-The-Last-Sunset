@@ -1,5 +1,7 @@
 # Protótipo 2D em 3D (pedido pelo LM em 23/12). Primeira fatia FEITA em 23/12, esperando o LM jogar
 
+> CUIDADO COM O CANONE (visto em 23/12, depois de pronto): no `ato2.md`, aprovado pelo LM, quem vem mancando 3 anos depois e a mulher do urso com a crianca, e o LM olha primeiro e NAO atira (na Parte 6, se o urso vive, e ele). O infectado desta fatia NAO e essa cena: trate o Sitio 3D como treino, fora da historia, ate o LM decidir.
+
 LM: "outro opus já pode fazer o 2D com 3D do jogo? Daquele estilo que falei que conecta a nossa história também". Estilo em `ideia_pos_jogo.md`.
 
 ## O que tem (menu principal, "Sítio 3D")
