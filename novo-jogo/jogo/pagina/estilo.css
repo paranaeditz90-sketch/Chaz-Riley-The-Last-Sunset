@@ -66,18 +66,18 @@ body.emCena.cenaLuta #pulo,body.emCena.cenaLuta #falar,body.emCena.cenaLuta #tro
 #relacao{display:none;position:fixed;left:0;top:calc(52px + env(safe-area-inset-top));z-index:5;align-items:center;gap:8px;padding:8px 16px 8px 10px;background:linear-gradient(90deg,rgba(12,14,24,.92),rgba(12,14,24,.74));border-left:3px solid #7ad0ff;border-radius:0 12px 12px 0;color:#f3ead8;font:600 12px system-ui,sans-serif;transform:translateX(-110%);transition:transform .4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 body.emCena #relacao{display:flex}
 #relacao.on{transform:none}
-#relacao canvas{width:48px;height:40px;image-rendering:pixelated;background:rgba(122,208,255,.12);border-radius:8px}
+#relacao canvas{width:58px;height:48px;image-rendering:pixelated;background:rgba(122,208,255,.12);border-radius:8px}
 #relacao .rel-elo{color:#ff6b8a;font-size:15px;animation:batida .9s ease-in-out infinite}
 #relacao .rel-texto{display:flex;flex-direction:column;gap:2px}
-#relacao .rel-texto b{font-size:12px;letter-spacing:.4px;text-transform:uppercase}
-#relacao .rel-texto span{color:#7ad0ff;font-size:11px}
+#relacao .rel-texto b{font-size:15px;letter-spacing:.4px;text-transform:uppercase}
+#relacao .rel-texto span{color:#7ad0ff;font-size:14px}
 #relPips{display:flex;gap:2px;margin-top:2px}
-#relPips i{width:9px;height:5px;border-radius:2px;background:rgba(243,234,216,.2)}
+#relPips i{width:12px;height:6px;border-radius:2px;background:rgba(243,234,216,.2)}
 #relPips i.cheio{background:#7ad0ff}
 #relPips i.novo{background:#fff;animation:pip 1.1s ease-out .45s both}
 @keyframes batida{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes pip{0%{background:rgba(243,234,216,.2);box-shadow:none}35%{background:#fff;box-shadow:0 0 8px 2px #7ad0ff}100%{background:#7ad0ff;box-shadow:none}}
-@media (max-width:480px){#relacao{top:calc(98px + env(safe-area-inset-top))}}
+@media (max-width:480px){body:not(.girado) #relacao{top:calc(98px + env(safe-area-inset-top))}}   /* celular em pe com o jogo girado e tela deitada */
 
 #relacao.desce{border-left-color:#ff6b6b}
 #relacao.desce .rel-texto span{color:#ff8a8a}
