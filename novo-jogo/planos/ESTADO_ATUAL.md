@@ -77,3 +77,10 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - Arte que ajudaria (pedir ao LM): LM virando a cabeça de costas, sentando, andando devagar e mancando de costas.
 - Ninguém ouviu a trilha (violão dedilhado sintetizado; prévia em `sons/roca/`) nem os sons novos.
 - Não testada em celular de verdade.
+
+## Consertos de 23/12 juntados
+
+Olho do pânico parado; um carro só; perseguição da 8B em tempo real (câmera lenta só na escolha); aviso de amizade na hora; Cena 9 cinema na história com sons CC0; escolha na escada (6 s, sem clique atira); Rilley, Chaz e Frankie de costas; trigal no sítio.
+- ERRO pendente de sim do LM: "Minha menina tá lá em cima" contradiz a foto (Andy, menino). Proposto: "Meu menino tá lá em cima."
+- Ninguém ouviu os sons; nada testado em celular real. `testar_rato.js` falha às vezes (sorteio).
+- Mundo + prólogo "Como aconteceu": agente ainda rodando.
