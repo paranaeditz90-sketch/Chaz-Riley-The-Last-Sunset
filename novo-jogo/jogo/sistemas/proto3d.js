@@ -77,7 +77,7 @@ function contraluz3d(E, x, z) {
 }
 const fioDeSol3d = k => [0.3 * k, 0.19 * k, 0.07 * k];
 // o clarao do tiro nasce na ponta do cano do DESENHO: de costas ela fica pra direita (ou esquerda, virado) e pra cima, nao na frente do corpo
-function fogo3d(E, a, tras, vira, raio) { const P = E.P, d = (vira ? -1 : 1) * 0.85; P.brilho(a.x + P.C.c * d, a.y + (tras ? 1.12 : 0.8), a.z - P.C.s * d, raio, [1.1, 0.75, 0.35], 0.5); }
+function fogo3d(E, a, tras, vira, raio) { const P = E.P, d = (vira ? -1 : 1) * 0.85; P.brilho(a.x + P.C.c * d, a.y + (tras ? 1.12 : 0.74) / P.C.cp, a.z - P.C.s * d, raio, [1.1, 0.75, 0.35], 0.5); }
 function figuras3d(E) {
   const P = E.P, U = P.PXU; if (!E.quente3) aquece3d(E);
   for (const z of E.infectados) {
