@@ -21,6 +21,15 @@
   "sensivel": 0.0052,
   "vida": 100,
   "arma": {"cartuchos": 6, "reserva": 12, "alcance": 20, "perto": 5.5, "abre": 0.32, "cartucho": 0.62, "fecha": 0.26},
+  "_mira": "a mira de cima. ajuda = quanto ela puxa pro infectado que esta na linha (radianos; 0,21 = 12 graus, e e a abertura do cone no chao). frente = ate onde conta como 'a frente' quando ninguem aponta. segura = segundos que a mira fica onde o dedo deixou",
+  "mira": {"ajuda": 0.21, "frente": 1.4, "colado": 2.6, "alcance": 12, "linha": 7.5, "segura": 3},
+  "_amigo": "segue = a distancia que cada um fica do LM; solta = quanto a mais o LM tem que se afastar pra eles irem atras; perto = mais perto que isso eles abrem pro lado; frente = no meio da tela mais perto que isso (LM parado, LM andando), tambem; luta = a distancia deles pro LM na hora do perigo",
+  "amigo": {
+    "primeira": {"segue": [4.6, 5.4, 6.2], "solta": 1.7, "perto": 3.2, "frente": [4.3, 5.4], "luta": [3.7, 4.6, 3.7]},
+    "cima": {"segue": [2.7, 3.4, 4.1], "solta": 1.1, "perto": 1.4, "frente": [0, 0], "luta": [2.4, 3, 2.4]},
+    "_arma": "so com infectado perto. O tiro da escopeta do LM de perto vale 14; reage = segundos ate o primeiro tiro, intervalo = entre o tiro de um e o do outro",
+    "arma": {"perto": 6.2, "pertoDoLm": 5.5, "alcance": 8, "reage": 0.9, "intervalo": 1, "acerta": 0.72, "escopeta": {"cadencia": 3.4, "dano": 3, "som": "tiro", "bomba": true}, "pistola": {"cadencia": 2.7, "dano": 2, "som": "tiro_pistola"}}
+  },
   "mochila": {"curativo": 1},
   "cura": {"curativo": 60, "comida": 20, "refri": 10},
   "acha": {"cartuchos": 6},

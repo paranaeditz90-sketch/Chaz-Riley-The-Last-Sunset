@@ -39,8 +39,8 @@ async function roteiroProto3d(P, liga) {
   conferirKit(); porArmamento(['escopeta'], 'escopeta'); arma.cartuchos = P3.arma.cartuchos; arma.reserva = P3.arma.reserva;
   document.body.classList.add('noProto'); el3('').hidden = false; el3('carrega').hidden = false; el3('jogo').hidden = true; prepararHud3d();
   await P.traz(P3.folhas); await P.traz(DADOS.costas); await P.traz(DADOS.cena9, ['lmSentaCostas']);
-  for (const q of ['chaz', 'rilley', 'frankie']) P.doJogo(q + 'Parado', q + 'Andar', q + 'Correr'); P.doJogo('lmAgacha', 'lmTombo');
-  await P.fatias(() => adiantarSitio9(performance.now() + 24)); folhasDoLm3d(P); await P.fatias(() => true); folhasDoInfectado3d(P); folhasPequenas3d(P);
+  P.doJogo('lmAgacha', 'lmTombo');
+  await P.fatias(() => adiantarSitio9(performance.now() + 24)); folhasDoLm3d(P); for (const [q] of P3.amigos) { await P.fatias(() => true); folhasDosAmigos3d(P, q); } await P.fatias(() => true); folhasDoInfectado3d(P); folhasPequenas3d(P);
   const S = E.S = P.sitio9; S.zera(); Object.assign(S, { dia: P3.dia, tv: 0, bilhete: false, semPrato: true, portaA: 1, portaC: 1, semCarro: true });
   if (!semPlaca) { const t0 = performance.now(); await P.fatias(() => { const G = placa3d(); if (G) { P.lugar = S; if (G.lugarPronto(S)) return true; } if (!placaUnica || performance.now() - t0 > 25000) { avisoProto3d(true); throw 'fim'; } return false; }); }
   P.lugar = lugarProto3d(E); recomeca3d(E, true); P.aoPisar = pisa3d; ligaEntrada3d(true); el3('carrega').hidden = true; P.escuro = 1; liga();
@@ -52,10 +52,10 @@ function limpaProto3d() {
 }
 // poe todo mundo no lugar. abertura: o LM no telhado, como a Cena 9 deixou ele
 function recomeca3d(E, abertura) {
-  const P = E.P, c = P3.comeco, x = c.x, z = c.z; Object.assign(E, { infectados: [], gotas: [], rastro: [], vida: P3.vida, dorT: 0, curva: 0, caiu: 0, recarga: null, alcanca: 0, depois: null, tTiro: 9, espera: 0, yaw: c.olha, yawA: c.olha, pit: -0.02, pitA: -0.02, armaK: 0, tProximo: P3.infectado.primeiro, nasceram: 0, intro: abertura ? 0.001 : 0 });
+  const P = E.P, c = P3.comeco, x = c.x, z = c.z; Object.assign(E, { infectados: [], gotas: [], rastro: [], vida: P3.vida, dorT: 0, curva: 0, caiu: 0, recarga: null, alcanca: 0, depois: null, tTiro: 9, espera: 0, yaw: c.olha, yawA: c.olha, pit: -0.02, pitA: -0.02, armaK: 0, tProximo: P3.infectado.primeiro, nasceram: 0, intro: abertura ? 0.001 : 0, entra: undefined, perigo: null, tAmigos: 0, correndo: false, manche: [0, 0], mira: { a: 0, on: false, t: 0 }, alvo: null, miraA: c.olha, miraL: 0 });
   P.trem = 0; P.escuroAlvo = 0; P.dor = [0, 0]; for (let i = 6; i >= 0; i--) E.rastro.push({ x: x + 0.2 * i, z: z + 0.45 * i });
   const lm = E.lm = P.ator('lm', { x, z, rumo: c.olha, corre: false }); lm.gesto = () => poseLm3d(E); lm.extra = a => { if (E.intro && E.intro < 4.6) P.poe('escPeTras', 0, a.x, a.y - 4 * P.PXU, a.z, 100 * P.PXU, { sombra: 0, alfa: a.alfa, frente: -0.05 }); };
-  E.amigos = P3.amigos.map(([id, ax, az]) => P.ator(id, { x: ax, z: az, rumo: c.olha, costas: id + 'Costas' })); E.esperam = true;
+  E.amigos = P3.amigos.map(([id, ax, az]) => { const a = P.ator(id, { x: ax, z: az, rumo: c.olha, tTiro: 9, modo: 'quieto', porque: '', olha: Math.atan2(estrada9c(-20) - ax, -20 - az) }); a.gesto = () => poseAmigo3d(E, a); return a; });   // ficam onde estao, olhando a estrada, ate o LM ir longe
   E.S.galinhas = [{ x: -3.2, z: -4.4, v: 0 }, { x: 0.4, z: -9.6, v: 0 }, { x: 10.6, z: -4.2, v: 0 }, { x: 13.4, z: -3.4, v: 0 }]; el3('jogo').hidden = abertura; pintaHud3d(E, true);
 }
 function pisa3d(a) { const E = proto3d; if (!E || E.intro) return; const dentro = naCasa3d(a.x, a.z) || (a.z > -1.7 && a.z < 0.2 && Math.abs(a.x) < 9); E.toca(dentro ? 'passo_madeira' : 'passo_terra', (a.id === 'lm' ? 1.2 : 0.7) / (1 + longe3d(a, E.lm) * 0.18)); }
@@ -68,13 +68,23 @@ function lugarProto3d(E) {
   L.passo = dt => S.passo(dt); return L;
 }
 // manda todas as folhas pra placa de uma vez, com a tela ainda preta: senao cada desenho novo (o primeiro tiro, o primeiro infectado) daria um engasgo
-function aquece3d(E) { E.quente3 = true; const G = placaUnica, A = E.P.A; if (!G || opProto3d.semPlaca) return; for (const n in A) if (/^(p3|lmFp|lmCostasArma|lmSentaCostas|lmAgacha|lmTombo|esc(Pe)?Tras|(chaz|rilley|frankie)(Costas|Parado|Andar|Correr))/.test(n)) for (const d of [A[n].d, A[n].v]) if (d) G.boneco(d, A[n].w, A[n].h, 0, 1, -99, -99, 1, 1, 0, ZERO3D, ZERO3D, 1, 0, ZERO3D, 0, 0, 0, 0); }
+function aquece3d(E) { E.quente3 = true; const G = placaUnica, A = E.P.A; if (!G || opProto3d.semPlaca) return; for (const n in A) if (/^(p3|lmFp|lmCostasArma|lmSentaCostas|lmAgacha|lmTombo|esc(Pe)?Tras)/.test(n)) for (const d of [A[n].d, A[n].v]) if (d) G.boneco(d, A[n].w, A[n].h, 0, 1, -99, -99, 1, 1, 0, ZERO3D, ZERO3D, 1, 0, ZERO3D, 0, 0, 0, 0); }
+// CONTRALUZ: o clarao do sol nascendo soma luz por cima de tudo que esta na frente dele, e o infectado (palido) sumia nele, com os olhos junto.
+// Quem esta na frente do sol escurece, como numa foto, e ganha o fio de sol na beirada: a silhueta volta e o amanhecer continua igual. 0 a 1
+function contraluz3d(E, x, z) {
+  const P = E.P, c = P.cam; if (E.k > 0.5 || naCasa3d(c.x, c.z) || naCasa3d(x, z)) return 0; const alto = -0.075 + 0.19 * P.cl((E.S.dia - 0.45) / 0.55), s = P.proj(c.x + Math.sin(K9.sol) * 90, c.y + alto * 90, c.z + Math.cos(K9.sol) * 90), q = P.proj(x, 0.95, z);
+  return s[2] < 1 || q[2] < 0.3 ? 0 : P.cl(1.15 - Math.max(0, Math.hypot(s[0] - q[0], s[1] - q[1]) - 200 / q[2]) / 170);
+}
+const fioDeSol3d = k => [0.3 * k, 0.19 * k, 0.07 * k];
+// o clarao do tiro nasce na ponta do cano do DESENHO: de costas ela fica pra direita (ou esquerda, virado) e pra cima, nao na frente do corpo
+function fogo3d(E, a, tras, vira, raio) { const P = E.P, d = (vira ? -1 : 1) * 0.85; P.brilho(a.x + P.C.c * d, a.y + (tras ? 1.12 : 0.8), a.z - P.C.s * d, raio, [1.1, 0.75, 0.35], 0.5); }
 function figuras3d(E) {
   const P = E.P, U = P.PXU; if (!E.quente3) aquece3d(E);
   for (const z of E.infectados) {
-    const l = Math.sin(Math.atan2(E.lm.x - z.x, E.lm.z - z.z) - P.C.a); if (!z.morto && Math.abs(l) > 0.12) z.vira = l < 0; const o = { flip: z.vira, sombra: 0.5 };
+    const l = Math.sin((E.k < 0.5 ? z.rumo || 0 : Math.atan2(E.lm.x - z.x, E.lm.z - z.z)) - azimute3d(E, z)); if (!z.morto && Math.abs(l) > 0.34 && l < 0 !== z.vira && P.T - (z.tVira || 0) > 0.6) { z.vira = l < 0; z.tVira = P.T; } const ct = contraluz3d(E, z.x, z.z), o = { flip: z.vira, sombra: 0.5, luz: naCasa3d(z.x, z.z) ? 1 : P.mix(0.88, 0.5, ct) }; if (ct > 0.05) o.borda = fioDeSol3d(ct);   // com folga, e em primeira pessoa pelo rumo dele: antes um passo pro lado ja virava
     if (z.morto && z.tEst > 0.12) { const A = P.A['p3Chao' + z.cab]; P.poe('p3Chao' + z.cab, z.tEst < 0.3 ? 4 : 5, z.x, -A.pe * U, z.z, 64 * U, Object.assign(o, { sombra: 0.8, piso: 0 })); continue; }
-    const q = z.morto || z.estado === 'tonto' ? 19 : z.estado === 'arma' ? 16 + (P.T * 22 | 0) % 2 : z.estado === 'bote' ? 18 : (z.segue ? 8 : 0) + (z.anda ? z.ciclo | 0 : 3) % 8;
+    if (P.T - (z.tVira || -9) < 0.07) { P.poe('p3ZumbiVira', z.cab, z.x, -2 * U, z.z, ALT3D * U, Object.assign(o, { piso: 0 })); continue; }
+    const q = z.morto || z.estado === 'tonto' || z.susto > 0 ? 19 : z.estado === 'arma' ? 16 + (P.T * 22 | 0) % 2 : z.estado === 'bote' ? 18 : (z.segue ? 8 : 0) + (z.anda ? z.ciclo | 0 : 3) % 8;
     P.poe('p3Zumbi' + z.cab, q, z.x, -2 * U - (z.anda && z.ciclo % 4 < 2 ? U : 0), z.z, 72 * U, Object.assign(o, { piso: 0 }));
   }
   for (const g of E.gotas) if (E.k > 0.5 || Math.hypot(g.x - P.cam.x, g.z - P.cam.z) > 1.4) P.poe(g.folha, g.q, g.x, g.y, g.z, (g.folha === 'p3Po' ? 4 : 3) * U * (g.tam || 1.2), { meio: 1, sombra: 0 });
@@ -82,21 +92,23 @@ function figuras3d(E) {
   if (!E.pegou.mesa) P.poe('p3_comida', 0, 5.2, K9.mesa[4], 3.5, 12 * U, { sombra: 0 });
   if (E.S.armario > 0.6 && !E.pegou.armario) P.poe('p3_municao', 0, 1.55, 0.95, 5.66, 12 * U, { sombra: 0, frente: 0.05 });
   if (E.lugar && !E.intro) P.poe('p3Seta', 0, E.lugar.x, E.lugar.y + 0.32 + Math.sin(P.T * 5) * 0.04, E.lugar.z, 7 * U * Math.min(1, Math.hypot(E.lugar.x - P.cam.x, E.lugar.y - P.cam.y, E.lugar.z - P.cam.z) * 0.244), { meio: 1, sombra: 0, brilha: 1, frente: 0.3 });
-  if (E.tTiro < 0.09) { const y = E.k < 0.5 ? E.lm.y + 1.12 : 0.95, a = E.k < 0.5 ? E.yaw : E.lm.rumo, d = E.k < 0.5 ? 1.1 : 0.85; P.brilho(E.lm.x + Math.sin(a) * d, y, E.lm.z + Math.cos(a) * d, E.k < 0.5 ? 0.6 : 0.7, [1.1, 0.75, 0.35], E.k < 0.5 ? 0.3 : 0.5); }
-  armaFp3d(E);
+  for (const b of E.amigos) if (b.tTiro < 0.09 && !(b.alfa < 0.3)) fogo3d(E, b, b.tras, !b.tras && b.vira, 0.5);
+  if (E.tTiro < 0.09) { if (E.k < 0.5) P.brilho(E.lm.x + Math.sin(E.yaw) * 1.1, E.lm.y + 1.12, E.lm.z + Math.cos(E.yaw) * 1.1, 0.6, [1.1, 0.75, 0.35], 0.3); else fogo3d(E, E.lm, E.lm.tras, E.lm.vira, 0.7); }
+  chaoDaMira3d(E); armaFp3d(E);
 }
 
 // ---------- o LM visto de cima ----------
 function poseLm3d(E) {
-  const lm = E.lm, P = E.P, r = lm.rumo - P.C.a, f = Math.cos(r), l = Math.sin(r), t = E.tTiro, anda = lm.vel > 0.12;
+  const lm = E.lm, P = E.P, t = E.tTiro, anda = lm.vel > 0.12;
   if (E.intro) return ['lmSentaCostas', (P.T / 1.5 | 0) % 2, false];
-  if (f > 0.72) lm.tras = true; else if (f < 0.5) lm.tras = false; if (Math.abs(l) > 0.15) lm.vira = l < 0; const v = lm.vira;
+  const g = vista3d(E, lm, P.C.a), v = lm.vira, passo = lm.dist / (lm.corre ? 0.3 : 0.17) | 0, aponta = mirando3d(E) || (E.alvo && !anda);
   if (E.caiu) return ['lmTombo', Math.min(3, E.caiu * 9 | 0), v];
   if (E.alcanca > 0) return ['lmAgacha', E.alcanca > 0.42 || E.alcanca < 0.12 ? 0 : 1, v];
-  if (lm.tras) return ['lmCostasArma', t < 0.1 ? 10 : t < 0.32 ? 9 : t < 0.58 ? 11 : anda ? 1 + (lm.dist / (lm.corre ? 0.3 : 0.17) | 0) % 8 : t < 1.4 ? 9 : 0, false];
-  if (t < 0.58 || (t < 1.4 && !anda && !E.recarga)) { const g = E.alvoTela || 0, m = g < -22 ? 0 : g < -8 ? 1 : g < 8 ? 2 : g < 22 ? 3 : 4; return ['p3Mira', m * 3 + (t < 0.1 ? 1 : t > 0.32 && t < 0.58 ? 2 : 0), v]; }
-  if (E.recarga && !anda) return ['p3Recarga', E.recarga.fase !== 'poe' ? 3 : E.recarga.t < 0.12 ? 0 : E.recarga.t < 0.26 ? 1 : E.recarga.t < 0.42 ? 2 : 3, v];
-  return anda ? (lm.corre ? ['p3Corre', lm.dist / 0.3 | 0, v] : ['p3Anda', lm.dist / 0.15 | 0, v]) : ['p3Para', P.T / 0.14 | 0, v];
+  if (g && t > 0.1) return ['p3LmVira', g[0] ? 1 : 0, g[1]];
+  if (lm.tras) return ['lmCostasArma', t < 0.1 ? 10 : t < 0.32 ? 9 : t < 0.58 ? 11 : anda ? (aponta ? 12 : 1) + passo % 8 : aponta || t < 1.4 ? 9 : 0, v && (aponta || t < 1.4)];
+  if (t < 0.58 || (!E.recarga && !anda && (aponta || t < 1.4))) { const g = E.alvoTela || 0, m = g < -22 ? 0 : g < -8 ? 1 : g < 8 ? 2 : g < 22 ? 3 : 4; return ['p3LmMira', m * 3 + (t < 0.1 ? 1 : t > 0.32 && t < 0.58 ? 2 : 0), v]; }
+  if (E.recarga && !anda) return ['p3LmRecarga', E.recarga.fase !== 'poe' ? 3 : E.recarga.t < 0.12 ? 0 : E.recarga.t < 0.26 ? 1 : E.recarga.t < 0.42 ? 2 : 3, v];
+  return anda ? [lm.corre ? 'p3LmCorre' : aponta ? 'p3LmAndaMira' : 'p3LmAnda', lm.dist / (lm.corre ? 0.3 : 0.15) | 0, v] : ['p3LmPara', parado3d(E, 'p3Lm', P.T), v];
 }
 // ---------- as patas em primeira pessoa ----------
 // 2 pixels da tela por pixel de arte. Balanca com o passo e fica um tiquinho pra tras quando a cabeca vira
@@ -120,10 +132,9 @@ function atirarProto3d() {
   const E = proto3d, A = P3.arma, lm = E && E.lm; if (!E || E.intro || E.caiu || E.espera > 0 || E.alcanca > 0 || mochilaAberta || (E.k > 0.02 && E.k < 0.98)) return false;
   if (arma.cartuchos < 1) { if (arma.reserva > 0) recarregarProto3d(); else E.toca('sem_municao'); E.espera = 0.3; return false; }
   E.recarga = null; arma.cartuchos--; E.tTiro = 0; E.espera = ARMAS.escopeta.cadencia; E.P.trem = E.k < 0.5 ? 3.5 : 2.2; E.P.escuro = -0.07; E.toca('tiro'); E.toca('bomba', 0.8, 1, 0.33); E.toca('capsula', 0.8, 1, 0.78);
-  const cima = E.k > 0.5, vivos = E.infectados.filter(z => !z.morto).map(z => { const dx = z.x - lm.x, dz = z.z - lm.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz), b = cima ? lm.rumo : E.yaw; return { z, d, a, da: Math.atan2(Math.sin(a - b), Math.cos(a - b)) }; }).filter(q => q.d < A.alcance && !tapado3d(E, lm.x, lm.z, q.z.x, q.z.z)).sort((a, b) => a.d - b.d);
-  let yaw = cima ? lm.rumo : E.yaw, pit = cima ? -0.02 : E.pit; const alvo = vivos.find(q => Math.abs(q.da) < (cima ? 1.15 : 0.075 + 0.35 / q.d));   // a mira ajuda um pouco: o dedo na tela nao e um mouse
-  E.alvoTela = 0; if (alvo) { yaw += alvo.da * (cima ? 1 : 0.65); if (cima) { lm.rumo = yaw; const p = E.P.proj(lm.x, 0.8, lm.z), q = E.P.proj(alvo.z.x, 0.8, alvo.z.z); E.alvoTela = Math.atan2(q[1] - p[1], Math.abs(q[0] - p[0]) + 1) * 57.3; } }
-  if (!cima) E.coice = 0.075;
+  if (E.k > 0.5) miraDeCima3d(E, 0); const cima = E.k > 0.5, rumoTiro = cima ? E.miraA : E.yaw, vivos = E.infectados.filter(z => !z.morto).map(z => { const dx = z.x - lm.x, dz = z.z - lm.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz); return { z, d, a, da: angulo3d(a - rumoTiro) }; }).filter(q => q.d < A.alcance && !tapado3d(E, lm.x, lm.z, q.z.x, q.z.z)).sort((a, b) => a.d - b.d);
+  let yaw = rumoTiro, pit = cima ? -0.02 : E.pit; if (cima) { lm.rumo = yaw; if (E.mira.t > 0) E.mira.t = P3.mira.segura; }   // de cima sai exatamente pela linha que esta no chao: quem ajuda e a mira, antes do tiro, e da pra ver
+  else { const alvo = vivos.find(q => Math.abs(q.da) < 0.075 + 0.35 / q.d); if (alvo) yaw += alvo.da * 0.65; E.coice = 0.075; }   // a mira ajuda um pouco: o dedo na tela nao e um mouse
   const dano = new Map(); let po = 0;
   for (let i = 0; i < ARMAS.escopeta.chumbos; i++) {
     const a = yaw + (Math.random() + Math.random() - 1) * 0.07, b = pit + (Math.random() + Math.random() - 1) * 0.05, y0 = cima ? 0.8 : P3.olho, bateu = vivos.find(q => { const e = Math.atan2(Math.sin(q.a - a), Math.cos(q.a - a)), h = y0 + Math.tan(b) * q.d; return Math.abs(e) * q.d < 0.36 && h > 0 && h < 1.8; });
@@ -132,6 +143,41 @@ function atirarProto3d() {
   }
   for (const [z, n] of dano) acertaInfectado3d(E, z, n, Math.sin(yaw), Math.cos(yaw)); if (!dano.size) E.toca('chumbo_parede', 0.8, 1, 0.05);
   if (E.tProximo < 1e8) E.tProximo = Math.min(E.tProximo, P3.infectado.proximo[1]); evento('proto3d_tiro', { acertou: dano.size, cartuchos: arma.cartuchos }); pintaHud3d(E); return true;
+}
+// ---------- a mira de cima ----------
+// Arrastar o lado direito aponta (e a mira fica onde foi deixada por uns segundos). Sem apontar, a mira vai no infectado mais perto a frente.
+// Nos dois jeitos E.miraA e pra onde o tiro sai e E.alvo e quem vai levar, e os dois aparecem no chao ANTES do tiro (chaoDaMira3d)
+const mirando3d = E => E.k > 0.5 && (E.mira.on || E.mira.t > 0);
+function miraDeCima3d(E, dt) {
+  const M = P3.mira, P = E.P, lm = E.lm; if (E.k < 0.5) { E.alvo = null; E.miraL = 0; E.mira.t = 0; E.mira.on = false; E.miraA = lm.rumo; return; }
+  if (!E.mira.on && E.mira.t > 0) E.mira.t = lm.corre ? 0 : E.mira.t - dt; const manual = mirando3d(E), base = manual ? E.mira.a : lm.rumo; let melhor = null, nota = 1e9;
+  for (const z of E.infectados) {
+    if (z.morto) continue; const d = longe3d(z, lm), a = Math.atan2(z.x - lm.x, z.z - lm.z), da = Math.abs(angulo3d(a - base)); if (d > M.alcance || tapado3d(E, lm.x, lm.z, z.x, z.z)) continue;
+    if (manual ? da > Math.max(M.ajuda, 0.4 / d) : da > (z === E.alvo ? M.frente + 0.25 : M.frente) && d > M.colado) continue; if (!manual) { const p = P.proj(z.x, 0.8, z.z); if (p[2] < 0.3 || p[0] < 6 || p[0] > P.W - 6 || p[1] < 24 || p[1] > P.H + 10) continue; }   // so quem aparece na tela
+    const n = manual ? da * 4 + d * 0.05 : d - (z === E.alvo ? 0.9 : 0); if (n < nota) { nota = n; melhor = z; }
+  }
+  if (melhor !== E.alvo) { E.alvo = melhor; E.tAlvo = P.T; }
+  const quer = melhor ? Math.atan2(melhor.x - lm.x, melhor.z - lm.z) : base; E.miraA = dt ? vira3d(E.miraA, quer, Math.min(1, dt * 24)) : quer;
+  if (E.tTiro > 0.3 && !(E.alcanca > 0) && (manual || (melhor && lm.vel < 0.15))) lm.rumo = vira3d(lm.rumo, quer, Math.min(1, dt * 13));   // o corpo acompanha a mira
+  E.miraL = !manual && !melhor ? 0 : melhor ? longe3d(melhor, lm) : vaoLivre3d(E, lm.x, lm.z, E.miraA, M.linha);
+  const p = P.proj(lm.x, 0.8, lm.z), q = P.proj(lm.x + Math.sin(E.miraA) * 3, 0.8, lm.z + Math.cos(E.miraA) * 3); E.alvoTela = Math.atan2(q[1] - p[1], Math.abs(q[0] - p[0]) + 0.1) * 57.3;
+}
+function vaoLivre3d(E, x, z, a, max) { for (let d = 0.6; d < max; d += 0.3) if (tapado3d(E, x + Math.sin(a) * (d - 0.3), z + Math.cos(a) * (d - 0.3), x + Math.sin(a) * d, z + Math.cos(a) * d) || bateParede3d(x + Math.sin(a) * d, z + Math.cos(a) * d)) return d; return max; }
+function bateParede3d(x, z) { for (let j = 0; j < 10; j++) { const c = CAIXAS3D[j]; if (x > c[0] && x < c[2] && z > c[1] && z < c[3]) return true; } return false; }
+// o cone e a linha no chao, e o aro em volta de quem vai levar o tiro
+function texturasDaMira3d(P) {
+  const L = P3.mira.linha, Q = 22, w = Math.round(2 * Math.tan(P3.mira.ajuda) * L * Q) + 4, h = Math.round(L * Q), meio = w / 2;
+  return {
+    luz: P.textura(w, h, (r, g) => { for (let y = 0; y < h; y++) { const m = y / h * (meio - 2); for (let x = 0; x < w; x++) if (Math.abs(x + 0.5 - meio) < m) { g.fillStyle = `rgba(255,255,255,${(0.75 * (1 - y / h) + 0.1).toFixed(3)})`; g.fillRect(x, y, 1, 1); } } }),
+    linha: P.textura(w, h, (r, g) => { g.fillStyle = '#fff'; for (let y = 0; y < h; y++) { const m = y / h * (meio - 2); if (y % 14 < 8 && y > 12) g.fillRect(Math.round(meio) - 1, y, 2, 1); if (y % 8 < 5 && y > 30) { g.fillRect(Math.round(meio - m) - 1, y, 1, 1); g.fillRect(Math.round(meio + m), y, 1, 1); } } }),
+    aro: P.textura(34, 34, (r, g) => { for (let y = 0; y < 34; y++) for (let x = 0; x < 34; x++) { const d = Math.hypot(x - 16.5, y - 16.5), a = Math.atan2(y - 16.5, x - 16.5) / Math.PI * 4, vao = Math.abs(a - Math.round(a / 2) * 2) < 0.28; if (vao) continue; if (d < 16.4 && d > 11.6) { g.fillStyle = d < 15.4 && d > 12.6 ? '#ff3d4f' : '#2a0a1c'; g.fillRect(x, y, 1, 1); } } }),
+  };
+}
+function chaoDaMira3d(E) {
+  if (!E.miraL || E.k < 0.9 || E.caiu || E.intro || E.alcanca > 0) return; const P = E.P, T = E.texMira = E.texMira || texturasDaMira3d(P), lm = E.lm, a = E.miraA, s = Math.sin(a), c = Math.cos(a), L = P3.mira.linha, meia = Math.tan(P3.mira.ajuda) * L, z = E.alvo, k = Math.min(1, E.miraL / L), cor = z ? [1, 0.3, 0.3] : [1, 0.9, 0.55];
+  const canto = [lm.x - c * meia, 0.035, lm.z + s * meia], U = [c * meia * 2, 0, -s * meia * 2], V = [s * L, 0, c * L], pts = [[0, 0], [1, 0], [1, k], [0, k]];
+  P.depois(900, () => { P.chapa(canto, U, V, T.luz, { m: cor, soma: 0.42, pts, e: 1 }); P.chapa([canto[0], 0.04, canto[2]], U, V, T.linha, { m: [cor[0] * 0.95, cor[1] * 0.95, cor[2] * 0.95], pts, e: 1 }); if (z) { const r = 0.72 + 0.16 * Math.max(0, 1 - (P.T - E.tAlvo) * 5) + 0.03 * Math.sin(P.T * 7); P.chapa([z.x - r, 0.045, z.z + r], [r * 2, 0, 0], [0, 0, -r * 2], T.aro, { e: 1 }); } });
+  if (z) P.poe('p3Alvo', 0, z.x, 1.98 + Math.abs(Math.sin(P.T * 5)) * 0.06, z.z, 9 * P.PXU, { meio: 1, sombra: 0, brilha: 1, frente: 0.4 });
 }
 function recarregarProto3d() {
   const E = proto3d; if (!E || E.recarga || E.intro || E.caiu || E.espera > 0 || E.alcanca > 0 || arma.reserva < 1 || arma.cartuchos >= ARMAS.escopeta.cartuchos) return false;
@@ -172,7 +218,7 @@ function largarNoProto3d(id, ehArma) {
 }
 
 // ---------- trocar de visao ----------
-function trocarVista3d() { const E = proto3d; if (!E || E.intro || E.caiu) return; E.vista = E.vista ? 0 : 1; E.de = [E.k, E.yaw, 0]; if (!E.vista) { E.yawA = E.yaw + Math.atan2(Math.sin(E.lm.rumo - E.yaw), Math.cos(E.lm.rumo - E.yaw)); E.pitA = -0.02; } E.toca('pano', 0.5, 1.3); pintaHud3d(E, true); }
+function trocarVista3d() { const E = proto3d; if (!E || E.intro || E.caiu) return; E.vista = E.vista ? 0 : 1; E.mira.t = 0; E.mira.on = false; E.miraA = E.lm.rumo; for (const [k, d] of dedos3d) if (!d.anda) dedos3d.delete(k); repousoMira3d(); if (!E.vista) { E.yawA = E.yaw + Math.atan2(Math.sin(E.lm.rumo - E.yaw), Math.cos(E.lm.rumo - E.yaw)); E.pitA = -0.02; } E.toca('pano', 0.5, 1.3); pintaHud3d(E, true); }
 function camera3d(E) {
   const P = E.P, lm = E.lm, { mix, sm } = P, k = sm(E.k), T = P3.cima, v = Math.min(1, lm.vel / P3.andar) * (1 - k), c = lm.dist * (lm.corre ? 2.1 : 2.75), pit = mix(E.pit + E.coice, -T.inclina, k), d = T.longe * k, cp = Math.cos(pit), sp = Math.sin(pit), s = Math.sin(E.yaw), q = Math.cos(E.yaw), olho = lm.y + P3.olho * (1 - (E.caiu ? Math.min(0.75, E.caiu * 1.6) : 0)) + Math.abs(Math.cos(c)) * 0.045 * v, sobe = T.sobe * k, base = mix(olho, lm.y, k);
   P.corta({ x: lm.x - s * cp * d - s * sp * sobe, y: base - sp * d + cp * sobe, z: lm.z - q * cp * d - q * sp * sobe, yaw: E.yaw, pit, rol: (E.curva + Math.sin(c) * 0.004 * v) * (1 - k) + (E.caiu && k < 0.5 ? Math.min(1, E.caiu * 2) * 0.5 : 0) });
@@ -190,7 +236,7 @@ function abertura3d(E, dt) {
   if (t > 5.9) { const h0 = telha9c(beira) + P3.olho; x = mix(tx, chao[0], pulo); z = mix(beira, chao[1], pulo); y = h0 + Math.sin(Math.min(1, pulo * 1.25) * Math.PI) * 0.16 - (h0 - P3.olho) * pulo * pulo; pit = mix(-0.3, -0.12, pulo); if (pulo >= 1 && !E.caiuNoChao) { E.caiuNoChao = true; P.trem = 7; E.toca('passo_terra', 2.4, 0.7); E.toca('ofegar_cachorro_grande', 0.7); } }
   if (t > 6.65) { y = P3.olho - 0.42 * (1 - fim); pit = mix(-0.22, -0.02, fim); }
   P.corta({ x, y, z, yaw: olha, pit, rol: 0 });
-  if (t > 7.45 || E.pulaIntro) { E.intro = 0; E.pulaIntro = false; lm.sombra = undefined; lm.y = 0; lm.x = chao[0]; lm.z = chao[1]; E.pousou = { x: chao[0], z: chao[1] }; lm.rumo = E.yaw = E.yawA = c.olha; E.rastro = []; for (let i = 6; i >= 0; i--) E.rastro.push({ x: lm.x + 0.3 * i, z: lm.z - 0.05 * i }); el3('jogo').hidden = false; E.toca('sacar_longa'); pintaHud3d(E, true); }
+  if (t > 7.45 || E.pulaIntro) { E.intro = 0; E.pulaIntro = false; lm.sombra = undefined; lm.y = 0; lm.x = chao[0]; lm.z = chao[1]; lm.rumo = E.yaw = E.yawA = c.olha; E.rastro = []; for (let i = 6; i >= 0; i--) E.rastro.push({ x: lm.x + 0.3 * i, z: lm.z - 0.05 * i }); el3('jogo').hidden = false; E.toca('sacar_longa'); pintaHud3d(E, true); }
 }
 
 // ---------- um quadro ----------
@@ -208,14 +254,16 @@ function passoProto3d(E, dt) {
   const alvoK = E.vista; if (E.k !== alvoK) { const n = dt / P3.cima.troca; E.k = alvoK ? Math.min(1, E.k + n) : Math.max(0, E.k - n); if (E.k === alvoK) pintaHud3d(E, true); }
   const comArma = E.k < 0.12 && !mochilaAberta; if (comArma && E.armaK === 0) E.toca('sacar_longa', 0.5); E.armaK = cl(E.armaK + (comArma ? dt * 3.6 : -dt * 5));
   // andar
-  let jx = E.stick[0] + (tv.d ? 1 : 0) - (tv.a ? 1 : 0), jy = E.stick[1] + (tv.w ? 1 : 0) - (tv.s ? 1 : 0), m = Math.hypot(jx, jy); if (m > 1) { jx /= m; jy /= m; m = 1; } if (m < 0.14 || E.alcanca > 0 || (E.k > 0.5 && E.tTiro < 0.3)) m = 0;
-  lm.corre = m > 0.93 && (jy > 0.35 || E.k > 0.5) && !E.recarga && !mochilaAberta && E.tTiro > 0.5; const v = m ? (lm.corre ? P3.correr : P3.andar * Math.min(1, m * 1.15)) * (E.recarga ? 0.7 : 1) : 0; lm.vel += (v - lm.vel) * Math.min(1, dt * (m ? 9 : 14)); if (lm.vel < 0.05) lm.vel = 0;
-  if (m) { const c = Math.cos(E.yaw), q = Math.sin(E.yaw); E.dir = [(jx * c + jy * q) / m, (jy * c - jx * q) / m]; if (E.k > 0.5) lm.rumo = vira3d(lm.rumo, Math.atan2(E.dir[0], E.dir[1]), Math.min(1, dt * 12)); } if (E.k <= 0.5 && !E.vista) { if (E.k < 0.02) lm.rumo = E.yaw; }
+  const qx = E.stick[0] + (tv.d ? 1 : 0) - (tv.a ? 1 : 0), qy = E.stick[1] + (tv.w ? 1 : 0) - (tv.s ? 1 : 0), sv = Math.min(1, dt * (qx || qy ? 16 : 30)), J = E.manche; J[0] += (qx - J[0]) * sv; J[1] += (qy - J[1]) * sv;   // o direcional chega macio: sem degrau entre parado, devagar e depressa
+  let jx = J[0], jy = J[1], m = Math.hypot(jx, jy); if (m > 1) { jx /= m; jy /= m; m = 1; } if (m < 0.05 || (!qx && !qy) || E.alcanca > 0 || (E.k > 0.5 && E.tTiro < 0.3)) m = 0;
+  if (E.correndo) { if (qx || qy) { E.jaCorreu = true; E.tSolto = 0; } else if ((E.tSolto += dt) > (E.jaCorreu ? 0.18 : 2.5)) correrProto3d(false); }   // parou: desliga sozinho
+  lm.corre = E.correndo && m > 0.3 && (jy > 0.1 * m || E.k > 0.5) && !E.recarga && !mochilaAberta && E.tTiro > 0.5 && !E.mira.on; const v = m ? (lm.corre ? P3.correr : P3.andar * (0.22 + 0.78 * m)) * (E.recarga ? 0.7 : 1) : 0; lm.vel += (v - lm.vel) * Math.min(1, dt * (m ? 9 : 14)); if (lm.vel < 0.05) lm.vel = 0;
+  if (m) { const c = Math.cos(E.yaw), q = Math.sin(E.yaw); E.dir = [(jx * c + jy * q) / m, (jy * c - jx * q) / m]; if (E.k > 0.5 && !mirando3d(E) && E.tTiro > 0.3) lm.rumo = vira3d(lm.rumo, Math.atan2(E.dir[0], E.dir[1]), Math.min(1, dt * 12)); } if (E.k <= 0.5 && !E.vista) { if (E.k < 0.02) lm.rumo = E.yaw; }
   if (lm.vel && E.dir) { const n = anda3d(E, lm, E.dir[0] * lm.vel * dt, E.dir[1] * lm.vel * dt, 0.28); lm.dist += n; if (n < lm.vel * dt * 0.1) lm.vel *= 0.5; }
   // fazer
   if (E.alcanca > 0) E.alcanca = Math.max(0, E.alcanca - dt); if (E.depois && (E.depois.t -= dt) <= 0) { const f = E.depois.f; E.depois = null; f(); pintaHud3d(E); }
   passoRecarga3d(E, dt); if (arma.cartuchos < 1 && arma.reserva > 0 && !E.recarga && E.espera <= -0.15) recarregarProto3d();
-  passoAmigos3d(E, dt); passoInfectados3d(E, dt); const l = acharLugar3d(E); if ((l && l.id) !== (E.lugar && E.lugar.id) || (l && l.texto(E)) !== E.textoLugar) { E.lugar = l; E.textoLugar = l ? l.texto(E) : ''; const b = el3('agir'); b.textContent = E.textoLugar; b.classList.toggle('on', !!l); }
+  miraDeCima3d(E, dt); passoAmigos3d(E, dt); passoInfectados3d(E, dt); const l = acharLugar3d(E); if ((l && l.id) !== (E.lugar && E.lugar.id) || (l && l.texto(E)) !== E.textoLugar) { E.lugar = l; E.textoLugar = l ? l.texto(E) : ''; const b = el3('agir'); b.textContent = E.textoLugar; b.classList.toggle('on', !!l); }
   if (E.vida !== E.vidaHud) pintaHud3d(E); camera3d(E);
 }
 function passoAmigosParados3d(E) { for (const a of E.amigos) a.rumo = vira3d(a.rumo, Math.atan2(estrada9c(-20) - a.x, -20 - a.z), 0.05); }
@@ -224,27 +272,43 @@ function galinhas3d(E, dt) {
     else if (g.t <= 0 && !g.v) { g.v = Math.random() < 0.5 ? -0.7 : 0.7; g.ate = g.x + g.v * 1.6; g.t = 4 + Math.random() * 7; } if (g.x + g.v * 0.3 < -9 || g.x + g.v * 0.3 > 17) { g.v = 0; } }
 }
 
-// ---------- entrada: metade esquerda anda (o direcional nasce onde o dedo encosta), metade direita olha ----------
+// ---------- entrada: metade esquerda anda (o direcional nasce onde o dedo encosta), metade direita olha (em primeira pessoa) ou aponta (de cima) ----------
+// De cima, um segundo dedo na direita gira a camera. O dedo que atira tambem olha ou aponta, se arrastar
 const dedos3d = new Map(); let ligada3d = false;
-function anel3d(x, y, dx, dy, on) { const a = el3('anel'); a.classList.toggle('on', on); a.style.left = x + 'px'; a.style.top = y + 'px'; el3('bola').style.transform = `translate(${dx}px,${dy}px)`; }
-function repouso3d() { anel3d(96, alturaCss() - 96, 0, 0, false); }
-const RAIO3D = 52;
+const RAIO3D = 46, MORTA3D = 0.17, FOLGA3D = 72;
+function anel3d(x, y, dx, dy, on) { const a = el3('anel'); a.classList.toggle('on', on); a.style.left = x + 'px'; a.style.top = y + 'px'; el3('bola').style.transform = `translate(${Math.round(dx)}px,${Math.round(dy)}px)`; }
+function repouso3d() { anel3d(92, alturaCss() - 88, 0, 0, false); }
+function anelMira3d(x, y, dx, dy) { const a = el3('anelmira'); a.hidden = false; a.style.left = x + 'px'; a.style.top = y + 'px'; el3('bolamira').style.transform = `translate(${Math.round(dx)}px,${Math.round(dy)}px)`; }
+function repousoMira3d() { el3('anelmira').hidden = true; }
+// quanto o dedo empurrou: nada na zona morta, e dai pra fora cresce devagar no comeco (da pra dar um passinho) ate o passo inteiro na beira
+function empurrao3d(dx, dy) { const n = Math.min(1, Math.hypot(dx, dy) / RAIO3D); if (n <= MORTA3D) return [0, 0]; const f = Math.pow((n - MORTA3D) / (1 - MORTA3D), 1.25) / Math.hypot(dx, dy); return [dx * f, -dy * f]; }
 function desceDedo3d(ev, soOlha) {
-  const E = proto3d; if (!E) return; ev.preventDefault(); if (E.intro) { if (E.intro > 0.6) E.pulaIntro = true; return; } const p = pontoNoJogo(ev), anda = !soOlha && p.x < larguraCss() * 0.42;
-  if (anda && [...dedos3d.values()].some(d => d.anda)) return; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {} dedos3d.set(ev.pointerId, { anda, x: p.x, y: p.y }); if (anda) anel3d(p.x, p.y, 0, 0, true);
+  const E = proto3d; if (!E) return; ev.preventDefault(); if (E.intro) { if (E.intro > 0.6) E.pulaIntro = true; return; } const p = pontoNoJogo(ev), W = larguraCss(), H = alturaCss(), D = [...dedos3d.values()];
+  let tipo = !soOlha && p.x < W * 0.42 ? 'anda' : !E.vista ? 'olha' : D.some(d => d.tipo === 'mira') ? 'gira' : 'mira'; if (tipo === 'anda' && D.some(d => d.anda)) return;
+  try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {}
+  const d = { tipo, anda: tipo === 'anda', x: p.x, y: p.y, botao: !!soOlha }; dedos3d.set(ev.pointerId, d);
+  if (d.anda) { const cx = Math.max(FOLGA3D, p.x), cy = Math.min(H - FOLGA3D, Math.max(FOLGA3D, p.y)); d.x = cx; d.y = cy; mexeManche3d(E, d, p); }   // perto da beira o anel nasce inteiro na tela, e o dedo ja comeca empurrando
+}
+function mexeManche3d(E, d, p) {
+  let dx = p.x - d.x, dy = p.y - d.y; const n = Math.hypot(dx, dy); if (n > RAIO3D) { const s = Math.max(0, n - RAIO3D * 1.5) / n; d.x += dx * s; d.y += dy * s; dx *= RAIO3D / n; dy *= RAIO3D / n; }   // so vem atras do dedo quando ele passa bem da beira
+  E.stick = empurrao3d(dx, dy); anel3d(d.x, d.y, dx, dy, true);
 }
 function mexeDedo3d(ev) {
   const E = proto3d, d = dedos3d.get(ev.pointerId); if (!E || !d) return; const p = pontoNoJogo(ev);
-  if (d.anda) { let dx = p.x - d.x, dy = p.y - d.y; const n = Math.hypot(dx, dy); if (n > RAIO3D) { const s = (n - RAIO3D) / n; d.x += dx * s * 0.9; d.y += dy * s * 0.9; dx *= RAIO3D / n; dy *= RAIO3D / n; } E.stick = [dx / RAIO3D, -dy / RAIO3D]; anel3d(d.x, d.y, dx, dy, true); return; }
-  E.yawA += (p.x - d.x) * P3.sensivel; if (E.k < 0.5) E.pitA = E.P.cl(E.pitA - (p.y - d.y) * P3.sensivel * 0.8, -0.75, 0.6); d.x = p.x; d.y = p.y;
+  if (d.anda) { mexeManche3d(E, d, p); return; }
+  if (d.tipo === 'mira') {   // a direcao do dedo na tela e a da linha no chao (a camera inclinada achata o chao: desconta)
+    let dx = p.x - d.x, dy = p.y - d.y; const n = Math.hypot(dx, dy); if (n < 11 && !E.mira.on) return; if (n > 54) { const s = (n - 54) / n; d.x += dx * s; d.y += dy * s; }
+    if (n > 5) E.mira.a = E.yaw + Math.atan2(dx, -dy / Math.sin(P3.cima.inclina)); E.mira.on = true; E.mira.t = P3.mira.segura; const k = Math.min(1, 26 / (n || 1)); if (!d.botao) anelMira3d(d.x, d.y, dx * k, dy * k); return;
+  }
+  E.yawA += (p.x - d.x) * P3.sensivel; if (E.k < 0.5 && d.tipo === 'olha') E.pitA = E.P.cl(E.pitA - (p.y - d.y) * P3.sensivel * 0.8, -0.75, 0.6); d.x = p.x; d.y = p.y;
 }
-function sobeDedo3d(ev) { const d = dedos3d.get(ev.pointerId); if (!d) return; dedos3d.delete(ev.pointerId); if (d.anda) { if (proto3d) proto3d.stick = [0, 0]; repouso3d(); } }
+function sobeDedo3d(ev) { const d = dedos3d.get(ev.pointerId); if (!d) return; dedos3d.delete(ev.pointerId); if (d.anda) { if (proto3d) proto3d.stick = [0, 0]; repouso3d(); } else if (d.tipo === 'mira') { if (proto3d) proto3d.mira.on = false; repousoMira3d(); } }
 const TECLA3D = { KeyW: 'w', ArrowUp: 'w', KeyS: 's', ArrowDown: 's', KeyA: 'a', KeyD: 'd', ArrowLeft: 'esq', ArrowRight: 'dir', KeyQ: 'esq' };
 function teclaProto3d(ev) {   // na captura: as teclas da fase e das cenas nao podem valer aqui
   const E = proto3d; if (!E) return; const desce = ev.type === 'keydown', k = TECLA3D[ev.code]; ev.stopPropagation(); if (k) { E.tecla[k] = desce; ev.preventDefault(); return; } if (!desce || ev.repeat) return;
-  if (E.intro) { E.pulaIntro = true; return; } if (['KeyJ', 'KeyX', 'KeyF', 'Space'].includes(ev.code)) atirarProto3d(); else if (ev.code === 'KeyR') recarregarProto3d(); else if (ev.code === 'KeyE' || ev.code === 'Enter') agirProto3d(); else if (ev.code === 'KeyV') trocarVista3d(); else if (ev.code === 'KeyB' || ev.code === 'KeyI') bolsa3d(); else if (ev.code === 'Escape') { if (mochilaAberta) fecharPaineis(); else sairProto3d(); } else return; ev.preventDefault();
+  if (E.intro) { E.pulaIntro = true; return; } if (['KeyJ', 'KeyX', 'KeyF', 'Space'].includes(ev.code)) atirarProto3d(); else if (ev.code === 'KeyR') recarregarProto3d(); else if (ev.code === 'KeyE' || ev.code === 'Enter') agirProto3d(); else if (ev.code === 'KeyV') trocarVista3d(); else if (ev.code === 'ShiftLeft' || ev.code === 'ShiftRight') correrProto3d(); else if (ev.code === 'KeyB' || ev.code === 'KeyI') bolsa3d(); else if (ev.code === 'Escape') { if (mochilaAberta) fecharPaineis(); else sairProto3d(); } else return; ev.preventDefault();
 }
-function soltaTudo3d() { dedos3d.clear(); repouso3d(); if (proto3d) { proto3d.stick = [0, 0]; proto3d.tecla = {}; } }
+function soltaTudo3d() { dedos3d.clear(); repouso3d(); repousoMira3d(); if (proto3d) { proto3d.stick = [0, 0]; proto3d.tecla = {}; if (proto3d.mira) proto3d.mira.on = false; } }
 function ligaEntrada3d(sim) {
   if (sim === ligada3d) return; ligada3d = sim; const f = sim ? 'addEventListener' : 'removeEventListener'; for (const t of ['keydown', 'keyup']) window[f](t, teclaProto3d, true); window[f]('blur', soltaTudo3d); window[f]('resize', cabe3d); soltaTudo3d();
 }
@@ -253,7 +317,7 @@ function bolsa3d() { if (!proto3d || proto3d.intro) return; if (mochilaAberta) f
 {
   const t = el3('toque'); if (t) { t.addEventListener('pointerdown', ev => desceDedo3d(ev)); t.addEventListener('pointermove', mexeDedo3d); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) t.addEventListener(n, sobeDedo3d); }
   const aperta = (id, f, olha) => { const b = el3(id); if (!b) return; b.addEventListener('pointerdown', ev => { ev.preventDefault(); b.classList.add('ap'); f(); if (olha) desceDedo3d(ev, true); }); if (olha) b.addEventListener('pointermove', mexeDedo3d); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, ev => { b.classList.remove('ap'); if (olha) sobeDedo3d(ev); }); };
-  aperta('atirar', atirarProto3d, true); aperta('recarga', recarregarProto3d); aperta('visao', trocarVista3d); aperta('agir', agirProto3d); aperta('bolsa', bolsa3d);   // o dedo que atira tambem mira: arrastar em cima do botao vira a cabeca
+  aperta('atirar', atirarProto3d, true); aperta('recarga', recarregarProto3d); aperta('correr', () => correrProto3d()); aperta('visao', trocarVista3d); aperta('agir', agirProto3d); aperta('bolsa', bolsa3d);   // o dedo que atira tambem mira: arrastar em cima do botao vira a cabeca
   const s = el3('sair'); if (s) s.addEventListener('click', ev => { ev.preventDefault(); som('botao'); sairProto3d(); });
 }
 
@@ -264,11 +328,27 @@ Object.assign(IC_HUD, {
   cartucho3d: ['.rrrr.', 'rprrrR', 'rprrrR', 'rprrrR', 'rprrrR', 'rprrrR', 'yyyyyy', 'yyyyyy'],
 });
 let hudPronto3d = false;
+// o direcional, com as mesmas placas dos botoes (novaPlaca, motor/hud_arte.js) so que redondas: um prato fundo com quatro setinhas, e a manopla com a pata
+function baseDoManche3d(n, tema = 'ameixa') {
+  const p = novaPlaca(n, n, tema, { raio: n / 2, semBrilho: true }), T = p.T, m = (n - 1) / 2, fundo = n * 0.33;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, d = Math.hypot(x - m, y - m); if (!p.px[i] || d > n / 2 - 3.6) continue; p.px[i] = d < fundo - 1 ? T.s + 'c0' : d < fundo ? T.o : d < fundo + 1 && y > m ? T.n : p.px[i] + 'd8'; }   // o fundo do prato e meio transparente: da pra ver o chao por baixo
+  if (n > 50) for (let k = 0; k < 4; k++) for (let l = 0; l < 4; l++) for (let j = -l; j <= l; j++) { const a = 5 + l, q = [[m + j, a], [m + j, n - 1 - a], [a, m + j], [n - 1 - a, m + j]][k], cor = k === 1 ? T.f2 : T.f1; por(p, Math.round(q[0]), Math.round(q[1]), cor); }
+  return p;
+}
+function bolaDoManche3d(n, tema, pata) {
+  const p = novaPlaca(n, n, tema, { raio: n / 2, semBrilho: true }), T = p.T, m = (n - 1) / 2; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; if (p.px[i] === T.a) p.px[i] = misturarHud(T.n, T.f1, 0.12); else if (p.px[i] === T.b) p.px[i] = T.n; if ((p.px[i] === T.n) && y > m + n * 0.2) p.px[i] = misturarHud(T.n, T.b, 0.55); }
+  if (pata) patinha(p, Math.round(m - 4), Math.round(m - 4), T.f1); else for (const [x, y] of [[0, 0], [1, 0], [0, 1]]) por(p, Math.round(n * 0.3) + x, Math.round(n * 0.26) + y, T.f1); return p;
+}
 function prepararHud3d() {
   repouso3d(); if (hudPronto3d || !hudNaTela) return; hudPronto3d = true; const q = (id, s) => el3(id).querySelector(s);
-  pintarNoCanvas(q('atirar', '.placa'), novaPlaca(54, 43, 'ataque')); for (const id of ['recarga', 'visao', 'bolsa', 'sair']) pintarNoCanvas(q(id, '.placa'), novaPlaca(id === 'sair' ? 24 : 35, id === 'sair' ? 24 : id === 'bolsa' ? 24 : 31, 'ameixa'));
+  pintarNoCanvas(q('atirar', '.placa'), novaPlaca(54, 43, 'ataque')); for (const id of ['recarga', 'visao', 'correr', 'bolsa', 'sair']) pintarNoCanvas(q(id, '.placa'), novaPlaca(id === 'sair' ? 24 : 35, id === 'sair' ? 24 : id === 'bolsa' ? 24 : 31, 'ameixa'));
+  pintarNoCanvas(el3('anel').querySelector('.placa'), baseDoManche3d(66)); pintarNoCanvas(el3('bola'), bolaDoManche3d(30, 'ameixa', true)); pintarNoCanvas(el3('anelmira').querySelector('.placa'), baseDoManche3d(40, 'ataque')); pintarNoCanvas(el3('bolamira'), bolaDoManche3d(18, 'ataque')); pintarIconeHud(q('correr', '.ic'), 'correr');
   pintarArmaHud(q('atirar', '.ic'), 'escopeta', false, 84, 43); pintarIconeHud(q('recarga', '.ic'), 'cartucho3d'); desenharNoCanvas(q('bolsa', '.ic'), 'mochila');
 }
+function correrProto3d(sim) {   // liga e desliga com um toque; para de andar, desliga sozinho (passoProto3d)
+  const E = proto3d; if (!E || E.intro || E.caiu) return; E.correndo = sim === undefined ? !E.correndo : sim; E.jaCorreu = false; E.tSolto = 0; const b = el3('correr'); b.classList.toggle('ligado', E.correndo); if (hudNaTela) pintarNoCanvas(b.querySelector('.placa'), placaCorrer3d(E.correndo));
+}
+function placaCorrer3d(sim) { const p = novaPlaca(35, 31, 'ameixa'); if (sim) for (let i = 0; i < p.px.length; i++) p.px[i] = p.px[i] === p.T.f1 || p.px[i] === p.T.f2 ? '#f5c451' : p.px[i] === p.T.a ? '#54417a' : p.px[i] === p.T.b ? '#46356a' : p.px[i]; return p; }   // ligado: o filete dourado de "escolhido" que o resto da interface usa
 function pintaHud3d(E, tudo) {   // so quando muda
   E.vidaHud = E.vida; el3('balas').textContent = arma.cartuchos + '/' + arma.reserva; el3('vida').style.width = Math.round(E.vida / P3.vida * 100) + '%'; el3('atirar').classList.toggle('vazio', arma.cartuchos + arma.reserva < 1); if (mochilaAberta) pintarMochila();
   if (!tudo) return; el3('mira').hidden = E.k > 0.05 || !!E.vista; if (hudNaTela) pintarIconeHud(el3('visao').querySelector('.ic'), E.vista ? 'olho3d' : 'cima3d');
