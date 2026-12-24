@@ -30,3 +30,15 @@ Prints: o 5º marca Rilley gigante dentro de casa; o 6º marca o infectado longe
 - Munição que acaba (0/0): "não precisa, é uma base para o opus 5.6 trabalhar melhor". Fica como está.
 - LM de costas armado estava sem rabo (print dele): consertado.
 - Desenhos de frente dos amigos: opcionais (o três quartos funciona nos prints dele).
+
+## Mudança de foco (24/12, de manhã). Palavra por palavra:
+"Ficou bem paia o rabo
+
+Aliás, achei um bug: Se tu virar a câmera em determinado ponto enquanto eles vão para outro lado, eles teleportam de volta para trás (um zumbi me atrapalhou no meio da amostragem)
+
+Enfim, foque agora em fazer o jogo 2D com 3D (não arrume o sítio em si, mas o jogo mesmo, como se fosse mundo livre. Só que com missões e cutscenes costurados pra ficar como se fosse the last of us, que implementa o jogo com as cutscenes pra combinar perfeitamente), tendeu?"
+
+- Rabo: de costas, é o que está mais perto da câmera; tem que passar por cima do braço e da arma, do lado direito (como em `cena9/lmCostas.png`).
+- Teleporte: provável a regra de `proto3d_gente.js` que traz o amigo de volta ao rastro quando ninguém está vendo.
+- Os dois entram quando esses sistemas forem pro jogo; o Sítio 3D em si fica como está.
+- Proposta em conversa (sem resposta ainda): primeiro capítulo = o posto (Cena 8 + 8B) em 3D.
