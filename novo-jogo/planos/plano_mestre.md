@@ -107,7 +107,7 @@ Cidade gigante, dezenas de habilidades, construir qualquer coisa, barra de fome 
 
 1. **Mercado em 3D**, com os cinco itens e a prateleira que esvazia. **[feito em 24/12, esperando o LM jogar]**
 2. **A mesma noite respondendo:** escada, duto, barricada. É aqui que se descobre se a ideia funciona.
-3. **Garagem, avenida e posto em 3D**, com fita, pilha e água.
+3. **Garagem (feita em 24/12), avenida e posto em 3D**, com fita, pilha e água.
 4. **O dia no sítio.**
 5. **Capítulos 4, 5 e 6**, depois do teu ok nas falas.
 6. **Mortes, capítulo 7 e finais.**

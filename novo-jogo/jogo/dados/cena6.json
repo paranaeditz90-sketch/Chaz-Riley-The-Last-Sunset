@@ -1246,6 +1246,7 @@
     },
     {
      "acao": "decidirEscada",
+     "falaDoBraco": {"quem": "urso", "texto": "Eu falei que era vidro.", "_sobre": "so no caminho do curativo, quando ele mostra o braco. Fala aprovada pelo LM em 24/12/2026"},
      "rubrica": "*Atirar ou abaixar a arma. Se ninguém decide, ele sobe um degrau e o dedo do LM decide.*",
      "_encenacao": "a escolha na escada, aprovada pelo LM em 23/12/2026: filmada por cima do ombro do LM (sistemas/escada_decisao.js). O degrau que o urso sobe aparece la"
     },
@@ -1589,7 +1590,7 @@
     {
      "acao": "corte",
      "para": "garagem6",
-     "modo": "preto"
+     "modo": "seco"
     }
    ]
   },
@@ -1626,6 +1627,10 @@
    },
    "passos": [
     {
+     "acao": "garagem3d",
+     "_encenacao": "com placa de video, o trecho jogavel da garagem (sistemas/garagem3d.js, aprovado pelo LM em 24/12/2026). Sem placa, passa direto"
+    },
+    {
      "acao": "montarCarro"
     },
     {
@@ -1655,7 +1660,7 @@
     },
     {
      "acao": "esperar",
-     "seg": 0.8
+     "seg": 0.3
     },
     {
      "acao": "radio",
@@ -1689,13 +1694,13 @@
     },
     {
      "acao": "arrancar",
-     "seg": 3.4,
+     "seg": 2.15,
      "rubrica": "*Ela não espera ninguém segurar.*"
     },
     {
      "acao": "corte",
      "para": "carro7",
-     "modo": "preto"
+     "modo": "seco"
     }
    ]
   },

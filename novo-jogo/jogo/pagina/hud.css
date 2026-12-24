@@ -235,6 +235,8 @@ body.noMenu #cut8b{display:none!important}
 #palco [hidden]{display:none!important}
 #plleg{position:absolute;left:60px;right:60px;bottom:14px;min-height:44px;text-align:center;font-size:36px;text-shadow:3px 3px 0 #000,-2px 0 0 #000,0 -2px 0 #000;pointer-events:none}
 #plleg b{font-weight:400;margin-right:10px}
+/* tela cheia: a imagem passa da tela em cima e embaixo, e a legenda tem que ficar no que aparece */
+#palco.cheio #plleg{bottom:calc(var(--sobraY,0px) + 14px)}
 #palco .flu{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;padding:16px;z-index:1}
 #palco .aviso span{background:#0b0b12;border:3px solid #f2efe6;padding:4px 12px 7px;font-size:30px;white-space:nowrap}
 #palco .aviso svg{width:64px;height:64px;shape-rendering:crispEdges}
@@ -245,7 +247,7 @@ body.noMenu #cut8b{display:none!important}
 #palco .op:active span,#palco .op:hover span,#palco .op.foi span{background:#ffd23e;color:#14101f;border-color:#ffd23e}
 #palco #plop1{left:22px}#palco #plop2{right:22px}#plop1 span{transform:rotate(-2deg)}#plop2 span{transform:rotate(2deg)}
 /* a terceira opcao: embaixo, no meio, deitada. Trancada e so o cadeado */
-#palco #plop3{left:290px;top:auto;bottom:calc(var(--sobraY,0px) + 14px);width:380px;height:104px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:10px}
+#palco #plop3{left:auto;right:calc(var(--sobraX,0px) + 22px);top:auto;bottom:calc(var(--sobraY,0px) + 14px);width:auto;height:104px;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px}
 #palco #plop3[hidden]{display:none}
 #palco .op.trancada{width:120px;left:420px;opacity:.62;animation:none}#palco .op.trancada span,#palco .op.trancada .r{display:none}#palco .op.trancada svg{width:78px;height:78px}
 #palco .op.nega svg{animation:plnega .28s steps(6)}@keyframes plnega{20%{transform:translateX(-7px)}60%{transform:translateX(7px)}100%{transform:none}}
@@ -294,6 +296,7 @@ body.noMenu #palco{display:none!important}
 #p3atirar .miolo{gap:0}#p3atirar small{line-height:14px}#p3 #p3balas{font-size:17px;color:#ffd9c9}
 #p3atirar.vazio .miolo{opacity:.5}
 #p3 #p3agir{position:static;margin-bottom:12px;pointer-events:auto;border:12px solid transparent;border-image:var(--m-creme) 24 fill/12px stretch;color:#241236;padding:0 8px;min-height:46px;min-width:148px;position:relative}
+#p3 #p3chave{display:none;margin-bottom:6px;pointer-events:auto;touch-action:manipulation;border:12px solid transparent;border-image:var(--m-creme) 24 fill/12px stretch;background:none;color:#241236;font:400 22px/20px var(--letra);padding:0 10px;min-height:52px;white-space:nowrap;image-rendering:pixelated}body.naGaragem #p3 #p3chave:not([hidden]){display:block}#p3 #p3chave.espera{opacity:.45}#p3 #p3chave:active{transform:translateY(3px)}
 #p3 .ap{transform:translateY(3px)}#p3 .ap>.placa{filter:brightness(1.35)}
 #p3correr.ligado small{color:#ffe08a}
 body.noProto #btPularCena{display:none!important}
@@ -360,3 +363,6 @@ body.noMenu #arvore{display:none!important}
 /* a escolha da janela (sistemas/janela3d.js): as opcoes ficam perto do LM, dentro da cena, e nao nas beiras da tela */
 #palco.cheio.perto .op{width:230px;height:220px}#palco.cheio.perto .op span{font-size:28px}#palco.cheio.perto .op svg{width:76px;height:76px}
 #palco.cheio.perto #plop1{left:calc(var(--sobraX,0px) + 170px)}#palco.cheio.perto #plop2{right:calc(var(--sobraX,0px) + 14px)}
+
+/* corte no meio do jogo (a resposta do carro, o agarrao): os botoes saem do plano */
+body.naMostra #p3jogo,body.naMostra #p3obj{visibility:hidden}

@@ -95,7 +95,7 @@ function acaoExtra(p) {
   if (acaoAtuacao(p)) return true;      // pose, recuar, olhos (sistemas/atuacao.js)
   if (typeof acaoCena3 === 'function' && acaoCena3(p)) return true;   // tv, caneca (sistemas/cena3.js)
   if (typeof acaoCena4 === 'function' && acaoCena4(p)) return true;   // bater, relacao, zoomTV (sistemas/cena4.js)
-  return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p)) || (typeof acaoCena7 === 'function' && acaoCena7(p)) || (typeof acaoCena8b === 'function' && acaoCena8b(p)) || (typeof acaoCena9 === 'function' && acaoCena9(p)) || (typeof acaoCena9Cinema === 'function' && acaoCena9Cinema(p)) || acaoProto3d(p) || acaoRua3d(p) || acaoMercado3d(p) || acaoAp3d(p) || acaoJanela3d(p);   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
+  return (typeof acaoCena5 === 'function' && acaoCena5(p)) || (typeof acaoCena6 === 'function' && acaoCena6(p)) || (typeof acaoCena7 === 'function' && acaoCena7(p)) || (typeof acaoCena8b === 'function' && acaoCena8b(p)) || (typeof acaoCena9 === 'function' && acaoCena9(p)) || (typeof acaoCena9Cinema === 'function' && acaoCena9Cinema(p)) || acaoProto3d(p) || acaoRua3d(p) || acaoMercado3d(p) || acaoAp3d(p) || acaoGaragem3d(p) || acaoJanela3d(p);   // escolha, luta... (cena5.js) e barricada, duto... (cena6.js)
 }
 
 // ---------- o que acontece a cada passo de tempo ----------

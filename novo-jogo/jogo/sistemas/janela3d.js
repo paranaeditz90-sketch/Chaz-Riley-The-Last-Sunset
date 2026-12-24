@@ -40,9 +40,9 @@ async function montarJanela3d(P, S) {
   const Z = 3, reflexo = (boca, baixa) => P.textura(48 * Z, 40 * Z, (r, g, w, h) => {
     const c = P.tela(w, h), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.fillStyle = '#141633'; q.fillRect(0, 0, w, h); q.fillStyle = '#1b1c3e'; q.fillRect(0, 54, w, h - 54); q.fillStyle = '#0f1026'; for (const [x, y, a] of [[0, 78, 22], [22, 66, 14], [52, 72, 24], [80, 60, 12], [126, 70, 18]]) q.fillRect(x, y, a, h - y); q.fillStyle = '#9a7f52'; for (const [x, y] of [[4, 88], [10, 98], [27, 60], [72, 66], [134, 64], [139, 84], [58, 58], [16, 82]]) q.fillRect(x, y, 2, 2);
     const cabeca = (id, x, y, esc, vira, k) => { const t = P.tela(52, 64), u = t.getContext('2d'); u.drawImage(imgs[id + 'Parado'], 0, 0, 52, 64, 0, 0, 52, 64); if (k) u.drawImage(imgs[ROSTOS.personagens[id].folha], (ROSTOS.emocoes.length * 2 + k - 1) * 52, 0, 52, 64, 0, 0, 52, 64); q.save(); q.translate(x + (vira ? 52 * esc : 0), y); q.scale(vira ? -esc : esc, esc); q.globalAlpha = 1; const m = P.tela(52, 64), v = m.getContext('2d'); v.drawImage(t, 0, 0); v.globalCompositeOperation = 'source-in'; v.fillStyle = '#141633'; v.fillRect(0, 0, 52, 64); q.drawImage(m, 0, 0); q.globalAlpha = 0.66; q.drawImage(t, 0, 0); q.restore(); };
-    cabeca('lm', -14, 57 + baixa, 1.75, false, 0); cabeca('rilley', 62, 57, 1.75, true, boca); g.drawImage(c, 0, 0);
+    cabeca('lm', -14, 53 + baixa, 1.75, false, 0); cabeca('rilley', 62, 57, 1.75, true, boca); g.drawImage(c, 0, 0);
   });
-  T.reflexo = [reflexo(0, 0), reflexo(1, 0), reflexo(2, 0), reflexo(0, 3), reflexo(0, 6)];
+  T.reflexo = [reflexo(0, 0), reflexo(1, 0), reflexo(2, 0), reflexo(0, 2), reflexo(0, 5)];
   const solta = P.tela(8, 8), s = solta.getContext('2d'); [['#5a6a8a', 1, 0, 6, 8], ['#e8ecf4', 1, 0, 6, 2], ['#3a5ab0', 1, 3, 6, 3], ['#d8dce8', 2, 0, 1, 8]].forEach(([c, x, y, a, b]) => { s.fillStyle = c; s.fillRect(x, y, a, b); }); s.fillStyle = '#100a15'; s.fillRect(0, 0, 1, 8); s.fillRect(7, 0, 1, 8); P.folha('janLata', solta);
   await P.traz(DADOS.janela); P.doJogo('rilleyPegar', 'lmAgacha'); for (const id of AMIGOS_AP) if (!P.A['jan' + id]) P.caras(id, ['bravo', 'triste', 'surpreso'], 'jan' + id);
   for (const n of ['rilleyMao', 'rilleyPalma', 'cartuchoCai']) { const A = P.A[n]; if (A.cv) continue; A.cv = P.tela(A.w, A.h); const g = A.cv.getContext('2d'), I = g.createImageData(A.w, A.h); I.data.set(A.d); g.putImageData(I, 0, 0); }
@@ -98,11 +98,12 @@ async function roteiroJanela3d(P, liga) {
   S.gente = () => {
     P.brilho(X(96), X(24), 1.45, 1.0, [0.35, 0.5, 0.85], 0.22 + 0.08 * Math.sin(P.T * 7) * Math.sin(P.T * 2.3));
     if (info.leite === 1 && !lm.oculto && info.parte === 'andar') { const r = lm.rumo + 0.9; P.poe('janLata', 0, lm.x + Math.sin(r) * 0.26, 0.52, lm.z + Math.cos(r) * 0.26, 8 * P.PXU, { sombra: 0, frente: lm.tras ? 0.1 : 0.4 }); } if (info.leite === 2) P.poe('janLata', 0, X(287), X(28), 1.45, 8 * P.PXU, { sombra: 0 });
-    if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, 0.24 + 0.02 * Math.sin(P.T * 9), lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
+    if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, E.pose && E.pose[1] ? 0.02 : 0.24, lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
     if (info.fora) { const t = info.sirene, k = cl(t / 0.8) * cl((4.4 - t) / 1.2), f = (t * 2.6 | 0) % 2; P.brilho(mix(8.4, 1.2, cl(t / 4.4)), -0.6, KA.z1 + 0.35, 2.6, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.5 * k); for (const a of [lm, ri]) P.brilho(a.x, a.y + 1.0, a.z - 0.02, 0.8, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.3 * k); }   // uma ambulancia passa la embaixo. Os dois estao se olhando
   };
 
   // ---------- a mao de perto ----------
+  const naSala = () => { for (const a of G.amigos) a.frente = 0.55; };   // com a camera alta o boneco deita um pouco pra tras: sem isto a cabeca entra na geladeira e na parede
   let mao = null; const barras = k => { if (k > 0.01) barrasAp(P, k); else P.sobre = mao; };
   const desenha = (g, nome, q, x, y, foco, vira) => { const A = P.A[nome]; g.save(); g.imageSmoothingEnabled = false; if (vira) { g.translate(480, 0); g.scale(-1, 1); } if (foco < 0.99) { g.globalAlpha = 1; g.drawImage(foraDeFoco(P, nome, q, 2), x, y, 480, A.h * 3); } if (foco > 0.01) { g.globalAlpha = foco; g.drawImage(A.cv, q * A.fw, 0, A.fw, A.h, x, y, 480, A.h * 3); } g.restore(); };
   const voa = (seg, alvo, cada) => { const de = Object.assign({}, P.cam); return P.plano(seg, (k, t, dt) => { const s = sm(k), a = alvo(); if (cada) cada(dt, k, t); P.corta({ x: mix(de.x, a.x, s), y: mix(de.y, a.y, s), z: mix(de.z, a.z, s), yaw: de.yaw + angulo3d(a.yaw - de.yaw) * s, pit: mix(de.pit, a.pit, s), rol: 0 }); }); };
@@ -110,7 +111,7 @@ async function roteiroJanela3d(P, liga) {
 
   // ---------- 1. o quadro da cena 2D vira 3D por baixo. Rilley aponta a janela e vai; o Chaz ja esta na cozinha ----------
   P.corta(ladoAp(P)); barras(1); P.escuro = P.escuroAlvo = 0; ligado = true; liga(); await P.plano(0.06); await P.plano(0.35, k => { raiz.style.opacity = k; }); raiz.style.opacity = ''; P.mostra2d = false;
-  cz.rota = [[X(150), -0.7], [X(230), -0.3], JN.fogao]; cz.frenteA = 0; 
+  naSala(); cz.rota = [[X(150), -0.7], [X(230), -0.3], JN.fogao]; cz.frenteA = 0; 
   await P.plano(0.5); await P.plano(0.5, () => { ri.rumo = vira3d(ri.rumo, 0.45, 0.2); }); await P.plano(0.5, () => { ri.rumo = vira3d(ri.rumo, PI / 2, 0.2); });   // olha pra janela, volta nele
   fr.rota = [[X(70), -1.1], [X(250), -0.8], JN.pia]; fr.frenteA = 0;
   ri.rota = [[X(128), 0.3], [JN.rilley[0] - 0.1, 0.62], ['sobe', ...JN.rilley]]; ri.frenteA = 0; await P.plano(0.7); info.parte = 'gira';
@@ -134,8 +135,8 @@ async function roteiroJanela3d(P, liga) {
     P.aviso(null); P.cala(); ligaControle(E, false); lm.vel = 0; info.parte = 'cena'; const q = quer || 'tempo'; quer = null; return q;
   };
   evento('cena_jogavel', { quem: 'lm', em: 'janela3d' }); let q = await jogar(JN.seg);
-  if (q === 'rilley') { info.falou = true; await conversa(); if (JN.seg - info.tempo > 14 && info.leite < 2) { poeAtor(lm, X(150), -0.25, 0); poeAtor(ri, ...JN.rilley, 0, JN.sofa); ri.cara = ''; E.yaw = E.yawA = 0.6; E.k = E.vista = 1; P.corta(() => lugarDaCamera3d(E)); q = await jogar(Math.min(JN.seg, info.tempo + 32)); } }
-  else { respostaJanela('ninguem'); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; ri.frente = 0.5; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; ri.frente = 0; }   // Rilley espera, olha pra ele e desiste. Ninguem fala nada
+  if (q === 'rilley') { info.falou = true; await conversa(); if (JN.seg - info.tempo > 14 && info.leite < 2) { poeAtor(lm, X(150), -0.25, 0); poeAtor(ri, ...JN.rilley, 0, JN.sofa); naSala(); ri.cara = ''; E.yaw = E.yawA = 0.6; E.k = E.vista = 1; P.corta(() => lugarDaCamera3d(E)); q = await jogar(Math.min(JN.seg, info.tempo + 32)); } }
+  else { respostaJanela('ninguem'); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; }   // Rilley espera, olha pra ele e desiste. Ninguem fala nada
   await sofa(); evento('cena_jogavel_fim', { quem: 'lm', em: 'janela3d' }); if (cena !== esta) throw 'fim';
 
   // ---------- 3. A CONVERSA ----------
@@ -152,15 +153,15 @@ async function roteiroJanela3d(P, liga) {
     // por cima do ombro de Rilley: o rosto dele no "Ta."
     info.fora = false; somAmbiente(esta.def.somAmbiente || []); poeAtor(ri, 5.1, 0.12, -PI / 2, JN.sofa - 0.12); poeAtor(lm, 4.1, 1.2, PI / 2, JN.sofa); lm.frente = 0.5; P.corta(P.olhaPara(6.3, 1.86, 1.15, 4.1, 1.56, 0.86)); P.camera(P.olhaPara(6.15, 1.84, 1.15, 4.1, 1.57, 0.88), 2.4); await P.plano(0.45); await diz('ta', { seg: 1.1 });
     // a mao aberta na frente, o LM atras. Na hora de escolher o foco passa da mao pra cara dele
-    poeAtor(ri, 5.42, 0.5, -PI / 2, JN.sofa + 0.14); poeAtor(lm, 3.8, 0.1, PI / 2, JN.sofa); let mq = 0, foco = 1, sobe = 0; const cam4 = k => P.olhaPara(mix(4.7, 4.6, k), 1.75, mix(1.84, 1.62, k), mix(4.52, 4.36, k), 1.5, 0.1);
-    P.sobre = mao = g => desenha(g, 'rilleyMao', mq, -64, Math.round(mix(220, 58, sobe)), foco); P.desfoca = 0.75; P.corta(cam4(0)); await P.plano(0.4, k => { sobe = sm(k); }); sobe = 1; await diz('pede', { seg: 1.7 });
+    poeAtor(ri, 5.42, 0.5, -PI / 2, JN.sofa + 0.14); poeAtor(lm, 3.8, 0.1, PI / 2, JN.sofa); let mq = 0, foco = 1, sobe = 0; const cam4 = k => P.olhaPara(mix(4.7, 4.68, k), 1.75, mix(1.84, 1.7, k), mix(4.52, 4.5, k), 1.5, 0.1);
+    P.sobre = mao = g => desenha(g, 'rilleyMao', mq, -64, Math.round(mix(220, 58, sobe)), foco); P.desfoca = 0.75; P.corta(cam4(0)); await P.plano(0.4, k => { sobe = sm(k); }); sobe = 1; E.cara = 'surpreso'; await diz('pede', { seg: 1.7 }); E.cara = '';
     info.para = true; evento('cena_escolha', { cena: esta.id, id: 'balas', opcoes: ['Dar as balas', 'Ficar com elas'], segundos: JN.escolha }); P.corAlvo = 0.5; P.volume('amb_apartamento', 0.15, 0.3); toca('decide_abre'); raiz.classList.add('perto');
     const r = P.decidiu = await P.decide([{ id: 'deu', texto: 'DAR AS BALAS', icone: ICONE_MAO }, { id: 'ficou', texto: 'FICAR COM ELAS', icone: ICONE_PUNHO }], JN.escolha, (k, t) => { const s = sm(t / 0.8); foco = 1 - s; P.desfoca = 0.75 * (1 - s); P.corta(cam4(sm(k))); }); raiz.classList.remove('perto');
     info.para = false; P.corAlvo = 1; P.volume('amb_apartamento', 1, 0.6); escolhasFeitas.push({ t: +tempo.toFixed(2), personagem: 'lm', conversa: 'cena:' + esta.id, com: 'rilley', no: 'balas', pergunta: '', escolha: r, marca: r, opcoes: [] }); evento('cena_escolheu', { cena: esta.id, id: 'balas', escolha: r });
     if (r === 'deu') {
       // ele tira as balas agachado na mochila, com a Frankie de costas ali do lado
       P.sobre = mao = null; P.desfoca = 0; ri.oculto = true; poeAtor(lm, 5.86, 0.35, PI / 2); lm.oculto = false; E.pose = ['lmAgacha', 1]; P.corta(P.olhaPara(5.7, 0.86, -1.75, 6.5, 0.8, 0.9)); P.camera(P.olhaPara(5.82, 0.82, -1.35, 6.5, 0.78, 0.9), 2.6); toca('mochila', 0.5);
-      await P.plano(1.9, (k, t) => { E.pose[1] = t % 0.62 < 0.18 ? 0 : 1; if (t > 0.5 && !lm.ouviu) { lm.ouviu = 1; toca('recarga', 0.45, 1.15); } if (t > 1.1 && lm.ouviu < 2) { lm.ouviu = 2; toca('recarga', 0.45, 1.05); } if (t > 0.7) fr.frenteA = -PI / 2; if (t > 1.6) fr.frenteA = 0; info.bala = t > 0.45 ? 1 : 0; }); info.bala = 0;
+      await P.plano(2.5, (k, t) => { E.pose[1] = t > 1.25 || t % 0.62 < 0.18 ? 0 : 1; if (t > 0.5 && !lm.ouviu) { lm.ouviu = 1; toca('recarga', 0.45, 1.15); } if (t > 1.1 && lm.ouviu < 2) { lm.ouviu = 2; toca('recarga', 0.45, 1.05); } if (t > 1.1) fr.frenteA = -PI / 2; if (t > 2.05) fr.frenteA = 0; info.bala = t > 0.45 && t < 1.25 ? 1 : 0; }); info.bala = 0;
       // de cima, bala por bala
       E.pose = null; lm.oculto = ri.oculto = true; let nb = 0, cai = 0, fecha = 0; const lugar = [[-34, -26], [2, -36], [34, -22], [-16, 12], [18, 16], [4, -8]];
       P.sobre = mao = g => { desenha(g, 'rilleyPalma', fecha || nb, 0, 14, 1); if (!fecha && cai > 0 && nb < 6) { const A = P.A.cartuchoCai, k = cai * cai, t = mix(170, 84, k), [dx, dy] = lugar[nb]; g.save(); g.imageSmoothingEnabled = false; g.drawImage(A.cv, (nb + (cai * 3 | 0)) % 4 * 40, 0, 40, 40, Math.round(240 + dx - t / 2), Math.round(mix(-150, 170 + dy, k) - t / 2), t, t); g.restore(); } };
@@ -169,15 +170,15 @@ async function roteiroJanela3d(P, liga) {
       foco = 1; P.desfoca = r === 'ficou' ? 0 : 0.6; if (r === 'ficou') { P.sobre = mao = g => desenha(g, 'rilleyMao', mq, -64, Math.round(mix(220, 58, sobe)), 0); await diz('porque', { seg: 1.7, fn: k => { sobe = 1 - sm(k * 2.2); mq = k > 0.12 ? 1 : 0; } }); }
       else { await P.plano(0.6); toca('pano', 0.5, 0.9); mq = 1; await P.plano(0.14); mq = 2; await P.plano(0.7); await P.plano(0.55, k => { sobe = 1 - sm(k); }); }
     }
-    P.sobre = mao = null; P.desfoca = 0; respostaJanela(r);
-    if (r === 'tempo') { poeAtor(ri, ...JN.rilley, 0, JN.sofa); poeAtor(lm, 4.0, 0.35, 0.6); P.corta(P.olhaPara(3.3, 1.7, -2.3, 4.6, 1.15, 1.4)); P.camera(P.olhaPara(3.45, 1.65, -2.0, 4.6, 1.15, 1.4), 2); await P.plano(1.7); }   // ninguem fala nada
+    P.sobre = mao = null; P.desfoca = 0; E.cara = ''; respostaJanela(r);
+    if (r === 'tempo') { poeAtor(ri, 5.1, 1.24, 0, JN.sofa); poeAtor(lm, 4.0, 1.24, 0, JN.sofa); naSala(); lm.frente = 0.55; P.corta(P.olhaPara(3.7, 1.7, -2.3, 4.7, 1.3, 1.4)); P.camera(P.olhaPara(3.85, 1.68, -1.9, 4.7, 1.32, 1.4), 2.8); await P.plano(2.4); }   // ninguem fala nada
     else { lm.oculto = ri.oculto = true; info.reflexo = 1; P.corta(P.olhaPara(4.76, 1.76, 0.6, 4.76, 1.74, 1.9)); P.camera(P.olhaPara(4.78, 1.74, 0.82, 4.78, 1.72, 1.9), 4); await P.plano(0.55); await diz(r === 'deu' ? 'olhaDeu' : 'olhaFicou'); info.baixa = 1; await P.plano(0.12); info.baixa = 2; await P.plano(0.45); info.baixa = info.reflexo = 0; }
     lm.oculto = ri.oculto = false; ri.folha = null;
   }
   // ---------- 4. ele se joga no sofa. No baque, corta seco pro alerta, com todo mundo ja no lugar ----------
   async function sofa() {
-    info.parte = 'sofa'; poeAtor(ri, X(104), 0.35, -PI / 2); ri.rota = [[X(66), 0.6, 1.5]]; ri.frenteA = PI / 2; const S0 = folhaSentadaAp(P, Object.assign({}, at.lm, { sentado: true, olha: -1 })), chao = P.A[S0].chao * P.PXU; poeAtor(lm, X(146), 0.15, 0); E.pose = null;
-    P.corta(P.olhaPara(5.3, 0.95, -1.75, 4.05, 0.82, 1.1)); P.camera(P.olhaPara(5.2, 0.92, -1.6, 4.05, 0.8, 1.1), 1.5); await P.ate(dt => P.vai(lm, X(146), 0.72, 1.5, dt)); lm.rumo = -PI / 2;
-    await P.plano(0.36, k => { lm.z = mix(0.72, 1.2, k); lm.y = Math.sin(k * PI) * 0.34 + chao * k; lm.sombra = 0; lm.frente = 0.6; if (k > 0.62) E.pose = [S0, 0, false]; }); toca('sentar', 1.4, 0.8); P.trem = 2.2; await P.plano(0.12); lm.frente = 0;
+    info.parte = 'sofa'; poeAtor(ri, 5.1, 1.24, 0, JN.sofa); naSala(); const S0 = folhaSentadaAp(P, Object.assign({}, at.lm, { sentado: true, olha: -1 })), chao = P.A[S0].chao * P.PXU; poeAtor(lm, X(146), 0.15, 0); E.pose = null;
+    P.corta(P.olhaPara(5.35, 1.25, -2.35, 4.35, 1.12, 1.1)); P.camera(P.olhaPara(5.25, 1.22, -2.15, 4.33, 1.12, 1.1), 1.7); await P.ate(dt => P.vai(lm, X(146), 0.72, 1.5, dt)); await P.plano(0.14, () => { lm.vel = 0; lm.rumo = vira3d(lm.rumo, -PI / 2, 0.4); }); lm.rumo = -PI / 2;
+    await P.plano(0.36, k => { lm.z = mix(0.72, 1.2, k); lm.y = Math.sin(k * PI) * 0.34 + chao * k; lm.sombra = 0; lm.frente = 0.6; if (k > 0.62) E.pose = [S0, 0, false]; }); toca('sentar', 1.4, 0.8); P.trem = 2.2; ri.pulo = 1; await P.plano(0.12); lm.frente = 0;
   }
 }
