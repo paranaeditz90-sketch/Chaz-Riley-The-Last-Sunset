@@ -81,7 +81,7 @@ function fogo3d(E, a, tras, vira, raio) { const P = E.P, d = (vira ? -1 : 1) * 0
 function figuras3d(E) {
   const P = E.P, U = P.PXU; if (!E.quente3) aquece3d(E);
   for (const z of E.infectados) {
-    const l = Math.sin((E.k < 0.5 ? z.rumo || 0 : Math.atan2(E.lm.x - z.x, E.lm.z - z.z)) - azimute3d(E, z)); if (!z.morto && Math.abs(l) > 0.34 && l < 0 !== z.vira && P.T - (z.tVira || 0) > 0.6) { z.vira = l < 0; z.tVira = P.T; } const ct = contraluz3d(E, z.x, z.z), o = { flip: z.vira, sombra: 0.5, luz: naCasa3d(z.x, z.z) ? 1 : P.mix(0.88, 0.5, ct) }; if (ct > 0.05) o.borda = fioDeSol3d(ct);   // com folga, e em primeira pessoa pelo rumo dele: antes um passo pro lado ja virava
+    const l = Math.sin((E.k < 0.5 ? z.rumo || 0 : Math.atan2(E.lm.x - z.x, E.lm.z - z.z)) - azimute3d(E, z)); if (!z.morto && Math.abs(l) > 0.34 && l < 0 !== z.vira && P.T - (z.tVira || 0) > 0.6) { z.vira = l < 0; z.tVira = P.T; } const ct = contraluz3d(E, z.x, z.z), o = { flip: z.vira, sombra: 0.5, luz: naCasa3d(z.x, z.z) ? 1 : P.mix(0.88, 0.5, ct) }; if (ct > 0.05) o.borda = fioDeSol3d(ct * Math.min(1, 4 / longe3d(z, E.lm)));   // com folga, e em primeira pessoa pelo rumo dele: antes um passo pro lado ja virava
     if (z.morto && z.tEst > 0.12) { const A = P.A['p3Chao' + z.cab]; P.poe('p3Chao' + z.cab, z.tEst < 0.3 ? 4 : 5, z.x, -A.pe * U, z.z, 64 * U, Object.assign(o, { sombra: 0.8, piso: 0 })); continue; }
     if (P.T - (z.tVira || -9) < 0.07) { P.poe('p3ZumbiVira', z.cab, z.x, -2 * U, z.z, ALT3D * U, Object.assign(o, { piso: 0 })); continue; }
     const q = z.morto || z.estado === 'tonto' || z.susto > 0 ? 19 : z.estado === 'arma' ? 16 + (P.T * 22 | 0) % 2 : z.estado === 'bote' ? 18 : (z.segue ? 8 : 0) + (z.anda ? z.ciclo | 0 : 3) % 8;
@@ -159,7 +159,8 @@ function miraDeCima3d(E, dt) {
   if (melhor !== E.alvo) { E.alvo = melhor; E.tAlvo = P.T; }
   const quer = melhor ? Math.atan2(melhor.x - lm.x, melhor.z - lm.z) : base; E.miraA = dt ? vira3d(E.miraA, quer, Math.min(1, dt * 24)) : quer;
   if (E.tTiro > 0.3 && !(E.alcanca > 0) && (manual || (melhor && lm.vel < 0.15))) lm.rumo = vira3d(lm.rumo, quer, Math.min(1, dt * 13));   // o corpo acompanha a mira
-  E.miraL = !manual && !melhor ? 0 : melhor ? longe3d(melhor, lm) : vaoLivre3d(E, lm.x, lm.z, E.miraA, M.linha);
+  E.miraSo = !manual && !melhor;   // ninguem na mira: com perigo por perto, so um risco curto pra onde a arma aponta
+  E.miraL = melhor ? longe3d(melhor, lm) : E.miraSo && !E.perigo && E.tTiro > 2 ? 0 : vaoLivre3d(E, lm.x, lm.z, E.miraA, manual ? M.linha : 2.6);
   const p = P.proj(lm.x, 0.8, lm.z), q = P.proj(lm.x + Math.sin(E.miraA) * 3, 0.8, lm.z + Math.cos(E.miraA) * 3); E.alvoTela = Math.atan2(q[1] - p[1], Math.abs(q[0] - p[0]) + 0.1) * 57.3;
 }
 function vaoLivre3d(E, x, z, a, max) { for (let d = 0.6; d < max; d += 0.3) if (tapado3d(E, x + Math.sin(a) * (d - 0.3), z + Math.cos(a) * (d - 0.3), x + Math.sin(a) * d, z + Math.cos(a) * d) || bateParede3d(x + Math.sin(a) * d, z + Math.cos(a) * d)) return d; return max; }
@@ -170,13 +171,14 @@ function texturasDaMira3d(P) {
   return {
     luz: P.textura(w, h, (r, g) => { for (let y = 0; y < h; y++) { const m = y / h * (meio - 2); for (let x = 0; x < w; x++) if (Math.abs(x + 0.5 - meio) < m) { g.fillStyle = `rgba(255,255,255,${(0.75 * (1 - y / h) + 0.1).toFixed(3)})`; g.fillRect(x, y, 1, 1); } } }),
     linha: P.textura(w, h, (r, g) => { g.fillStyle = '#fff'; for (let y = 0; y < h; y++) { const m = y / h * (meio - 2); if (y % 14 < 8 && y > 12) g.fillRect(Math.round(meio) - 1, y, 2, 1); if (y % 8 < 5 && y > 30) { g.fillRect(Math.round(meio - m) - 1, y, 1, 1); g.fillRect(Math.round(meio + m), y, 1, 1); } } }),
+    risco: P.textura(w, h, (r, g) => { g.fillStyle = '#fff'; for (let y = 14; y < h; y++) if (y % 14 < 8) g.fillRect(Math.round(meio) - 1, y, 2, 1); }),
     aro: P.textura(34, 34, (r, g) => { for (let y = 0; y < 34; y++) for (let x = 0; x < 34; x++) { const d = Math.hypot(x - 16.5, y - 16.5), a = Math.atan2(y - 16.5, x - 16.5) / Math.PI * 4, vao = Math.abs(a - Math.round(a / 2) * 2) < 0.28; if (vao) continue; if (d < 16.4 && d > 11.6) { g.fillStyle = d < 15.4 && d > 12.6 ? '#ff3d4f' : '#2a0a1c'; g.fillRect(x, y, 1, 1); } } }),
   };
 }
 function chaoDaMira3d(E) {
   if (!E.miraL || E.k < 0.9 || E.caiu || E.intro || E.alcanca > 0) return; const P = E.P, T = E.texMira = E.texMira || texturasDaMira3d(P), lm = E.lm, a = E.miraA, s = Math.sin(a), c = Math.cos(a), L = P3.mira.linha, meia = Math.tan(P3.mira.ajuda) * L, z = E.alvo, k = Math.min(1, E.miraL / L), cor = z ? [1, 0.3, 0.3] : [1, 0.9, 0.55];
   const canto = [lm.x - c * meia, 0.035, lm.z + s * meia], U = [c * meia * 2, 0, -s * meia * 2], V = [s * L, 0, c * L], pts = [[0, 0], [1, 0], [1, k], [0, k]];
-  P.depois(900, () => { P.chapa(canto, U, V, T.luz, { m: cor, soma: 0.42, pts, e: 1 }); P.chapa([canto[0], 0.04, canto[2]], U, V, T.linha, { m: [cor[0] * 0.95, cor[1] * 0.95, cor[2] * 0.95], pts, e: 1 }); if (z) { const r = 0.72 + 0.16 * Math.max(0, 1 - (P.T - E.tAlvo) * 5) + 0.03 * Math.sin(P.T * 7); P.chapa([z.x - r, 0.045, z.z + r], [r * 2, 0, 0], [0, 0, -r * 2], T.aro, { e: 1 }); } });
+  P.depois(900, () => { if (!E.miraSo) P.chapa(canto, U, V, T.luz, { m: cor, soma: 0.42, pts, e: 1 }); P.chapa([canto[0], 0.04, canto[2]], U, V, E.miraSo ? T.risco : T.linha, { m: cor, pts, e: 1 }); if (z) { const r = 0.72 + 0.16 * Math.max(0, 1 - (P.T - E.tAlvo) * 5) + 0.03 * Math.sin(P.T * 7); P.chapa([z.x - r, 0.045, z.z + r], [r * 2, 0, 0], [0, 0, -r * 2], T.aro, { e: 1 }); } });
   if (z) P.poe('p3Alvo', 0, z.x, 1.98 + Math.abs(Math.sin(P.T * 5)) * 0.06, z.z, 9 * P.PXU, { meio: 1, sombra: 0, brilha: 1, frente: 0.4 });
 }
 function recarregarProto3d() {
