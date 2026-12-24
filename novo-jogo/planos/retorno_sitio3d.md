@@ -25,3 +25,8 @@ Vou ignorar outros bugs pq é só base"
 - Mira de cima: `atirarProto3d` atira pra onde o LM andou por último, com mira automática num cone enorme (±66°) no mais perto. Não dá pra escolher o alvo.
 
 Prints: o 5º marca Rilley gigante dentro de casa; o 6º marca o infectado longe, lavado contra o sol.
+
+## Depois (mesmo dia)
+- Munição que acaba (0/0): "não precisa, é uma base para o opus 5.6 trabalhar melhor". Fica como está.
+- LM de costas armado estava sem rabo (print dele): consertado.
+- Desenhos de frente dos amigos: opcionais (o três quartos funciona nos prints dele).
