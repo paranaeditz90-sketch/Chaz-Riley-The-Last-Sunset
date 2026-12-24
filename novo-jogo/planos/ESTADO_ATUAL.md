@@ -40,6 +40,14 @@ Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo `ap3d`. Sem pl
 - O atlas de bonecos da placa fica quase cheio no caminho da mochila (0,99). Folha nova ali: tirar outra, senão ele zera e dá engasgo (`jogo.sitio3d.atlas()`).
 - `P.falhou` (`sistemas/palco.js`): erro num quadro do palco encerra a cena com erro, em vez de congelar a tela.
 
+## 60 quadros: o que se sabe (24/12)
+
+- No celular do LM: a rua em 3D a 120 por segundo; a fila da padaria (2D) a 5, com só 80 desenhos e 0,3 ms de código por quadro. Suspeita forte, NÃO provada (aqui não tem placa de vídeo pra reproduzir): cópia de folhas entre a memória e a placa todo quadro.
+- Mudança: todo o 2D é pintado na memória (`NA_MEMORIA`, `motor/desenho.js`; `novoCanvas` e `P.tela`). Folha nova nasce sempre dessas duas funções. Imagem idêntica à de antes em 5 cenas comparadas.
+- `motor/ritmo.js`: os gráficos leves agora ligam também quando o quadro inteiro passa de 40 ms, e o mostrador de FPS mostra "código N ms". FPS baixo com código baixo = o atraso é da pintura.
+- A abertura (`origem`) entrou em `ferramentas/medir_cenas2d.js`. O trigo faz uns 3.900 retângulos por quadro: é o próximo a guardar em folha.
+- Proposta de mistura Detroit + Zomboid, esperando resposta: `mistura_detroit_zomboid.md`.
+
 ## Depois
 
 - Consertos já aprovados, sem fala nova: passagem de tempo de umas 3 h entre a chegada do LM e o Chaves; o pão do LM aparecer como sendo da farinha limpa da família; a janela do plantão mostra pôr do sol e a cena seguinte é noite; o LM está sem mochila no ônibus e na rua, mas com mochila na frente do prédio; no prólogo, o pão assado vem antes do cartão "Dois dias depois".
@@ -47,7 +55,7 @@ Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo `ap3d`. Sem pl
 
 ## Esperando o LM
 
-- FPS no celular dele na rua e no apartamento em 3D, e o que achou da luta e do LM de costas novo.
+- FPS no celular dele nas cenas 2D (padaria) depois da mudança e no apartamento em 3D, e o que achou da luta e do LM de costas novo.
 - Leitura e sim nas falas das cenas 10B a 14B, e as perguntas do roteiro: a cena da mãe antes ou depois da gasolina; nome da Moça; o que acontece se atirar na frente do Andy; se Rilley viu a Moça na escada; se a tia tinha acabado de se mudar.
 
 ## Nunca conferido (não afirmar que funciona)
