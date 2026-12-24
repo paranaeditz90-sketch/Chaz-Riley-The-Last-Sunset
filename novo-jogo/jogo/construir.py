@@ -78,6 +78,7 @@ ARQUIVOS = [
     'sistemas/jogo3d.js',         # andar em 2D com 3D dentro da historia: direcional, Correr, Visao, objetivo (usa as pecas do sitio 3D)
     'sistemas/rua3d_lugar.js',    # a rua das 18:00 em 3D: predios, postes, onibus, ambulancia, carros
     'sistemas/rua3d.js',          # a rua (LM) jogavel em 3D, no lugar da cena 'rua'
+    'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro

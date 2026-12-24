@@ -975,6 +975,44 @@ function desenharOnibus() {
 }
 
 // ---------- APARTAMENTO ----------
+// a parede da sala do AP: papel, janela, quadro, prateleira. Separada pra a sala em 3D (sistemas/apartamento3d_lugar.js) usar o mesmo desenho
+function pintarSala(ox, chaoY, L, Hc, noite, acesa, interruptor, semPlanta) {
+  const jx = ox + 150, jy = chaoY - 90, jw = 48, jh = 40;
+  // parede do fundo (papel listrado), rodape
+  px(ctx, ox, chaoY - Hc, L, Hc, '#d8c7a6');
+  for (let x = 0; x < L; x += 8) px(ctx, ox + x, chaoY - Hc, 3, Hc - 24, '#cfbd9a');
+  for (let x = 0; x < L; x += 4) if (hash(x, 11, 3) < 0.3) px(ctx, ox + x, chaoY - Hc + 4 + Math.floor(hash(x, 12, 3) * 40), 1, 2, '#c4b090');
+  px(ctx, ox, chaoY - 24, L, 24, '#a88a64'); px(ctx, ox, chaoY - 25, L, 2, '#7a6040'); px(ctx, ox, chaoY - 4, L, 4, '#6a5034');
+  apParedeFundo(ox, chaoY, Hc);   // cozinha, corredor e quarto (sistemas/apartamento.js)
+  // janela com o ceu do fim de tarde (o sol acabou de baixar)
+  px(ctx, jx - 3, jy - 3, jw + 6, jh + 6, '#6a4a2e');
+  ctx.save(); ctx.beginPath(); ctx.rect(jx, jy, jw, jh); ctx.clip();
+  const ceu = noite ? ['#0c1026', '#10142e', '#151a38', '#1b2144', '#232a50', '#2e3460'] : ['#2a2c52', '#3a2d5e', '#6a3a6e', '#a84c6c', '#e0684f', '#ff9a5a'];
+  for (let i = 0; i < ceu.length; i++) px(ctx, jx, jy + Math.round(jh * i / ceu.length), jw, Math.ceil(jh / ceu.length), ceu[i]);
+  if (hash(1, 1, 1) >= 0) { px(ctx, jx + 30, jy + 5, 1, 1, '#fff3c8'); px(ctx, jx + 9, jy + 3, 1, 1, '#c8c8f0'); }
+  for (let k = 0; k < 7; k++) { const bw = 6 + Math.floor(hash(k, 3, 9) * 6), bh = 8 + Math.floor(hash(k, 4, 9) * 14); px(ctx, jx + k * 7 - 2, jy + jh - bh, bw, bh, '#221a2a'); for (let w = 0; w < 3; w++) if (hash(k, 5 + w, 9) < 0.5) px(ctx, jx + k * 7 + w * 2, jy + jh - bh + 3 + w * 3, 1, 1, '#ffd88a'); }
+  ctx.restore();
+  px(ctx, jx + jw / 2 - 1, jy, 2, jh, '#6a4a2e'); px(ctx, jx - 6, jy - 5, jw + 12, 3, '#4a3a2a');
+  px(ctx, jx - 6, jy - 2, 6, jh + 8, '#8a3a3a'); px(ctx, jx + jw, jy - 2, 6, jh + 8, '#8a3a3a');
+  for (let y = 0; y < jh + 8; y += 4) { px(ctx, jx - 4, jy - 2 + y, 1, 3, '#6a2a2a'); px(ctx, jx + jw + 3, jy - 2 + y, 1, 3, '#6a2a2a'); }
+  px(ctx, jx - 2, jy + jh + 3, jw + 4, 2, '#cfc6b4');
+  if (!semPlanta) pintarPlanta(ox + 7, chaoY);
+  // quadro e prateleira
+  px(ctx, ox + 70, chaoY - 88 + 16, 24, 18, '#4a3a2a'); px(ctx, ox + 72, chaoY - 88 + 18, 20, 14, '#6a8a9a'); px(ctx, ox + 72, chaoY - 88 + 26, 20, 6, '#5a7a4a'); px(ctx, ox + 80, chaoY - 88 + 21, 4, 3, '#ffe08a');
+  px(ctx, ox + 104, chaoY - 88 + 30, 34, 3, '#6a4a2e');
+  for (let k = 0; k < 6; k++) px(ctx, ox + 106 + k * 4, chaoY - 88 + 30 - (6 + (k % 3) * 2), 3, 6 + (k % 3) * 2, ['#8a3a3a', '#3a5a8a', '#c8a050', '#4a7a4a', '#7a4a8a', '#c86a3a'][k]);
+  // interruptor do lado da porta
+  const ix = ox + interruptor;
+  px(ctx, ix - 2, chaoY - 46, 5, 7, '#e8e2d0'); px(ctx, ix - 1, chaoY - 45, 3, 5, '#c8c0aa'); px(ctx, ix, chaoY - (acesa ? 45 : 42), 1, 2, '#6a6458');
+}
+function pintarPlanta(pv, chaoY) {
+  px(ctx, pv - 4, chaoY - 10, 9, 10, '#8a4a2a'); px(ctx, pv - 5, chaoY - 11, 11, 2, '#a85a32');
+  for (let f = 0; f < 5; f++) px(ctx, pv - 5 + f * 2 + (f % 2), chaoY - 11 - (6 + f * 2 % 7), 2, 6 + f * 2 % 7, f % 2 ? '#3a6a3a' : '#4a8a44');
+}
+function pintarFolhaDaPorta(x, y, w, h) {   // w: quanto dela aparece (aberta, fica de lado)
+  px(ctx, x, y, w, h, '#7a5232'); px(ctx, x + w - 1, y, 1, h, '#5a3c24');
+  if (w > 10) { px(ctx, x + 4, y + 7, w - 8, 26, '#6e4a2c'); px(ctx, x + 4, y + 41, w - 8, 27, '#6e4a2c'); px(ctx, x + 4, y + 33, w - 8, 1, '#8c6240'); px(ctx, x + w - 5, y + 38, 2, 3, '#e0c27a'); px(ctx, x + AP.larguraPorta / 2 - 1, y + 16, 2, 2, '#1a1310'); }   // almofadas, macaneta e olho magico
+}
 function desenharApartamento() {
   const cfg = cena.def.apartamento || {}, LC = cena.def.luz || {};
   const L = cfg.largura || 500, Hc = cfg.altura || 106, pxPorta = cfg.porta || 30;
@@ -1022,36 +1060,7 @@ function desenharApartamento() {
   luzRecorte(ox, oy + teto, L, Hc);   // daqui pra baixo a luz e so do comodo
   const jx = ox + 150, jy = chaoY - 90, jw = 48, jh = 40, noite = cfg.ceu === 'noite';
   camada('comodos', -parede - 4, L + parede + 4, ox, ox => {
-  // parede do fundo (papel listrado), rodape
-  px(ctx, ox, oy + teto, L, Hc, '#d8c7a6');
-  for (let x = 0; x < L; x += 8) px(ctx, ox + x, oy + teto, 3, Hc - 24, '#cfbd9a');
-  for (let x = 0; x < L; x += 4) if (hash(x, 11, 3) < 0.3) px(ctx, ox + x, oy + teto + 4 + Math.floor(hash(x, 12, 3) * 40), 1, 2, '#c4b090');
-  px(ctx, ox, chaoY - 24, L, 24, '#a88a64'); px(ctx, ox, chaoY - 25, L, 2, '#7a6040'); px(ctx, ox, chaoY - 4, L, 4, '#6a5034');
-  apParedeFundo(ox, chaoY, Hc);   // cozinha, corredor e quarto (sistemas/apartamento.js)
-  // janela com o ceu do fim de tarde (o sol acabou de baixar)
-  const jx = ox + 150;
-  px(ctx, jx - 3, jy - 3, jw + 6, jh + 6, '#6a4a2e');
-  ctx.save(); ctx.beginPath(); ctx.rect(jx, jy, jw, jh); ctx.clip();
-  const ceu = noite ? ['#0c1026', '#10142e', '#151a38', '#1b2144', '#232a50', '#2e3460'] : ['#2a2c52', '#3a2d5e', '#6a3a6e', '#a84c6c', '#e0684f', '#ff9a5a'];
-  for (let i = 0; i < ceu.length; i++) px(ctx, jx, jy + Math.round(jh * i / ceu.length), jw, Math.ceil(jh / ceu.length), ceu[i]);
-  if (hash(1, 1, 1) >= 0) { px(ctx, jx + 30, jy + 5, 1, 1, '#fff3c8'); px(ctx, jx + 9, jy + 3, 1, 1, '#c8c8f0'); }
-  for (let k = 0; k < 7; k++) { const bw = 6 + Math.floor(hash(k, 3, 9) * 6), bh = 8 + Math.floor(hash(k, 4, 9) * 14); px(ctx, jx + k * 7 - 2, jy + jh - bh, bw, bh, '#221a2a'); for (let w = 0; w < 3; w++) if (hash(k, 5 + w, 9) < 0.5) px(ctx, jx + k * 7 + w * 2, jy + jh - bh + 3 + w * 3, 1, 1, '#ffd88a'); }
-  ctx.restore();
-  px(ctx, jx + jw / 2 - 1, jy, 2, jh, '#6a4a2e'); px(ctx, jx - 6, jy - 5, jw + 12, 3, '#4a3a2a');
-  px(ctx, jx - 6, jy - 2, 6, jh + 8, '#8a3a3a'); px(ctx, jx + jw, jy - 2, 6, jh + 8, '#8a3a3a');
-  for (let y = 0; y < jh + 8; y += 4) { px(ctx, jx - 4, jy - 2 + y, 1, 3, '#6a2a2a'); px(ctx, jx + jw + 3, jy - 2 + y, 1, 3, '#6a2a2a'); }
-  px(ctx, jx - 2, jy + jh + 3, jw + 4, 2, '#cfc6b4');
-  // vaso de planta perto da janela
-  const pv = ox + 7;
-  px(ctx, pv - 4, chaoY - 10, 9, 10, '#8a4a2a'); px(ctx, pv - 5, chaoY - 11, 11, 2, '#a85a32');
-  for (let f = 0; f < 5; f++) px(ctx, pv - 5 + f * 2 + (f % 2), chaoY - 11 - (6 + f * 2 % 7), 2, 6 + f * 2 % 7, f % 2 ? '#3a6a3a' : '#4a8a44');
-  // quadro e prateleira
-  px(ctx, ox + 70, chaoY - 88 + 16, 24, 18, '#4a3a2a'); px(ctx, ox + 72, chaoY - 88 + 18, 20, 14, '#6a8a9a'); px(ctx, ox + 72, chaoY - 88 + 26, 20, 6, '#5a7a4a'); px(ctx, ox + 80, chaoY - 88 + 21, 4, 3, '#ffe08a');
-  px(ctx, ox + 104, chaoY - 88 + 30, 34, 3, '#6a4a2e');
-  for (let k = 0; k < 6; k++) px(ctx, ox + 106 + k * 4, chaoY - 88 + 30 - (6 + (k % 3) * 2), 3, 6 + (k % 3) * 2, ['#8a3a3a', '#3a5a8a', '#c8a050', '#4a7a4a', '#7a4a8a', '#c86a3a'][k]);
-  // interruptor do lado da porta
-  const ix = ox + (cfg.interruptor || 46);
-  px(ctx, ix - 2, chaoY - 46, 5, 7, '#e8e2d0'); px(ctx, ix - 1, chaoY - 45, 3, 5, '#c8c0aa'); px(ctx, ix, chaoY - (lt > 0.5 ? 45 : 42), 1, 2, '#6a6458');
+  pintarSala(ox, chaoY, L, Hc, noite, lt > 0.5, cfg.interruptor || 46);
   apCozinha(ox, chaoY, Hc, lt); apCorredor(ox, chaoY, Hc, lt); apQuarto(ox, chaoY, Hc, noite); apParedes(ox, chaoY, Hc);
   });
   // porta de entrada (parede do fundo): corredor aceso la fora
@@ -1061,8 +1070,7 @@ function desenharApartamento() {
   px(ctx, pdx, pdy, pw, 8, '#e8d0a0');
   const pwv = Math.max(3, Math.round(pw * (1 - aberta * 0.85)));
   const tp = typeof tremPorta === 'function' ? tremPorta() : 0;   // porta levando pancada (sistemas/cena5.js)
-  px(ctx, pdx + tp, pdy, pwv, ph, '#7a5232'); px(ctx, pdx + tp + pwv - 1, pdy, 1, ph, '#5a3c24');
-  if (pwv > 10) { px(ctx, pdx + tp + 4, pdy + 7, pwv - 8, 26, '#6e4a2c'); px(ctx, pdx + tp + 4, pdy + 41, pwv - 8, 27, '#6e4a2c'); px(ctx, pdx + tp + 4, pdy + 33, pwv - 8, 1, '#8c6240'); px(ctx, pdx + tp + pwv - 5, pdy + 38, 2, 3, '#e0c27a'); px(ctx, pdx + tp + pw / 2 - 1, pdy + 16, 2, 2, '#1a1310'); }   // almofadas, macaneta e olho magico
+  pintarFolhaDaPorta(pdx + tp, pdy, pwv, ph);
   if (aberta > 0) {
     luzPintar(pdx + pwv, pdy, pw - pwv, ph, LC.corredor || '#ffe2a8');
     luzPonto(pdx + pw / 2 + 6, chaoY - 4, 40 * aberta, LC.corredor || '#ffe2a8', 3, 0.3);
