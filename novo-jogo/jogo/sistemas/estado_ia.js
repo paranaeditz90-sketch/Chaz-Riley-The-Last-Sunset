@@ -10,6 +10,7 @@ const eventos = [];
 function evento(tipo, extra) {
   eventos.push(Object.assign({ t: +tempo.toFixed(2), tipo, personagem: pers[atual].nome }, extra || {}));
   if (eventos.length > 40) eventos.shift();
+  if (tempo > 0) arvoreOuve(tipo, extra || {});   // a arvore da historia (sistemas/capitulo.js)
 }
 
 function verificarVistos() {

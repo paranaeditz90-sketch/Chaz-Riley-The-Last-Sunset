@@ -80,7 +80,7 @@ function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, se
   marcarCapitulo(id);   // grava o capitulo (motor/salvar.js)
   const reg = cenasVistas[id] || (cenasVistas[id] = { vezes: 0, terminou: false, pulou: false, falasVistas: [] });
   reg.vezes++; reg.falasVistas = cena.falasVistas;
-  document.body.classList.add('emCena');
+  document.body.classList.add('emCena'); document.body.classList.toggle('naHistoria', naHistoria);
   redimensionar();   // cada lugar tem a sua distancia de camera
   document.getElementById('fimCena').classList.remove('on');
   ent.pedido = false; soltarTudo();
@@ -192,12 +192,13 @@ function proximoPasso() {
   }
   if (a === 'som') { som(p.evento); proximoPasso(); return; }
   if (a === 'corte') {
-    if (!CENAS[p.para]) { mostrarFim(''); return; }
+    const para = seguirHistoria(cena.id, p.para);   // na historia quem manda e a arvore (sistemas/capitulo.js)
+    if (!CENAS[para]) { mostrarFim(''); return; }
     const reg = cenasVistas[cena.id]; if (reg) reg.terminou = true;
-    evento('cena_corte', { de: cena.id, para: p.para });
-    if (p.modo === 'emenda') { comecarCena(p.para, true, 'emenda'); return; }   // mesmo lugar, mesma hora: segue sem escurecer
-    if (p.modo !== 'preto' && direcaoLigada) { comecarCena(p.para, true, 'funde'); return; }
-    cena.cortePara = p.para; cena.fadeAlvo = 1;
+    evento('cena_corte', { de: cena.id, para });
+    if (p.modo === 'emenda') { comecarCena(para, true, 'emenda'); return; }   // mesmo lugar, mesma hora: segue sem escurecer
+    if (p.modo !== 'preto' && direcaoLigada && !cortaNoPreto(cena.id, para)) { comecarCena(para, true, 'funde'); return; }
+    cena.cortePara = para; cena.fadeAlvo = 1;
     cena.esperando = { tipo: 'corte' }; return;
   }
   if (a === 'fim') { mostrarFim(p.texto || ''); return; }
@@ -298,6 +299,12 @@ function cenaAvancouFala() {
   proximoPasso();
 }
 
+// tela preta: a proxima cena. Acabou o capitulo: antes, a arvore dele (motor/arvore.js)
+function cortarPara(para) {
+  if (!viraCapitulo(cena.id, para)) { comecarCena(para, true); return; }
+  cena.esperando = { tipo: 'arvore' }; const c = capDaCena(cena.id); abrirArvore({ cap: c, fim: true, aoFechar: () => { if (cena.ativa) comecarCena(para, true); } });
+}
+
 function mostrarFim(texto) {
   if (dialogo.ativo && dialogo.cena) { dialogo = { ativo: false }; uiFala(false); }
   cena.fim = true; cena.fimTexto = texto; cena.falando = null;
@@ -306,7 +313,7 @@ function mostrarFim(texto) {
   document.getElementById('fimCena').classList.add('on');
   document.getElementById('btIrFase').textContent = naHistoria ? 'Menu principal' : 'Jogar a fase de teste';
   document.getElementById('btRever').textContent = naHistoria ? 'Voltar ao começo do capítulo' : 'Ver a cena de novo';
-  evento('cena_fim', { cena: cena.id, pulou: false });
+  evento('cena_fim', { cena: cena.id, pulou: false }); arvoreNoFim();
 }
 
 // sai da cena e volta pra fase de teste (pulando ou depois do fim)
@@ -460,7 +467,7 @@ function passoCena(dt) {
     else if (w.tipo === 'porta' && cena.portas[w.qual || 'principal'].v === cena.portas[w.qual || 'principal'].alvo) proximoPasso();
     else if (w.tipo === 'onibus' && cena.bus.estado !== 'chegando') proximoPasso();
     else if (w.tipo === 'elevador' && !cena.elev.subindo) proximoPasso();
-    else if (w.tipo === 'corte' && cena.fade >= 1) comecarCena(cena.cortePara, true);
+    else if (w.tipo === 'corte' && cena.fade >= 1) cortarPara(cena.cortePara);
   }
 }
 

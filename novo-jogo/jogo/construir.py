@@ -42,8 +42,10 @@ ARQUIVOS = [
     'motor/morte.js',          # cartao de morte: quem, do que e o que teria salvado
     'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
     'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas
+    'sistemas/capitulo.js',   # a historia de no em no: a arvore de cada capitulo (dados/capitulos.json)
     'motor/salvar.js',        # o save: capitulo da historia, tentativas contra chefe, aparelho e banco da pagina
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
+    'motor/arvore.js',        # a tela da arvore do capitulo, com a linha do tempo
     'motor/ritmo.js',         # mostrar FPS, e os graficos leves que ligam e desligam sozinhos
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',
@@ -73,6 +75,9 @@ ARQUIVOS = [
     'sistemas/proto3d_folhas.js', # o sitio em 3D jogavel: monta os quadros do LM armado e do infectado
     'sistemas/proto3d_gente.js',  # o sitio em 3D jogavel: por onde se passa, os amigos que seguem, o infectado
     'sistemas/proto3d.js',        # o sitio em 3D jogavel (prototipo do 2D em 3D): visoes, toque, escopeta, mochila
+    'sistemas/jogo3d.js',         # andar em 2D com 3D dentro da historia: direcional, Correr, Visao, objetivo (usa as pecas do sitio 3D)
+    'sistemas/rua3d_lugar.js',    # a rua das 18:00 em 3D: predios, postes, onibus, ambulancia, carros
+    'sistemas/rua3d.js',          # a rua (LM) jogavel em 3D, no lugar da cena 'rua'
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -280,7 +285,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {})); cenas.update(dados('proto3d.json')['cenas'])
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {})); cenas.update(dados('proto3d.json')['cenas']); cenas.update(dados('rua3d.json')['cenas'])
 
     D = {
         'imagens': imagens,

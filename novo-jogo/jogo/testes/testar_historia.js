@@ -37,6 +37,7 @@ setTimeout(()=>{
   J.comecarHistoria('medio');
   const R={cenas:[],falas:0,t:0,porCena:{},parado:0,maxParado:0,ondeParado:'',preto:0,saiuCedo:null}; let marca='', tMarca=0;
   for(let k=0;k<120*60*40;k++){
+   if(J.arvore.aberta){ (R.arvores=R.arvores||[]).push(J.arvore.aberta.cap+1); J.arvore.fechar(); continue; }   // no fim do capitulo a arvore aparece; "Continuar"
    const c=J.cena;
    if(!c.ativa){ R.saiuCedo=R.cenas[R.cenas.length-1]; break; }
    if(c.fim){ R.fim=c.id; R.texto=c.fimTexto; break; }
@@ -68,6 +69,7 @@ setTimeout(()=>{
  const F=historia({arma1:0,arma2:0,fugirOuBarrar:1});
  ok(!F.travou&&!F.saiuCedo&&F.fim==='sitio6','fugir: do Jogar ate o sitio sem travar nem sair no meio ('+(F.travou||F.saiuCedo||F.fim)+'; '+resumo(F)+')');
  ok(JSON.stringify(F.cenas)===JSON.stringify([...COMECO,'escada6','garagem6','carro7','avenida7','carro8','posto8','foto8','telhado8b','cinema9','sitio6']),'fugir: as cenas na ordem ('+F.cenas.join(' > ')+')');
+ ok(JSON.stringify(F.arvores)==='[1,2]','a arvore aparece no fim do capitulo 1 e do 2 ('+F.arvores+')');
  if(process.argv[2]==='tempos') console.log(Object.entries(F.porCena).map(([k,v])=>k+' '+v.toFixed(0)+'s').join(', '));
  ok(els.btIrFase.textContent==='Menu principal'&&els.btRever.textContent==='Voltar ao começo do capítulo','no fim da historia os botoes sao da historia');
  const V=historia({arma1:0,arma2:0,fugirOuBarrar:1,escada:'abaixar',telhado:'atras'});

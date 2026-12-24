@@ -2,9 +2,9 @@
 // Grava na hora no aparelho (localStorage) e, quando o jogo esta aberto como pagina do Claude, tambem no banco dela, um
 // documento por pessoa. O banco pode demorar ou nao existir: o jogo nunca espera por ele. Regras: nada vai pro banco antes de
 // uma leitura dele responder; uma escrita por vez; so quando muda; entre o aparelho e o banco vale o mais novo, parte por parte
-// (historia e chefes). O que vem guardado e conferido campo por campo antes de usar.
+// (historia e chefes); da arvore (o que ja foi visto) vale a soma dos dois. O que vem guardado e conferido campo por campo antes de usar.
 const SALVO_CHAVE = 'chazRileySalvo', SALVO_VERSAO = 1;
-const CAPITULOS = DADOS.capitulos || [], CHEFES_SALVOS = Object.keys(DADOS.chefes || {}).filter(k => k !== 'partes');
+const CHEFES_SALVOS = Object.keys(DADOS.chefes || {}).filter(k => k !== 'partes');
 const DIFS = Object.keys(DADOS.zumbis.dificuldades);
 const NOMES_DIF = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', hardcore: 'Hardcore' };
 const inteiro = (v, de, ate) => Number.isInteger(v) && v >= de && v <= ate;
@@ -20,7 +20,7 @@ function limparHistoria(h) {
   const e = objeto(h.estado) ? h.estado : {}, H = objeto(e.historia) ? e.historia : {}, R = objeto(e.relacoes) ? e.relacoes : {}, rel = {};
   const um = (v, l) => l.includes(v) ? v : null;
   for (const k of Object.keys(R).slice(0, 20)) if (/^[a-z]{2,10}\+[a-z]{2,10}$/.test(k) && objeto(R[k]) && inteiro(R[k].amizade, 0, 10)) rel[k] = { amizade: R[k].amizade };
-  return { quando: h.quando, cena: h.cena, dif: h.dif, estado: { relacoes: rel, historia: {
+  return { quando: h.quando, cena: h.cena, dif: h.dif, caminho: limparCaminho(h.caminho) || caminhoAte(h.cena, H), estado: { relacoes: rel, historia: {
     balas: inteiro(H.balas, 0, 6) ? H.balas : null, foto: um(H.foto, ['guardar', 'mostrar', 'jogar']), galoes: inteiro(H.galoes, 0, 20) ? H.galoes : null,
     quem: um(H.quem, ['lm', 'chaz', 'rilley', 'frankie']) || 'lm', frentista: um(H.frentista, ['puxou', 'tomou', 'deixou', 'travou']), machucado: inteiro(H.machucado, 0, 6) ? H.machucado : 0, urso: um(H.urso, ['morto', 'vivo']), mortos: limparMortos(H.mortos) } } };
 }
@@ -30,13 +30,14 @@ function limparChefes(c) {
   for (const k of CHEFES_SALVOS) { const x = objeto(c[k]) ? c[k] : {}; r[k] = { usadas: inteiro(x.usadas, 0, 99) ? x.usadas : 0, mortos: limparMortos(x.mortos), venceu: DIFS.filter(d => Array.isArray(x.venceu) && x.venceu.includes(d)) }; }
   return r;
 }
-function limparSalvo(s) { return objeto(s) && s.v === SALVO_VERSAO ? { v: SALVO_VERSAO, historia: limparHistoria(s.historia), chefes: limparChefes(s.chefes) } : null; }
+function limparArvore(a) { return objeto(a) && horaBoa(a.quando) ? { quando: a.quando, vistos: limparNos(a.vistos) } : null; }
+function limparSalvo(s) { return objeto(s) && s.v === SALVO_VERSAO ? { v: SALVO_VERSAO, historia: limparHistoria(s.historia), chefes: limparChefes(s.chefes), arvore: limparArvore(s.arvore) } : null; }
 
 // ---------- no aparelho ----------
-let salvo = { v: SALVO_VERSAO, historia: null, chefes: null };
+let salvo = { v: SALVO_VERSAO, historia: null, chefes: null, arvore: null };
 try { salvo = limparSalvo(JSON.parse(window.localStorage.getItem(SALVO_CHAVE) || 'null')) || salvo; } catch (e) {}
 function gravarNoAparelho() { try { window.localStorage.setItem(SALVO_CHAVE, JSON.stringify(salvo)); return true; } catch (e) { return false; } }
-function gravar(parte) {   // parte: 'historia' ou 'chefes'
+function gravar(parte) {   // parte: 'historia', 'chefes' ou 'arvore'
   salvo[parte].quando = Math.max(Date.now(), (salvo[parte].quando || 0) + 1);
   const ok = gravarNoAparelho(); banco.sujo = true; mandarProBanco(); if (typeof menuSalvo === 'function') menuSalvo();
   evento('salvou', { parte, noAparelho: ok });
@@ -45,6 +46,7 @@ function gravar(parte) {   // parte: 'historia' ou 'chefes'
 // ---------- no banco da pagina ----------
 const banco = { doc: null, leu: false, sujo: false, mandando: false, erro: '', falhas: 0 };
 const maisNovo = (a, b) => !b ? a : !a || b.quando > a.quando ? b : a;
+const somaArvore = (a, b) => !a || !b ? a || b : { quando: Math.max(a.quando, b.quando), vistos: limparNos(a.vistos.concat(b.vistos)) };
 async function ligarBanco() {
   try {
     const usar = window.claude && typeof window.claude.use === 'function' ? n => window.claude.use(n) : null; if (!usar) return;
@@ -54,10 +56,10 @@ async function ligarBanco() {
     const la = snap && snap.exists ? limparSalvo(snap.data()) : null;
     banco.doc = doc; banco.leu = true; banco.erro = '';
     const antes = JSON.stringify(salvo);
-    if (la) for (const p of ['historia', 'chefes']) salvo[p] = maisNovo(salvo[p], la[p]);
+    if (la) { for (const p of ['historia', 'chefes']) salvo[p] = maisNovo(salvo[p], la[p]); salvo.arvore = somaArvore(salvo.arvore, la.arvore); }
     if (JSON.stringify(salvo) !== antes) { gravarNoAparelho(); evento('salvo_do_banco', {}); }
-    const igual = la && ['historia', 'chefes'].every(p => ((salvo[p] || {}).quando || 0) === ((la[p] || {}).quando || 0));
-    banco.sujo = !igual && !!(salvo.historia || salvo.chefes);   // comeco vazio nunca vai pra la
+    const igual = la && ['historia', 'chefes'].every(p => ((salvo[p] || {}).quando || 0) === ((la[p] || {}).quando || 0)) && ((salvo.arvore || {}).vistos || []).length === ((la.arvore || {}).vistos || []).length;
+    banco.sujo = !igual && !!(salvo.historia || salvo.chefes || salvo.arvore);   // comeco vazio nunca vai pra la
     if (typeof menuSalvo === 'function') menuSalvo();
     mandarProBanco();
   } catch (e) { banco.erro = String(e && e.message || e); if (++banco.falhas < 5) setTimeout(ligarBanco, 15000 * banco.falhas); }
@@ -72,27 +74,31 @@ async function mandarProBanco() {
 ligarBanco();
 
 // ---------- a historia ----------
-const capituloDe = cena_ => CAPITULOS.findIndex(c => c.cenas.includes(PARTE_DA_HISTORIA[cena_] || cena_));
+const daOrdem = id => { const n = noDaCena(id), k = PARTE_DA_HISTORIA[id] || id; return !ORDEM_HISTORIA.includes(k) && n && n.cena ? PARTE_DA_HISTORIA[n.cena] || n.cena : k; };   // a cena da ordem a que este pedaco pertence (a rua em 3D e a rua)
+const capituloDe = cena_ => CAPITULOS.findIndex(c => c.cenas.includes(daOrdem(cena_)));
+// o jogo grava nos pontos do capitulo (comeco do antes, do durante e do depois): o ultimo ponto antes desta cena, ou ela mesma
+function pontoDe(id) { const i = ORDEM_HISTORIA.indexOf(daOrdem(id)); let p = null; if (i >= 0) for (const c of CAPITULOS) for (const q of c.pontos) if (ORDEM_HISTORIA.indexOf(q) <= i) p = q; return p; }
 const temHistoriaSalva = () => !!salvo.historia;
 function marcarCapitulo(id) {   // chamado quando uma cena da historia comeca (sistemas/cena.js)
   if (!naHistoria) return;
-  const c = capituloDe(id); if (c < 0 || c === capAtual) return;
-  capAtual = c;
-  salvo.historia = { quando: salvo.historia ? salvo.historia.quando : 0, cena: PARTE_DA_HISTORIA[id] || id, dif: dificuldade, estado: JSON.parse(JSON.stringify({ historia, relacoes })) };
+  if (noDaCena(id)) marcarNo(noDaCena(id).id);   // a arvore (sistemas/capitulo.js)
+  const c = pontoDe(id); if (!c || c === pontoAtual) return;
+  pontoAtual = c;
+  salvo.historia = { quando: salvo.historia ? salvo.historia.quando : 0, cena: daOrdem(id), dif: dificuldade, caminho: JSON.parse(JSON.stringify(caminho)), estado: JSON.parse(JSON.stringify({ historia, relacoes })) };
   gravar('historia');
 }
-let capAtual = -1;
+let pontoAtual = null;
 function zerarHistoria() {
   Object.assign(historia, { balas: null, foto: null, galoes: null, quem: 'lm', frentista: null, machucado: 0, urso: null }); historia.mortos.length = 0;
   for (const o of [relacoes, relFotos]) for (const k in o) delete o[k];
-  capAtual = -1;
+  pontoAtual = null; zerarCaminho();
 }
 function continuarHistoria() {
   const s = salvo.historia; if (!s) return false;
   sairMissao(); if (cena.ativa) sairDaCena(false); zerarHistoria(); mudarDificuldade(s.dif);
   const E = JSON.parse(JSON.stringify(s.estado)), mortos = E.historia.mortos; delete E.historia.mortos;
   Object.assign(historia, E.historia); historia.mortos.push(...mortos); relFotos[s.cena] = JSON.stringify(E.relacoes);
-  naHistoria = true; capAtual = capituloDe(s.cena); fecharInicio(); return comecarCena(s.cena);
+  zerarCaminho(s.caminho); naHistoria = true; pontoAtual = pontoDe(s.cena); fecharInicio(); palcoDoJogo(); return comecarCena(s.cena);
 }
 function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena); return 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
 

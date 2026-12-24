@@ -120,6 +120,7 @@
       <button id="btMenu" title="Menu"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas data-hud="engrenagem"></canvas></button>
     </div>
   </div>
+  <button class="bt" id="btArvore"><canvas></canvas>História</button>
   <button class="bt" id="btPularCena">Pular cena</button>
 </div>
 <div id="menu" class="painel">
@@ -236,6 +237,7 @@
     <div id="p3anelmira" hidden><canvas class="placa"></canvas><canvas id="p3bolamira"></canvas></div>
     <i id="p3mira"></i>
     <div id="p3saude"><em>vida</em><span><i id="p3vida"></i></span></div>
+    <div id="p3obj" hidden><i id="p3objSeta"></i><span id="p3objTxt"></span></div>
     <div id="p3cantos">
       <button id="p3bolsa" class="redondo" aria-label="Mochila"><canvas class="placa"></canvas><canvas class="ic"></canvas></button>
       <button id="p3sair" class="redondo" aria-label="Sair"><canvas class="placa"></canvas><b>X</b></button>
@@ -263,7 +265,13 @@
   <div id="fimTexto">continua...</div>
   <button id="btIrFase">Jogar a fase de teste</button>
   <button id="btRever">Ver a cena de novo</button>
+  <button id="btFimArvore">Ver o caminho</button>
 </div></div>
+<div id="arvore" hidden>
+  <div id="avTopo"><b id="avTitulo"></b><div id="avCaps"></div><button class="bt" id="avMenu">Menu principal</button><button class="bt" id="avFechar">Voltar</button></div>
+  <div id="avTela"><div id="avMapa"><canvas id="avLinhas"></canvas><div id="avNos"></div></div></div>
+  <div id="avPe" aria-live="polite"></div>
+</div>
 <div id="painel">
   <div class="linha"><span>Estado do jogo (pra IA)</span><button class="bt" id="btCopiar">Copiar</button><button class="bt" id="btFechar">Fechar</button></div>
   <pre id="json"></pre>

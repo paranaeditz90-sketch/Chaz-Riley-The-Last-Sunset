@@ -297,3 +297,47 @@ body.noProto #mochilaDar,body.noProto #mochilaDarMunicao{display:none!important}
 body.noMenu #p3{display:none!important}
 #p3nao{position:fixed;inset:0;z-index:13;display:flex;align-items:center;justify-content:center;background:rgba(12,8,24,.86);font:400 22px/22px var(--letra);color:#f3ead8;text-align:center}
 #p3nao div{max-width:440px;padding:0 20px}
+/* ---------- trecho jogavel em 3D da historia (sistemas/jogo3d.js): o mesmo direcional, Correr e Visao do Sitio 3D, sem arma, e o objetivo ---------- */
+body.jogo3d #p3saude,body.jogo3d #p3cantos,body.jogo3d #p3recarga,body.jogo3d #p3atirar,body.jogo3d #p3mira,body.jogo3d #p3agir,body.jogo3d #p3anelmira{display:none!important}
+#p3obj{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;padding:0 10px 0 6px;height:36px;box-sizing:border-box;border:8px solid transparent;border-image:var(--m-bt) 16 fill/8px stretch;image-rendering:pixelated;font-size:21px;line-height:18px;color:var(--lilas);pointer-events:none}
+#p3objSeta{width:0;height:0;border:7px solid transparent;border-top-width:0;border-bottom:13px solid #f5c451;filter:drop-shadow(0 2px 0 #1a0e2a)}
+body.jogo3d #topo{z-index:4}
+body.jogo3d #plleg{bottom:62px}
+/* ---------- a arvore do capitulo (motor/arvore.js): caixas no tempo, ANTES / DURANTE / DEPOIS. --u aumenta tudo junto em tela alta ---------- */
+#arvore{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;background:#120a22;background-image:repeating-linear-gradient(0deg,#150d28 0 2px,#120a22 2px 4px);color:var(--lilas);font-family:var(--letra);-webkit-user-select:none;user-select:none;touch-action:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#arvore[hidden]{display:none}
+#arvore canvas{image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+#avTopo{flex:none;display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;border-bottom:2px solid #3a2a58;background:#1c1233}
+#avTitulo{flex:1;min-width:0;font:400 25px/24px var(--letra);letter-spacing:.5px;color:#fff;text-shadow:0 2px 0 #1a0e2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#avCaps{display:flex;gap:4px;margin-right:8px}
+#avCaps .bt{min-width:40px;font-size:20px}#avCaps .bt.on{border-image-source:var(--m-ouro);color:#ffe08a}
+#avTela{flex:1;min-height:0;position:relative;overflow:hidden;cursor:grab;touch-action:none}
+#avMapa{position:absolute;left:0;top:0;height:314px;transform-origin:0 0;will-change:transform}
+#avLinhas{position:absolute;left:0;top:0}
+#avNos>div{position:absolute;box-sizing:border-box}
+#avNos .avFase{top:0;height:314px;border-left:2px dashed #3a2a58;pointer-events:none}
+#avNos .avFase:first-child{border-left:0}
+.avFase.durante{background:rgba(224,57,76,.07)}.avFase.depois{background:rgba(110,140,220,.07)}
+.avFaseNome{display:inline-block;padding:5px 0 0 12px;font-size:20px;line-height:18px;letter-spacing:2px;text-transform:uppercase;color:#b9a8d6;text-shadow:0 2px 0 #1a0e2a}
+.avFase.durante .avFaseNome{color:#ff8a92}.avFase.depois .avFaseNome{color:#9db8f4}
+#avNos .avNo{display:flex;align-items:center;gap:5px;padding:0 1px;border:8px solid transparent;border-image:var(--m-bt) 16 fill/8px stretch;image-rendering:pixelated;cursor:pointer;color:#cbbfe0}
+.avNo>canvas{flex:none}
+.avTxt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.avHora{font-size:17px;line-height:13px;color:#a897c4;white-space:nowrap}
+.avNome{font-size:18px;line-height:15px;letter-spacing:.2px}
+#avNos .avNo.passou{border-image-source:var(--m-ouro);color:#fff}
+.avNo.passou .avHora{color:#ffd98a}
+#avNos .avNo.trancado{opacity:.62;color:#8d7da6}
+.avNo.trancado .avNome{font-size:22px;letter-spacing:2px}
+#avNos .avNo.opcional:not(.passou){border-image-source:var(--m-bt);filter:saturate(.7)}
+#avNos .avNo.foco{filter:brightness(1.32)}
+#avNos .avNo.agora::after{content:"";position:absolute;left:50%;top:-18px;margin-left:-6px;border:6px solid transparent;border-bottom-width:0;border-top:8px solid #f5c451}
+.avPontos{position:absolute;right:-12px;top:-17px;display:flex;align-items:center;gap:2px;padding:1px 5px 1px 3px;background:#2a0a1c;box-shadow:0 0 0 2px #bd3a50;font-size:18px;line-height:15px;color:#ffc9cc}
+.avPontos.cai{background:#1b1526;box-shadow:0 0 0 2px #6b5a86;color:#b9a8d6}
+#avNos .avOp{display:flex;align-items:center;gap:5px;padding:0 7px;background:#1d1433;box-shadow:inset 0 0 0 2px #3f2f60;font-size:17px;line-height:15px;color:#8d7da6;white-space:nowrap;cursor:pointer}
+#avNos .avOp.tomada{background:#3a2a1a;box-shadow:inset 0 0 0 2px #f5c451;color:#ffe08a}
+.avOp canvas{transform:scale(.7);margin:0 -4px}
+#avPe{flex:none;display:flex;align-items:center;gap:16px;height:46px;padding:0 14px;border-top:2px solid #3a2a58;background:#1c1233;font-size:20px;line-height:20px;white-space:nowrap;overflow:hidden}
+#avPe .hora{color:#ffd98a}#avPe .nome{color:#fff;font-size:22px}#avPe .causa{color:#b9a8d6}#avPe .causa.surto{color:#ff8a92}#avPe .tomada{color:#ffe08a}#avPe .ponto{color:#ffb3b8}#avPe .ponto.cai{color:#a897c4}
+body.noMenu #arvore{display:none!important}
+#btArvore canvas{width:22px!important;height:22px!important;object-fit:contain}

@@ -204,7 +204,7 @@ function criarPalco() {
   function desenhaAtor(a) {
     if (a.oculto || a.alfa < 0.04) return;   // alfa: some aos poucos quando a camera entra nos olhos dele
     const r = a.rumo - C.a, lado = Math.sin(r), fundo = Math.cos(r);   // o desenho certo pra camera de agora; com folga, pra nao piscar de um pro outro
-    if (a.costas) { if (fundo > 0.78) a.deCostas = true; else if (fundo < 0.6) a.deCostas = false; } if (Math.abs(lado) > 0.18) a.vira = lado < 0;
+    if (a.costas) { if (fundo > 0.78) a.deCostas = true; else if (fundo < 0.6) a.deCostas = false; } if (Math.abs(lado) > 0.18 && !a.donoDaVista) a.vira = lado < 0;   // donoDaVista: quem ja decide pra que lado vira com folga (vista3d). Os dois juntos brigavam, e o boneco se virava do nada
     const andando = a.vel > 0.12, L = { flip: a.vira, piso: a.y, borda: a.borda, frente: a.frente || 0, luz: a.luz, alfa: a.alfa, prof: a.y + 0.9, sombra: a.sombra };
     const fala = P.falando === a.id && P.tFala < P.durFala, solta = (n, q, y = 0, alt = 0) => { const S = A[n]; if (S) P.poe(n, q, a.x, a.y + y - S.pe * PXU, a.z, alt || S.h * PXU, L); };   // do mesmo tamanho de pixel, com o pe no chao
     const G_ = typeof a.gesto === 'function' ? a.gesto(fala) : a.gesto;   // [folha, quadro, virado?]: uma pose que manda no corpo
@@ -309,7 +309,8 @@ function criarPalco() {
   const cabe = P.cabe = () => { const k = P.cheio ? Math.max(larguraCss() / 960, alturaCss() / (2 * (H - 2 * BAR))) : Math.min(larguraCss() / 960, alturaCss() / 540); P.zoom = k; $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
   let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
   function laco(n) {
-    if (!P.ativo) return; const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
+    if (!P.ativo) return; if (arvoreAberta()) { antes = n; raf = requestAnimationFrame(laco); return; }   // a tela da arvore pausa (motor/arvore.js)
+    const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
     if (passoFn) passoFn(dt); for (const k in P.atores) { const a = P.atores[k]; a.t += dt; passoDe(a); }
     if (P.lugar && P.lugar.passo) P.lugar.passo(dt); moveCam(dt); if (P.vigia) P.vigia(dt);

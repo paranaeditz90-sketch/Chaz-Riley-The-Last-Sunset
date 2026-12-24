@@ -92,6 +92,7 @@ function ligarAudio() {
     decodificarTudo();
     setInterval(reconciliarAmbiente, 250);   // ambiente: liga/desliga os loops e dispara os sons de vez em quando
   }
+  if (arvoreAberta() && !arvore.fim) return;   // a arvore pausou a historia, e o som com ela (motor/arvore.js)
   if (audioCtx.state !== 'running') {
     audioCtx.resume().then(() => { if (audioCtx.state === 'running') avisoSom(''); })
       .catch(e => { audioErro = String(e); console.warn('[som] navegador nao liberou o som', e); });

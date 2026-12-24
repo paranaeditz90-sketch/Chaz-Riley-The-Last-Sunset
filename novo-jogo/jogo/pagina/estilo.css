@@ -41,6 +41,10 @@ body.conversando #direita{opacity:.4}
 /* ---------- cenas com roteiro ---------- */
 #btPularCena{display:none}
 body.emCena #btPularCena{display:inline-block}
+#btArvore{display:none}
+body.emCena.naHistoria #btArvore{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+body.emCena.naHistoria #btPularCena{margin-left:0}
+#btFimArvore{display:none}body.naHistoria #btFimArvore{display:block}
 body.emCena #hud,body.emCena #direita,body.emCena .painel,body.emCena #toast{display:none}
 body.emCena #curativo{visibility:hidden!important}
 body.emCena #controles{visibility:hidden}

@@ -65,6 +65,7 @@ let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, ms
 const LENTO_MS = 18;   // quadro lento: motor/ritmo.js corta a nitidez se a maioria passar disso por 3 segundos
 function laco(agora) {
   let dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora; medirFps(agora);
+  if (arvoreAberta()) { requestAnimationFrame(laco); return; }   // a tela da arvore pausa a historia (motor/arvore.js)
   if (noMenu) { desenharInicio(dt); requestAnimationFrame(laco); return; }   // no menu o jogo fica parado (motor/menu.js)
   if (dt > 0.02 && cenaAtiva() && cena.t < 0.04 && (cena.fade > 0 || cena.funde)) dt = 1 / 60;   // o primeiro desenho de uma cena pesa (monta a arte), com a tela ainda preta: esse tempo nao come o clarear
   aplicarNitidez();
@@ -73,6 +74,7 @@ function laco(agora) {
   // 90 ou 120 Hz havia quadros em que o jogo andava 2 passos e outros nenhum (engasgo).
   if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n, i < n - 1); }
   desenhar();
+  if (naHistoria && (cena.id === 'onibus' || cena.id === 'apartamento')) try { adiantarRua3d(performance.now() + 2.5); } catch (e) { console.error(e); }   // monta a rua em 3D aos poucos, antes dela (sistemas/rua3d_lugar.js)
   const gastou = performance.now() - ini; fpsN++; fpsT += dt; msSoma += gastou; medirNitidez(gastou);
   if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0;
     segundoNitidez();
@@ -130,5 +132,7 @@ Object.assign(window.jogo, { terminarCutscene8b, decidiu8b, decidirEscada, passo
 Object.assign(window.jogo, { chefe, esperto, poseDoRato, montarRato, rcCorpo, ondas: () => chefe.ondas, comecarChefe, sairChefe, estadoChefe, abrirValvula, valvulaPerto, CR, VALVULAS, ARENA, estadoSalvo, continuarHistoria, comecarHistoria, pularCena, comecarTeste, abrirInicio, limparSalvo, ligarBanco, relacoes, relacaoDe, ORDEM_HISTORIA, CAPITULOS, veSalvo: () => salvo, vista: () => ({ l: vistaL, a: vistaA, escala }) });   // chefe e save, pra teste
 Object.defineProperty(window.jogo, 'palco', { get: () => palcoAtual });   // cenas do palco (sistemas/palco.js), pra teste
 Object.assign(window.jogo, { mundo, comecarMundo, sairMundo, mundoTrocarTempo, estadoMundo, mundoInteragir, apiMundo: { muPessoa, muComecar, muPlanejar, muSentar, muPorPeca, muInfectado, muJogador, muFundos, muPreparar } });   // modo Mundo, pra teste
-window.jogo.sitio3d = { atlas: () => placaUnica && [placaUnica.cheio(), placaUnica.zeradas], comecarProto3d, sairProto3d, atirarProto3d, recarregarProto3d, agirProto3d, trocarVista3d, correrProto3d, contraluz3d, passoProto3d, bate3d, tapado3d, naCasa3d, nasceInfectado3d, LUGARES3D, semWebgl2, get E() { return proto3d; } };   // o sitio em 3D jogavel (sistemas/proto3d.js), pra teste
+window.jogo.sitio3d = { atlas: () => placaUnica && [placaUnica.cheio(), placaUnica.zeradas], comecarProto3d, sairProto3d, atirarProto3d, recarregarProto3d, agirProto3d, trocarVista3d, correrProto3d, contraluz3d, passoProto3d, bate3d, tapado3d, naCasa3d, nasceInfectado3d, LUGARES3D, semWebgl2, get E() { return proto3d; } };
+window.jogo.jogo3d = { get E() { return jogo3d; }, passoJogo3d, correrJogo3d, visaoJogo3d, bateRua, adiantarRua3d, lugarDaCamera3d, KR, PARADOS_R, LADO_R, FACHADAS_R };   // a rua em 3D (sistemas/rua3d.js), pra teste   // o sitio em 3D jogavel (sistemas/proto3d.js), pra teste
+window.jogo.arvore = { ver: verArvore, abrir: abrirArvore, fechar: fecharArvore, rolar: rolarArvore, get aberta() { return arvore; }, NOS, NO_DA_CENA, caminho, seguirHistoria, nosSeguintes, caminhoAte, forca3d, noAgora, vistosTodos };   // a arvore da historia (sistemas/capitulo.js, motor/arvore.js)
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

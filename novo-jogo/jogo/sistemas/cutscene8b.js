@@ -642,7 +642,7 @@ async function chegada(){
   E.fz=Z0+8+cl(t-1.3)*2.5;E.fph=(t*14|0)%8;frentistaFoge()})}
 /* ---------- laco (liga e desliga com a cena do jogo) ---------- */
 let ant=0,quadroRaf=0,ativo=false;const ritmo=criarRitmo3d(()=>ativo);
-function laco(n){if(!ativo)return;const dt=Math.min(.05,(n-ant)/1000||0);ant=n;qd=dt*60;vel+=(velAlvo-vel)*Math.min(1,dt*7);cor+=(corAlvo-cor)*Math.min(1,dt*6);T+=dt*mix(vel,1,.12);luz*=Math.pow(.02,dt);relampago-=dt*vel;if(relampago<0){relampago=7+Math.random()*7;if(!calm&&!rodada)trovao()}
+function laco(n){if(!ativo)return;if(arvoreAberta()){ant=n;quadroRaf=requestAnimationFrame(laco);return}const dt=Math.min(.05,(n-ant)/1000||0);ant=n;qd=dt*60;vel+=(velAlvo-vel)*Math.min(1,dt*7);cor+=(corAlvo-cor)*Math.min(1,dt*6);T+=dt*mix(vel,1,.12);luz*=Math.pow(.02,dt);relampago-=dt*vel;if(relampago<0){relampago=7+Math.random()*7;if(!calm&&!rodada)trovao()}
  if(passoFn)passoFn(dt);const t0=performance.now();pinta();ritmo.mede(performance.now()-t0,dt);leve=ritmo.leve;if(naFolga)naFolga(n);quadroRaf=requestAnimationFrame(laco)}
 function iniciar(op={}){parar();ativo=true;raiz.classList.add('on');fit();addEventListener('resize',fit);addEventListener('keydown',tecla);$('m').hidden=true;escuro=1;
  carrega.then(()=>{if(!ativo)return;ant=performance.now();quadroRaf=requestAnimationFrame(laco);joga(op)})}
