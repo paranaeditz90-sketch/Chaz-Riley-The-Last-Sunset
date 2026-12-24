@@ -66,7 +66,7 @@ function lugarProto3d(E) {
   const { P, S } = E, L = Object.create(S), VERM = P.textura(40, 40, r => { for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) { const a = Math.atan2(y - 20, x - 20), d = Math.hypot(x - 20, y - 20) / (15 + 3 * Math.sin(a * 3 + 1) + 2 * Math.sin(a * 7)); if (d < 1) r(x, 40 - y, 1, 1, d > 0.86 ? '#5c0a0e' : hash(x >> 1, y >> 1, 4) > 0.8 ? '#a8161c' : '#8a1015'); } });
   L.coisas = () => { S.coisas(); for (const z of E.infectados) if (z.poca) { const r = 0.95 * Math.sqrt(z.poca), l = S.luz(z.x, 0.1, z.z), y = 0.02 + z.n % 5 * 0.002; P.chapa([z.x - r, y, z.z + r * 0.8], [r * 2, 0, 0], [0, 0, -r * 1.6], VERM, { m: [l[0], l[1], l[2]] }); } };
   L.figuras = () => { S.figuras(); figuras3d(E); };
-  L.passo = dt => S.passo(dt); return L;
+  L.passo = dt => { if (S.passo) S.passo(dt); }; return L;
 }
 // manda todas as folhas pra placa de uma vez, com a tela ainda preta: senao cada desenho novo (o primeiro tiro, o primeiro infectado) daria um engasgo
 function aquece3d(E) { E.quente3 = true; const G = placaUnica, A = E.P.A; if (!G || opProto3d.semPlaca) return; for (const n in A) if (/^(p3|lmFp|lmCostasArma|lmSentaCostas|lmAgacha|lmTombo|esc(Pe)?Tras)/.test(n) ? !(E.L && E.L.semFolhas.test(n)) : E.L && E.L.folhas.test(n)) for (const d of [A[n].d, A[n].v]) if (d) G.boneco(d, A[n].w, A[n].h, 0, 1, -99, -99, 1, 1, 0, ZERO3D, ZERO3D, 1, 0, ZERO3D, 0, 0, 0, 0); }

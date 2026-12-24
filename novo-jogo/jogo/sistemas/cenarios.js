@@ -1019,7 +1019,7 @@ function desenharApartamento() {
   const parede = 6, teto = 6, piso = 8;
   const camX = atualizarCamX(-parede - 4, L + parede + 4);
   const oy = topoDoLugar(Hc + teto + piso);
-  const ox = -camX, chaoY = oy + teto + Hc;
+  const ox = -camX, chaoY = cena.chaoTela = oy + teto + Hc;   // chaoTela: o AP em 3D comeca com o chao na mesma linha (sistemas/apartamento3d.js)
   const amb = LC.ambiente || '#3a3660';
   const lt = cena.luzes.teto ? cena.luzes.teto.v : 1;
   const aberta = 1 - cena.porta.v;

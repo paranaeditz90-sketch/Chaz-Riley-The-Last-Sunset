@@ -310,7 +310,9 @@ function criarPalco() {
   // ---------- laco ----------
   const cabe = P.cabe = () => { const k = P.cheio ? Math.max(larguraCss() / 960, alturaCss() / (2 * (H - 2 * BAR))) : Math.min(larguraCss() / 960, alturaCss() / 540); P.zoom = k; $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
   let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
-  function laco(n) {
+  // erro no meio de um quadro: a cena acaba com o erro e quem chamou decide (quase sempre a versao 2D), em vez de a tela congelar
+  function laco(n) { try { quadro(n); } catch (e) { if (P.falhou) P.falhou(e); else throw e; } }
+  function quadro(n) {
     if (!P.ativo) return; if (arvoreAberta()) { antes = n; raf = requestAnimationFrame(laco); return; }   // a tela da arvore pausa (motor/arvore.js)
     const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
@@ -323,7 +325,8 @@ function criarPalco() {
     P.parar(); const r = ++rodada; palcoAtual = P; P.ativo = true; P.atores = {}; P.ditas = []; P.sobre = null; P.desfoca = 0; P.cor = P.corAlvo = 1; P.escuro = 1; P.escuroAlvo = 0; P.trem = 0; P.quente = 0; P.emPe = P.soPlaca = P.semPlaca = P.cheio = false; P.dor = null; leve = 0;   // cheio: a imagem cobre a tela toda, sem barras (sistemas/proto3d.js)
      ritmo.zera(); nQ = 0; P.T = 0; cam.rol = 0;
     raiz.classList.add('on'); cabe(); addEventListener('resize', cabe); addEventListener('keydown', desce); addEventListener('keyup', sobe);
-    try { await roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); }); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
+    const falha = new Promise((_, nao) => { P.falhou = nao; });
+    try { await Promise.race([falha, roteiro(P, () => { vivo(r); antes = performance.now(); raf = requestAnimationFrame(laco); })]); vivo(r); P.parar(); aoFim && aoFim(); } catch (e) { if (e !== 'fim') { P.parar(); throw e; } }
   };
   // P.fatias(passo): repete passo() ate ele devolver algo verdadeiro, soltando o navegador entre uma vez e outra (a tela ainda esta preta)
   P.fatias = async passo => { const r = rodada; while (!passo()) { await new Promise(ok => setTimeout(ok)); vivo(r); } };

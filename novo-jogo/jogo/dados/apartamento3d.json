@@ -1,0 +1,21 @@
+{
+  "_sobre": "A noite do alerta jogada em 3D (sistemas/apartamento3d.js), no lugar da porta arrombada e da luta em 2D da cena apartamento5. Medidas em unidades do palco: um personagem tem 1,75, 1 px do desenho = 0,0273. As falas e o que vem antes e depois sao os de sempre (dados/cena5.json).",
+  "camera": {"inclina": 0.47, "longe": 8.203, "sobe": 0.72, "troca": 0.6},
+  "_reserva": "cartuchos no bolso, fora os 6 da escopeta; multiplica pela municao da dificuldade. Acabou tudo: a mochila ainda tem 'acha' de cada vez",
+  "reserva": 6,
+  "acha": 2,
+  "total": 5,
+  "_infectado": "ninguem morde nesta noite (a historia e fixa): eles agarram, o LM empurra. preparo = quanto tempo ele arma o bote, da pra ver e sair",
+  "infectado": {"manca": 1.15, "persegue": 1.32, "ve": 99, "vida": 14, "alcance": 1.15, "preparo": 0.5, "espera": 1.1, "mordida": 0, "juntos": 3, "pancadas": 5, "segura": 0.62, "folga": 1.2, "proximo": [1.3, 2.3]},
+  "_ritmo": "segundos desde que o jogador pega o controle. batidas = as pancadas na porta (cada vez mais juntas), cai = a porta vai pro chao. tiros = os do corredor, com o clarao por baixo da porta",
+  "ritmo": {
+    "armado": {"tiros": [], "batidas": [2.1, 3.7, 5, 6.05, 6.85, 7.45, 7.9, 8.25, 8.55], "cai": 9.1},
+    "mochila": {"tiros": [1.2, 1.66, 2.12, 2.58, 3.04, 4.6], "batidas": [7.7, 9, 10.1, 11, 11.7, 12.25, 12.7, 13.05], "cai": 13.6}
+  },
+  "_amigos": "z = a que distancia do fundo cada um comeca; foge = por onde ele corre pro fundo da cozinha, longe da porta; volta = onde ele para depois, em px da cena 2D (os mesmos lugares da luta em 2D)",
+  "amigos": {
+    "rilley": {"z": 0.18, "espera": 0.55, "foge": [[4.3, -1.35], [6.95, -1.35]], "volta": 200},
+    "chaz": {"z": -0.16, "espera": 0.7, "foge": [[4.4, -0.95], [6.9, -0.55], [8.22, -0.3]], "volta": 232},
+    "frankie": {"z": 0.7, "espera": 0.42, "foge": [[5.9, 0.4], [7.6, 0.5]], "volta": 264}
+  }
+}

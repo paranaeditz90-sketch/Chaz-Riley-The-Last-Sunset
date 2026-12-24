@@ -79,6 +79,7 @@ ARQUIVOS = [
     'sistemas/rua3d_lugar.js',    # a rua das 18:00 em 3D: predios, postes, onibus, ambulancia, carros
     'sistemas/rua3d.js',          # a rua (LM) jogavel em 3D, no lugar da cena 'rua'
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
+    'sistemas/apartamento3d.js',  # a noite do alerta: a porta arrombada e a luta, na mao do jogador
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -313,6 +314,7 @@ def main():
         'cena9': folhas_cena9(),
         'escada6': folhas_escada6(),
         'proto3d': dict(dados('proto3d.json'), folhas=folhas_proto3d()),
+        'apartamento3d': dados('apartamento3d.json'),
         'costas': folhas_costas(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'mundo': folhas_mundo(),

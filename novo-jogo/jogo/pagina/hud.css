@@ -298,7 +298,8 @@ body.noMenu #p3{display:none!important}
 #p3nao{position:fixed;inset:0;z-index:13;display:flex;align-items:center;justify-content:center;background:rgba(12,8,24,.86);font:400 22px/22px var(--letra);color:#f3ead8;text-align:center}
 #p3nao div{max-width:440px;padding:0 20px}
 /* ---------- trecho jogavel em 3D da historia (sistemas/jogo3d.js): o mesmo direcional, Correr e Visao do Sitio 3D, sem arma, e o objetivo ---------- */
-body.jogo3d #p3saude,body.jogo3d #p3cantos,body.jogo3d #p3recarga,body.jogo3d #p3atirar,body.jogo3d #p3mira,body.jogo3d #p3agir,body.jogo3d #p3anelmira{display:none!important}
+body.jogo3d #p3saude,body.jogo3d #p3cantos,body.jogo3d:not(.armado) #p3recarga,body.jogo3d:not(.armado) #p3atirar,body.jogo3d:not(.armado) #p3mira,body.jogo3d:not(.luta3d) #p3agir,body.jogo3d:not(.armado) #p3anelmira{display:none!important}
+/* luta3d: a noite do alerta (sistemas/apartamento3d.js). armado: ja esta com a escopeta, entao aparecem o Atirar, a recarga e a mira do Sitio 3D */
 #p3obj{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;padding:0 10px 0 6px;height:36px;box-sizing:border-box;border:8px solid transparent;border-image:var(--m-bt) 16 fill/8px stretch;image-rendering:pixelated;font-size:21px;line-height:18px;color:var(--lilas);pointer-events:none}
 #p3objSeta{width:0;height:0;border:7px solid transparent;border-top-width:0;border-bottom:13px solid #f5c451;filter:drop-shadow(0 2px 0 #1a0e2a)}
 body.jogo3d #topo{z-index:4}
