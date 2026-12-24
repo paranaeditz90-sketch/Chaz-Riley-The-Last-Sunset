@@ -53,7 +53,7 @@ async function roteiroCinema9(P, liga) {
   const { cl, mix, sm, olhaPara } = P, PI = Math.PI, manco = mancando9(), longe = chazLonge9(), vel = v => v * (manco ? 0.62 : 1), avisa = s => { if (typeof window.aoSom === 'function') window.aoSom(s, {}); }, toca = (s, volume = 1) => { tocarSom(s, { volume }); avisa(s); };
   await P.traz(DADOS.cut8b, ['lmBackRun', 'lmSobe', 'lmPata']); await P.traz(DADOS.cena9); await P.traz(DADOS.costas);
   for (const q of ['lm', 'rilley', 'frankie', 'chaz']) P.doJogo(q + 'Parado', q + 'Andar'); P.doJogo('lmCorrer', 'lmManca');
-  if (!P.A.lmCaras) { P.caras('lm', ['triste', 'surpreso', 'assustado', 'feliz']); P.caras('rilley', ['triste', 'surpreso']); P.caras('frankie', ['triste', 'surpreso']); }
+  if (!P.A.lmCaras) P.caras('lm', ['triste', 'surpreso', 'assustado', 'feliz']); for (const q of ['rilley', 'frankie']) if (!P.A[q + 'Caras']) P.caras(q, ['triste', 'surpreso']);   // uma por uma: a rua e o AP em 3D ja podem ter montado alguma
   await P.fatias(() => adiantarSitio9(performance.now() + 24));   // o que o fim da 8B nao deu conta de montar
   const S = P.lugar = P.sitio9; S.zera(); const INFO = P.info = { olhou: [], dobras: 0, parte: 'chegada', manca: manco, chazLonge: longe };
   S.escada = { b: [12.7, 0, -2.85], t: [12.7, 3.25, -2.25], u: [0.24, 0, -0.34] }; S.galinhas = [{ x: -3.2, z: -4.4, v: 0 }, { x: 1.6, z: -5.6, v: 0 }, { x: 10.6, z: -4.2, v: 0 }, { x: 9.4, z: -5, v: 0 }];

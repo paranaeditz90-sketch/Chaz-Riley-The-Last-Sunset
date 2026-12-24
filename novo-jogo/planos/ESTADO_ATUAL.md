@@ -28,14 +28,17 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - O apartamento em 3D, só o lugar (`sistemas/apartamento3d_lugar.js`): sala, cozinha, corredor, banheiro e quarto da cena 2D, no mesmo lugar e tamanho.
 - Ganchos `E.L` em `sistemas/proto3d.js` e `proto3d_gente.js`: a luta do Sítio 3D pode rodar em outro lugar. Sem `E.L`, o Sítio é igual a antes (testado).
 
-## Em andamento: a luta no apartamento em 3D (noite do alerta)
+## Pronto, esperando o LM jogar: a luta no apartamento em 3D (noite do alerta)
 
-Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo novo `ap3d`; sem placa de vídeo, seguem os passos 2D de hoje.
+Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo `ap3d`. Sem placa de vídeo, ou se der erro no 3D, a mesma parte segue em 2D, do começo dela.
 
-- Abre no mesmo enquadramento de lado da cena 2D, a câmera gira pra trás do LM sem corte, a porta apanha e cede, 5 infectados, o jogador mira e atira, os amigos recuam pra cozinha. No fim a câmera volta pro lado e emenda na `apartamento6` com os corpos onde caíram e a munição que sobrou (`cena.luta`, `historia.balas`).
-- Dois caminhos: já armado, ou correr até a mochila (a escolha `arma2` de hoje).
-- Nenhuma fala nova. O LM não morre nessa luta: é agarrado e empurra.
-- Arquivos: `sistemas/apartamento3d.js`, `dados/apartamento3d.json`, `testes/testar_apartamento3d.js`, `ferramentas/ver_apartamento3d.js`.
+- Abre no enquadramento da cena 2D (`ladoAp`), a câmera gira pra trás do LM sem corte, a porta apanha e cai, 5 infectados (no máximo 3 de cada vez). No fim a câmera volta pro lado e cai no rótulo `fimLuta1` ou `fimLuta2`, logo depois da luta 2D: o silêncio e a pata tremendo continuam valendo.
+- Caminho `armado` e caminho `mochila` (guardou a arma: pega na mochila depois da primeira pancada; a porta não espera).
+- Ninguém morre nem é mordido: eles agarram, o LM empurra. Os corpos ficam onde caíram e a munição que sobrou vale (`entregarAp`: `cena.luta`, `historia.balas`).
+- Números (ritmo das pancadas, infectado, munição, por onde os amigos correm): `dados/apartamento3d.json`. Código: `sistemas/apartamento3d.js`. Teste: `testes/testar_apartamento3d.js`. Fotos e medida: `ferramentas/ver_apartamento3d.js <pasta> [mochila] [medir]`.
+- Medido no navegador de teste, processador freado 4x: uns 3 ms de código por quadro, pior 11. Maior parada enquanto monta por baixo da cena 2D: 60 a 100 ms (era 242). A placa do celular do LM NÃO foi medida.
+- O atlas de bonecos da placa fica quase cheio no caminho da mochila (0,99). Folha nova ali: tirar outra, senão ele zera e dá engasgo (`jogo.sitio3d.atlas()`).
+- `P.falhou` (`sistemas/palco.js`): erro num quadro do palco encerra a cena com erro, em vez de congelar a tela.
 
 ## Depois
 
@@ -44,7 +47,7 @@ Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo novo `ap3d`; s
 
 ## Esperando o LM
 
-- FPS no celular dele na rua em 3D.
+- FPS no celular dele na rua e no apartamento em 3D, e o que achou da luta e do LM de costas novo.
 - Leitura e sim nas falas das cenas 10B a 14B, e as perguntas do roteiro: a cena da mãe antes ou depois da gasolina; nome da Moça; o que acontece se atirar na frente do Andy; se Rilley viu a Moça na escada; se a tia tinha acabado de se mudar.
 
 ## Nunca conferido (não afirmar que funciona)

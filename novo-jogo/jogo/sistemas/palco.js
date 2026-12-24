@@ -153,12 +153,12 @@ function criarPalco() {
   const abre = b => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = 'data:image/png;base64,' + b; });
   P.traz = (dados, nomes) => Promise.all((nomes || Object.keys(dados)).filter(n => !A[n]).map(async n => { const [fw, b, v] = dados[n]; P.folha(n, await abre(b), fw, v ? await abre(v) : null); }));
   // caras: emocao x boca (0 fechada, 1 e 2 falando) em cima do desenho parado, com as folhas de rosto do jogo
-  P.caras = (id, emocoes) => {
+  P.caras = (id, emocoes, nome = id + 'Caras') => {
     const c = tela(52 * 3 * (emocoes.length + 1), 64), x = c.getContext('2d'), v = tela(c.width, 64), y = v.getContext('2d'), Ro = ROSTOS.personagens[id], cx = (NUMERO3[id + 'Parado'] || [])[0];
     [null, ...emocoes].forEach((e, k) => { for (let b = 0; b < 3; b++) { const i = k * 3 + b, X = i * 52; x.drawImage(imgs[id + 'Parado'], 0, 0, 52, 64, X, 0, 52, 64); if (e) x.drawImage(imgs[Ro.folha], ROSTOS.emocoes.indexOf(e) * 104, 0, 52, 64, X, 0, 52, 64); if (b) x.drawImage(imgs[Ro.folha], (ROSTOS.emocoes.length * 2 + b - 1) * 52, 0, 52, 64, X, 0, 52, 64);
       y.save(); y.translate(X + 52, 0); y.scale(-1, 1); y.drawImage(c, X, 0, 52, 64, 0, 0, 52, 64); y.restore();
       if (cx) { const w = cx[2] - cx[0] + 1, h = cx[3] - cx[1] + 1, d = X + 51 - cx[2]; y.clearRect(d, cx[1], w, h); y.drawImage(c, X + cx[0], cx[1], w, h, d, cx[1], w, h); } } });
-    P.folha(id + 'Caras', c, 52, v); A[id + 'Caras'].emo = ['', ...emocoes];
+    P.folha(nome, c, 52, v); A[nome].emo = ['', ...emocoes];
   };
   // ---------- boneco 2D no mundo ----------
   let lista = []; const D255 = new Float64Array(256).map((_, v) => v / 255), TX_ = new Int32Array(W), ZERO3 = [0, 0, 0];

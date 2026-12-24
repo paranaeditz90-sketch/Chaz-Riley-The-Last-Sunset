@@ -39,8 +39,8 @@ function caminhoAp(z, alvo) {
 // montadas aos poucos durante a propria cena 2D (motor/laco.js), uma por vez, pra entrada nao engasgar
 async function folhasAp3d(P, folga = () => new Promise(ok => setTimeout(ok))) {
   await P.traz(P3.folhas); await folga(); await P.traz(DADOS.costas); await folga(); P.doJogo('lmAgacha', 'lmTombo', 'lmAtuacao'); await folga(); await folhasSoltas3d(P); await folga();
-  for (const id of AMIGOS_AP) { P.doJogo(id + 'Parado', id + 'Andar'); await folga(); P.doJogo(id + 'Correr', id + 'Atuacao'); await folga(); if (!P.A[id + 'SoltoVira']) virando3d(P, id + 'SoltoVira', [[id + 'Parado', 0], [id + 'Costas', 0]]); await folga(); }
-  folhasDoLm3d(P); await folga(); folhasDoInfectado3d(P); await folga(); folhasPequenas3d(P); await folga();
+  for (const id of AMIGOS_AP) { P.doJogo(id + 'Parado', id + 'Andar'); await folga(); P.doJogo(id + 'Correr', id + 'Atuacao'); await folga(); if (!P.A[id + 'SoltoVira']) virando3d(P, id + 'SoltoVira', [[id + 'Parado', 0], [id + 'Costas', 0]]); if (!P.A['ap' + id + 'Panico']) P.caras(id, ['panico'], 'ap' + id + 'Panico'); await folga(); }
+  const fila = []; folhasDoLm3d(P, fila); for (const f of fila) { f(); await folga(); } folhasDoInfectado3d(P); await folga(); folhasPequenas3d(P); await folga();
   if (!P.A.apLmBarra) { const com = pintorArmado3d('lm', 'escopeta'), x = ARMAS.escopeta.pose.x; tira3d(P, 'apLmBarra', LARG3D, ALT3D, PES3D, 4, (g, X, p, f, q) => com(g, X, p, f, 'Parado', 0, [{ ang: -66, x: x - 2 }, { ang: -58, x: x - 1 }, { ang: -48, x: x + 5 }, { ang: -34, x: x + 7 }][q]), (NUMERO3.lmParado || []).some(Boolean)); }   // a escopeta atravessada segurando o infectado, e o empurrao
 }
 function preparaAp3d(P) { return P.apFolhas || (P.apFolhas = folhasAp3d(P).catch(e => { P.apFolhas = null; throw e; })); }
@@ -61,7 +61,7 @@ function novaLutaAp(P, S, caminho) {
   E.amigos = AMIGOS_AP.map(id => { const q = cena.atores[id], d = A3.amigos[id], a = P.ator(id, { x: KA.p(q.x), z: q.sentado ? 1.2 : d.z, rumo: q.olha * Math.PI / 2, tTiro: 9, modo: q.sentado ? 'sofa' : 'fica', foge: d.foge, d, tSusto: -9, alfa: 1, medo: 0 }); if (q.sentado) { a.senta = folhaSentadaAp(P, q); a.sombra = 0; } a.gesto = () => poseAmigoAp(E, a); return a; });
   S.quem = lm; S.mochila = true;
   Object.assign(L, {
-    folhas: /^(lm(BackRun|Parado|Andar|Correr|Caras|Atuacao|SoltoVira)|(chaz|rilley|frankie)(Parado|Andar|Correr|Atuacao|Costas|SoltoVira)$|ap)/, semFolhas: /^(p3(Chaz|Rilley|Frankie)|p3_|esc|lmSenta|lmTombo)/,
+    folhas: caminho === 'armado' ? /^((chaz|rilley|frankie)(Parado|Andar|Correr|Atuacao|Costas|SoltoVira)$|ap)/ : /^(lm(BackRun|Parado|Andar|Correr|Caras|Atuacao|SoltoVira)|(chaz|rilley|frankie)(Parado|Andar|Correr|Atuacao|Costas|SoltoVira)$|ap)/, semFolhas: /^(p3(Chaz|Rilley|Frankie)|p3_|esc|lmSenta|lmTombo)/,
     paredes: () => (aberta3d(S) ? PAREDES_AP : FECHADAS_AP), bate: (x, z, r, quem) => bateAp(E, x, z, r, quem), caminho: caminhoAp,
     alvo: z => { let m = lm, d = longe3d(z, lm) - 1; for (const a of E.amigos) { const n = longe3d(z, a); if (n < d) { d = n; m = a; } } return m; },   // vai no LM; so vai num deles se o LM deixou passar
     poseLm: () => poseLmAp(E), agarrou: (z, quem) => agarraAp(E, z, quem), atirou: (yaw, n) => atirouAp(E, yaw, n), passo: dt => passoAp(E, dt), amigos: dt => passoAmigosAp(E, dt), semPlaca: () => { const esta = cena; ap2d(esta); },
@@ -133,7 +133,7 @@ function poseAmigoAp(E, a) {
   const g = vista3d(E, a, azimute3d(E, a)), anda = a.vel > 0.12, t = P.T - a.tSusto, v = a.vira; if (g) return [id + 'SoltoVira', g[0] ? 1 : 0, g[0] ? false : g[1]];
   if (a.tras) return [id + 'Costas', anda ? 1 + (a.dist / 0.29 | 0) % 4 : 0, false]; if (anda) return [id + (a.corre ? 'Correr' : 'Andar'), a.dist / (a.corre ? 0.3 : 0.15) | 0, v];
   if (t >= 0 && t < (a.medo ? 1.5 : 0.75)) return [id + 'Atuacao', t < 0.09 ? 0 : t < 0.5 ? 1 : 2 + ((t - 0.5) / 0.07 | 0) % 2, v];   // o mesmo susto da cena 2D (sistemas/atuacao.js)
-  return a.medo ? [id + 'Atuacao', (id === 'chaz' ? 8 : 4) + (P.T / 0.14 | 0) % 2, v] : [id + 'Parado', a.t / 0.14 | 0, v];
+  return a.medo ? ['ap' + id + 'Panico', 3, v] : [id + 'Parado', a.t / 0.14 | 0, v];
 }
 // ---------- os tres: levam o susto, correm pro fundo da cozinha e ficam la, virados pra porta ----------
 function passoAmigosAp(E, dt) {
@@ -192,7 +192,7 @@ async function roteiroAp3d(P, liga, p) {
   P.info.parte = 'volta'; evento('cena_luta_fim', { tiros: L.tiros }); evento('cena_jogavel_fim', { quem: 'lm', em: 'ap3d' }); ligaEntrada3d(false); E.recarga = null; E.correndo = lm.corre = false; E.mira.on = false; E.mira.t = 0; E.miraL = 0; E.alvo = null; E.vista = E.k = 1; el3('jogo').hidden = true; el3('obj').hidden = true; if (mochilaAberta) fecharPaineis();
   const px = entregarAp(E); P.mostra2d = 1; await P.plano(0.05, (k, t, dt) => vive(dt)); P.mostra2d = false; for (const a of E.amigos) a.modo = 'volta';
   await voa(2.1, () => ladoAp(P), (dt, k, t) => {
-    barrasAp(P, k * 1.3 - 0.3);    lm.alfa += (1 - lm.alfa) * Math.min(1, dt * 5); E.armaK += (0 - E.armaK) * Math.min(1, dt * 9); E.k = 1; if (P.vai(lm, KA.p(px), 0, 1.5, dt)) lm.rumo = vira3d(lm.rumo, -Math.PI / 2, Math.min(1, dt * 7)); for (const a of E.amigos) { a.alfa += (1 - a.alfa) * Math.min(1, dt * 5); a.medo = 0; if (t < a.d.espera * 0.5) continue; if (P.vai(a, KA.p(a.d.volta), 0, 1.75, dt)) a.rumo = vira3d(a.rumo, -Math.PI / 2, Math.min(1, dt * 7)); }
+    barrasAp(P, k * 1.3 - 0.3);    lm.alfa += (1 - lm.alfa) * Math.min(1, dt * 5); E.armaK += (0 - E.armaK) * Math.min(1, dt * 9); E.k = 1; if (P.vai(lm, KA.p(px), 0, 1.5, dt)) lm.rumo = vira3d(lm.rumo, -Math.PI / 2, Math.min(1, dt * 7)); for (const a of E.amigos) { a.alfa += (1 - a.alfa) * Math.min(1, dt * 5); a.medo = 1; if (t < a.d.espera * 0.5) continue; if (P.vai(a, KA.p(a.d.volta), 0, 1.75, dt)) a.rumo = vira3d(a.rumo, -Math.PI / 2, Math.min(1, dt * 7)); }
   });
   P.mostra2d = 1; await P.plano(0.4, (k, t, dt) => { vive(dt); P.corta(ladoAp(P)); raiz.style.opacity = 1 - k; }); if (cena !== esta) throw 'fim';
 }

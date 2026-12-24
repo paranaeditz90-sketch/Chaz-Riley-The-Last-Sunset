@@ -4,9 +4,11 @@
 
 // uma tira de quadros. pinta(g, x do meio, pe, lado, quadro). espelha: faz tambem a versao virada certa (a marca no peito nao fica ao contrario);
 // sem ela a placa vira na hora, e a folha ocupa metade (a textura das folhas, motor/placa3d.js, e uma so pra tudo: estourou, comeca a engasgar)
-function tira3d(P, nome, larg, alt, pes, n, pinta, espelha = true) {
-  const faz = f => { const c = P.tela(larg * n, alt), g = c.getContext('2d'); g.imageSmoothingEnabled = false; for (let q = 0; q < n; q++) pinta(g, larg * q + larg / 2, pes, f, q); return c; };
-  P.folha(nome, faz(1), larg, espelha ? faz(-1) : null);
+// fila: em vez de montar agora, guarda a folha em passos de 2 quadros (uma folha grande de uma vez da um engasgo na cena que esta passando)
+function tira3d(P, nome, larg, alt, pes, n, pinta, espelha = true, fila = null) {
+  const faz = f => { const c = P.tela(larg * n, alt), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; return { c, vai: (a, b) => { for (let q = a; q < b; q++) pinta(g, larg * q + larg / 2, pes, f, q); } }; }, lados = [faz(1), espelha ? faz(-1) : null], fecha = () => { P.folha(nome, lados[0].c, larg, espelha ? lados[1].c : null); };
+  if (!fila) { for (const l of lados) if (l) l.vai(0, n); fecha(); return; }
+  for (const l of lados) if (l) for (let q = 0; q < n; q += 2) fila.push(() => l.vai(q, Math.min(n, q + 2))); fila.push(fecha);
 }
 const LARG3D = 76, ALT3D = 72, PES3D = 68, ARMA_DE3D = { chaz: 'escopeta', rilley: 'pistola', frankie: 'pistola' };
 const nome3d = id => 'p3' + id[0].toUpperCase() + id.slice(1);   // chaz -> p3Chaz (Para, Anda, Corre, Mira, Costas, Vira)
@@ -30,20 +32,20 @@ function quadrosDiferentes3d(P, nome) {
   for (let q = 0; q < n; q++) { const d = new Uint32Array(g.getImageData(q * 52, 0, 52, 64).data.buffer); let k = vistos.findIndex(v => v.every((x, i) => x === d[i])); if (k < 0) { k = vistos.length; vistos.push(d); so.push(q); } ordem.push(k); }
   return { so, ordem };
 }
-function folhasArmadas3d(P, id, arma, angulos, bombeia) {
-  const N = nome3d(id), D = ARMAS[arma], com = pintorArmado3d(id, arma), T = (nome, n, pinta) => tira3d(P, N + nome, LARG3D, ALT3D, PES3D, n, pinta, (NUMERO3[id + 'Parado'] || []).some(Boolean)), solta = D.pose.solta, m = bombeia ? 3 : 2;
-  const O = quadrosDiferentes3d(P, id + 'Parado' + (D.pose.duas ? 'Arma2' : 'Arma1')); T('Para', O.so.length, (g, X, p, f, q) => com(g, X, p, f, 'Parado', O.so[q], { ang: solta })); P.A[N + 'Para'].ordem = O.ordem;
+function folhasArmadas3d(P, id, arma, angulos, bombeia, fila) {   // fila: em vez de montar tudo agora, guarda cada folha como um passo (quem chama monta uma por vez)
+  const N = nome3d(id), D = ARMAS[arma], com = pintorArmado3d(id, arma), faz = f => { if (fila) fila.push(f); else f(); }, T = (nome, n, pinta) => tira3d(P, N + nome, LARG3D, ALT3D, PES3D, n, pinta, (NUMERO3[id + 'Parado'] || []).some(Boolean), fila), solta = D.pose.solta, m = bombeia ? 3 : 2;
+  let O; faz(() => { O = quadrosDiferentes3d(P, id + 'Parado' + (D.pose.duas ? 'Arma2' : 'Arma1')); }); faz(() => { tira3d(P, N + 'Para', LARG3D, ALT3D, PES3D, O.so.length, (g, X, p, f, q) => com(g, X, p, f, 'Parado', O.so[q], { ang: solta }), (NUMERO3[id + 'Parado'] || []).some(Boolean)); P.A[N + 'Para'].ordem = O.ordem; });
   T('Anda', 8, (g, X, p, f, q) => com(g, X, p, f, 'Andar', q, { ang: solta }));
   T('Corre', 8, (g, X, p, f, q) => com(g, X, p, f, 'Correr', q, { ang: D.pose.correndo }));
   T('Mira', angulos.length * m, (g, X, p, f, q) => { const a = angulos[q / m | 0], v = q % m; com(g, X, p, f, 'Parado', 0, v === 1 ? { ang: a - 5, coice: 2, clarao: true } : { ang: a, partes: v === 2 ? { bomba: [-4, 0] } : null }); });   // por angulo: mirando, fogo (e bombeando)
   return { T, com, solta };
 }
 const MIRAS3D = [-30, -15, 0, 15, 30], MIRAS_AMIGO3D = [-18, 0, 18];
-function folhasDoLm3d(P) {
-  if (P.A.p3LmMira) return; const { T, com, solta } = folhasArmadas3d(P, 'lm', 'escopeta', MIRAS3D, true);
+function folhasDoLm3d(P, fila) {
+  if (P.A.p3LmVira) return; const { T, com, solta } = folhasArmadas3d(P, 'lm', 'escopeta', MIRAS3D, true, fila);
   T('Recarga', 4, (g, X, p, f, q) => com(g, X, p, f, 'Parado', 0, { ang: solta, cartucho: [0, 0.5, 1, 0.5][q], leva: q < 3 }));
   T('AndaMira', 8, (g, X, p, f, q) => com(g, X, p, f, 'Andar', q, { ang: 0 }));   // anda pra um lado com a arma apontada pro outro
-  virando3d(P, 'p3LmVira', [['p3LmPara', 0], ['lmCostasArma', 0]]);
+  const vira = () => virando3d(P, 'p3LmVira', [['p3LmPara', 0], ['lmCostasArma', 0]]); if (fila) fila.push(vira); else vira();
 }
 // Chaz, Rilley e Frankie armados. De frente sai das folhas da fase; DE COSTAS (nao tinha) sai de <nome>_costas.png: o braco direito do desenho
 // sai, e entra o braco e a arma da fase, no mesmo jeito do LM de costas (lmCostasArma). Quadros: 0 parado, 1 a 4 andando, 5 mirando, 6 fogo
