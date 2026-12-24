@@ -98,7 +98,7 @@ function continuarHistoria() {
   sairMissao(); if (cena.ativa) sairDaCena(false); zerarHistoria(); mudarDificuldade(s.dif);
   const E = JSON.parse(JSON.stringify(s.estado)), mortos = E.historia.mortos; delete E.historia.mortos;
   Object.assign(historia, E.historia); historia.mortos.push(...mortos); relFotos[s.cena] = JSON.stringify(E.relacoes);
-  zerarCaminho(s.caminho); naHistoria = true; pontoAtual = pontoDe(s.cena); fecharInicio(); return comecarCena(s.cena);
+  zerarCaminho(s.caminho); naHistoria = true; pontoAtual = pontoDe(s.cena); fecharInicio(); palcoDoJogo(); return comecarCena(s.cena);
 }
 function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena); return 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
 

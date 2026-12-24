@@ -323,7 +323,7 @@ function pularPara(prox) {
 }
 function comecarHistoria(d) {
   sairMissao(); if (cena.ativa) sairDaCena(false);
-  zerarHistoria(); naHistoria = true; mudarDificuldade(d); fecharInicio();   // motor/salvar.js
+  zerarHistoria(); naHistoria = true; mudarDificuldade(d); fecharInicio(); palcoDoJogo();   // motor/salvar.js. O palco dos trechos em 3D nasce aqui, com a tela preta, pra nao pesar no meio de uma cena
   comecarCena('origem');   // a abertura (sistemas/origem.js), que corta pra CENA_INICIO
 }
 function comecarTeste() { sairMissao(); naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
