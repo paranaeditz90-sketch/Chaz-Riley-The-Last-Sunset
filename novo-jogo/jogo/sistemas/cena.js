@@ -36,7 +36,7 @@ function novoAtor(id, def) {
 }
 
 // comeca uma cena. continuar = true quando veio de um corte (a sequencia segue)
-function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, sem corte), 'funde' (fusao) ou nada (sai do preto)
+function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, sem corte), 'funde' (fusao), 'seco' (corta na hora) ou nada (sai do preto)
   const emenda = modo === 'emenda', funde = modo === 'funde' ? guardarFusao(0.9) : null;
   const def = CENAS[id]; if (!def || !def.passos) return false;
   prepararCelular(def);   // sistemas/celular.js
@@ -66,7 +66,7 @@ function comecarCena(id, continuar, modo) {   // modo: 'emenda' (mesmo lugar, se
     objetos: {}, efeitos: [],
     cel: { quem: null, estado: 'guardado', t: 0, quemLiga: '' },
     catraca: 0, vista: def.vistaInicial || 'dentro', vistaAntes: def.vistaInicial || 'dentro', tVista: 0, misturaVista: 1,
-    fade: continuar && !emenda && !funde ? 1 : 0, fadeAlvo: 0, cortePara: null, funde,
+    fade: continuar && !emenda && !funde && modo !== 'seco' ? 1 : 0, fadeAlvo: 0, cortePara: null, funde,
     camX: emenda && deixada ? deixada.camX : null, reserva: emenda && deixada ? deixada.reserva : 0,
     falasVistas: [], rubricasVistas: [],
     falando: null
@@ -197,6 +197,7 @@ function proximoPasso() {
     const reg = cenasVistas[cena.id]; if (reg) reg.terminou = true;
     evento('cena_corte', { de: cena.id, para });
     if (p.modo === 'emenda') { comecarCena(para, true, 'emenda'); return; }   // mesmo lugar, mesma hora: segue sem escurecer
+    if (p.modo === 'seco' && !viraCapitulo(cena.id, para)) { comecarCena(para, true, 'seco'); return; }
     if (p.modo !== 'preto' && direcaoLigada && !cortaNoPreto(cena.id, para)) { comecarCena(para, true, 'funde'); return; }
     cena.cortePara = para; cena.fadeAlvo = 1;
     cena.esperando = { tipo: 'corte' }; return;

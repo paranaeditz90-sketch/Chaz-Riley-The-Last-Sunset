@@ -82,6 +82,7 @@ ARQUIVOS = [
     'sistemas/mercado3d.js',      # o mercado (Chaz) jogavel em 3D, no lugar da cena 'mercado'
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
     'sistemas/apartamento3d.js',  # a noite do alerta: a porta arrombada e a luta, na mao do jogador
+    'sistemas/janela3d.js',       # os sete minutos antes do alerta: Rilley na janela, as balas (usa apartamento3d_lugar, apartamento3d e jogo3d)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
     'sistemas/corpo_mapa.js', # onde fica o braco, a perna, o tronco e o pescoco em cada quadro
@@ -154,6 +155,10 @@ def folhas_proto3d():
 
 def folhas_escada6():
     pasta = caminho('assets/escada6'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_lm_costas.py
+    return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
+
+def folhas_janela():
+    pasta = caminho('assets/janela'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_mao_rilley.py
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
 
 def folhas_costas():
@@ -319,6 +324,7 @@ def main():
         'cut8b': cutscene8b(),
         'cena9': folhas_cena9(),
         'escada6': folhas_escada6(),
+        'janela': folhas_janela(),
         'proto3d': dict(dados('proto3d.json'), folhas=folhas_proto3d()),
         'apartamento3d': dados('apartamento3d.json'),
         'costas': folhas_costas(),

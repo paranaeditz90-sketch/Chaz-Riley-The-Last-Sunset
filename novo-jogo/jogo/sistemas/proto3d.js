@@ -192,7 +192,7 @@ function recarregarProto3d() {
   E.recarga = { fase: 'abre', t: 0, pos: false }; return true;
 }
 function passoRecarga3d(E, dt) {
-  const R = E.recarga, A = P3.arma; if (!R) return; R.t += dt;
+  const R = E.recarga, A = P3.arma; if (!R) return; R.t += dt * (E.recargaVel || 1);
   if (R.fase === 'abre') { if (R.t > A.abre) { R.fase = 'poe'; R.t = 0; } }
   else if (R.fase === 'poe') { if (!R.pos && R.t > A.cartucho * 0.5) { R.pos = true; arma.cartuchos++; arma.reserva--; E.toca('recarga'); pintaHud3d(E); } if (R.t > A.cartucho) { R.t = 0; R.pos = false; if (arma.reserva < 1 || arma.cartuchos >= ARMAS.escopeta.cartuchos) R.fase = 'fecha'; } }
   else if (R.t > A.fecha) E.recarga = null;

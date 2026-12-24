@@ -88,7 +88,7 @@
       "apartamento": {
         "_notas": "o mesmo apartamento da Cena 1, 2 e 3. Os atores ficam fora da tela da TV (x 84 a 108) pro zoom do jornal pegar a TV limpa.",
         "largura": 500, "altura": 106, "porta": 30, "interruptor": 52, "sofa": 156,
-        "tv": {"x": 96}
+        "tv": {"x": 96}, "ceu": "noite"
       },
       "atores": {
         "rilley": {"x": 30, "olha": 1, "oculto": true},
@@ -138,10 +138,34 @@
         {"fala": "rilley", "emocao": "bravo", "texto": "*encarando LM* "},
         {"fala": "lm", "emocao": "surpreso", "texto": "que foi?"},
         {"acao": "esperar", "seg": 1.6},
-        {"acao": "corte", "para": "apartamento5"}
+        {"acao": "janela3d", "ir": "fimJanela", "_encenacao": "os sete minutos antes do alerta (roteiro aprovado pelo LM em 24/12/2026, so a janela). Com placa de video e jogavel (sistemas/janela3d.js) e a historia volta em 'fimJanela'. Sem placa, segue aqui, em 2D, com as mesmas falas"},
+        {"acao": "olhar", "quem": "rilley", "para": 1},
+        {"acao": "andar", "quem": "chaz", "ate": 266, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "chaz", "para": 1}},
+        {"acao": "andar", "quem": "frankie", "ate": 300, "esperar": false, "aoChegar": {"acao": "olhar", "quem": "frankie", "para": -1}},
+        {"acao": "andar", "quem": "rilley", "ate": 190, "aoChegar": {"acao": "olhar", "quem": "rilley", "para": -1}},
+        {"fala": "chaz", "janela": "leite", "emocao": "neutro", "para": false, "texto": "LM, cadê o leite condensado?", "_aprovada": "anunciada ao LM junto com as 6 da janela, 24/12/2026"},
+        {"acao": "andar", "quem": "lm", "ate": 164},
+        {"acao": "olhar", "quem": "lm", "para": 1},
+        {"fala": "rilley", "janela": "pergunta", "emocao": "neutro", "para": "lm", "texto": "Aquilo tá carregado?"},
+        {"fala": "lm", "janela": "ta", "emocao": "neutro", "para": "rilley", "texto": "Tá."},
+        {"fala": "rilley", "janela": "pede", "para": "lm", "texto": "Me dá as balas."},
+        {"acao": "escolha", "id": "balas", "quem": "lm", "pergunta": "O que o LM faz?", "opcoes": [
+          {"texto": "Dar as balas", "marca": "deu", "ir": "deuBalas"},
+          {"texto": "Ficar com elas", "marca": "ficou", "ir": "ficouBalas"}
+        ]},
+        {"acao": "rotulo", "id": "deuBalas"},
+        {"acao": "janelaResposta", "fez": "deu"},
+        {"fala": "rilley", "janela": "olhaDeu", "para": "lm", "texto": "Se precisar, eu te dou. Mas tu olha primeiro."},
+        {"acao": "vai", "para": "fimJanela"},
+        {"acao": "rotulo", "id": "ficouBalas"},
+        {"acao": "janelaResposta", "fez": "ficou"},
+        {"fala": "lm", "janela": "porque", "para": "rilley", "texto": "E se precisar?"},
+        {"fala": "rilley", "janela": "olhaFicou", "para": "lm", "texto": "Se precisar, olha primeiro."},
+        {"acao": "rotulo", "id": "fimJanela"},
+        {"acao": "corte", "para": "apartamento5", "modo": "seco", "_encenacao": "no baque do LM no sofa corta seco pro alerta, com todo mundo ja no lugar"}
       ],
       "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
-      "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}
+      "luz": {"ambiente": "#2c2c56", "acesa": "#bdaeb0", "lampada": "#fff0cf", "sol": "#4a5a9a", "corredor": "#ffe2a8", "fora": "#14162e", "fachada": "#5a5c8c"}
     }
   }
 }
