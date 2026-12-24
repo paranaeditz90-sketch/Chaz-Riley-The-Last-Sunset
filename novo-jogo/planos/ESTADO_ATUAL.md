@@ -6,11 +6,13 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 
 - Bug visto no vídeo: os companheiros param na frente da câmera e da mira (ficam gigantes) e entram um dentro do outro (Frankie por cima do Chaz). Já era queixa antiga dele. Arrumar: distância mínima de quem joga, da câmera e entre eles, e ficar atrás ou do lado, fora da linha de tiro. O código é o dos companheiros (`sistemas/proto3d_gente.js`), que a luta do AP também usa: conferir lá.
 - O contador no vídeo marca 97 a 120 fps, com "pior" passando de 100 ms: há engasgo, causa não investigada.
-- Recomendação feita ao LM, AINDA NÃO aprovada por ele: congelar o resto (Sítio, Mundo, armas novas) e deixar o capítulo 1 inteiro bom, do ônibus à garagem, com o que se compra no mercado mudando a fuga.
+- **DECIDIDO pelo LM (24/12, "Congela"):** Sítio, Mundo e armas novas ficam parados até o capítulo 1 inteiro estar bom, do ônibus à garagem. O conserto dos companheiros continua, porque a luta do AP usa o mesmo código.
+- Ordem nova: (1) estudo de Detroit e Zomboid, FEITO: `estudo_detroit_zomboid.md`; (2) companheiros; (3) as compras mudando a fuga, começando pelo curativo na escada.
+- Proposta parada, esperando o LM: a passagem escada → garagem → carro (a mais fraca que temos), no fim do estudo.
 
 ## Onde está tudo
 
-- Ramo: `claude/affectionate-goodall-l4w6f0` (só se empurra nele; PR só se o LM pedir).
+- Ramo: `claude/project-thread-ifpxz6` desde 24/12 à tarde (saiu de `claude/affectionate-goodall-l4w6f0`, que parou em 1eb6fe0). PR só se o LM pedir.
 - Jogo: `novo-jogo/jogo/`. Montar: `python3 construir.py` (gera `saida/jogo.html`). Testes: `NODE_PATH=/opt/node-tools/node_modules node testes/testar*.js`, em paralelo (`xargs -P 6`, uns 70 s); olhar também linhas "FALHA ". `testar_missao`, `testar_zumbis` e `testar_rato` às vezes falham por sorteio: rodar de novo.
 - Artefato do jogo: https://claude.ai/artifact/6xGdspBSyvq2WWDicstzfz (slug `30353c8e-97f0-4b82-ac08-e814e2abcf11`, declara `db` e `user` pro save).
 - Roteiro compartilhado (Claude Docs): https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8 . As cenas 10B a 14B estão escritas ali, mas o LM ainda NÃO aprovou.
