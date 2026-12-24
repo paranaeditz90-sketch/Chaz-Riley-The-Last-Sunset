@@ -41,7 +41,7 @@ const longe3d = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const VIRA3D = 0.12;
 function vista3d(E, a, az) {
   const r = a.rumo - az, f = Math.cos(r), l = Math.sin(r), T = E.P.T, tras = a.tras ? f > 0.5 : f > 0.76, vira = Math.abs(l) > 0.32 ? l < 0 : !!a.vira;
-  if (a.tras === undefined) { a.tras = tras; a.vira = vira; a.tVira = -9; }
+  a.donoDaVista = true; if (a.tras === undefined) { a.tras = tras; a.vira = vira; a.tVira = -9; }
   if ((tras !== a.tras || vira !== a.vira) && T - a.tVira > 0.32) { if (tras !== a.tras || !tras) { a.antes = [a.tras, a.vira]; a.tVira = T; } a.tras = tras; a.vira = vira; }
   const t = T - a.tVira; return t < VIRA3D ? (t < VIRA3D / 2 ? a.antes : [a.tras, a.vira]) : null;   // no meio da virada: qual dos dois lados mostrar fino
 }
@@ -106,22 +106,30 @@ function decideAmigo3d(E, a, i, dt, perigo, N) {
     manda3d(a, x, z); a.porque = 'segue';
   }
 }
+// quem travou numa quina ou ficou pra tras nao pula de lugar (o LM viu e achou estranho): volta A PE pelo rastro do LM, que sempre da passagem
+function retoLivre3d(E, a, p) { const d = longe3d(a, p), n = Math.ceil(d / 0.25); for (let i = 1; i <= n; i++) if (bate3d(E, a.x + (p.x - a.x) * i / n, a.z + (p.z - a.z) * i / n, 0.2)) return false; return true; }
+function pelaTrilha3d(E, a, segue) {
+  const R = E.rastro, fim = Math.max(0, R.indexOf(rastro3d(R, segue))); let j = a.pt ? R.indexOf(a.pt) : -1;
+  if (j < 0) { if (a.tTrilha > E.P.T) return null; for (let i = fim; i >= 0; i -= 2) if (longe3d(a, R[i]) < 14 && retoLivre3d(E, a, R[i])) { j = i; break; } if (j < 0) { a.tTrilha = E.P.T + 0.5; return null; } }   // o ponto mais adiante a que se chega em linha reta
+  while (j < fim && longe3d(a, R[j]) < 0.45) j++; a.pt = R[j]; return a.pt;
+}
 function passoAmigos3d(E, dt) {
-  const lm = E.lm, R = E.rastro, u = R[R.length - 1], N = P3.amigo[E.k < 0.5 ? 'primeira' : 'cima']; if (!u || longe3d(u, lm) > 0.22) { R.push({ x: lm.x, z: lm.z }); if (R.length > 60) R.shift(); }
+  const lm = E.lm, R = E.rastro, u = R[R.length - 1], N = P3.amigo[E.k < 0.5 ? 'primeira' : 'cima']; if (!u || longe3d(u, lm) > 0.22) { R.push({ x: lm.x, z: lm.z }); if (R.length > 170) R.shift(); }
   let perigo = null, pd = 1e9; for (const z of E.infectados) { if (z.morto) continue; const d = longe3d(z, lm); if (d < (z === E.perigo ? 10.5 : 9) && d < pd) { pd = d; perigo = z; } } E.perigo = perigo; E.tAmigos -= dt;
   E.amigos.forEach((a, i) => {
     const d = longe3d(a, lm); a.alfa = E.k < 0.5 ? E.P.cl((d - 0.9) / 0.8) : 1; a.tTiro += dt; const ct = contraluz3d(E, a.x, a.z); a.luz = 1 - 0.36 * ct; a.borda = ct > 0.05 ? fioDeSol3d(ct * 0.7) : undefined;   // em primeira pessoa, quem fica na cara some, em vez de tampar tudo
     decideAmigo3d(E, a, i, dt, perigo, N);
-    const vai = a.modo === 'anda' && a.tTiro > 0.35 ? a.vai : null, passo = vai && caminho3d(E, a, vai), falta = vai ? Math.hypot(vai.x - a.x, vai.z - a.z) : 0; let andou = false;
+    const vai = a.modo === 'anda' && a.tTiro > 0.35 ? a.vai : null; if (!vai || a.porque !== 'segue' || d < N.segue[i] + 0.8) a.trilha = false; else if (!a.trilha && (a.preso > 0.9 || d > 11)) { a.trilha = true; a.pt = null; a.preso = 0; }
+    const passo = vai && ((a.trilha && pelaTrilha3d(E, a, N.segue[i])) || caminho3d(E, a, vai)), falta = vai ? Math.hypot(vai.x - a.x, vai.z - a.z) : 0; let andou = false;
     if (vai && falta < 0.22) { a.modo = 'quieto'; if (a.fim !== null) a.olha = a.fim; else a.olha = a.rumo; a.preso = 0; }
     else if (vai && !(passo.porta && E.S[passo.porta.id] < 0.5)) {
-      a.corre = falta > (a.corre ? 1.6 : 3.2) || (a.porque === 'luta' && falta > 2.2) || (a.porque === 'lado' && d < N.perto && lm.vel > 0.8); const v = (a.corre ? 4.4 : 2.3) * Math.min(1, 0.35 + falta * 0.8); a.vel += (v - a.vel) * Math.min(1, dt * 7);
+      a.corre = falta > (a.corre ? 1.6 : 3.2) || (a.porque === 'luta' && falta > 2.2) || (a.porque === 'lado' && d < N.perto && lm.vel > 0.8); const v = (a.corre ? (d > 8 ? 5.4 : 4.4) : 2.3) * Math.min(1, 0.35 + falta * 0.8); a.vel += (v - a.vel) * Math.min(1, dt * 7);
       let vx = passo.x - a.x, vz = passo.z - a.z, m = Math.hypot(vx, vz) || 1; vx /= m; vz /= m;
       const ux = (lm.x - a.x) / (d || 1), uz = (lm.z - a.z) / (d || 1), q = vx * ux + vz * uz, raio = N.perto * 0.85; if (d < raio && q > -0.1) { vx -= ux * (q + (raio - d) * 0.6); vz -= uz * (q + (raio - d) * 0.6); if (Math.hypot(vx, vz) < 0.25) { vx = uz; vz = -ux; } m = Math.hypot(vx, vz); vx /= m; vz /= m; }   // da a volta no LM, nunca passa por cima dele
       const n = anda3d(E, a, vx * Math.min(a.vel * dt, m), vz * Math.min(a.vel * dt, m), 0.2); a.dist += n; a.rumo = vira3d(a.rumo, Math.atan2(vx, vz), Math.min(1, dt * 8)); andou = true;
       a.preso = n < a.vel * dt * 0.3 ? (a.preso || 0) + dt : 0; if (a.preso > 0.3) anda3d(E, a, vz * a.vel * dt * (i % 2 ? 1 : -1), -vx * a.vel * dt * (i % 2 ? 1 : -1), 0.2);   // travou numa quina: contorna
       if (vai.curto && (a.preso > 0.3 || d > N.perto)) { a.modo = 'quieto'; a.olha = a.rumo; }
-      if ((a.preso > 1.4 && d > 3) || d > 15) { const p = rastro3d(R, N.segue[i]), s = E.P.proj(a.x, 0.8, a.z), t = E.P.proj(p.x, 0.8, p.z), ve = q => q[2] > 0.2 && q[0] > -30 && q[0] < E.P.W + 30; if (!bate3d(E, p.x, p.z, 0.2) && !ve(s) && !ve(t)) { a.x = p.x; a.z = p.z; a.preso = 0; } else if (a.preso > 2.5) { a.modo = 'quieto'; a.olha = a.rumo; a.preso = 0; a.porque = ''; } }   // ficou pra tras numa quina: volta pro rastro, sem ninguem ver
+      if (a.trilha && a.preso > 1.2) { a.pt = null; a.tTrilha = 0; a.preso = 0.3; a.voltas = (a.voltas || 0) + 1; if (a.voltas > 4) { a.voltas = 0; a.trilha = false; a.modo = 'quieto'; a.olha = a.rumo; a.porque = ''; } } else if (!a.trilha && a.preso > 2.5) { a.modo = 'quieto'; a.olha = a.rumo; a.preso = 0; a.porque = ''; }   // travou ate na trilha: procura outro ponto dela; se nao tem, espera
     }
     if (!andou) { a.vel = 0; a.corre = false; const olha = perigo ? Math.atan2(perigo.x - a.x, perigo.z - a.z) : a.olha; if (olha !== undefined && Math.abs(angulo3d(olha - a.rumo)) > 0.02) a.rumo = vira3d(a.rumo, olha, Math.min(1, dt * 6)); if (perigo) a.olha = a.rumo; }   // parado: sempre pro mesmo lado, a nao ser que venha infectado
     lutaAmigo3d(E, a, i, dt, perigo);

@@ -204,7 +204,7 @@ function criarPalco() {
   function desenhaAtor(a) {
     if (a.oculto || a.alfa < 0.04) return;   // alfa: some aos poucos quando a camera entra nos olhos dele
     const r = a.rumo - C.a, lado = Math.sin(r), fundo = Math.cos(r);   // o desenho certo pra camera de agora; com folga, pra nao piscar de um pro outro
-    if (a.costas) { if (fundo > 0.78) a.deCostas = true; else if (fundo < 0.6) a.deCostas = false; } if (Math.abs(lado) > 0.18) a.vira = lado < 0;
+    if (a.costas) { if (fundo > 0.78) a.deCostas = true; else if (fundo < 0.6) a.deCostas = false; } if (Math.abs(lado) > 0.18 && !a.donoDaVista) a.vira = lado < 0;   // donoDaVista: quem ja decide pra que lado vira com folga (vista3d). Os dois juntos brigavam, e o boneco se virava do nada
     const andando = a.vel > 0.12, L = { flip: a.vira, piso: a.y, borda: a.borda, frente: a.frente || 0, luz: a.luz, alfa: a.alfa, prof: a.y + 0.9, sombra: a.sombra };
     const fala = P.falando === a.id && P.tFala < P.durFala, solta = (n, q, y = 0, alt = 0) => { const S = A[n]; if (S) P.poe(n, q, a.x, a.y + y - S.pe * PXU, a.z, alt || S.h * PXU, L); };   // do mesmo tamanho de pixel, com o pe no chao
     const G_ = typeof a.gesto === 'function' ? a.gesto(fala) : a.gesto;   // [folha, quadro, virado?]: uma pose que manda no corpo

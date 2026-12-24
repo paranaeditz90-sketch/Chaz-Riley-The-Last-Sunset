@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 """O LM de costas com a escopeta nas patas, andando (sistemas/proto3d.js, visto de cima). Uso: python3 ferramentas/desenhar_lm_3d.py [previa.png]
 Nada de desenho novo: o tronco, os bracos e a arma sao os de assets/escada6/lmMira.png; as pernas, as de assets/cutscene8b/lmBackRun.png; o rabo, ponto
-por ponto, o de assets/cena9/lmCostas.png. La ele sai pela direita; aqui esse lado e do braco e da arma, que tapavam ele todo (o LM ficava sem rabo),
-entao ele sai pela ESQUERDA, como o do Chaz, o de Rilley e o da Frankie de costas. Andando, balanca.
+por ponto e no mesmo lugar, o de assets/cena9/lmCostas.png: sai pela DIREITA e passa POR CIMA do braco e da arma, porque de costas o rabo e o que esta
+mais perto da camera (LM, 24/12/2026). Andando, balanca.
 Sai assets/proto3d/lmCostasArma.png, quadros de 80x82: 0 parado (arma baixa), 1 a 8 andando, 9 mirando, 10 tranco do tiro, 11 bombeando, 12 a 19 andando com a arma apontada."""
 import json, os, sys
-from PIL import Image, ImageOps
+from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(AQUI, '..', 'assets'); abre = lambda *p: Image.open(os.path.join(A, *p)).convert('RGBA')
 mira, corre, saida = abre('escada6', 'lmMira.png'), abre('cutscene8b', 'lmBackRun.png'), os.path.join(A, 'proto3d')
 M = [mira.crop((i * 80, 0, i * 80 + 80, 82)) for i in range(4)]; R = [corre.crop((i * 56, 0, i * 56 + 56, 72)) for i in range(8)]
 # o rabo: em que coluna ele comeca em cada linha do quadro 0 de lmCostas.png (o resto da linha e corpo)
-RABO = {52: 51, 53: 50, 54: 49, 55: 48, 56: 47, 57: 46, 58: 43, 59: 43, 60: 43, 61: 43, 62: 43, 63: 43}; costas = abre('cena9', 'lmCostas.png'); rabo = Image.new('RGBA', (14, 12))
-for y, x0 in RABO.items(): rabo.alpha_composite(costas.crop((x0, y, 57, y + 1)), (x0 - 43, y - 52))
-rabo = ImageOps.mirror(rabo)
+RABO = {52: 51, 53: 50, 54: 49, 55: 48, 56: 47, 57: 46, 58: 43, 59: 43, 60: 43, 61: 43, 62: 43, 63: 43}; costas = abre('cena9', 'lmCostas.png'); rabo = Image.new('RGBA', (16, 14))
+for y, x0 in RABO.items(): rabo.alpha_composite(costas.crop((x0, y, 57, y + 1)), (x0 - 43, y - 51))
+# o contorno fecha em volta dele todo (no desenho de la, do lado do corpo quem fecha e o corpo): assim ele se le em cima do braco, que e da mesma cor
+cheio = {(x, y) for x in range(16) for y in range(14) if rabo.getpixel((x, y))[3]}
+for x, y in cheio:
+    for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        if (x + a, y + b) not in cheio and x + a > 2 and 0 <= x + a < 16 and 0 <= y + b < 14: rabo.putpixel((x + a, y + b), (14, 8, 20, 255))
 def com_rabo(im, sobe=0, b=0):
-    """poe o rabo por tras do corpo. sobe: quantos pontos a ponta dele levanta (a raiz nao sai do lugar); b: quanto o corpo desceu"""
-    o = Image.new('RGBA', im.size)
-    for x in range(14): o.alpha_composite(rabo.crop((x, 0, x + 1, 12)), (15 + x, 53 + b - round(sobe * (13 - x) / 13)))
-    o.alpha_composite(im); return o
+    """poe o rabo na frente de tudo. sobe: quantos pontos a ponta dele levanta (a raiz nao sai do lugar); b: quanto o corpo desceu"""
+    o = im.copy()
+    for x in range(16): o.alpha_composite(rabo.crop((x, 0, x + 1, 14)), (46 + x, 49 + b - round(sobe * x / 13)))   # 3 pra fora e 2 pra cima do lugar de la: a ponta passa do cano
+    return o
 for m in M:   # uma sobra de pelo do lado de fora do contorno do cotovelo esquerdo
     for x, y in ((23, 54), (23, 55), (24, 55), (23, 56), (24, 56), (25, 56)): m.putpixel((x, y), (0, 0, 0, 0))
 QUADRIL, DX, DY = 62, 6, 10; topo = [r.getbbox()[1] for r in R]
