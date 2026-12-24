@@ -56,3 +56,11 @@ Todos em `/root/.claude/uploads/2098481c-1709-57de-b451-b9c805e27874/`.
 ## Falas dos moradores: APROVADAS pelo LM ("Aprovo")
 Antes: vizinha→Chaz "De novo essa parte? Aprende o resto, menino." · velho do dominó sobre Frankie "Essa aí olha como quem tá cobrando dinheiro." · caixa→Rilley "Café de novo? Tu bebe isso ou passa no pelo?" · estudante→Frankie "A banda de vocês ainda existe?" · operário "Olha o buraco. Faz oito meses que a prefeitura vem amanhã."
 3 anos depois: vizinha→Chaz "Aquele papagaio ainda assobia tua música. Só até a metade." · repositor→Chaz "Trouxe daquele trigo de vocês? Do limpo?" · caixa→Rilley "Tem café. Não pergunta de quando." · velho do dominó→Frankie "Ainda cobrando todo mundo com o olho." · velho do dominó sobre o LM "Teu amigo lá em cima não dorme, não?"
+
+## Video do violao do Chaz (visto em 23/12, 21h)
+
+Fonte: https://www.tiktok.com/@brucebronze/video/7586443160738434359 (analise automatica do vidIQ e o quadro de capa).
+- Violao acustico comum, corpo ambar/ocre, braco e mao (headstock) marrom-escuros, tarraxas cinza, boca preta, sem correia e sem adesivo.
+- Chaz de frente pro Rilley, violao atravessado no peito, braco apontando pra direita de quem olha, cabeca inclinada, rabo parado. No quadro de capa esta de pe (a analise automatica disse sentado/ajoelhado; nao conferido alem da capa).
+- Rilley sentado no chao de frente, ouvindo. Sotao com luz laranja forte, janela com fogo/fumaca la fora. Texto no fim: "I'll always be here cheering you on, Twin."
+- Comparado com `jogo/assets/mundo/chaz_violao.png`: cor, formato e lado do braco batem; no jogo ele toca sentado. Nada mudado.
