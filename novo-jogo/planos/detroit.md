@@ -7,10 +7,15 @@ Pedido do LM: "Veja vídeos (ou curtas) de Detroid become human e entenda como f
 - Lido: [passo a passo de "The Hostage"](https://www.powerpyx.com/detroit-become-human-the-hostage-opening-walkthrough-100/), [crítica de design](https://gamedeveloper.com/design/thoughts-on-detroit-become-human), [David Cage sobre o fluxograma](https://www.playstationlifestyle.net/2019/07/15/detroit-become-human-flowchart/amp/).
 
 ## Corte (medido nos vídeos)
-- Jogando: uma câmera só, atrás do personagem, até 25 s sem nenhum corte.
-- Virando cena: não escurece. A câmera passa por cima do ombro dele e vai até a briga; só aí começam os cortes, um a cada 2 s em média (de 1 a 5 s).
-- Escolha: volta pra trás do personagem, a mesma câmera do jogo, e o mundo congela.
+Corrigido pelo LM em 24/12 (eu tinha lido a câmera passando pela porta como começo de cena; olhando de novo, ele está certo): "Essa parte que ele tá correndo ainda é jogabilidade. O que vira ação é só escolhas em certos momentos e cutscene é só cutscenes (como entre escolher salvar Hank e correr atrás)".
+
+São três estados, e só três:
+1. **JOGO.** A câmera fica atrás do personagem, até 25 s sem nenhum corte. Correr, perseguir, brigar e fugir continuam na mão do jogador; o obstáculo pede um botão no meio do movimento. A câmera pode passar por uma porta, girar, mostrar o lugar e voltar pra trás dele: isso ainda é jogo.
+2. **AÇÃO (escolha).** Só em certos momentos. O mundo congela, as opções aparecem no lugar, com uns 5 s de relógio, na mesma câmera de trás.
+3. **CUTSCENE.** Só o que é cena mesmo: sem controle, com um corte a cada 2 s em média (de 1 a 5 s). Ex.: o Hank empurrado, entre a perseguição e a escolha de salvar ele ou correr atrás.
+
 - Consequência: o aviso (confiança) aparece cerca de 1 s depois da escolha.
+- No nosso jogo: a porta arrombada, a luta no apartamento e a fuga são JOGO; só `arma1`, `arma2` e `fugirOuBarrar` congelam; as conversas são cutscene.
 
 ## Capítulo ("The Hostage")
 - Lugar pequeno e fechado (um apartamento). Objetivo sempre claro. Descobertas opcionais em qualquer ordem.
