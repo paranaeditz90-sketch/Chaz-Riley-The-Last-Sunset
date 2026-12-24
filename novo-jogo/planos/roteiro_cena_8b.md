@@ -18,7 +18,7 @@ escada, a corrida, e o pulo final cai no primeiro quadro da abertura aprovada.
 - Não tocar (ideia do LM, 22/12: "O LM até pula, mas começa a se machucar muito e se atrasa demais"): ele bate no obstáculo ou
   na beirada, a tela pisca vermelho, fica com arranhões, ofega, manca do 2º erro em diante, e o frentista abre distância. Soma e
   não passa. Com 3 erros ou mais (`MUITO`) a escolha final tem 4 segundos em vez de 6 (`LIM_TARDE`). Fica em `historia.machucado`.
-- Desenhos novos do LM (pedido dele): escada, beirada e deslize, montados das folhas dele por `ferramentas/desenhar_lm_corrida.py`.
+- Desenhos novos do LM (pedido dele): escada, beirada e deslize, feitos por `ferramentas/desenhar_lm_corrida.py` e `ferramentas/desenhar_lm_costas.py`.
 - Duas escolhas de caminho com relógio: DIRETO, MAS ARRISCADO / CONTORNAR, MAIS LENTO e PULAR, MAIS ARRISCADO / PELA TÁBUA, MAIS
   LENTO. As duas servem; sem escolher, vai pela primeira.
 - Cada telhado tem uma cara: máquinas de ar, varal, outdoor, horta com milho, e o letreiro do POSTO no fim.

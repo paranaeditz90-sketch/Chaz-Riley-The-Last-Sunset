@@ -150,7 +150,7 @@ function* montarLugar9c(P) {
   T.escada = textura(15, 120, (r, g, w, h) => { r(0, h, 3, h, '#8a6238'); r(12, h, 3, h, '#8a6238'); r(0, h, 1, h, '#a87a48'); r(12, h, 1, h, '#a87a48'); for (let y = 6; y < h; y += 10) r(2, y + 3, 11, 3, '#b88a54'); });
   yield* folga();
   // a escopeta: nas costas (de lado e de tras) e no colo. Folha de 100x100 com o pe em (50, 96)
-  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); yield; arma('escTras', 17, -47, 1, -43); yield; arma('escColo', 32, -12, 1, -4); yield;
+  const arma = (n, x, y, d, ang) => { const t = P.tela(100, 100); desenharArmaPeca(t.getContext('2d'), 'escopeta', 50 + x, 96 + y, d, { ang }); P.folha(n, t, 100); }; arma('escLado', -17, -50, -1, -52); yield; arma('escTras', 14, -42, 1, -43); yield; arma('escColo', 32, -12, 1, -4); yield;
   arma('escPe', 21, -39, 1, -79); yield; arma('escPeTras', 19, -36, 1, -98);   // em pe do lado dele, a coronha na telha: assim, de costas, se ve a escopeta inteira (no colo so a ponta passava do joelho e parecia uma peca solta)
   { // o carro de sempre (sistemas/veiculos.js): 0 a 5 com alguem no volante e as rodas girando, 6 parado e vazio, com a cadeirinha la atras
     const m = modeloDoCarro(COR_CARRO), M = CARROS[m], A0 = arteCarro(m, COR_CARRO), o = arteRoda(M.r, 'carro'), c = P.tela(A0.w * 7, A0.ay + 1), q = c.getContext('2d');

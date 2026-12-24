@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """As poses novas da Cena 9 (cinema), pedidas pelo LM em 23/12/2026 ("sprites novos = precisa ser consistente").
 Mesmo metodo de desenhar_lm_corrida.py e desenhar_estrelas.py: cabeca, rabo, tronco e pernas sao os PIXELS das folhas de cada um
-(parado, andar_arma2, lmBackRun); so os bracos (e as pernas de quem senta) sao desenhados, com a paleta, a grossura e o contorno deles.
+(parado, andar_arma2; o LM de costas e com desenhar_lm_costas.py); so os bracos (e as pernas de quem senta) sao desenhados, com a paleta, a grossura e o contorno deles.
 Os olhos sao os do parado com a iris em outro lugar, a boca e a da folha de rostos. Ninguem novo: LM, Rilley, Frankie e Chaz.
 Uso: python3 ferramentas/desenhar_cena9.py [--contato ARQUIVO.png]   (grava assets/cena9; X_v.png = virada, com o "3" certo)"""
 import json, os, sys
@@ -86,24 +86,6 @@ def senta_braco(r):
     T = de.Tela(80, 64, de.COR[L_]); T.pinta(T.tubo((33.5, 43 + r, 2.7), (32, 48.5 + r * .5, 2.4), (38, 51.4, 2.7)), 'p'); T.px(40, 50, 'o'); T.px(40, 52, 'o'); return T.t
 SENTA = [senta(0, C(L_)), senta(1, C(L_)), senta(1, C(L_, 'fecha')), senta(1, C(L_, 8, 0, 1), (0, 1)), senta(0, C(L_, None, 0, 0, True), (-2, 0))]
 SBRACO = [senta_braco(r) for r in (0, 1, 1, 1, 0)]
-# ---------- LM de costas ----------
-_corpo0 = lc.f0.copy(); _corpo0.paste((0, 0, 0, 0), (0, 0), Image.fromarray(np.where(np.array(lc.cabeca)[..., 3] > 0, 255, 0).astype(np.uint8)))
-def costas(dcab=0, mao=None, maoE=None):
-    """o corpo de costas do lmBackRun, so com a cabeca mais baixa (dcab) ou com uma pata levantada; o braco sai por tras da orelha"""
-    cv = Image.new('RGBA', (lc.LW, lc.LA)); X, Y = lc.OX, lc.OY
-    for s, m in ((1, mao), (-1, maoE)):
-        if not m: continue
-        lc.membro(cv, [(29.5 + s * 8 + X, 42 + Y), (29.5 + s * 16.5 + X, max(m[1] + 9, 37) + Y), (m[0] + X, m[1] + 4 + Y)], [3.2, 3.1, 3], lado=1); lc.cola(cv, lc.pata, round(m[0] + X) - 7, round(m[1] + Y) - 4)
-    lc.membro(cv, [(29.5 + X, 38 + Y), (29.5 + X, 42 + Y)], [6, 6], lado=0); lc.cola(cv, _corpo0, X, Y); lc.cola(cv, lc.cabeca, X, Y + dcab); return cv
-COSTAS9 = [costas(0), costas(2), costas(4), costas(0, (48, 30)), costas(0, (48, 24)), costas(0, (48, 25), (11, 25))]
-def senta_costas(dcab=0):
-    cv = Image.new('RGBA', (80, 64)); m = lc.membro; X, Y = 10, 2; mx = 29.5 + X
-    for s in (-1, 1): m(cv, [(mx + s * 5, 54), (mx + s * 17, 54.5), (mx + s * 13, 58)], [3.8, 3.9, 3.2], lado=1 if s > 0 else 0)      # os joelhos, um pra cada lado
-    for s in (-1, 1): m(cv, [(mx + s * 8.4, 41), (mx + s * 13.4, 46.5), (mx + s * 11, 51)], [3, 2.8, 2.8], lado=1)                  # os bracos vao pro colo
-    m(cv, [(mx, 41), (mx, 47), (mx, 54.5)], [7.6, 7.8, 8.4], lado=2); lc.cola(cv, lc.rabo, X - 1, 6)
-    lc.cola(cv, lc.cabeca, X, Y - 3 + dcab)
-    a = np.array(cv); a[62:] = 0; return a
-SCOSTAS = [senta_costas(0), senta_costas(1), senta_costas(3)]
 # ---------- Rilley, Frankie e Chaz ----------
 RP, RL = (19, 42), (33, 42); r_ = 'rilley'
 porta = lambda b: pose(r_, C(r_, None, b), (0, 0), ((19, 42), (16.5, 47), (18, 51.5)), (RL, (39.5, 39.5), (42.5, 33)), dedos=0)
@@ -119,13 +101,13 @@ def grava(nome, fs, q=None, em=None):
 LARG, TODAS = {}, {}
 if __name__ == '__main__':
     os.makedirs(SAI, exist_ok=True)
-    grava('lmGesto', LM9, 'lm'); grava('lmLeva', leva, 'lm'); grava('lmLevaBraco', braco); grava('lmSenta', SENTA, 'lm', [(39, 41 + r) for r in (0, 1, 1, 1, 0)]); grava('lmSentaBraco', SBRACO); grava('lmCostas', COSTAS9); grava('lmSentaCostas', SCOSTAS)
+    grava('lmGesto', LM9, 'lm'); grava('lmLeva', leva, 'lm'); grava('lmLevaBraco', braco); grava('lmSenta', SENTA, 'lm', [(39, 41 + r) for r in (0, 1, 1, 1, 0)]); grava('lmSentaBraco', SBRACO);
     grava('rilleyGesto', RI9, 'rilley'); grava('frankieGesto', FR9, 'frankie'); grava('chazGesto', CH9, 'chaz')
-    json.dump(LARG, open(os.path.join(SAI, 'quadros.json'), 'w'), indent=1)
+    f = os.path.join(SAI, 'quadros.json'); LARG = {**json.load(open(f)), **LARG}; json.dump(LARG, open(f, 'w'), indent=1)
     if '--contato' in sys.argv:
         orig = {'lm': folha('lm_parado'), 'rilley': folha('rilley_parado'), 'frankie': folha('frankie_parado'), 'chaz': folha('chaz_parado')}
         for n, fs in TODAS.items():
-            o = orig[[k for k in orig if n.startswith(k)][0]]; if_ = [np.array(lc.f0)] if 'Costas' in n else [o]; al = if_ + fs; W = sum(f.shape[1] + 2 for f in al); H = max(f.shape[0] for f in al)
+            o = orig[[k for k in orig if n.startswith(k)][0]]; if_ = [o]; al = if_ + fs; W = sum(f.shape[1] + 2 for f in al); H = max(f.shape[0] for f in al)
             c = Image.new('RGBA', (W, H), (110, 130, 150, 255)); x = 0
             for f in al: c.alpha_composite(Image.fromarray(f), (x, H - f.shape[0])); x += f.shape[1] + 2
             c.resize((W * 4, H * 4), 0).save(sys.argv[sys.argv.index('--contato') + 1] + n + '.png')

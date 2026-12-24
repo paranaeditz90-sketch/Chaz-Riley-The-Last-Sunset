@@ -1,6 +1,6 @@
 // SITIO 3D, AS FOLHAS: monta, uma vez, os quadros que o sitio jogavel (sistemas/proto3d.js) usa. Nada de desenho novo aqui: o LM e os amigos
 // armados saem das folhas "sem braco" e dos bracos de sempre (sistemas/arma.js), e o infectado das mesmas camadas da fase (sistemas/zumbis.js).
-// O que e novo vem pronto de assets/proto3d (ferramentas/desenhar_patas_3d.py e desenhar_lm_3d.py).
+// O que e novo vem pronto de assets/proto3d (ferramentas/desenhar_patas_3d.py e desenhar_lm_costas.py).
 
 // uma tira de quadros. pinta(g, x do meio, pe, lado, quadro). espelha: faz tambem a versao virada certa (a marca no peito nao fica ao contrario);
 // sem ela a placa vira na hora, e a folha ocupa metade (a textura das folhas, motor/placa3d.js, e uma so pra tudo: estourou, comeca a engasgar)

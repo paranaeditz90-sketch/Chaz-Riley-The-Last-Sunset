@@ -145,12 +145,12 @@ def folhas_cena9():
     return {n: [fw, b(n)] + ([b(n + '_v')] if os.path.exists(os.path.join(pasta, n + '_v.png')) else []) for n, fw in q.items()}
 
 def folhas_proto3d():
-    """O sitio em 3D jogavel: as patas do LM em primeira pessoa e ele de costas armado (ferramentas/desenhar_patas_3d.py e desenhar_lm_3d.py)"""
+    """O sitio em 3D jogavel: as patas do LM em primeira pessoa e ele de costas armado (ferramentas/desenhar_patas_3d.py e desenhar_lm_costas.py)"""
     pasta = caminho('assets/proto3d'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
 
 def folhas_escada6():
-    pasta = caminho('assets/escada6'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_escada.py
+    pasta = caminho('assets/escada6'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_lm_costas.py
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
 
 def folhas_costas():

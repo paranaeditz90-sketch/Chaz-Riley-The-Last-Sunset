@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Os desenhos do LM pra corrida da Cena 8B, pedidos por ele em 22/12/2026: subindo escada (de costas), se puxando na beirada
-e deslizando no chao. Tudo sai das folhas dele: a cabeca, o rabo, as pernas e as patas sao pixels de lmBackRun, lmPega, lmRun
-e lm_tombo; aqui so se desenham os bracos, o tronco e as pernas esticadas, com as cores delas.
-Uso: python3 ferramentas/desenhar_lm_corrida.py  (grava assets/cutscene8b/lmSobe, lmBorda, lmPata e lmDesliza)"""
+"""Os desenhos do LM pra corrida da Cena 8B, pedidos por ele em 22/12/2026: a pata na beirada e o deslize no chao. Tudo sai das folhas dele: a cabeca
+e as patas sao pixels de lmPega, lmRun e lm_tombo; aqui so se desenham os bracos, o tronco e as pernas esticadas, com as cores delas.
+De costas (correndo, subindo escada, se puxando na beirada) e com desenhar_lm_costas.py.
+Uso: python3 ferramentas/desenhar_lm_corrida.py  (grava assets/cutscene8b/lmPata e lmDesliza)"""
 import os
 from PIL import Image, ImageDraw
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -35,29 +35,7 @@ def membro(cv, pts, raios, cor=PELO, lado=1):
         if dentro(x, y): px[x, y] = SOMBRA if cor == PELO and lado and (x + 2 * lado, y) not in m else cor
 def cola(cv, im, x=0, y=0): cv.alpha_composite(im, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
 
-# ---------- de costas ----------
-OX, OY, LW, LA = 6, 10, 68, 82          # folga em volta do quadro de lmBackRun (56x72); o pe fica em y = 78
-f0, f1, f5 = (quadro(C8, 'lmBackRun', 56, i) for i in (0, 1, 5))
-cabeca = recorta(f0, [(10, 6), (48, 6), (48, 38), (40, 38), (39, 37), (19, 37), (18, 38), (10, 38)])
-rabo = recorta(f0, [(37, 48), (41, 44), (44, 40), (52, 40), (52, 48), (45, 52), (40, 55), (36, 55)])
-pernas = {'junto': recorta(f0, [(20, 55), (39, 55), (39, 69), (17, 69), (17, 62), (20, 62)]),
-          'esq': recorta(f1, [(18, 52), (39, 50), (39, 69), (17, 69)]), 'dir': recorta(f5, [(20, 50), (40, 52), (40, 69), (17, 69)])}
 pata = Image.open(os.path.join(C8, 'lmPega.png')).convert('RGBA').crop((3, 86, 17, 95)).transpose(Image.FLIP_TOP_BOTTOM)   # 14x9, dedos pra cima
-def costas(maoE, maoD, perna, sobe=0):
-    """maoE e maoD: (x, y) do meio da pata, nas medidas de lmBackRun; o braco sai do ombro, por tras da orelha"""
-    cv = Image.new('RGBA', (LW, LA))
-    for s, (mx, my) in ((-1, maoE), (1, maoD)):
-        ombro, baixo = (29.5 + s * 9 + OX, 41 + OY - sobe), my > 35
-        cot = (29.5 + s * 17 + OX, (my - 5 if baixo else max(my + 8, 37)) + OY)
-        membro(cv, [ombro, cot, (mx + OX, my + (-3 if baixo else 4) + OY)], [3.2, 3.2, 3], lado=1)
-        cola(cv, pata.transpose(Image.FLIP_TOP_BOTTOM) if baixo else pata, round(mx + OX) - 7, round(my + OY) - 4)   # embaixo, a mao apoia
-    dy = 3 if perna != 'junto' else 0          # f1 e f5 estao 3 px mais altos que f0
-    cola(cv, pernas[perna], OX + (-1 if perna == 'esq' else 2 if perna == 'dir' else 0), OY + (0 if perna != 'junto' else -sobe))
-    membro(cv, [(29.5 + OX, 43 + OY - sobe), (29.5 + OX, 47.5 + OY - sobe)], [8.2, 7.4], lado=2)
-    cola(cv, rabo, OX - 1, OY - sobe); cola(cv, cabeca, OX, OY - sobe); return cv
-XE, XD = 9.5, 49.5
-sobe = [costas((XE, 32), (XD, 18), 'esq'), costas((XE, 25), (XD, 24), 'junto', 2), costas((XE, 18), (XD, 32), 'dir'), costas((XE, 24), (XD, 25), 'junto', 2)]
-borda = [costas((XE, y), (XD, y), 'junto') for y in range(19, 48, 4)]   # a mao fica parada na beirada e o corpo sobe
 # ---------- de lado, deslizando de pe na frente ----------
 def lado(fcab, cx, cy, ombro, quadril, perna, perna_longe, braco, rabo_, peito=None, frente=None):
     """um quadro de lado: rabo, perna e braco de la, tronco, braco e perna de ca, cabeca e, por ultimo, o que passa na frente dela"""
@@ -93,4 +71,4 @@ if __name__ == '__main__':
         o = Image.new('RGBA', (sum(f.width for f in fs), fs[0].height)); x = 0
         for f in fs: o.paste(f, (x, 0)); x += f.width
         o.save(os.path.join(C8, nome + '.png')); print(nome, fs[0].size, len(fs))
-    grava('lmSobe', sobe); grava('lmBorda', borda); grava('lmPata', [pata]); grava('lmDesliza', desliza)
+    grava('lmPata', [pata]); grava('lmDesliza', desliza)

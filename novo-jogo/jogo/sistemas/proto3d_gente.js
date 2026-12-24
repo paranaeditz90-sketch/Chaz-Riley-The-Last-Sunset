@@ -10,9 +10,11 @@ const CAIXAS3D = (() => {   // [x0, z0, x1, z1]: as mesmas paredes e moveis de b
   for (const x of POSTES9) l.push([x - 0.06, -1.66, x + 0.06, -1.54]);
   return l;
 })();
+const PAREDES3D = CAIXAS3D.slice(0, 10), paredes3d = E => (E.L ? E.L.paredes() : PAREDES3D);   // as que seguram tiro e vista
 const ARVORES3D = [[-15, -4], [-13, 9], [18.5, 6], [21, -4], [-19, -16], [-4, 13], [8, 14]], LIMITE3D = [-27, -46, 27, 9.1];
 const naCasa3d = (x, z) => x > -9 && x < 9 && z > 0.1 && z < 6.6;
-function bate3d(E, x, z, r) {
+function bate3d(E, x, z, r, quem) {
+  if (E.L) return E.L.bate(x, z, r, quem);
   if (x < LIMITE3D[0] || x > LIMITE3D[2] || z < LIMITE3D[1] || z > LIMITE3D[3]) return true;
   for (const c of CAIXAS3D) if (x > c[0] - r && x < c[2] + r && z > c[1] - r && z < c[3] + r) return true;
   for (const p of PORTAS3D) if (E.S[p.id] < 0.5 && x > p.x0 - r && x < p.x1 + r && z > -r && z < 0.2 + r) return true;
@@ -22,14 +24,14 @@ function bate3d(E, x, z, r) {
 }
 // anda escorregando pelas paredes. Devolve quanto andou de verdade. Quem ja esta dentro de alguma coisa pode sair
 function anda3d(E, a, dx, dz, r) {
-  const x = a.x, z = a.z, preso = bate3d(E, x, z, r);
-  if (preso || !bate3d(E, x + dx, z, r)) a.x += dx; if (preso || !bate3d(E, a.x, z + dz, r)) a.z += dz;
+  const x = a.x, z = a.z, preso = bate3d(E, x, z, r, a);
+  if (preso || !bate3d(E, x + dx, z, r, a)) a.x += dx; if (preso || !bate3d(E, a.x, z + dz, r, a)) a.z += dz;
   return Math.hypot(a.x - x, a.z - z);
 }
 // tem parede (ou porta fechada) entre os dois?
 function tapado3d(E, x0, z0, x1, z1) {
-  const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.12);
-  for (let i = 1; i < n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; for (let j = 0; j < 10; j++) { const c = CAIXAS3D[j]; if (x > c[0] && x < c[2] && z > c[1] && z < c[3]) return true; } for (const p of PORTAS3D) if (E.S[p.id] < 0.5 && x > p.x0 && x < p.x1 && z > 0 && z < 0.2) return true; }
+  const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.12), l = paredes3d(E);
+  for (let i = 1; i < n; i++) { const k = i / n, x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; for (const c of l) if (x > c[0] && x < c[2] && z > c[1] && z < c[3]) return true; if (!E.L) for (const p of PORTAS3D) if (E.S[p.id] < 0.5 && x > p.x0 && x < p.x1 && z > 0 && z < 0.2) return true; }
   return false;
 }
 const vira3d = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;   // gira pelo lado mais curto
@@ -163,6 +165,7 @@ function vaoAte3d(z, x) { const p = K9.div.filter(d => (z.x - d) * (x - d) < 0).
 // o proximo ponto do caminho: o destino, ou a porta mais perto quando um esta dentro e o outro fora. Serve pro infectado e pros amigos
 const naEstrada3d = q => q.z < -12.3 && Math.abs(q.x - estrada9c(q.z)) < 2.4;   // no corredor entre as duas cercas: so se entra e sai pela boca dele, no quintal
 function caminho3d(E, z, lm) {   // z: quem anda; lm: aonde quer chegar ({x, z})
+  if (E.L) return E.L.caminho(z, lm);
   const dl = naCasa3d(lm.x, lm.z), dz = naCasa3d(z.x, z.z);
   const ez = naEstrada3d(z), el_ = naEstrada3d(lm);
   if (ez && !(el_ && longe3d(z, lm) < 3)) { const sobe = !el_ || lm.z > z.z, a = Math.min(-11.6, z.z + (sobe ? 2.2 : -2.2)); return { x: estrada9c(a), z: a }; }   // segue a curva da estrada
@@ -175,15 +178,15 @@ function caminho3d(E, z, lm) {   // z: quem anda; lm: aonde quer chegar ({x, z})
   return { x: p.x, z: dz ? -0.9 : 1.1, porta: p };
 }
 function passoInfectados3d(E, dt) {
-  const D = P3.infectado, lm = E.lm, vivos = E.infectados.filter(z => !z.morto).length;
-  E.tProximo -= dt; if (E.tProximo <= 0 && vivos < D.juntos && !E.caiu) { nasceInfectado3d(E); E.tProximo = 1e9; }
+  const D = E.D, vivos = E.infectados.filter(z => !z.morto).length;
+  E.tProximo -= dt; if (!E.L && E.tProximo <= 0 && vivos < D.juntos && !E.caiu) { nasceInfectado3d(E); E.tProximo = 1e9; }
   for (const z of E.infectados) {
     z.t += dt; z.tEst += dt; z.susto = Math.max(0, (z.susto || 0) - dt); if (z.morto) { z.poca = Math.min(1, (z.poca || 0) + dt * 0.35); continue; }
-    const d = longe3d(z, lm), viu = d < D.ve; z.espera -= dt; z.geme -= dt;
+    const lm = E.L ? E.L.alvo(z) : E.lm, d = longe3d(z, lm), viu = d < D.ve; z.espera -= dt; if (z.estado === 'segura') { z.anda = false; continue; } z.geme -= dt;
     if (z.geme <= 0) { z.geme = 4 + Math.random() * 4; E.toca('zumbi_gemido', 1.9 / (1 + d * 0.13), 0.9 + z.cab * 0.12); }
-    if (!z.avisou && z.z > -30 && d < 24) { z.avisou = true; const c = E.amigos[z.n % 2 ? 2 : 0]; E.toca(c.id === 'chaz' ? 'voz_chaz' : 'voz_frankie', 1.1); setTimeout(() => proto3d === E && E.toca(c.id === 'chaz' ? 'voz_chaz' : 'voz_frankie', 1), 420); }   // quem percebe primeiro late
+    if (!E.L && !z.avisou && z.z > -30 && d < 24) { z.avisou = true; const c = E.amigos[z.n % 2 ? 2 : 0]; E.toca(c.id === 'chaz' ? 'voz_chaz' : 'voz_frankie', 1.1); setTimeout(() => proto3d === E && E.toca(c.id === 'chaz' ? 'voz_chaz' : 'voz_frankie', 1), 420); }   // quem percebe primeiro late
     if (z.estado === 'tonto') { if (z.tEst < 0.12) anda3d(E, z, z.ex * dt * 3.4, z.ez * dt * 3.4, 0.25); if (z.tEst > 0.5) { z.estado = 'manca'; z.tEst = 0; } continue; }
-    if (z.estado === 'arma') { if (z.tEst > D.preparo) { z.estado = 'bote'; z.tEst = 0; if (d < D.alcance * 1.3 && !tapado3d(E, z.x, z.z, lm.x, lm.z)) mordeu3d(E, z); } continue; }
+    if (z.estado === 'arma') { if (z.tEst > D.preparo) { z.estado = 'bote'; z.tEst = 0; if (d < D.alcance * 1.3 && !tapado3d(E, z.x, z.z, lm.x, lm.z)) { if (E.L) E.L.agarrou(z, lm); else mordeu3d(E, z); } } continue; }
     if (z.estado === 'bote') { if (z.tEst > 0.3) { z.estado = 'manca'; z.tEst = 0; z.espera = D.espera; } continue; }
     if (d < D.alcance && !E.caiu && !tapado3d(E, z.x, z.z, lm.x, lm.z)) { if (z.espera <= 0) { z.estado = 'arma'; z.tEst = 0; } z.anda = false; continue; }
     const a = caminho3d(E, z, lm), r = Math.atan2(a.x - z.x, a.z - z.z); z.segue = viu;
@@ -208,5 +211,5 @@ function sangra3d(E, x, y, z, n, dx = 0, dz = 0) { for (let i = 0; i < n; i++) {
 function acertaInfectado3d(E, z, dano, dx, dz, deAmigo) {
   if (z.morto) return; z.vida -= dano; z.ex = dx; z.ez = dz; if (deAmigo) z.susto = 0.13; else { z.estado = 'tonto'; z.tEst = 0; } sangra3d(E, z.x, 0.95, z.z, Math.min(22, 5 + dano * 2), dx, dz); E.toca('acerto_alvo', 1.3 / (1 + longe3d(z, E.lm) * 0.06));
   if (z.vida > 0) return;
-  z.morto = true; z.tEst = 0; z.poca = 0; E.abatidos++; E.toca('zumbi_gemido', 1.6 / (1 + longe3d(z, E.lm) * 0.1), 0.72); const [a, b] = P3.infectado.proximo; E.tProximo = Math.min(E.tProximo, a + Math.random() * (b - a)); evento('proto3d_abateu', { total: E.abatidos });
+  z.morto = true; z.tEst = 0; z.poca = 0; E.abatidos++; E.toca('zumbi_gemido', 1.6 / (1 + longe3d(z, E.lm) * 0.1), 0.72); const [a, b] = P3.infectado.proximo; E.tProximo = Math.min(E.tProximo, a + Math.random() * (b - a)); evento('proto3d_abateu', { total: E.abatidos }); if (E.L) E.L.morreu(z, dx, dz);
 }
