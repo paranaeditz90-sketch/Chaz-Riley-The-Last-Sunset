@@ -27,3 +27,8 @@ Palavras dele:
 1. O sistema de capítulo (passa de caixa em caixa), a tela da árvore e a RUA em 2D com 3D.
 2. O mercado.
 3. Os trechos da fuga, um por vez.
+
+## Coerência (LM, 24/12)
+"Tipo, ele até começa por como aconteceu, mas precisa ser um sistema que fique com cara de 'Ok, isso aconteceu de fato e combina'"
+- O capítulo 1 começa no prólogo "Como aconteceu".
+- Todo nó tem dia e hora: mosca no trigo → dois dias depois, o pão na padaria → 18:00, a ambulância → noite, o plantão → 21:47, o alerta. Causa antes de consequência; a luz e os sinais de cada trecho obedecem o relógio.
