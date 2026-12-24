@@ -4,7 +4,8 @@
 
 const btCena6 = document.getElementById('btCena6');
 if (btCena6) btCena6.addEventListener('click', ev => { ev.preventDefault(); comecarCena('apartamento6'); });
-const historia = { balas: null, foto: null, galoes: null, quem: null, frentista: null, machucado: 0, urso: null, mortos: [] };   // urso: 'morto' ou 'vivo' (a escolha na escada)   // machucado: quantas vezes o LM se feriu na corrida da 8B (0 a 6)   // mortos: quem a historia ja perdeu (cena 8B em diante)   // foto (guardar, mostrar, jogar) e galoes que sobraram: Cena 8, usados no Ato 2. balas: o que uma cena deixa pra outra: quantas balas sobraram na escopeta no fim da luta da Cena 5
+const historia = { balas: null, foto: null, galoes: null, quem: null, frentista: null, machucado: 0, urso: null, compras: null, mortos: [] };   // compras: o que o Chaz levou do mercado alem do refri (ate 2 de ITENS_MERC, sistemas/mercado3d_lugar.js); null = passou pelo mercado em 2D ou save antigo
+    // urso: 'morto' ou 'vivo' (a escolha na escada)   // machucado: quantas vezes o LM se feriu na corrida da 8B (0 a 6)   // mortos: quem a historia ja perdeu (cena 8B em diante)   // foto (guardar, mostrar, jogar) e galoes que sobraram: Cena 8, usados no Ato 2. balas: o que uma cena deixa pra outra: quantas balas sobraram na escopeta no fim da luta da Cena 5
 const NUM_BALAS = ['nenhuma', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'];
 function textoDaHistoria(t) { return t.indexOf('{balas}') < 0 ? t : t.replace('{balas}', NUM_BALAS[Math.max(0, Math.min(6, historia.balas === null ? 1 : historia.balas))]); }
 

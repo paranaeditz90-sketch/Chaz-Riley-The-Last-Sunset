@@ -78,6 +78,8 @@ ARQUIVOS = [
     'sistemas/jogo3d.js',         # andar em 2D com 3D dentro da historia: direcional, Correr, Visao, objetivo (usa as pecas do sitio 3D)
     'sistemas/rua3d_lugar.js',    # a rua das 18:00 em 3D: predios, postes, onibus, ambulancia, carros
     'sistemas/rua3d.js',          # a rua (LM) jogavel em 3D, no lugar da cena 'rua'
+    'sistemas/mercado3d_lugar.js', # o mercado Santo Antonio em 3D: gondolas, geladeira, caixa
+    'sistemas/mercado3d.js',      # o mercado (Chaz) jogavel em 3D, no lugar da cena 'mercado'
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
     'sistemas/apartamento3d.js',  # a noite do alerta: a porta arrombada e a luta, na mao do jogador
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
@@ -157,6 +159,10 @@ def folhas_escada6():
 def folhas_costas():
     """Chaz, Rilley e Frankie de costas (ferramentas/desenhar_costas.py): quadros de 64, 0 parado, 1 a 4 andando, 5 olhando pra cima"""
     return {q + 'Costas': [64, data_uri(caminho('assets/sprites', q + '_costas.png')).split(',', 1)[1]] for q in ('chaz', 'rilley', 'frankie')}
+
+def folhas_solto3d():
+    """De costas, andando, correndo e parado, de quem se controla no 2D com 3D (ferramentas/desenhar_chaz_costas.py): 24 quadros de 72"""
+    return {'chazAnda3d': [72, data_uri(caminho('assets/sprites', 'chaz_costas_anda.png')).split(',', 1)[1]]}
 
 def folhas_mundo():
     """Modo Mundo: dados/mundo.json e as folhas de assets/mundo (ferramentas/desenhar_moradores.py e desenhar_violao.py). O jogo so abre as imagens ao entrar no modo."""
@@ -287,7 +293,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {})); cenas.update(dados('proto3d.json')['cenas']); cenas.update(dados('rua3d.json')['cenas'])
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {})); cenas.update(dados('proto3d.json')['cenas']); cenas.update(dados('rua3d.json')['cenas']); cenas.update(dados('mercado3d.json')['cenas'])
 
     D = {
         'imagens': imagens,
@@ -316,6 +322,7 @@ def main():
         'proto3d': dict(dados('proto3d.json'), folhas=folhas_proto3d()),
         'apartamento3d': dados('apartamento3d.json'),
         'costas': folhas_costas(),
+        'solto3d': folhas_solto3d(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'mundo': folhas_mundo(),
         'capitulos': dados('capitulos.json')['capitulos'],

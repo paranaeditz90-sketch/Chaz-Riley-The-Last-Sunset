@@ -302,6 +302,14 @@ body.jogo3d #p3saude,body.jogo3d #p3cantos,body.jogo3d:not(.armado) #p3recarga,b
 /* luta3d: a noite do alerta (sistemas/apartamento3d.js). armado: ja esta com a escopeta, entao aparecem o Atirar, a recarga e a mira do Sitio 3D */
 #p3obj{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:9px;padding:0 10px 0 6px;height:36px;box-sizing:border-box;border:8px solid transparent;border-image:var(--m-bt) 16 fill/8px stretch;image-rendering:pixelated;font-size:21px;line-height:18px;color:var(--lilas);pointer-events:none}
 #p3objSeta{width:0;height:0;border:7px solid transparent;border-top-width:0;border-bottom:13px solid #f5c451;filter:drop-shadow(0 2px 0 #1a0e2a)}
+/* as compras do mercado (sistemas/mercado3d.js): a carteira e os 3 lugares que ela paga */
+#p3compras{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(56px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px;pointer-events:none;animation:p3entra .3s steps(5)}
+#p3compras span{display:grid;border:8px solid transparent;border-image:var(--m-bt) 16 fill/8px stretch;image-rendering:pixelated;padding:0 6px 1px 4px;min-width:62px;box-sizing:border-box}
+#p3compras b{font-weight:400;font-size:21px;line-height:16px;color:#f5c451}#p3compras small{font-size:14px;line-height:11px;color:var(--lilas)}
+#p3compras canvas{width:40px;height:40px;image-rendering:pixelated}
+#p3compras canvas.entrou{animation:p3entrou .3s steps(5)}
+@keyframes p3entra{from{transform:translateX(-30px);opacity:0}}@keyframes p3entrou{0%{transform:scale(1.35)}60%{transform:scale(.9)}}
+body.jogo3d #palco .aviso span{font-size:25px;padding:3px 10px 6px}body.jogo3d #palco .aviso svg{width:48px;height:48px}
 body.jogo3d #topo{z-index:4}
 body.jogo3d #plleg{bottom:62px}
 /* ---------- a arvore do capitulo (motor/arvore.js): caixas no tempo, ANTES / DURANTE / DEPOIS. --u aumenta tudo junto em tela alta ---------- */

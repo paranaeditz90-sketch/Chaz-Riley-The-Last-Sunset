@@ -75,6 +75,7 @@ function laco(agora) {
   if (dt > 0) { const n = Math.ceil(dt / PASSO - 0.01) || 1; for (let i = 0; i < n; i++) atualizar(dt / n, i < n - 1); }
   desenhar();
   if (naHistoria && (cena.id === 'onibus' || cena.id === 'apartamento')) try { adiantarRua3d(performance.now() + 2.5); } catch (e) { console.error(e); }   // monta a rua em 3D aos poucos, antes dela (sistemas/rua3d_lugar.js)
+  if (naHistoria && (cena.id === 'rua' || cena.id === 'rua3d')) try { adiantarMercado3d(performance.now() + (cena.id === 'rua3d' ? 1.2 : 2.5)); } catch (e) { console.error(e); }   // idem o mercado, com o LM na rua (sistemas/mercado3d_lugar.js)
   if (naHistoria && cena.id === 'apartamento5') try { adiantarLutaAp3d(performance.now() + 2.5); } catch (e) { console.error(e); }   // idem o AP em 3D, antes da porta cair (sistemas/apartamento3d.js)
   const gastou = performance.now() - ini; fpsN++; fpsT += dt; msSoma += gastou; medirNitidez(gastou, dt * 1000);
   if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0;
@@ -134,7 +135,7 @@ Object.assign(window.jogo, { chefe, esperto, poseDoRato, montarRato, rcCorpo, on
 Object.defineProperty(window.jogo, 'palco', { get: () => palcoAtual });   // cenas do palco (sistemas/palco.js), pra teste
 Object.assign(window.jogo, { mundo, comecarMundo, sairMundo, mundoTrocarTempo, estadoMundo, mundoInteragir, apiMundo: { muPessoa, muComecar, muPlanejar, muSentar, muPorPeca, muInfectado, muJogador, muFundos, muPreparar } });   // modo Mundo, pra teste
 window.jogo.sitio3d = { atlas: () => placaUnica && [placaUnica.cheio(), placaUnica.zeradas], comecarProto3d, sairProto3d, atirarProto3d, recarregarProto3d, agirProto3d, trocarVista3d, correrProto3d, contraluz3d, passoProto3d, bate3d, tapado3d, naCasa3d, nasceInfectado3d, LUGARES3D, semWebgl2, get E() { return proto3d; } };
-window.jogo.jogo3d = { get E() { return jogo3d; }, passoJogo3d, correrJogo3d, visaoJogo3d, bateRua, adiantarRua3d, lugarDaCamera3d, KR, PARADOS_R, LADO_R, FACHADAS_R };   // a rua em 3D (sistemas/rua3d.js), pra teste   // o sitio em 3D jogavel (sistemas/proto3d.js), pra teste
+window.jogo.jogo3d = { get E() { return jogo3d; }, passoJogo3d, correrJogo3d, visaoJogo3d, bateRua, adiantarRua3d, bateMercado, adiantarMercado3d, KM, ITENS_MERC, MOVEIS_MERC, lugarDaCamera3d, KR, PARADOS_R, LADO_R, FACHADAS_R };   // a rua em 3D (sistemas/rua3d.js), pra teste   // o sitio em 3D jogavel (sistemas/proto3d.js), pra teste
 window.jogo.ap3d = { bateAp, caminhoAp, novaLutaAp, adiantarLutaAp3d, preparaAp3d, ladoAp, KA, MOVEIS_AP, PORTA_AP, get E() { return proto3d && proto3d.L && proto3d.L.rota ? proto3d : null; } };   // a luta do AP em 3D (sistemas/apartamento3d.js), pra teste
 window.jogo.arvore = { ver: verArvore, abrir: abrirArvore, fechar: fecharArvore, rolar: rolarArvore, get aberta() { return arvore; }, NOS, NO_DA_CENA, caminho, seguirHistoria, nosSeguintes, caminhoAte, forca3d, noAgora, vistosTodos };   // a arvore da historia (sistemas/capitulo.js, motor/arvore.js)
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste

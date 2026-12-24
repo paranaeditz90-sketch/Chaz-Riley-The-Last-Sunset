@@ -3,19 +3,21 @@
 // Quem usa entrega o lugar e o que segura (bate), e diz quando o jogador esta no controle: ligaControle(E, true, 'Ir pra casa'). Exemplo: rua3d.js.
 var jogo3d = null;   // o trecho que esta rolando (null fora dele)
 const J3 = { cima: { inclina: 0.43, longe: P3.cima.longe, sobe: 0.7, troca: P3.cima.troca } };   // a distancia e a do Sitio (1 ponto do desenho = 1 ponto da tela); numa rua a camera olha mais pra frente, senao so se ve chao
-function novoJogo3d(P, op) {   // op: {x, z, olha, bate(x, z, r), pisa(ator), cima: outros numeros da camera}
-  const E = { P, op, cima: Object.assign({}, J3.cima, op.cima), manda: false, yaw: op.olha, yawA: op.olha, pit: -0.02, pitA: -0.02, k: 1, vista: 1, stick: [0, 0], manche: [0, 0], tecla: {}, correndo: false, jaCorreu: false, tSolto: 0, dir: null, alvo: null, cara: '', andou: 0 };
-  const lm = E.lm = P.ator('lm', { x: op.x, z: op.z, rumo: op.olha, corre: false }); lm.gesto = fala => poseSolta3d(E, fala); return jogo3d = E;
+// quem da pra controlar: as folhas de cada um, de maos vazias. lm e quem o jogador controla, seja quem for (o nome ficou do primeiro)
+const CORPOS3D = {}; for (const id of ['lm', 'chaz']) CORPOS3D[id] = { vira: id + 'SoltoVira', tras: id === 'lm' ? 'lmBackRun' : id + 'Anda3d', corre: id + 'Correr', anda: id + 'Andar', caras: id + 'Caras', para: id + 'Parado' };
+function novoJogo3d(P, op) {   // op: {quem, x, z, olha, bate(x, z, r), pisa(ator), cima: outros numeros da camera}. E.pose: [folha, quadro] que manda no corpo por um instante (pegar uma coisa)
+  const E = { P, op, cima: Object.assign({}, J3.cima, op.cima), manda: false, yaw: op.olha, yawA: op.olha, pit: -0.02, pitA: -0.02, k: 1, vista: 1, stick: [0, 0], manche: [0, 0], tecla: {}, correndo: false, jaCorreu: false, tSolto: 0, dir: null, alvo: null, cara: '', andou: 0, pose: null, corpo: CORPOS3D[op.quem || 'lm'] };
+  const lm = E.lm = P.ator(op.quem || 'lm', { x: op.x, z: op.z, rumo: op.olha, corre: false }); lm.gesto = fala => poseSolta3d(E, fala); return jogo3d = E;
 }
-// as folhas do LM de maos vazias: de frente as da fase, de costas a da 8B (costasLm3d, sistemas/palco.js)
-async function folhasSoltas3d(P) {
-  await P.traz(DADOS.cut8b, ['lmBackRun']); P.doJogo('lmParado', 'lmAndar', 'lmCorrer'); if (!P.A.lmCaras) P.caras('lm', ['triste', 'surpreso', 'assustado', 'feliz']);
-  if (!P.A.lmSoltoVira) virando3d(P, 'lmSoltoVira', [['lmParado', 0], ['lmBackRun', 16]]);
+// as folhas de maos vazias: de frente as da fase, de costas a da 8B (LM) ou a de ferramentas/desenhar_chaz_costas.py. As duas na ordem do costasLm3d (sistemas/palco.js)
+async function folhasSoltas3d(P, quem = 'lm') {
+  const c = CORPOS3D[quem]; await P.traz(quem === 'lm' ? DADOS.cut8b : DADOS.solto3d, [c.tras]); P.doJogo(c.para, c.anda, c.corre); if (!P.A[c.caras]) P.caras(quem, ['triste', 'surpreso', 'assustado', 'feliz']);
+  if (!P.A[c.vira]) virando3d(P, c.vira, [[c.para, 0], [c.tras, 16]]);
 }
 function poseSolta3d(E, fala) {
-  const lm = E.lm, P = E.P, g = vista3d(E, lm, P.C.a), v = lm.vira, anda = lm.vel > 0.12; if (g) return ['lmSoltoVira', g[0] ? 1 : 0, g[0] ? false : g[1]];
-  if (lm.tras) return ['lmBackRun', costasLm3d(lm, anda, P.T), false]; if (anda) return [lm.corre ? 'lmCorrer' : 'lmAndar', lm.dist / (lm.corre ? 0.3 : 0.15) | 0, v];
-  const S = P.A.lmCaras; return fala || E.cara ? ['lmCaras', Math.max(0, S.emo.indexOf(E.cara)) * 3 + (fala ? 1 + (P.T * 8 | 0) % 2 : 0), v] : ['lmParado', lm.t / 0.14 | 0, v];
+  const lm = E.lm, P = E.P, C = E.corpo, g = vista3d(E, lm, P.C.a), v = lm.vira, anda = lm.vel > 0.12; if (E.pose) return [E.pose[0], E.pose[1], v]; if (g) return [C.vira, g[0] ? 1 : 0, g[0] ? false : g[1]];
+  if (lm.tras) return [C.tras, costasLm3d(lm, anda, P.T), false]; if (anda) return [lm.corre ? C.corre : C.anda, lm.dist / (lm.corre ? 0.3 : 0.15) | 0, v];
+  const S = P.A[C.caras]; return fala || E.cara ? [C.caras, Math.max(0, S.emo.indexOf(E.cara)) * 3 + (fala ? 1 + (P.T * 8 | 0) % 2 : 0), v] : [C.para, lm.t / 0.14 | 0, v];
 }
 // ---------- o jogador no controle ----------
 function ligaControle(E, sim, objetivo, alvo) {   // objetivo: texto curto; alvo: [x, z] pra onde a setinha aponta
@@ -45,11 +47,13 @@ function limpaJogo3d() { if (!jogo3d) return; jogo3d = null; soltaJogo3d(); docu
 
 // ---------- entrada: as mesmas pecas do Sitio 3D, com os mesmos botoes na tela. Metade esquerda anda, metade direita gira a camera ----------
 const dedosJ3 = new Map();
+// o aviso que flutua em cima da coisa (P.aviso) fica por baixo da area de toque: o dedo que cai nele toca nele
+function tocouAviso3d(E, ev) { if (!E.P.avisoAgora) return false; const r = el('plp').getBoundingClientRect(), f = 6; if (!r.width || ev.clientX < r.left - f || ev.clientX > r.right + f || ev.clientY < r.top - f || ev.clientY > r.bottom + f) return false; E.P.tocaAviso(); return true; }
 function soltaJogo3d() { dedosJ3.clear(); if (jogo3d) { jogo3d.stick = [0, 0]; jogo3d.tecla = {}; } repouso3d(); }
 function correrJogo3d(sim) { const E = jogo3d; if (!E || !E.manda) return; E.correndo = sim === undefined ? !E.correndo : sim; E.jaCorreu = false; E.tSolto = 0; hudDoJogo3d(E); }
 function visaoJogo3d() { const E = jogo3d; if (!E || !E.manda) return; E.vista = E.vista ? 0 : 1; if (!E.vista) { E.yawA = E.yaw + angulo3d(E.lm.rumo - E.yaw); E.pitA = -0.02; } tocarSom('pano', { volume: 0.5, taxa: 1.3 }); hudDoJogo3d(E); }
 {
-  const t = el3('toque'), desce = ev => { const E = jogo3d; if (!E || !E.manda || arvoreAberta()) return; ev.preventDefault(); const p = pontoNoJogo(ev), H = alturaCss(), anda = p.x < larguraCss() * 0.42; if (anda && [...dedosJ3.values()].some(d => d.anda)) return; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {} const d = { anda, x: p.x, y: p.y }; dedosJ3.set(ev.pointerId, d); if (anda) { d.x = Math.max(FOLGA3D, p.x); d.y = Math.min(H - FOLGA3D, Math.max(FOLGA3D, p.y)); mexeManche3d(E, d, p); } };
+  const t = el3('toque'), desce = ev => { const E = jogo3d; if (!E || !E.manda || arvoreAberta()) return; ev.preventDefault(); if (tocouAviso3d(E, ev)) return; const p = pontoNoJogo(ev), H = alturaCss(), anda = p.x < larguraCss() * 0.42; if (anda && [...dedosJ3.values()].some(d => d.anda)) return; try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {} const d = { anda, x: p.x, y: p.y }; dedosJ3.set(ev.pointerId, d); if (anda) { d.x = Math.max(FOLGA3D, p.x); d.y = Math.min(H - FOLGA3D, Math.max(FOLGA3D, p.y)); mexeManche3d(E, d, p); } };
   const mexe = ev => { const E = jogo3d, d = dedosJ3.get(ev.pointerId); if (!E || !d) return; const p = pontoNoJogo(ev); if (d.anda) { mexeManche3d(E, d, p); return; } E.yawA += (p.x - d.x) * P3.sensivel; if (E.k < 0.5) E.pitA = E.P.cl(E.pitA - (p.y - d.y) * P3.sensivel * 0.8, -0.75, 0.6); d.x = p.x; d.y = p.y; };
   const sobe = ev => { const d = dedosJ3.get(ev.pointerId); if (!d) return; dedosJ3.delete(ev.pointerId); if (d.anda) { if (jogo3d) jogo3d.stick = [0, 0]; repouso3d(); } };
   t.addEventListener('pointerdown', desce); t.addEventListener('pointermove', mexe); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) t.addEventListener(n, sobe); el3('correr').addEventListener('pointerdown', () => correrJogo3d()); el3('visao').addEventListener('pointerdown', visaoJogo3d);
