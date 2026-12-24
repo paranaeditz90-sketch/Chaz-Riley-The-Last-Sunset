@@ -38,7 +38,7 @@ function caminhoAp(z, alvo) {
 // ---------- as folhas ----------
 // montadas aos poucos durante a propria cena 2D (motor/laco.js), uma por vez, pra entrada nao engasgar
 async function folhasAp3d(P, folga = () => new Promise(ok => setTimeout(ok))) {
-  await P.traz(P3.folhas); await folga(); await P.traz(DADOS.costas); await folga(); P.doJogo('lmAgacha', 'lmTombo', 'lmAtuacao', 'rilleyPegar'); await folga(); await folhasSoltas3d(P); await folga();
+  await P.traz(P3.folhas); await folga(); await P.traz(DADOS.costas); await folga(); await P.traz(DADOS.janela); await folga(); P.doJogo('lmAgacha', 'lmTombo', 'lmAtuacao', 'rilleyPegar'); await folga(); await folhasSoltas3d(P); await folga();
   for (const id of AMIGOS_AP) { P.doJogo(id + 'Parado', id + 'Andar'); await folga(); P.doJogo(id + 'Correr', id + 'Atuacao'); await folga(); if (!P.A[id + 'SoltoVira']) virando3d(P, id + 'SoltoVira', [[id + 'Parado', 0], [id + 'Costas', 0]]); if (!P.A['ap' + id + 'Panico']) P.caras(id, ['panico'], 'ap' + id + 'Panico'); await folga(); }
   const fila = []; folhasDoLm3d(P, fila); for (const f of fila) { f(); await folga(); } folhasDoInfectado3d(P); await folga(); folhasPequenas3d(P); await folga();
   if (!P.A.apLmBarra) { const com = pintorArmado3d('lm', 'escopeta'), x = ARMAS.escopeta.pose.x; tira3d(P, 'apLmBarra', LARG3D, ALT3D, PES3D, 4, (g, X, p, f, q) => com(g, X, p, f, 'Parado', 0, [{ ang: -66, x: x - 2 }, { ang: -58, x: x - 1 }, { ang: -48, x: x + 5 }, { ang: -34, x: x + 7 }][q]), (NUMERO3.lmParado || []).some(Boolean)); }   // a escopeta atravessada segurando o infectado, e o empurrao
@@ -143,7 +143,7 @@ function passoBalasAp(E, a, dt) {
   // do lado, nunca na frente: primeiro o que nao tapa a porta. Fica no lugar que escolheu enquanto couber
   const ali = i => { const q = D.lados[i]; return [lm.x - dz / n * q - dx / n * 0.1, lm.z + dx / n * q - dz / n * 0.1]; }; if (B.i === undefined || !livre(...ali(B.i))) { B.i = D.lados.findIndex((_, i) => livre(...ali(i))); if (B.i < 0) B.i = undefined; } const alvo = B.i === undefined ? [lm.x + dx / n * 0.6, lm.z + dz / n * 0.6] : ali(B.i);
   const d = Math.hypot(alvo[0] - a.x, alvo[1] - a.z), e = longe3d(a, lm); a.da = Math.max(0, (a.da || 0) - dt); B.anda = d > (B.anda ? 0.12 : 0.45);
-  if (B.anda) { a.corre = d > 1.1; a.vel += ((a.corre ? 4.1 : 2) - a.vel) * Math.min(1, dt * 8); const vx = (alvo[0] - a.x) / d, vz = (alvo[1] - a.z) / d, m = anda3d(E, a, vx * a.vel * dt, vz * a.vel * dt, 0.2); a.dist += m; a.rumo = vira3d(a.rumo, Math.atan2(vx, vz), Math.min(1, dt * 9)); if (m < a.vel * dt * 0.2) anda3d(E, a, 0, -dt * 2, 0.2); }
+  a.frente = 0.25; if (B.anda) { a.corre = d > 1.1; a.vel += ((a.corre ? 4.1 : 2) - a.vel) * Math.min(1, dt * 8); const vx = (alvo[0] - a.x) / d, vz = (alvo[1] - a.z) / d, m = anda3d(E, a, vx * a.vel * dt, vz * a.vel * dt, 0.2); a.dist += m; a.rumo = vira3d(a.rumo, Math.atan2(vx, vz), Math.min(1, dt * 9)); if (m < a.vel * dt * 0.2) anda3d(E, a, 0, -dt * 2, 0.2); }
   else { a.vel = 0; a.corre = false; a.rumo = vira3d(a.rumo, Math.atan2(lm.x - a.x, lm.z - a.z), Math.min(1, dt * 9)); }
   const junto = e < D.perto && !E.desarmado; E.recargaVel = junto ? D.recarga : 1; if (junto && arma.reserva > 0 && arma.cartuchos < ARMAS.escopeta.cartuchos && E.tTiro > 0.75 && !E.mira.on) recarregarProto3d();   // a bala vem na mao: carrega sem o jogador pedir
   if (!junto || !B.tem || E.preso > 0) { B.t = Math.min(B.t, D.cada * 0.5); return; }
@@ -174,7 +174,9 @@ function cameraSegueAp(E, dt) {
 }
 
 // ---------- o lugar com a luta: o sangue, a fresta de luz embaixo da porta, quem esta la ----------
-function lugarAp3d(E) { const L = lugarProto3d(E), { P, S } = E, FRESTA = P.textura(4, 4, r => r(0, 4, 4, 4, '#fff0c0')); S.extras = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.chapa([PORTA_AP[0], 0.02, KA.z1 - 0.02], [PORTA_AP[2] - PORTA_AP[0], 0, 0], [0, 0, -0.14 - f * 0.2], FRESTA, { m: [1.5 * f, 1.25 * f, 0.8 * f] }); }; S.gente = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.brilho(KA.portaX, 0.06, KA.z1 - 0.1, 0.9, [1, 0.8, 0.45], 0.6 * f); }; return L; }
+function lugarAp3d(E) { const L = lugarProto3d(E), { P, S } = E, FRESTA = P.textura(4, 4, r => r(0, 4, 4, 4, '#fff0c0')); S.extras = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.chapa([PORTA_AP[0], 0.02, KA.z1 - 0.02], [PORTA_AP[2] - PORTA_AP[0], 0, 0], [0, 0, -0.14 - f * 0.2], FRESTA, { m: [1.5 * f, 1.25 * f, 0.8 * f] }); }; S.gente = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.brilho(KA.portaX, 0.06, KA.z1 - 0.1, 0.9, [1, 0.8, 0.45], 0.6 * f);
+  const B = E.L.balas, a = B && B.com; if (a && a.da > 0) { const k = 1 - a.da / 0.42, lm = E.lm; P.poe('cartuchoCai', (k * 5 | 0) % 4, P.mix(a.x, lm.x, k), 0.62 + Math.sin(k * Math.PI) * 0.5, P.mix(a.z, lm.z, k), 15 * P.PXU, { sombra: 0, frente: 1.1, brilha: 1 }); }   // a bala indo da mao de Rilley pra do LM, por cima dos dois
+  }; return L; }
 
 // ---------- o enquadramento da cena 2D, no palco: a mesma escala, o mesmo meio e o chao na mesma linha ----------
 function ladoAp(P) {
