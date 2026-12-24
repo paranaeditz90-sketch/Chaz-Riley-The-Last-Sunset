@@ -5,18 +5,19 @@ var jogo3d = null;   // o trecho que esta rolando (null fora dele)
 const J3 = { cima: { inclina: 0.43, longe: P3.cima.longe, sobe: 0.7, troca: P3.cima.troca } };   // a distancia e a do Sitio (1 ponto do desenho = 1 ponto da tela); numa rua a camera olha mais pra frente, senao so se ve chao
 // quem da pra controlar: as folhas de cada um, de maos vazias. lm e quem o jogador controla, seja quem for (o nome ficou do primeiro)
 const CORPOS3D = {}; for (const id of ['lm', 'chaz']) CORPOS3D[id] = { vira: id + 'SoltoVira', tras: id === 'lm' ? 'lmBackRun' : id + 'Anda3d', corre: id + 'Correr', anda: id + 'Andar', caras: id + 'Caras', para: id + 'Parado' };
+CORPOS3D.frankie = { vira: 'frankieSoltoVira', tras: 'frankieCostas', seis: true, corre: 'frankieCorrer', anda: 'frankieAndar', caras: 'frankieCaras', para: 'frankieParado' };   // seis: de costas so tem parado, 4 andando e olhando pra cima (ferramentas/desenhar_costas.py)
 function novoJogo3d(P, op) {   // op: {quem, x, z, olha, bate(x, z, r), pisa(ator), cima: outros numeros da camera}. E.pose: [folha, quadro] que manda no corpo por um instante (pegar uma coisa)
   const E = { P, op, cima: Object.assign({}, J3.cima, op.cima), manda: false, yaw: op.olha, yawA: op.olha, pit: -0.02, pitA: -0.02, k: 1, vista: 1, stick: [0, 0], manche: [0, 0], tecla: {}, correndo: false, jaCorreu: false, tSolto: 0, dir: null, alvo: null, cara: '', andou: 0, pose: null, corpo: CORPOS3D[op.quem || 'lm'] };
   const lm = E.lm = P.ator(op.quem || 'lm', { x: op.x, z: op.z, rumo: op.olha, corre: false }); lm.gesto = fala => poseSolta3d(E, fala); return jogo3d = E;
 }
 // as folhas de maos vazias: de frente as da fase, de costas a da 8B (LM) ou a de ferramentas/desenhar_chaz_costas.py. As duas na ordem do costasLm3d (sistemas/palco.js)
 async function folhasSoltas3d(P, quem = 'lm') {
-  const c = CORPOS3D[quem]; await P.traz(quem === 'lm' ? DADOS.cut8b : DADOS.solto3d, [c.tras]); P.doJogo(c.para, c.anda, c.corre); if (!P.A[c.caras]) P.caras(quem, ['triste', 'surpreso', 'assustado', 'feliz']);
-  if (!P.A[c.vira]) virando3d(P, c.vira, [[c.para, 0], [c.tras, 16]]);
+  const c = CORPOS3D[quem]; await P.traz(quem === 'lm' ? DADOS.cut8b : c.seis ? DADOS.costas : DADOS.solto3d, [c.tras]); P.doJogo(c.para, c.anda, c.corre); if (!P.A[c.caras]) P.caras(quem, ['triste', 'surpreso', 'assustado', 'feliz']);
+  if (!P.A[c.vira]) virando3d(P, c.vira, [[c.para, 0], [c.tras, c.seis ? 0 : 16]]);
 }
 function poseSolta3d(E, fala) {
   const lm = E.lm, P = E.P, C = E.corpo || CORPOS3D.lm, g = vista3d(E, lm, P.C.a), v = lm.vira, anda = lm.vel > 0.12; if (E.pose) return [E.pose[0], E.pose[1], v]; if (g) return [C.vira, g[0] ? 1 : 0, g[0] ? false : g[1]];
-  if (lm.tras) return [C.tras, costasLm3d(lm, anda, P.T), false]; if (anda) return [lm.corre ? C.corre : C.anda, lm.dist / (lm.corre ? 0.3 : 0.15) | 0, v];
+  if (lm.tras) return [C.tras, C.seis ? (anda ? 1 + (lm.dist / (lm.corre ? 0.42 : 0.29) | 0) % 4 : 0) : costasLm3d(lm, anda, P.T), false]; if (anda) return [lm.corre ? C.corre : C.anda, lm.dist / (lm.corre ? 0.3 : 0.15) | 0, v];
   const S = P.A[C.caras]; return fala || E.cara ? [C.caras, Math.max(0, S.emo.indexOf(E.cara)) * 3 + (fala ? 1 + (P.T * 8 | 0) % 2 : 0), v] : [C.para, lm.t / 0.14 | 0, v];
 }
 // ---------- o jogador no controle ----------

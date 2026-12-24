@@ -13,6 +13,43 @@ const LADO_R = {
 // carros parados: [x, z do meio, rumo (1 olha pra +z), modelo, cor]
 const PARADOS_R = [[-1.05, 14.2, 1, 'hatch', '#3a6ab0'], [-1.05, 19.4, 1, 'seda', '#8a8f98'], [-1.05, 34.6, 1, 'hatch', '#d8d4cc'], [-1.05, 40.1, 1, 'seda', '#4a7a52'], [-8.95, 3.5, -1, 'seda', '#c8a040'], [-8.95, 8.8, -1, 'hatch', '#d8d4cc'], [-8.95, 28.5, -1, 'seda', '#7a4a8a'], [-8.95, 33.9, -1, 'hatch', '#8a8f98'], [-8.95, 39.4, -1, 'hatch', '#a83a3a'], [-8.95, 46.6, -1, 'seda', '#3a6ab0'], [-8.95, 78, -1, 'hatch', '#a83a3a'], [-1.05, 80, 1, 'seda', '#d8d4cc']];
 
+// os veiculos em volume, a partir da arte de lado de sempre. Serve pra rua e pra garagem (garagem3d_lugar.js). T: onde as pecas ficam; folga: solta o navegador
+function oficina3d(P, T, folga, faixas) {
+  const { cl, mix } = P;
+  const veic = function* (nome, A, o) {   // o: {x0, x1, chao (px do zero da arte ate o chao), alto, frenteEsq, esc, larg, rodas, r, tipo, vidros: [[a, b]...] faixas de px que sao vidro, frente, tras: pintores}
+    const L = o.x1 - o.x0, H = o.alto, k = o.esc * P.PXU, W = Math.round(o.larg / k), roda = arteRoda(o.r, o.tipo), V = { L, H, k, larg: o.larg, esq: o.frenteEsq, lado: [], topo: [] };
+    for (let q = 0; q < (o.quadros || 1); q++) { V.lado.push(P.textura(L, H, (r, g) => { g.imageSmoothingEnabled = false; g.drawImage(A.cv, -(A.ax + o.x0), -(A.ay + o.chao - H)); if (o.porta) o.porta(g, r, q, -o.x0, H - o.chao); for (const rx of o.rodas) { const x = rx - o.x0, y = H - o.r, f = (q * 4) % QUADROS_RODA; g.drawImage(roda.pneu.cv, x - o.r, y - o.r); g.drawImage(roda.tira, f * roda.da, 0, roda.da, roda.da, x - roda.aro, y - roda.aro, roda.da, roda.da); } }, o.luz, q ? faixas : undefined)); yield* folga(); }
+    const d = V.lado[0].d, tem = (x, y) => y < H && d[(y * L + x) * 4 + 3] > 0.5, alto = []; for (let x = 0; x < L; x++) { let y = 0; while (y < H - 6 && !(tem(x, y) && tem(x, y + 1) && tem(x, y + 2) && tem(x, y + 3) && tem(x, y + 4))) y++; alto.push(H - y); }
+    const M = 5, p = [[M, alto[M]]], divide = (a, b) => { let pior = 0, m = 0; for (let x = a + 1; x < b; x++) { const e = Math.abs(alto[x] - mix(alto[a], alto[b], (x - a) / (b - a))); if (e > pior) { pior = e; m = x; } } if (pior > 1.4 && b - a > 4) { divide(a, m); divide(m, b); } else p.push([b, alto[b]]); }; divide(M, L - 1 - M);
+    const cv = (x, y) => { const i = (Math.max(0, H - y) * L + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    for (let i = 1; i < p.length; i++) {
+      const [a, ya] = p[i - 1], [b, yb] = p[i], m = (a + b) >> 1, vidro = (o.vidros || []).some(([u, v]) => m >= u - o.x0 && m <= v - o.x0), c = cv(m, Math.round((ya + yb) / 2) - 3), comp = Math.max(2, Math.round(Math.hypot(b - a, yb - ya))), hex = q => '#' + q.map(v => Math.round(cl(v) * 255).toString(16).padStart(2, '0')).join('');
+      const base = o.cor ? misturar(o.cor, '#ffffff', ya > H * 0.8 && yb > H * 0.8 ? 0.12 : 0) : o.teto && !vidro && ya > H * 0.8 && yb > H * 0.8 ? o.teto : hex(c); V.topo.push([a, ya, b, yb, P.textura(W, comp, (r, g, w, h) => { r(0, h, w, h, vidro ? '#1b1622' : base); if (vidro) { r(4, h - 1, w - 8, h - 2, '#39405a'); r(4, h - 1, w - 8, Math.ceil(h * 0.4), '#6a5880'); for (let j = 0; j < h; j++) { r(12 + j, h - j, 7, 1, '#8a7aa0'); r(24 + j, h - j, 3, 1, '#8a7aa0'); } } else { r(2, h, w - 4, h, misturar(base, '#ffffff', 0.1)); for (const x of [w * 0.3, w * 0.7]) r(x, h, 1, h, misturar(base, '#000000', 0.18)); } r(0, h, 1, h, '#1b1622'); r(w - 1, h, 1, h, '#1b1622'); })]);
+      yield;
+    }
+    V.yF = alto[M]; V.yT = alto[L - 1 - M]; const [hf, ht] = o.frenteEsq ? [V.yF, V.yT] : [V.yT, V.yF]; V.hf = hf; V.ht = ht; V.frente = P.textura(W, hf - 3, o.frente); V.tras = P.textura(W, ht - 3, o.tras); T[nome] = V; yield;
+  };
+  // poe um veiculo no mundo: x do meio, z do meio, rumo (1: a frente olha pra +z), m: luz, q: quadro da roda
+  const poeVeic = (V, x, z, rumo, m, q = 0) => {
+    const c = P.cam, C = P.chapa, k = V.k, hw = V.larg / 2, comp = V.L * k, zf = z + rumo * comp / 2, zt = z - rumo * comp / 2, d = V.esq ? -rumo : rumo, z0 = V.esq ? zf : zt, tex = V.lado[q % V.lado.length], zp = a => z0 + d * a * k;   // z0: onde comeca a arte; d: pra que lado ela corre
+    if (Math.hypot(x - c.x, z - c.z) > 70) return; const lado = c.x > x ? hw : -hw, m2 = [m[0] * 0.9, m[1] * 0.9, m[2] * 0.95];
+    C([x + lado, V.H * k, z0], [0, 0, d * comp], [0, -V.H * k, 0], tex, { m }); if (c.y > V.H * k * 0.6 || Math.abs(c.z - z) > comp * 0.4) for (const [a, ya, b, yb, t] of V.topo) C([x - hw, ya * k, zp(a)], [V.larg, 0, 0], [0, (yb - ya) * k, zp(b) - zp(a)], t, { m });
+    const frente = (c.z - zf) * rumo > 0, zz = frente ? zf - rumo * 1.6 * k : zt + rumo * 1.6 * k, h = (frente ? V.hf : V.ht) * k, s = (c.z > zz ? 1 : -1); if ((c.z - zz) * (frente ? rumo : -rumo) > 0) C([x + hw * s, h, zz], [-V.larg * s, 0, 0], [0, -(h - 3 * k), 0], frente ? V.frente : V.tras, { m: m2 });
+  };
+  const pneus = (r, g, w, h) => { g.clearRect(0, h - 4, w, 4); for (const x of [2, w - 11]) { r(x, 5, 9, 5, '#0c0910'); r(x + 1, 4, 1, 4, '#2a2630'); r(x + 5, 4, 1, 4, '#2a2630'); } };   // de frente e de costas o carro pisa no chao com os pneus
+  const caro = (c, tipo) => ({ cor: c, x0: CARROS[tipo].x0 - 1, x1: CARROS[tipo].x1 + 2, chao: 0, alto: 48, esc: 1.2, larg: 1.72, rodas: CARROS[tipo].rodas, r: CARROS[tipo].r, tipo: 'carro', vidros: tipo === 'seda' ? [[13, 30], [-44, -28]] : [[13, 30], [-58, -46]],
+    frente: (r, g, w, h) => { const e = misturar(c, '#100818', 0.35); r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, c); r(1, h, w - 2, 2, misturar(c, '#ffffff', 0.3)); r(3, h - 6, 10, 6, '#fff0c8'); r(w - 13, h - 6, 10, 6, '#fff0c8'); r(3, h - 6, 10, 1, '#1b1622'); r(w - 13, h - 6, 10, 1, '#1b1622'); r(15, h - 7, w - 30, 5, '#241e2c'); r(1, 9, w - 2, 8, e); r(w / 2 - 6, 9, 12, 5, '#d8d4e0'); pneus(r, g, w, h); },
+    tras: (r, g, w, h) => { const e = misturar(c, '#100818', 0.35); r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, c); if (h > 34) { r(6, h - 3, w - 12, 13, '#39405a'); r(6, h - 3, w - 12, 5, '#6a5880'); } const y = h > 34 ? h - 18 : h - 4; r(2, y, 7, 8, '#e0382c'); r(w - 9, y, 7, 8, '#e0382c'); r(3, y - 1, 3, 2, '#ff9a80'); r(w - 8, y - 1, 3, 2, '#ff9a80'); r(1, 9, w - 2, 8, e); r(w / 2 - 6, y - 1, 12, 5, '#d8d4e0'); pneus(r, g, w, h); } });
+  // o mesmo carro virado pra qualquer lado: a e o rumo da frente (0: +z, PI/2: +x)
+  const poeGira = (V, x, z, a, m, q = 0) => {
+    const c = P.cam, C = P.chapa, k = V.k, hw = V.larg / 2, comp = V.L * k, f0 = Math.sin(a), f1 = Math.cos(a), d0 = f1, d1 = -f0, pt = (w, y, l) => [x + d0 * w + f0 * l, y, z + d1 * w + f1 * l], ve = (w, y, l) => [d0 * w + f0 * l, y, d1 * w + f1 * l];
+    const cw = (c.x - x) * d0 + (c.z - z) * d1, cl_ = (c.x - x) * f0 + (c.z - z) * f1, s = V.esq ? -1 : 1, l0 = -s * comp / 2, lp = i => l0 + s * i * k, m2 = [m[0] * 0.9, m[1] * 0.9, m[2] * 0.95];
+    C(pt(cw > 0 ? hw : -hw, V.H * k, l0), ve(0, 0, s * comp), [0, -V.H * k, 0], V.lado[q % V.lado.length], { m }); for (const [i, yi, j, yj, t] of V.topo) C(pt(-hw, yi * k, lp(i)), ve(V.larg, 0, 0), ve(0, (yj - yi) * k, lp(j) - lp(i)), t, { m });
+    const fr = cl_ > comp / 2, l = fr ? comp / 2 - 1.6 * k : -comp / 2 + 1.6 * k, g = fr ? 1 : -1, h = (fr ? V.hf : V.ht) * k; if (fr || cl_ < -comp / 2) C(pt(hw * g, h, l), ve(-V.larg * g, 0, 0), [0, -(h - 3 * k), 0], fr ? V.frente : V.tras, { m: m2 });
+  };
+  return { veic, poeVeic, poeGira, caro };
+}
+
 function* montarRua3d(P) {
   const { TX, cl, mix, sm, N1, N2, N3 } = P, T = {}, S = { luzAmb: null, onibus: { z: KR.onibus.z, porta: 0, vel: 0, foi: false }, amb: null, carro: null, corte: 0, pao: true }, faixas = [], h2 = (i, k) => hash(i, k, 91), cor3 = c => rgbDe(c).slice(0, 3).map(v => v / 255);
   const textura = (w, h, f, luz) => P.textura(Math.round(w * TX), Math.round(h * TX), f, luz, faixas);
@@ -54,29 +91,7 @@ function* montarRua3d(P) {
   T.lateral = textura(6, 6, (r, g, w, h) => { r(0, h, w, h, '#3c3450'); for (let i = 0; i < 260; i++) r(h2(i, 97) * w, h2(i, 98) * h, 5, 2, i % 2 ? '#453c5a' : '#342d47'); for (const [x, y] of [[40, 190], [140, 190], [140, 96]]) janela(r, x, y, 30, 38, x + y, 99); r(100, h, 4, h, '#2c263c'); r(101, h, 1, h, '#5a5070'); });
   yield* folga();
   // ---------- veiculos: a arte de lado de sempre, com volume. A silhueta de cima vira capo, vidro, teto e traseira ----------
-  const veic = function* (nome, A, o) {   // o: {x0, x1, chao (px do zero da arte ate o chao), alto, frenteEsq, esc, larg, rodas, r, tipo, vidros: [[a, b]...] faixas de px que sao vidro, frente, tras: pintores}
-    const L = o.x1 - o.x0, H = o.alto, k = o.esc * P.PXU, W = Math.round(o.larg / k), roda = arteRoda(o.r, o.tipo), V = { L, H, k, larg: o.larg, esq: o.frenteEsq, lado: [], topo: [] };
-    for (let q = 0; q < (o.quadros || 1); q++) { V.lado.push(P.textura(L, H, (r, g) => { g.imageSmoothingEnabled = false; g.drawImage(A.cv, -(A.ax + o.x0), -(A.ay + o.chao - H)); if (o.porta) o.porta(g, r, q, -o.x0, H - o.chao); for (const rx of o.rodas) { const x = rx - o.x0, y = H - o.r, f = (q * 4) % QUADROS_RODA; g.drawImage(roda.pneu.cv, x - o.r, y - o.r); g.drawImage(roda.tira, f * roda.da, 0, roda.da, roda.da, x - roda.aro, y - roda.aro, roda.da, roda.da); } }, o.luz, q ? faixas : undefined)); yield* folga(); }
-    const d = V.lado[0].d, tem = (x, y) => y < H && d[(y * L + x) * 4 + 3] > 0.5, alto = []; for (let x = 0; x < L; x++) { let y = 0; while (y < H - 6 && !(tem(x, y) && tem(x, y + 1) && tem(x, y + 2) && tem(x, y + 3) && tem(x, y + 4))) y++; alto.push(H - y); }
-    const M = 5, p = [[M, alto[M]]], divide = (a, b) => { let pior = 0, m = 0; for (let x = a + 1; x < b; x++) { const e = Math.abs(alto[x] - mix(alto[a], alto[b], (x - a) / (b - a))); if (e > pior) { pior = e; m = x; } } if (pior > 1.4 && b - a > 4) { divide(a, m); divide(m, b); } else p.push([b, alto[b]]); }; divide(M, L - 1 - M);
-    const cv = (x, y) => { const i = (Math.max(0, H - y) * L + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    for (let i = 1; i < p.length; i++) {
-      const [a, ya] = p[i - 1], [b, yb] = p[i], m = (a + b) >> 1, vidro = (o.vidros || []).some(([u, v]) => m >= u - o.x0 && m <= v - o.x0), c = cv(m, Math.round((ya + yb) / 2) - 3), comp = Math.max(2, Math.round(Math.hypot(b - a, yb - ya))), hex = q => '#' + q.map(v => Math.round(cl(v) * 255).toString(16).padStart(2, '0')).join('');
-      const base = o.cor ? misturar(o.cor, '#ffffff', ya > H * 0.8 && yb > H * 0.8 ? 0.12 : 0) : o.teto && !vidro && ya > H * 0.8 && yb > H * 0.8 ? o.teto : hex(c); V.topo.push([a, ya, b, yb, P.textura(W, comp, (r, g, w, h) => { r(0, h, w, h, vidro ? '#1b1622' : base); if (vidro) { r(4, h - 1, w - 8, h - 2, '#39405a'); r(4, h - 1, w - 8, Math.ceil(h * 0.4), '#6a5880'); for (let j = 0; j < h; j++) { r(12 + j, h - j, 7, 1, '#8a7aa0'); r(24 + j, h - j, 3, 1, '#8a7aa0'); } } else { r(2, h, w - 4, h, misturar(base, '#ffffff', 0.1)); for (const x of [w * 0.3, w * 0.7]) r(x, h, 1, h, misturar(base, '#000000', 0.18)); } r(0, h, 1, h, '#1b1622'); r(w - 1, h, 1, h, '#1b1622'); })]);
-      yield;
-    }
-    V.yF = alto[M]; V.yT = alto[L - 1 - M]; const [hf, ht] = o.frenteEsq ? [V.yF, V.yT] : [V.yT, V.yF]; V.hf = hf; V.ht = ht; V.frente = P.textura(W, hf - 3, o.frente); V.tras = P.textura(W, ht - 3, o.tras); T[nome] = V; yield;
-  };
-  // poe um veiculo no mundo: x do meio, z do meio, rumo (1: a frente olha pra +z), m: luz, q: quadro da roda
-  const poeVeic = (V, x, z, rumo, m, q = 0) => {
-    const c = P.cam, C = P.chapa, k = V.k, hw = V.larg / 2, comp = V.L * k, zf = z + rumo * comp / 2, zt = z - rumo * comp / 2, d = V.esq ? -rumo : rumo, z0 = V.esq ? zf : zt, tex = V.lado[q % V.lado.length], zp = a => z0 + d * a * k;   // z0: onde comeca a arte; d: pra que lado ela corre
-    if (Math.hypot(x - c.x, z - c.z) > 70) return; const lado = c.x > x ? hw : -hw, m2 = [m[0] * 0.9, m[1] * 0.9, m[2] * 0.95];
-    C([x + lado, V.H * k, z0], [0, 0, d * comp], [0, -V.H * k, 0], tex, { m }); if (c.y > V.H * k * 0.6 || Math.abs(c.z - z) > comp * 0.4) for (const [a, ya, b, yb, t] of V.topo) C([x - hw, ya * k, zp(a)], [V.larg, 0, 0], [0, (yb - ya) * k, zp(b) - zp(a)], t, { m });
-    const frente = (c.z - zf) * rumo > 0, zz = frente ? zf - rumo * 3 * k : zt + rumo * 3 * k, h = (frente ? V.hf : V.ht) * k, s = (c.z > zz ? 1 : -1); if ((c.z - zz) * (frente ? rumo : -rumo) > 0) C([x + hw * s, h, zz], [-V.larg * s, 0, 0], [0, -(h - 3 * k), 0], frente ? V.frente : V.tras, { m: m2 });
-  };
-  const caro = (c, tipo) => ({ cor: c, x0: CARROS[tipo].x0 - 1, x1: CARROS[tipo].x1 + 2, chao: 0, alto: 48, esc: 1.2, larg: 1.72, rodas: CARROS[tipo].rodas, r: CARROS[tipo].r, tipo: 'carro', vidros: tipo === 'seda' ? [[13, 30], [-44, -28]] : [[13, 30], [-58, -46]],
-    frente: (r, g, w, h) => { const e = misturar(c, '#100818', 0.35); r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, c); r(1, h, w - 2, 2, misturar(c, '#ffffff', 0.3)); r(3, h - 6, 10, 6, '#fff0c8'); r(w - 13, h - 6, 10, 6, '#fff0c8'); r(3, h - 6, 10, 1, '#1b1622'); r(w - 13, h - 6, 10, 1, '#1b1622'); r(15, h - 7, w - 30, 5, '#241e2c'); r(1, 9, w - 2, 8, e); r(w / 2 - 6, 9, 12, 5, '#d8d4e0'); },
-    tras: (r, g, w, h) => { const e = misturar(c, '#100818', 0.35); r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, c); if (h > 34) { r(6, h - 3, w - 12, 13, '#39405a'); r(6, h - 3, w - 12, 5, '#6a5880'); } const y = h > 34 ? h - 18 : h - 4; r(2, y, 7, 8, '#e0382c'); r(w - 9, y, 7, 8, '#e0382c'); r(3, y - 1, 3, 2, '#ff9a80'); r(w - 8, y - 1, 3, 2, '#ff9a80'); r(1, 9, w - 2, 8, e); r(w / 2 - 6, y - 1, 12, 5, '#d8d4e0'); } });
+  const { veic, poeVeic, caro } = oficina3d(P, T, folga, faixas);
   for (const [, , , tipo, c] of PARADOS_R) if (!T[tipo + c]) yield* veic(tipo + c, arteCarro(tipo, c, true), caro(c, tipo));
   yield* veic('carro', arteCarro('hatch', '#d8d4cc'), Object.assign(caro('#d8d4cc', 'hatch'), { quadros: 3 }));
   yield* veic('amb', arteAmbulancia(), { x0: AMB.x0 - 2, x1: AMB.x1 + 2, chao: 0, alto: 68, frenteEsq: true, esc: 1.22, larg: 2, rodas: AMB.rodas, r: AMB.r, tipo: 'van', vidros: [[-6, 15]], quadros: 3, teto: '#e4e2ec',

@@ -2,7 +2,7 @@
 // Filmada no palco (sistemas/palco.js), por cima do ombro do LM, com o tempo quase parado e os mesmos dois botoes da 8B.
 // Quem decide ATIRAR, ou deixa o tempo acabar, segue o roteiro de antes: o urso sobe um degrau e o LM atira.
 // Quem ABAIXA A ARMA segue pro caminho novo. Quem comprou CURATIVO no mercado tem uma terceira saida: jogar pro urso. Ele tira o pano e o corte e reto,
-// de vidro, nao e mordida (ideia aprovada pelo LM em 24/12/2026; sem nenhuma fala nova). Quem nao comprou ve um cadeado. O que muda no resto da historia vem de historia.urso ('morto' ou 'vivo'):
+// de vidro, nao e mordida (ideia aprovada pelo LM em 24/12/2026; a fala do braco, tambem dele). Quem nao comprou ve um cadeado. O que muda no resto da historia vem de historia.urso ('morto' ou 'vivo'):
 // nos dados, "urso_vivo": false pula o passo se ele esta vivo, "urso_vivo": {...} troca campos do passo, "so_urso_vivo": true e so do caminho novo.
 // Quem jogou o curativo esta no caminho do urso vivo; "com_curativo": {...} ou false troca ou pula por cima dele (C.curado).
 
@@ -113,10 +113,11 @@ async function roteiroEscada(P, liga) {
     await P.plano(0.85, (k, t, dt) => { vive(dt, 0.6); B.arma = t < 0.16 ? 2 : t < 0.42 ? 3 : 4; });
     await P.plano(0.22, (k, t, dt) => { vive(dt, 0.6); B.arma = 5; });
     B.arma = 6; tocarSom('machado_vento', { volume: 0.35, taxa: 1.5 }); P.camera({ x: 0.5, y: 0.95, z: -1.05, yaw: 0.13, pit: -0.17 }, 0.6);
-    await P.plano(0.5, (k, t, dt) => { fica(dt, 4); B.voo = [mix(pata[0], pega[0], k), mix(pata[1], pega[1], k) + Math.sin(k * Math.PI) * 0.42, mix(pata[2], pega[2], k)]; });
+    await P.plano(0.5, (k, t, dt) => { fica(dt, 4); lm.x = -0.62 - 0.6 * sm(k); B.voo = [mix(pata[0], pega[0], k), mix(pata[1], pega[1], k) + Math.sin(k * Math.PI) * 0.42, mix(pata[2], pega[2], k)]; });
     B.voo = null; tocarSom('lata_pega', { volume: 0.5, taxa: 0.8 }); await P.plano(0.95, (k, t, dt) => fica(dt, 8));
     P.camera({ x: 0.62, y: 0.42, z: -0.35, yaw: 0.1, pit: -0.13 }, 0.9); tocarSom('pano', { volume: 1.2, taxa: 0.8 }); tocarSom('ofegar_cachorro_grande', { volume: 0.6 });
-    await P.plano(0.75, (k, t, dt) => fica(dt, 9)); await P.plano(1.7, (k, t, dt) => fica(dt, 10));   // um corte reto. Nenhuma mordida
+    await P.plano(0.75, (k, t, dt) => fica(dt, 9)); await P.plano(0.45, (k, t, dt) => fica(dt, 10));   // um corte reto. Nenhuma mordida
+    { const f = CENAS.escada6.passos.find(p => p.acao === 'decidirEscada').falaDoBraco; await P.fala(f.quem, f.texto, { seg: 2.3, fn: (k, t, dt) => fica(dt, 10) }); }
     P.camera({ x: 0.45, y: 0.95, z: -1.0, yaw: 0.13, pit: -0.17 }, 0.45); tocarSom('pano', { volume: 0.9, taxa: 1.2 }); await P.plano(1.15, (k, t, dt) => fica(dt, 11));
   } else {   // ele sobe um degrau. O dedo do LM. Quem mostra o tiro e a Frankie (a acao tiro6 corta pra ela)
     B.arma = 1; P.camera({ x: 0.58, y: 1.5, z: -1.75, yaw: 0.12, pit: -0.15 }, 0.3);

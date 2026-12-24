@@ -385,6 +385,7 @@ function acaoFuga6(p) {
   if (a === 'montarCarro') { C.radio = null; C.arranca = null; return segue(); }
   if (a === 'radio') { C.radio = { t: 0, prox: 0.5 }; som('porta_fecha', {}); return dura(); }
   if (a === 'desligarRadio') { C.radio = null; som('chave'); if (at) at.pulo = 0.2; return dura(); }
+  if (a === 'arrancar' && typeof saida3d === 'function' && saida3d(() => { C.arranca = { t: 0, bateu: false }; som('pneu_cantando'); dura(); })) return true;   // por fora, na garagem 3D (sistemas/garagem3d.js)
   if (a === 'arrancar') { C.arranca = { t: 0, bateu: false }; som('pneu_cantando'); return dura(); }
   if (a === 'montarSitio') { if (cena.atores.lm) cena.atores.lm.dy = -SITIO_TELHADO; C.titulo = null; C.preto = false; C.caneca = null; C.armaColo = true; C.seguraCano = false; C.encara = null; C.olhaCarro = null; return segue(); }
   if (a === 'escalar' && at) { C.subida = { quem: p.quem, escada: p.escada, ate: p.ate, fase: 0 }; at.alvoX = null; cena.esperando = { tipo: 'subida' }; return true; }
@@ -433,7 +434,8 @@ function passoFuga6(dt) {
     for (const o of C.objs || []) { o.t += dt; if (o.t > 0 && Math.abs(o.vx) > 1) { o.x += o.vx * dt; o.vx *= Math.pow(o.rola ? 0.5 : 0.15, dt); if (o.chave) { if (!o.n) { o.n = 1; som('chave'); } } else if (o.rola && Math.floor(o.t * 5) !== o.n) { o.n = Math.floor(o.t * 5); if (o.t < 1.6) som('metal'); } } }
   }
   const R = C.radio;
-  if (R) { R.t += dt; R.prox -= dt; if (R.prox <= 0) { R.prox = 1.42; som('pagode'); } }
+  if (R) { R.t += dt; R.prox -= dt; if (R.prox <= 0) { R.prox = 1.42; som('pagode'); }
+    if (C.atrasDeles > 0) { const n = Math.floor((R.t - 2.4) / Math.max(0.9, 2.6 - C.atrasDeles * 0.4)); if (n >= 0 && n !== R.nBate) { R.nBate = n; som('golpe_pesado'); som('metal'); tremer(2.5); } } }   // quem a buzina chamou na garagem bate na lataria (sistemas/garagem3d.js)
   const A = C.arranca;
   if (A) { A.t += dt; if (!A.bateu && A.t >= 1.5) { A.bateu = true; A.tb = 0; som('porta_arromba'); tremer(7); } if (A.bateu) A.tb += dt; }
   const S = C.subida;
@@ -529,7 +531,7 @@ function desenharGaragem6() {
     luzPonto(Math.round(x) + 60, chaoY - 14, 60, '#ffe9a8', 4, 0.6);
     luzAplicar(0.5); return;
   }
-  carroAberto6(meio, chaoY, C, { farol: C.radio || cena.i > 5 ? 0.55 : 0 });   // o farol acende quando o carro liga
+  carroAberto6(meio, chaoY, C, { farol: C.radio || C.saida3d || cena.i > 5 ? 0.55 : 0 });   // o farol acende quando o carro liga
   luzAplicar(0.5);
   cena.luzDoLugar = 'dentro do carro, na garagem escura';
 }

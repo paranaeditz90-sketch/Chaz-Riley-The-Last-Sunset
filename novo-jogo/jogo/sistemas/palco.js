@@ -261,7 +261,7 @@ function criarPalco() {
     const b = document.createElement('b'); b.textContent = f.nome + ':'; b.style.color = P.COR[quem] || f.cor; leg.appendChild(b); leg.appendChild(document.createTextNode(t));
     P.falando = quem; P.tFala = 0; P.durFala = 0.35 + t.length * 0.055; P.ditas.push(texto); som('fala_nova', { falante: quem, efeito }); evento('cena_fala', { quem, texto });
   };
-  P.COR = { lm: '#c9a4d6', chaz: '#7f8cff', frankie: '#ff9166', rilley: '#e0566a' };
+  P.COR = { urso: '#e0a066', lm: '#c9a4d6', chaz: '#7f8cff', frankie: '#ff9166', rilley: '#e0566a' };
   // ---------- som ----------
   P.volume = (ev, v, tau = 0.8) => { const l = ambTocando.get(ev), s = SONS[ev]; if (l && audioCtx) l.ganho.gain.setTargetAtTime((s.volume == null ? 1 : s.volume) * v, audioCtx.currentTime, tau); const d = ambDesejado.find(a => a.som === ev); if (d) d.vol = v; };
   // P.musica('evento', volume): toca um trecho de musica (um de cada vez; o novo abafa o velho). P.musica(null) cala
