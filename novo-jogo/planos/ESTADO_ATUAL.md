@@ -4,10 +4,11 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 
 ## Primeiro da fila (24/12, vídeo do LM no Sítio 3D, 14:26)
 
-- Bug visto no vídeo: os companheiros param na frente da câmera e da mira (ficam gigantes) e entram um dentro do outro (Frankie por cima do Chaz). Já era queixa antiga dele. Arrumar: distância mínima de quem joga, da câmera e entre eles, e ficar atrás ou do lado, fora da linha de tiro. O código é o dos companheiros (`sistemas/proto3d_gente.js`), que a luta do AP também usa: conferir lá.
+- FEITO (24/12): companheiros fora da mira, da cara da câmera e sem se empilhar. Causa: a regra só olhava a distância no chão (até 4,3) e, entre as cercas da estrada, não cabia "abrir pro lado", então eles davam uns passos pra trás e ficavam na mira. Agora cada lugar tem uma nota pelo que o LM VÊ (`estorva3d` e `lugarBom3d`, `sistemas/proto3d_gente.js`): mira, tela, caminho de quem anda, linha até o infectado, um amigo na frente do outro. Medido em `testes/testar_companheiros.js [medir]`: parado encarando, na mira de 8,9% pra 0,3% do tempo; empilhados de 14,7% pra 0; na estrada, até 5,5 s empilhados virou até 0,5 s. Dentro de casa ainda vale a regra dos cantos.
+- A luta do AP não usa essa nota: lá eles têm coreografia própria (correm pro fundo da cozinha na primeira pancada). Conferido no código e nas fotos, não precisou mexer.
 - O contador no vídeo marca 97 a 120 fps, com "pior" passando de 100 ms: há engasgo, causa não investigada.
 - **DECIDIDO pelo LM (24/12, "Congela"):** Sítio, Mundo e armas novas ficam parados até o capítulo 1 inteiro estar bom, do ônibus à garagem. O conserto dos companheiros continua, porque a luta do AP usa o mesmo código.
-- Ordem nova: (1) estudo de Detroit e Zomboid, FEITO: `estudo_detroit_zomboid.md`; (2) companheiros; (3) as compras mudando a fuga, começando pelo curativo na escada.
+- Ordem nova: (1) estudo de Detroit e Zomboid, FEITO: `estudo_detroit_zomboid.md`; (2) companheiros, FEITO; (3) as compras mudando a fuga, começando pelo curativo na escada.
 - Proposta parada, esperando o LM: a passagem escada → garagem → carro (a mais fraca que temos), no fim do estudo.
 
 ## Onde está tudo

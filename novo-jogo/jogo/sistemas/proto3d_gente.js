@@ -67,12 +67,33 @@ const naPorta3d = a => PORTAS3D.some(p => a.x > p.x0 - 0.6 && a.x < p.x1 + 0.6 &
 const comodo3d = x => (x < K9.div[0] ? 0 : x < K9.div[1] ? 1 : 2);
 const angulo3d = a => Math.atan2(Math.sin(a), Math.cos(a));
 function manda3d(a, x, z, fim) { a.modo = 'anda'; a.vai = { x, z }; a.fim = fim === undefined ? null : fim; }
-function lugarLivre3d(E, a, x, z) { return !bate3d(E, x, z, 0.3) && !tapado3d(E, a.x, a.z, x, z) && !E.amigos.some(b => b !== a && Math.hypot((b.vai ? b.vai.x : b.x) - x, (b.vai ? b.vai.z : b.z) - z) < 1.3); }
-// sai pro lado: em volta do LM, fora do meio da tela, do lado em que ele ja esta (ou do outro, se la nao cabe)
-function abreLado3d(E, a, N) {
-  const lm = E.lm, frente = E.k < 0.5 ? E.yaw : lm.rumo, da = angulo3d(Math.atan2(a.x - lm.x, a.z - lm.z) - frente), s = da < 0 ? -1 : 1, d = Math.max(N.perto + 0.9, Math.min(longe3d(a, lm), N.segue[0] + 0.8)), abre = Math.max(E.k < 0.5 ? 0.72 : 1, Math.abs(da));
-  for (const [q, m] of [[s, 0], [s, 1.1], [-s, 0], [-s, 1.1], [s, -0.8], [-s, -0.8]]) { const r = frente + q * (abre + (m > 0 ? 0.25 : 0)), x = lm.x + Math.sin(r) * (d + m), z = lm.z + Math.cos(r) * (d + m); if (lugarLivre3d(E, a, x, z)) { manda3d(a, x, z, Math.atan2(lm.x - x, lm.z - z)); return true; } }
-  const r = Math.atan2(a.x - lm.x, a.z - lm.z); manda3d(a, a.x + Math.sin(r) * 1.4, a.z + Math.cos(r) * 1.4); a.vai.curto = 1; return false;   // nao cabe em lugar nenhum: so da uns passos pra tras
+// O LUGAR BOM de um amigo e o que o LM ve bem: ninguem na linha da mira, na cara da camera, na frente de quem anda, nem um na frente do outro NA TELA
+// (dois longe um do outro no chao ainda se empilham quando estao na mesma linha do olhar). Tudo vira uma nota so: 0 e perfeito, e cada passo a andar custa um pouco
+const LARGO3D = 0.55, FOLGA_MIRA3D = 0.3;   // meia largura do desenho, e quanto sobra de cada lado da mira
+const vaiPra3d = b => (b.modo === 'anda' && b.vai ? b.vai : b);
+function estorva3d(E, a, x, z, N, perigo) {
+  const lm = E.lm, dx = x - lm.x, dz = z - lm.z, d = Math.hypot(dx, dz) || 0.01, prim = E.k < 0.5, c = Math.cos(E.yaw), s = Math.sin(E.yaw), l = dx * c - dz * s, f = dx * s + dz * c, ang = Math.atan2(l, f); let n = d < N.perto + 0.2 ? 4 + (N.perto + 0.2 - d) * 6 : 0;
+  if (prim) { const falta = (LARGO3D + FOLGA_MIRA3D) - Math.abs(l); if (f > 0 && falta > 0 && d < N.mira + 4) n += (3 + falta * 4) * (perigo || d < N.mira ? 1 : (N.mira + 4 - d) / 4); if (f > 0 && Math.abs(ang) < 0.75 && d < N.segue[0]) n += (N.segue[0] - d) * 1.8; }   // de longe incomoda cada vez menos. E dentro da tela, de perto, ele fica gigante mesmo fora da mira
+  else { if (f < 0 && f > -2.4 && Math.abs(l) < 1) n += 4; if (f < -2.4) n += (-2.4 - f) * 2.5; }   // de cima: entre a camera e o LM, ou debaixo da camera
+  if (lm.vel > 0.5 && E.dir && d < 5.5) { const g = dx * E.dir[0] + dz * E.dir[1], q = Math.abs(dx * E.dir[1] - dz * E.dir[0]); if (g > 0 && q < 1.3) n += 3 + (1.3 - q) * 2; if (g > 0) n += 0.9; }   // no caminho de quem anda
+  if (perigo) { const px = perigo.x - lm.x, pz = perigo.z - lm.z, L = Math.hypot(px, pz) || 1, g = (dx * px + dz * pz) / L, q = Math.abs(dx * pz - dz * px) / L; if (g > 0 && q < 1.2) n += 6; const e = Math.hypot(x - perigo.x, z - perigo.z); if (e < 2.6) n += (2.6 - e) * 5; }
+  for (const o of E.amigos) if (o !== a) {
+    const p = vaiPra3d(o), ox = p.x - lm.x, oz = p.z - lm.z, e = Math.hypot(p.x - x, p.z - z); if (e < 1.4) n += 3 + (1.4 - e) * 6;
+    const ol = ox * c - oz * s, of = ox * s + oz * c; if (prim) { if (f > 0.5 && of > 0.5) { const g = (LARGO3D / f + LARGO3D / of) - Math.abs(l / f - ol / of); if (g > 0) n += 1.5 + g * f * 3; } } else if (Math.abs(l - ol) < 0.95 && Math.abs(f - of) < 1.7) n += 2.5;
+  }
+  return n;
+}
+function lugarBom3d(E, a, N, perigo) {   // procura em volta dele mesmo (um passo pro lado resolve quase tudo) e em volta do LM (quando nao cabe perto)
+  const lm = E.lm, i = E.amigos.indexOf(a), da = Math.atan2(a.x - lm.x, a.z - lm.z), longe = N.segue[i] + N.solta; let melhor = null, nota = estorva3d(E, a, a.x, a.z, N, perigo) * (1 + (a.tRuim || 0) * 0.6) - 0.4;   // quanto mais tempo na frente, mais longe ele aceita ir
+  const tenta = (x, z) => {
+    const anda = Math.hypot(x - a.x, z - a.z), d = Math.hypot(x - lm.x, z - lm.z); let n = anda * 0.45 + Math.max(0, d - longe) * 1.5; if (n >= nota || naCasa3d(x, z) || naPorta3d({ x, z }) || (a.evita && E.P.T < a.evita.ate && Math.hypot(a.evita.x - x, a.evita.z - z) < 1)) return; n += estorva3d(E, a, x, z, N, perigo); if (n >= nota) return;
+    if (E.k < 0.5) { const p = angulo3d(da - E.yaw), q = angulo3d(Math.atan2(x - lm.x, z - lm.z) - E.yaw); if (p * q < 0 && Math.abs(p) + Math.abs(q) < 2.2 && Math.abs(p) > 0.05) n += 1.5; }   // atravessar a tela pela frente e pior que ficar do mesmo lado
+    for (const o of [lm, ...E.amigos]) if (o !== a && n < nota) { const px = x - a.x, pz = z - a.z, L = Math.hypot(px, pz) || 1, g = ((o.x - a.x) * px + (o.z - a.z) * pz) / L, q = Math.abs((o.x - a.x) * pz - (o.z - a.z) * px) / L; if (g > 0 && g < L && q < 1) n += 2.5; }   // tem gente no meio do caminho
+    if (n >= nota || bate3d(E, x, z, 0.3, a) || tapado3d(E, a.x, a.z, x, z) || !retoLivre3d(E, a, { x, z })) return; nota = n; melhor = [x, z];
+  };
+  for (const r of [0.8, 1.3, 2, 3, 4.2]) for (let k = 0; k < 12; k++) tenta(a.x + Math.sin(k * 0.5236 + r) * r, a.z + Math.cos(k * 0.5236 + r) * r);
+  for (const r of [N.segue[0], N.segue[2], N.perto + 0.4]) for (let k = -5; k < 7; k++) { const g = E.yaw + k * 0.5236; tenta(lm.x + Math.sin(g) * r, lm.z + Math.cos(g) * r); }
+  return melhor;
 }
 function cantoLivre3d(E, a, N) {   // um canto da casa longe do LM, no comodo dele ou no do lado, fora do meio da tela
   const lm = E.lm, c = comodo3d(lm.x); let melhor = null, n = -99;
@@ -85,12 +106,17 @@ function decideAmigo3d(E, a, i, dt, perigo, N) {
   const lm = E.lm, d = longe3d(a, lm), casaLm = naCasa3d(lm.x, lm.z), casa = naCasa3d(a.x, a.z), frente = Math.abs(angulo3d(Math.atan2(a.x - lm.x, a.z - lm.z) - E.yaw));
   const vem = lm.vel > 0.8 && E.dir && ((a.x - lm.x) * E.dir[0] + (a.z - lm.z) * E.dir[1]) / (d || 1) > 0.6;   // o LM vem andando na direcao dele: sai mais cedo
   a.tPerto = d < N.perto + (vem ? 1.2 : 0) && !(casa !== casaLm) ? (a.tPerto || 0) + dt : 0;
-  a.tFrente = E.k < 0.5 && frente < 0.34 && d < (lm.vel > 0.5 ? N.frente[1] : N.frente[0]) && !tapado3d(E, a.x, a.z, lm.x, lm.z) ? (a.tFrente || 0) + dt : 0;
-  const incomoda = a.tPerto > (vem ? 0.12 : 0.3) || a.tFrente > 0.5; if (a.modo === 'anda' && a.porque === 'lado' && !(a.preso > 0.6)) return;
+  a.tFrente = E.k < 0.5 && frente < 0.34 && d < N.frente && !tapado3d(E, a.x, a.z, lm.x, lm.z) ? (a.tFrente || 0) + dt : 0;   // so dentro de casa: la fora quem manda e a nota
+  const incomoda = a.tPerto > (vem ? 0.12 : 0.3) || a.tFrente > 0.5;
+  if (!casa && !casaLm) {   // la fora: se o lugar dele (ou aquele pra onde ele vai) atrapalha, acha outro
+    const q = vaiPra3d(a), ruim = estorva3d(E, a, q.x, q.z, N, perigo); a.tRuim = ruim > 1 ? (a.tRuim || 0) + dt * (ruim > 5 ? 2 : 1) : 0;
+    if (a.tRuim > (a.modo === 'anda' ? 0.25 : 0.4) && !(a.tBusca > E.P.T)) { a.tBusca = E.P.T + 0.3; const c = lugarBom3d(E, a, N, perigo); if (c) { manda3d(a, c[0], c[1], perigo ? undefined : Math.atan2(lm.x - c[0], lm.z - c[1])); a.porque = 'lado'; a.tRuim = 0; a.preso = 0; a.tLado = a.tAvanco = E.P.T; a.falta = 1e9; return; } }
+    if (a.modo === 'anda' && a.porque === 'lado' && !(a.preso > 0.6) && E.P.T - a.tLado < 3 && d < N.segue[i] + N.solta + 1.5) return;   // chegou, demorou ou o LM foi embora: volta ao normal
+  }
   if (perigo && !casaLm && !casa) {   // luta: abre pros lados do LM, um pouco atras, com a linha de tiro livre
     const r = Math.atan2(lm.x - perigo.x, lm.z - perigo.z) + [1.2, 0.5, -1.2][i], R = N.luta[i], x = lm.x + Math.sin(r) * R, z = lm.z + Math.cos(r) * R, falta = Math.hypot(x - a.x, z - a.z);
     if (longe3d(a, perigo) < 1.9) { const q = Math.atan2(a.x - perigo.x, a.z - perigo.z); manda3d(a, a.x + Math.sin(q) * 2, a.z + Math.cos(q) * 2); a.porque = 'foge'; return; }
-    if (falta > (a.porque === 'luta' && a.modo === 'anda' ? 0.4 : 1.7) && !bate3d(E, x, z, 0.3)) { manda3d(a, x, z); a.porque = 'luta'; return; } if (a.porque === 'luta' || a.porque === 'foge') a.modo = 'quieto'; if (!incomoda && d < N.segue[i] + N.solta) return;
+    if (falta > (a.porque === 'luta' && a.modo === 'anda' ? 0.4 : 1.7) && !bate3d(E, x, z, 0.3)) { manda3d(a, x, z); a.porque = 'luta'; return; } if (a.porque === 'luta' || a.porque === 'foge') a.modo = 'quieto'; if (d < N.segue[i] + N.solta) return;
   }
   if (casaLm) {
     if (E.entra === undefined) { const q = E.amigos.map((b, k) => [naCasa3d(b.x, b.z) ? k - 9 : k, k]).sort((x, y) => x[0] - y[0]); E.entra = q[0][1]; const p = PORTAS3D.slice().sort((x, y) => Math.abs(x.x - lm.x) - Math.abs(y.x - lm.x))[0]; E.guarda = GUARDA3D[p.id]; }
@@ -101,7 +127,6 @@ function decideAmigo3d(E, a, i, dt, perigo, N) {
     const g = E.guarda[(i - E.entra + 3) % 3 - 1]; if (a.porque !== 'guarda' || (a.modo === 'quieto' && Math.hypot(g[0] - a.x, g[1] - a.z) > 1.6)) { manda3d(a, g[0], g[1], Math.atan2(estrada9c(-20) - g[0], -20 - g[1])); a.porque = 'guarda'; } return;
   }
   E.entra = undefined;
-  if (incomoda && !casa) { abreLado3d(E, a, N); a.porque = 'lado'; a.tFrente = a.tPerto = 0; return; }
   if (d > N.segue[i] + N.solta || casa || naPorta3d(a) || (a.modo === 'anda' && a.porque === 'segue')) {   // vai no rastro do LM, espalhados, nao em fila
     const R = E.rastro, p = rastro3d(R, N.segue[i]), q = R[Math.max(0, R.length - 8)]; let r = Math.atan2(lm.x - q.x, lm.z - q.z), x = p.x + Math.cos(r) * (i - 1) * 1.5, z = p.z - Math.sin(r) * (i - 1) * 1.5;
     if (naCasa3d(p.x, p.z) || naPorta3d(p)) { if (!casa && !naPorta3d(a)) { if (a.porque === 'segue') a.modo = 'quieto'; if (d < N.segue[i] + N.solta + 2) return; } const l = lm.z < -2 ? [lm.x + (i - 1) * 1.6, lm.z + 2.4] : [lm.x + [3.6, -3.6, 5][i], -3.6]; x = l[0]; z = l[1]; } else if (naCasa3d(x, z) || bate3d(E, x, z, 0.3)) { x = p.x; z = p.z; }
@@ -109,12 +134,14 @@ function decideAmigo3d(E, a, i, dt, perigo, N) {
   }
 }
 // quem travou numa quina ou ficou pra tras nao pula de lugar (o LM viu e achou estranho): volta A PE pelo rastro do LM, que sempre da passagem
-function retoLivre3d(E, a, p) { const d = longe3d(a, p), n = Math.ceil(d / 0.25); for (let i = 1; i <= n; i++) if (bate3d(E, a.x + (p.x - a.x) * i / n, a.z + (p.z - a.z) * i / n, 0.2)) return false; return true; }
+function retoLivre3d(E, a, p) { const d = longe3d(a, p), n = Math.ceil(d / 0.12); for (let i = 1; i <= n; i++) if (bate3d(E, a.x + (p.x - a.x) * i / n, a.z + (p.z - a.z) * i / n, 0.2)) return false; return true; }
 function pelaTrilha3d(E, a, segue) {
   const R = E.rastro, fim = Math.max(0, R.indexOf(rastro3d(R, segue))); let j = a.pt ? R.indexOf(a.pt) : -1;
   if (j < 0) { if (a.tTrilha > E.P.T) return null; for (let i = fim; i >= 0; i -= 2) if (longe3d(a, R[i]) < 14 && retoLivre3d(E, a, R[i])) { j = i; break; } if (j < 0) { a.tTrilha = E.P.T + 0.5; return null; } }   // o ponto mais adiante a que se chega em linha reta
   while (j < fim && longe3d(a, R[j]) < 0.45) j++; a.pt = R[j]; return a.pt;
 }
+// com quanta folga da pra dar a volta no LM: larga no quintal; justa entre as cercas da estrada, na porta e dentro de casa (senao ele recuava na frente do LM, sem nunca passar)
+function raioDaVolta3d(E, a, ux, uz, r) { if (naPorta3d(a) || naCasa3d(a.x, a.z)) return Math.min(r, 1.15); const lm = E.lm, cabe = q => { for (const m of [0.6, 1]) if (bate3d(E, lm.x + uz * r * m * q, lm.z - ux * r * m * q, 0.2)) return false; return true; }; return cabe(1) || cabe(-1) ? r : Math.min(r, 1.15); }
 function passoAmigos3d(E, dt) {
   const lm = E.lm, R = E.rastro, u = R[R.length - 1], N = P3.amigo[E.k < 0.5 ? 'primeira' : 'cima']; if (!u || longe3d(u, lm) > 0.22) { R.push({ x: lm.x, z: lm.z }); if (R.length > 170) R.shift(); }
   let perigo = null, pd = 1e9; for (const z of E.infectados) { if (z.morto) continue; const d = longe3d(z, lm); if (d < (z === E.perigo ? 10.5 : 9) && d < pd) { pd = d; perigo = z; } } E.perigo = perigo; E.tAmigos -= dt;
@@ -122,20 +149,21 @@ function passoAmigos3d(E, dt) {
     const d = longe3d(a, lm); a.alfa = E.k < 0.5 ? E.P.cl((d - 0.9) / 0.8) : 1; a.tTiro += dt; const ct = contraluz3d(E, a.x, a.z); a.luz = 1 - 0.36 * ct; a.borda = ct > 0.05 ? fioDeSol3d(ct * 0.7) : undefined;   // em primeira pessoa, quem fica na cara some, em vez de tampar tudo
     decideAmigo3d(E, a, i, dt, perigo, N);
     const vai = a.modo === 'anda' && a.tTiro > 0.35 ? a.vai : null; if (!vai || a.porque !== 'segue' || d < N.segue[i] + 0.8) a.trilha = false; else if (!a.trilha && (a.preso > 0.9 || d > 11)) { a.trilha = true; a.pt = null; a.preso = 0; }
-    const passo = vai && ((a.trilha && pelaTrilha3d(E, a, N.segue[i])) || caminho3d(E, a, vai)), falta = vai ? Math.hypot(vai.x - a.x, vai.z - a.z) : 0; let andou = false;
+    const passo = vai && ((a.trilha && pelaTrilha3d(E, a, N.segue[i])) || (a.porque === 'lado' ? vai : caminho3d(E, a, vai))), falta = vai ? Math.hypot(vai.x - a.x, vai.z - a.z) : 0; let andou = false;
     if (vai && falta < 0.22) { a.modo = 'quieto'; if (a.fim !== null) a.olha = a.fim; else a.olha = a.rumo; a.preso = 0; }
     else if (vai && !(passo.porta && E.S[passo.porta.id] < 0.5)) {
-      a.corre = falta > (a.corre ? 1.6 : 3.2) || (a.porque === 'luta' && falta > 2.2) || (a.porque === 'lado' && d < N.perto && lm.vel > 0.8); const v = (a.corre ? (d > 8 ? 5.4 : 4.4) : 2.3) * Math.min(1, 0.35 + falta * 0.8); a.vel += (v - a.vel) * Math.min(1, dt * 7);
+      a.corre = falta > (a.corre ? 1.6 : 3.2) || (a.porque === 'luta' && falta > 2.2) || (a.porque === 'lado' && lm.vel > 0.8); const v = (a.corre ? (d > 8 ? 5.4 : 4.4) : 2.3) * Math.min(1, 0.35 + falta * 0.8); a.vel += (v - a.vel) * Math.min(1, dt * 7);
       let vx = passo.x - a.x, vz = passo.z - a.z, m = Math.hypot(vx, vz) || 1; vx /= m; vz /= m;
-      const ux = (lm.x - a.x) / (d || 1), uz = (lm.z - a.z) / (d || 1), q = vx * ux + vz * uz, raio = N.perto * 0.85; if (d < raio && q > -0.1) { vx -= ux * (q + (raio - d) * 0.6); vz -= uz * (q + (raio - d) * 0.6); if (Math.hypot(vx, vz) < 0.25) { vx = uz; vz = -ux; } m = Math.hypot(vx, vz); vx /= m; vz /= m; }   // da a volta no LM, nunca passa por cima dele
+      const ux = (lm.x - a.x) / (d || 1), uz = (lm.z - a.z) / (d || 1), q = vx * ux + vz * uz, raio = d < N.perto * 0.85 ? raioDaVolta3d(E, a, ux, uz, N.perto * 0.85) : 0; if (d < raio && q > -0.1) { vx -= ux * (q + (raio - d) * 0.6); vz -= uz * (q + (raio - d) * 0.6); if (Math.hypot(vx, vz) < 0.25) { vx = uz; vz = -ux; } m = Math.hypot(vx, vz); vx /= m; vz /= m; }   // da a volta no LM, nunca passa por cima dele
+      for (const o of E.amigos) if (o !== a) { const ox = o.x - a.x, oz = o.z - a.z, e = Math.hypot(ox, oz) || 1, g = (vx * ox + vz * oz) / e; if (e < 1.5 && g > 0.5 && e < falta) { const f = (1.5 - e) * (ox * vz - oz * vx > 0 ? -1.6 : 1.6), nx = vx + vz * f, nz = vz - vx * f; m = Math.hypot(nx, nz) || 1; vx = nx / m; vz = nz / m; } }   // e desvia de outro amigo parado no caminho
       const n = anda3d(E, a, vx * Math.min(a.vel * dt, m), vz * Math.min(a.vel * dt, m), 0.2); a.dist += n; a.rumo = vira3d(a.rumo, Math.atan2(vx, vz), Math.min(1, dt * 8)); andou = true;
       a.preso = n < a.vel * dt * 0.3 ? (a.preso || 0) + dt : 0; if (a.preso > 0.3) anda3d(E, a, vz * a.vel * dt * (i % 2 ? 1 : -1), -vx * a.vel * dt * (i % 2 ? 1 : -1), 0.2);   // travou numa quina: contorna
-      if (vai.curto && (a.preso > 0.3 || d > N.perto)) { a.modo = 'quieto'; a.olha = a.rumo; }
-      if (a.trilha && a.preso > 1.2) { a.pt = null; a.tTrilha = 0; a.preso = 0.3; a.voltas = (a.voltas || 0) + 1; if (a.voltas > 4) { a.voltas = 0; a.trilha = false; a.modo = 'quieto'; a.olha = a.rumo; a.porque = ''; } } else if (!a.trilha && a.preso > 2.5) { a.modo = 'quieto'; a.olha = a.rumo; a.preso = 0; a.porque = ''; }   // travou ate na trilha: procura outro ponto dela; se nao tem, espera
+            if (a.trilha && a.preso > 1.2) { a.pt = null; a.tTrilha = 0; a.preso = 0.3; a.voltas = (a.voltas || 0) + 1; if (a.voltas > 4) { a.voltas = 0; a.trilha = false; a.modo = 'quieto'; a.olha = a.rumo; a.porque = ''; } } else if (!a.trilha && a.preso > 2.5) { a.modo = 'quieto'; a.olha = a.rumo; a.preso = 0; a.porque = ''; }   // travou ate na trilha: procura outro ponto dela; se nao tem, espera
     }
+    if (a.modo === 'anda' && a.porque === 'lado') { if (falta < a.falta - 0.15) { a.falta = falta; a.tAvanco = E.P.T; } else if (E.P.T - a.tAvanco > 0.7) { a.evita = { x: a.vai.x, z: a.vai.z, ate: E.P.T + 4 }; a.modo = 'quieto'; a.olha = a.rumo; a.porque = ''; a.tRuim = 0.3; } }   // nao chega la (tem gente ou cerca no meio): esquece esse lugar e procura outro
     if (!andou) { a.vel = 0; a.corre = false; const olha = perigo ? Math.atan2(perigo.x - a.x, perigo.z - a.z) : a.olha; if (olha !== undefined && Math.abs(angulo3d(olha - a.rumo)) > 0.02) a.rumo = vira3d(a.rumo, olha, Math.min(1, dt * 6)); if (perigo) a.olha = a.rumo; }   // parado: sempre pro mesmo lado, a nao ser que venha infectado
     lutaAmigo3d(E, a, i, dt, perigo);
-    for (const b of E.amigos) if (b !== a && longe3d(a, b) < 0.9 && (a.vel || !b.vel)) anda3d(E, a, (a.x - b.x + 0.02 * (i - 1)) * dt * 2.4, (a.z - b.z) * dt * 2.4, 0.2);
+    for (const b of E.amigos) if (b !== a && (a.vel || !b.vel)) { const e = longe3d(a, b); if (e < 1.05) { const m = (1.05 - e) * dt * 5 / (e + 0.05); anda3d(E, a, (a.x - b.x + 0.02 * (i - 1)) * m, (a.z - b.z) * m, 0.2); } }   // corpo a corpo, nunca um dentro do outro
   });
 }
 // atiram so com infectado perto, parados e virados pra ele, um de cada vez, devagar e fraco: quem resolve a luta e o LM
