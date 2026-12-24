@@ -108,11 +108,11 @@ function decideAmigo3d(E, a, i, dt, perigo, N) {
 }
 function passoAmigos3d(E, dt) {
   const lm = E.lm, R = E.rastro, u = R[R.length - 1], N = P3.amigo[E.k < 0.5 ? 'primeira' : 'cima']; if (!u || longe3d(u, lm) > 0.22) { R.push({ x: lm.x, z: lm.z }); if (R.length > 60) R.shift(); }
-  const vivos = E.infectados.filter(z => !z.morto && longe3d(z, lm) < (z === E.perigo ? 10.5 : 9)).sort((a, b) => longe3d(a, lm) - longe3d(b, lm)), perigo = E.perigo = vivos[0]; E.tAmigos -= dt;
+  let perigo = null, pd = 1e9; for (const z of E.infectados) { if (z.morto) continue; const d = longe3d(z, lm); if (d < (z === E.perigo ? 10.5 : 9) && d < pd) { pd = d; perigo = z; } } E.perigo = perigo; E.tAmigos -= dt;
   E.amigos.forEach((a, i) => {
     const d = longe3d(a, lm); a.alfa = E.k < 0.5 ? E.P.cl((d - 0.9) / 0.8) : 1; a.tTiro += dt; const ct = contraluz3d(E, a.x, a.z); a.luz = 1 - 0.36 * ct; a.borda = ct > 0.05 ? fioDeSol3d(ct * 0.7) : undefined;   // em primeira pessoa, quem fica na cara some, em vez de tampar tudo
     decideAmigo3d(E, a, i, dt, perigo, N);
-    const vai = a.modo === 'anda' ? a.vai : null, passo = vai && caminho3d(E, a, vai), falta = vai ? Math.hypot(vai.x - a.x, vai.z - a.z) : 0; let andou = false;
+    const vai = a.modo === 'anda' && a.tTiro > 0.35 ? a.vai : null, passo = vai && caminho3d(E, a, vai), falta = vai ? Math.hypot(vai.x - a.x, vai.z - a.z) : 0; let andou = false;
     if (vai && falta < 0.22) { a.modo = 'quieto'; if (a.fim !== null) a.olha = a.fim; else a.olha = a.rumo; a.preso = 0; }
     else if (vai && !(passo.porta && E.S[passo.porta.id] < 0.5)) {
       a.corre = falta > (a.corre ? 1.6 : 3.2) || (a.porque === 'luta' && falta > 2.2) || (a.porque === 'lado' && d < N.perto && lm.vel > 0.8); const v = (a.corre ? 4.4 : 2.3) * Math.min(1, 0.35 + falta * 0.8); a.vel += (v - a.vel) * Math.min(1, dt * 7);
@@ -142,7 +142,7 @@ function lutaAmigo3d(E, a, i, dt, z) {
 // ninguem na linha: nem parede, nem o LM, nem outro amigo
 function linhaLivre3d(E, a, z) {
   if (tapado3d(E, a.x, a.z, z.x, z.z)) return false; const dx = z.x - a.x, dz = z.z - a.z, L = Math.hypot(dx, dz) || 1;
-  return ![E.lm, ...E.amigos].some(b => { if (b === a) return false; const k = ((b.x - a.x) * dx + (b.z - a.z) * dz) / L, f = Math.abs((b.x - a.x) * dz - (b.z - a.z) * dx) / L; return k > -0.2 && k < L + 0.2 && f < (b === E.lm ? 0.75 : 0.5); });
+  const tapa = b => { if (b === a) return false; const k = ((b.x - a.x) * dx + (b.z - a.z) * dz) / L, f = Math.abs((b.x - a.x) * dz - (b.z - a.z) * dx) / L; return k > -0.2 && k < L + 0.2 && f < (b === E.lm ? 0.75 : 0.5); }; return !tapa(E.lm) && !E.amigos.some(tapa);
 }
 
 // ---------- o infectado ----------
