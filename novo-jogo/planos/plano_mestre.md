@@ -103,7 +103,7 @@ Cidade gigante, dezenas de habilidades, construir qualquer coisa, barra de fome 
 
 ## 9. Ordem de construção
 
-1. **Mercado em 3D**, com os cinco itens e a prateleira que esvazia.
+1. **Mercado em 3D**, com os cinco itens e a prateleira que esvazia. **[feito em 24/12, esperando o LM jogar]**
 2. **A mesma noite respondendo:** escada, duto, barricada. É aqui que se descobre se a ideia funciona.
 3. **Garagem, avenida e posto em 3D**, com fita, pilha e água.
 4. **O dia no sítio.**
@@ -116,7 +116,8 @@ Junto com a 1 entram os consertos que tu já aprovou: a passagem de tempo de 3 h
 
 ## 10. O que falta decidir
 
-1. **O curativo na escada:** mexe numa cena que tu já aprovou. Entra como terceira opção?
-2. **O urso no mercado:** entra?
-3. **Quem se joga:** em 22/12 tu queria escolher o personagem no menu, com a mesma história. O Detroit troca de personagem a cada capítulo, e o jogo já faz isso (LM na rua, Chaz no mercado, a Moça no 4). Escolher no menu obriga a refazer cada cena quatro vezes. Recomendo o jeito Detroit.
-4. As falas dos capítulos 4 a 6 (no documento do roteiro).
+Decidido pelo LM em 24/12: o curativo é a **terceira opção na escada**; **o urso aparece no mercado**; e cada capítulo tem um **dono**, como Kara, Connor e Markus: capítulo 1 LM, 2 Rilley, 3 Chaz, e por último Frankie. (O mercado continua com o Chaz, dentro do capítulo 1, porque o roteiro do LM é assim.)
+
+Falta:
+
+1. As falas dos capítulos 4 a 6 (no documento do roteiro).

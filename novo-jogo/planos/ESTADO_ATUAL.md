@@ -21,8 +21,8 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 ## Plano mestre (24/12): `plano_mestre.md`
 
 - LM aprovou: quem morre fica morto e a história segue com quem sobrou (quem está sendo controlado volta ao começo do trecho; no hardcore vale); começar pelo MERCADO, onde o que o Chaz leva volta como opção na fuga.
-- Esperando resposta: curativo como terceira opção na escada; o urso no mercado; trocar de personagem por capítulo (como já é) em vez de escolher no menu.
-- Próxima obra: etapa 1 do plano (mercado em 3D, dois itens livres de cinco, prateleira que esvazia).
+- LM respondeu às três perguntas: o curativo É a terceira opção na escada (o LM joga pro urso, ele tira o pano: corte reto, não é mordida); o urso da escada APARECE no mercado; cada capítulo tem um dono: 1 LM, 2 Rilley, 3 Chaz, por último Frankie.
+- Próxima obra: etapa 2 do plano, a noite que responde ao que o Chaz comprou (`historia.compras`): curativo na escada e na mão cortada, pilha no duto e no posto, fita na barricada, água e chocolate. O curativo na escada muda uma cena aprovada: o LM já disse sim. Fala nova, mostrar antes.
 
 ## Pronto
 
@@ -33,6 +33,16 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
   - Também: `lmSobe`, `lmBorda`, `lmBack` (8B), `lmCostas`, `lmSentaCostas` (Cena 9), `escada6/lmMira`.
 - O apartamento em 3D, só o lugar (`sistemas/apartamento3d_lugar.js`): sala, cozinha, corredor, banheiro e quarto da cena 2D, no mesmo lugar e tamanho.
 - Ganchos `E.L` em `sistemas/proto3d.js` e `proto3d_gente.js`: a luta do Sítio 3D pode rodar em outro lugar. Sem `E.L`, o Sítio é igual a antes (testado).
+
+## Pronto, esperando o LM jogar: o mercado em 3D (Chaz, 18:06)
+
+- Entra no lugar da cena `mercado` quando há placa de vídeo (`em3d` em `dados/capitulos.json`); sem placa, ou se ela cair, roda a cena 2D. As falas são lidas da cena 2D, nenhuma é nova.
+- Código: `sistemas/mercado3d.js` (o que acontece) e `sistemas/mercado3d_lugar.js` (o lugar, os móveis, os itens e preços em `ITENS_MERC`). R$ 28 na carteira, o refri leva 10, e cabem mais dois itens de cinco: pilha 8, chocolate 6, curativo 7, fita 9, água 4. Dá pra devolver e trocar.
+- A loja anda sozinha: aos 50 s de loja a estudante leva a última pilha; aos 85 s o do escritório leva o último curativo. O panda vai embora depois do refri; o urso fica olhando a prateleira vazia do leite em pó, e some antes do caixa.
+- O que ele leva fica em `historia.compras` (até 2, conferido em `motor/salvar.js`). AINDA NÃO MUDA NADA na fuga: isso é a etapa 2.
+- `sistemas/jogo3d.js` agora anda com qualquer um que tenha folha (`CORPOS3D`: lm, chaz).
+- Chaz de costas animado: `ferramentas/desenhar_chaz_costas.py` (24 quadros de 72x72). O rabo é o do desenho do Gemini, ponto por ponto; o LM recusou a versão redesenhada.
+- Teste: `testes/testar_mercado3d.js`. Fotos e medida: `ferramentas/ver_mercado3d.js <pasta> [medir]`. Medido com o processador freado 4x: 2,5 a 3,5 ms de código por quadro, pior 7,4. No celular do LM, NÃO medido.
 
 ## Pronto, esperando o LM jogar: a luta no apartamento em 3D (noite do alerta)
 
@@ -56,7 +66,7 @@ Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo `ap3d`. Sem pl
 ## Depois
 
 - Consertos já aprovados, sem fala nova: passagem de tempo de umas 3 h entre a chegada do LM e o Chaves; o pão do LM aparecer como sendo da farinha limpa da família; a janela do plantão mostra pôr do sol e a cena seguinte é noite; o LM está sem mochila no ônibus e na rua, mas com mochila na frente do prédio; no prólogo, o pão assado vem antes do cartão "Dois dias depois".
-- Mercado em 3D (`sistemas/jogo3d.js`), partes da fuga.
+- Partes da fuga em 3D.
 
 ## Esperando o LM
 

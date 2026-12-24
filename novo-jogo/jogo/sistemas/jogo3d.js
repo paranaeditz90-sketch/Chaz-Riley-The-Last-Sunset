@@ -15,7 +15,7 @@ async function folhasSoltas3d(P, quem = 'lm') {
   if (!P.A[c.vira]) virando3d(P, c.vira, [[c.para, 0], [c.tras, 16]]);
 }
 function poseSolta3d(E, fala) {
-  const lm = E.lm, P = E.P, C = E.corpo, g = vista3d(E, lm, P.C.a), v = lm.vira, anda = lm.vel > 0.12; if (E.pose) return [E.pose[0], E.pose[1], v]; if (g) return [C.vira, g[0] ? 1 : 0, g[0] ? false : g[1]];
+  const lm = E.lm, P = E.P, C = E.corpo || CORPOS3D.lm, g = vista3d(E, lm, P.C.a), v = lm.vira, anda = lm.vel > 0.12; if (E.pose) return [E.pose[0], E.pose[1], v]; if (g) return [C.vira, g[0] ? 1 : 0, g[0] ? false : g[1]];
   if (lm.tras) return [C.tras, costasLm3d(lm, anda, P.T), false]; if (anda) return [lm.corre ? C.corre : C.anda, lm.dist / (lm.corre ? 0.3 : 0.15) | 0, v];
   const S = P.A[C.caras]; return fala || E.cara ? [C.caras, Math.max(0, S.emo.indexOf(E.cara)) * 3 + (fala ? 1 + (P.T * 8 | 0) % 2 : 0), v] : [C.para, lm.t / 0.14 | 0, v];
 }
