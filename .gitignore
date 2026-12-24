@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.claude/skills/pixelfx/records/
+node_modules/
+.claude/worktrees/

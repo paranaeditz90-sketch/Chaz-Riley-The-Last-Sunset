@@ -1,0 +1,1947 @@
+{
+ "_como_funciona": "Parte 6 do roteiro do LM (22/12/2026), abertura e caminho FICAR. Falas palavra por palavra. O caminho FUGIR está em planos/ esperando o LM. Ações novas em sistemas/cena6.js.",
+ "falantes": {
+  "urso": {
+   "nome": "Urso",
+   "cor": "#6a5038",
+   "retrato": {
+    "sprite": "ursoParado"
+   }
+  }
+ },
+ "sprites": {
+  "ursoEscada": "assets/sprites/urso_escada.png",
+  "rilleyCostas": "assets/sprites/rilley_costas.png",
+  "objetosEscada": "assets/sprites/objetos_escada.png",
+  "cadeirinha": "assets/sprites/cadeirinha.png",
+  "galinha": "assets/sprites/galinha.png"
+ },
+ "sons": {
+  "pagode": {
+   "onda": "square",
+   "volume": 0.11,
+   "notas": [
+    [
+     659,
+     0.09
+    ],
+    [
+     0,
+     0.03
+    ],
+    [
+     659,
+     0.06
+    ],
+    [
+     784,
+     0.11
+    ],
+    [
+     880,
+     0.09
+    ],
+    [
+     0,
+     0.05
+    ],
+    [
+     784,
+     0.07
+    ],
+    [
+     659,
+     0.13
+    ],
+    [
+     0,
+     0.04
+    ],
+    [
+     587,
+     0.07
+    ],
+    [
+     659,
+     0.07
+    ],
+    [
+     0,
+     0.03
+    ],
+    [
+     523,
+     0.11
+    ],
+    [
+     587,
+     0.09
+    ],
+    [
+     659,
+     0.15
+    ],
+    [
+     0,
+     0.06
+    ]
+   ]
+  },
+  "arrasta": {
+   "onda": "sawtooth",
+   "notas": [
+    [
+     62,
+     0.07
+    ],
+    [
+     48,
+     0.09
+    ],
+    [
+     70,
+     0.05
+    ]
+   ],
+   "volume": 0.1
+  },
+  "estalo": {
+   "onda": "square",
+   "notas": [
+    [
+     1900,
+     0.006
+    ],
+    [
+     520,
+     0.012
+    ]
+   ],
+   "volume": 0.035
+  },
+  "metal": {
+   "onda": "triangle",
+   "notas": [
+    [
+     210,
+     0.03
+    ],
+    [
+     140,
+     0.05
+    ]
+   ],
+   "volume": 0.08
+  },
+  "coracao": {
+   "onda": "sine",
+   "volume": 0.55,
+   "notas": [
+    [
+     66,
+     0.07
+    ],
+    [
+     48,
+     0.06
+    ],
+    [
+     0,
+     0.09
+    ],
+    [
+     58,
+     0.06
+    ],
+    [
+     42,
+     0.08
+    ]
+   ]
+  },
+  "decide_tique": {
+   "onda": "square",
+   "volume": 0.05,
+   "notas": [
+    [
+     620,
+     0.035
+    ]
+   ]
+  },
+  "decide_abre": {
+   "onda": "triangle",
+   "volume": 0.3,
+   "notas": [
+    [
+     196,
+     0.12
+    ],
+    [
+     131,
+     0.2
+    ],
+    [
+     98,
+     0.3
+    ],
+    [
+     65,
+     0.5
+    ]
+   ]
+  }
+ },
+ "cenas": {
+  "apartamento6": {
+   "titulo": "Parte 6: a porta",
+   "somAmbiente": [
+    {
+     "som": "amb_apartamento",
+     "vol": 1
+    },
+    {
+     "som": "amb_vento",
+     "vol": 0.18
+    }
+   ],
+   "cenario": "apartamento",
+   "conversaAoFalar": true,
+   "portaInicial": 0,
+   "cafe": false,
+   "mochilaInicial": {
+    "onde": "chao",
+    "x": 236,
+    "de": "lm"
+   },
+   "apartamento": {
+    "_notas": "o AP de sempre, de noite: a hora do celular (21:47) veio da imagem que o LM mandou, e a Chaz ate estranha 'Unhas? Essa hora?'",
+    "largura": 500,
+    "altura": 106,
+    "porta": 30,
+    "interruptor": 52,
+    "sofa": 156,
+    "tv": {
+     "x": 96
+    },
+    "ceu": "noite"
+   },
+   "luzes": {
+    "teto": {
+     "tipo": "lampada",
+     "acesa": true
+    }
+   },
+   "luz": {
+    "ambiente": "#2c2c56",
+    "acesa": "#bdaeb0",
+    "lampada": "#fff0cf",
+    "sol": "#4a5a9a",
+    "corredor": "#ffe2a8",
+    "fora": "#14162e",
+    "fachada": "#5a5c8c"
+   },
+   "atores": {
+    "rilley": {
+     "x": 154,
+     "olha": -1
+    },
+    "chaz": {
+     "x": 188,
+     "olha": -1
+    },
+    "lm": {
+     "x": 118,
+     "olha": 1,
+     "arma": true
+    },
+    "frankie": {
+     "x": 222,
+     "olha": -1
+    }
+   },
+   "passos": [
+    {
+     "acao": "restos"
+    },
+    {
+     "acao": "emocao",
+     "quem": "chaz",
+     "emocao": "panico",
+     "_encenacao": "a cara com que cada um saiu da luta"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "panico"
+    },
+    {
+     "acao": "emocao",
+     "quem": "rilley",
+     "emocao": "assustado"
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.6
+    },
+    {
+     "fala": "lm",
+     "texto": "ok... Ok?!.. calma",
+     "emocao": "panico",
+     "pose": "maos",
+     "_encenacao": "a pata tremendo depois da luta (segura a arma pra baixo com a outra)"
+    },
+    {
+     "acao": "recuar",
+     "quem": "chaz",
+     "ate": 196,
+     "_encenacao": "ele da um passo pra tras"
+    },
+    {
+     "acao": "recuar",
+     "quem": "frankie",
+     "ate": 244
+    },
+    {
+     "fala": "chaz",
+     "texto": "MANO...",
+     "emocao": "panico",
+     "pose": "boca"
+    },
+    {
+     "fala": "frankie_rilley",
+     "texto": "...",
+     "para": false,
+     "emocoes": {
+      "frankie": "panico",
+      "rilley": "assustado"
+     }
+    },
+    {
+     "fala": "frankie",
+     "texto": "Que merda aconteceu aqui? Tu matou todo mundo LM!",
+     "efeito": "grito",
+     "emocao": "bravo",
+     "para": "lm",
+     "emocoes": {
+      "rilley": "assustado"
+     }
+    },
+    {
+     "fala": "lm",
+     "texto": "ELES TAVAM COM SANGUE, EU NAO CONFIO NELES.",
+     "efeito": "grito",
+     "emocao": "bravo",
+     "para": "frankie",
+     "pose": "",
+     "poses": {
+      "chaz": ""
+     }
+    },
+    {
+     "fala": "rilley",
+     "texto": "Frankie, ele mesmo disse. É para uso de defesa pessoal. Eles ARROMBARAM a porta do meu AP.",
+     "emocao": "neutro",
+     "emocoes": {
+      "lm": "neutro"
+     },
+     "para": "frankie"
+    },
+    {
+     "acao": "escolha",
+     "id": "fugirOuBarrar",
+     "quem": "lm",
+     "pergunta": "O que vocês fazem?",
+     "_nova": "pergunta e botões são da interface; a escolha é do LM",
+     "opcoes": [
+      {
+       "texto": "Barrar a porta",
+       "marca": "ficar",
+       "ir": "ficar"
+      },
+      {
+       "texto": "Fugir do condomínio",
+       "marca": "fugir",
+       "ir": "fugir"
+      }
+     ]
+    },
+    {
+     "acao": "rotulo",
+     "id": "fugir"
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 88,
+     "_encenacao": "para na frente do corpo, com a cara pra camera (antes ele ficava atras do LM)"
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "fala": "chaz",
+     "texto": "Mano... esse aí morava aqui do lado.",
+     "emocao": "assustado",
+     "para": false,
+     "pose": "boca",
+     "_encenacao": "a pata na boca"
+    },
+    {
+     "fala": "lm",
+     "texto": "Não olha.",
+     "emocao": "neutro",
+     "para": "chaz"
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1,
+     "_encenacao": "responde sem tirar o olho do corpo"
+    },
+    {
+     "fala": "chaz",
+     "texto": "Já olhei, porra.",
+     "emocao": "chorando",
+     "para": false,
+     "pose": "",
+     "_encenacao": "o vizinho"
+    },
+    {
+     "fala": "rilley",
+     "texto": "Mochila. Água, comida, o que der.",
+     "emocao": "neutro",
+     "emocoes": {
+      "lm": "triste"
+     },
+     "_encenacao": "o LM sai andando com o peso do que fez: a cara fica quando o jogador volta a mandar nele, e ele anda mais devagar"
+    },
+    {
+     "acao": "pose",
+     "quem": "frankie",
+     "pose": "sentada",
+     "_encenacao": "no chao, uma pata raspando a unha da outra"
+    },
+    {
+     "fala": "frankie",
+     "texto": "*sentada no chão, descascando o esmalte*",
+     "emocao": "triste",
+     "para": false
+    },
+    {
+     "fala": "rilley",
+     "texto": "Frankie.",
+     "para": false
+    },
+    {
+     "fala": "frankie",
+     "texto": "Tô indo. Tô indo...",
+     "para": false,
+     "emocao": "chorando",
+     "_encenacao": "chora sem fazer barulho"
+    },
+    {
+     "acao": "levantar",
+     "quem": "frankie"
+    },
+    {
+     "acao": "andar",
+     "quem": "rilley",
+     "ate": 222,
+     "esperar": false
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 340,
+     "esperar": false
+    },
+    {
+     "acao": "andar",
+     "quem": "frankie",
+     "ate": 262
+    },
+    {
+     "acao": "olhar",
+     "quem": "rilley",
+     "para": -1
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "acao": "juntar",
+     "quem": "lm",
+     "ponto": 198,
+     "ir": "p_cafe"
+    },
+    {
+     "acao": "rotulo",
+     "id": "p_cafe"
+    },
+    {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": 1
+    },
+    {
+     "fala": "lm",
+     "texto": "Sério?",
+     "para": "rilley",
+     "emocao": "neutro",
+     "emocoes": {
+      "chaz": "neutro",
+      "frankie": "triste"
+     }
+    },
+    {
+     "fala": "rilley",
+     "texto": "Cala a boca.",
+     "emocao": "neutro",
+     "para": "lm"
+    },
+    {
+     "acao": "som",
+     "evento": "mochila",
+     "rubrica": "*Rilley põe o pó na mochila*"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.6
+    },
+    {
+     "acao": "juntar",
+     "quem": "lm",
+     "ponto": 318,
+     "ir": "p_banheiro"
+    },
+    {
+     "acao": "rotulo",
+     "id": "p_banheiro"
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "fala": "chaz",
+     "texto": "Papel higiênico conta?",
+     "para": "lm"
+    },
+    {
+     "fala": "lm",
+     "texto": "Conta pra caralho.",
+     "para": "chaz"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "chaz"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 122,
+     "esperar": false,
+     "aoChegar": {
+      "acao": "olhar",
+      "quem": "chaz",
+      "para": -1
+     }
+    },
+    {
+     "acao": "juntar",
+     "quem": "lm",
+     "ponto": 142,
+     "ir": "p_tv"
+    },
+    {
+     "acao": "rotulo",
+     "id": "p_tv"
+    },
+    {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": -1
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 118
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "acao": "canal",
+     "seg": 3.6,
+     "rubrica": "*Chaz muda de canal. Muda. Muda.*"
+    },
+    {
+     "fala": "chaz",
+     "texto": "...Nem Chaves.",
+     "emocao": "triste",
+     "para": false
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.2
+    },
+    {
+     "acao": "corte",
+     "para": "escada6",
+     "modo": "preto"
+    },
+    {
+     "acao": "rotulo",
+     "id": "ficar"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "rilley"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "frankie"
+     ],
+     "delta": -1
+    },
+    {
+     "fala": "lm",
+     "texto": "OK, OK, peguem qualquer coisa pesada e entulhem tudo na porta",
+     "emocao": "bravo"
+    },
+    {
+     "fala": "rilley",
+     "texto": "Entulhem?",
+     "emocao": "surpreso"
+    },
+    {
+     "fala": "lm",
+     "texto": "tu entendeu..",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "andar",
+     "quem": "lm",
+     "ate": 200,
+     "esperar": false
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 228,
+     "esperar": false
+    },
+    {
+     "acao": "andar",
+     "quem": "rilley",
+     "ate": 270,
+     "esperar": false
+    },
+    {
+     "acao": "andar",
+     "quem": "frankie",
+     "ate": 300
+    },
+    {
+     "acao": "barricada",
+     "seg": 4.6,
+     "rubrica": "*Todos começam a puxar coisas, como sofá e geladeira na porta*"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.8
+    },
+    {
+     "fala": "lm",
+     "texto": "Agora... É só aguardar. ",
+     "emocao": "neutro",
+     "para": false
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.4
+    },
+    {
+     "fala": "lm",
+     "texto": "...",
+     "para": false
+    },
+    {
+     "fala": "frankie",
+     "texto": "...",
+     "para": false
+    },
+    {
+     "fala": "chaz",
+     "texto": "...",
+     "para": false
+    },
+    {
+     "fala": "rilley",
+     "texto": "...",
+     "para": false
+    },
+    {
+     "acao": "suspirar",
+     "quem": "lm",
+     "seg": 1.2
+    },
+    {
+     "fala": "lm",
+     "texto": "ok, isso é chato pra caralho.",
+     "emocao": "neutro"
+    },
+    {
+     "fala": "chaz",
+     "texto": "Aliás, uma pergunta mano.",
+     "para": "lm"
+    },
+    {
+     "fala": "lm",
+     "texto": "Chore",
+     "para": "chaz"
+    },
+    {
+     "fala": "chaz",
+     "texto": "É uma escopeta? Quantas balas ainda tem?",
+     "para": "lm"
+    },
+    {
+     "fala": "lm",
+     "texto": "é sim, tem umas... *Olhando as balas*",
+     "para": "chaz"
+    },
+    {
+     "acao": "som",
+     "evento": "bomba"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.8
+    },
+    {
+     "fala": "lm",
+     "texto": "Umas... {balas}.",
+     "para": "chaz",
+     "_encenacao": "o LM escreveu \"(Ele fala a quantidade)\": é o que sobrou na arma na Cena 5"
+    },
+    {
+     "fala": "lm",
+     "texto": "Ainda tenho munição reserva na mochila. Mas é só uma. O resto e comida",
+     "para": "chaz"
+    },
+    {
+     "fala": "rilley",
+     "texto": "Boa, verdade. Enquanto isso, bora estocar.",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 250
+    },
+    {
+     "acao": "saco",
+     "quem": "chaz"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.4
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 156
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "fala": "chaz",
+     "texto": "*Já pegando um saco de arroz* Já é algo...",
+     "para": "rilley"
+    },
+    {
+     "acao": "comida",
+     "quem": "chaz",
+     "x": 190
+    },
+    {
+     "acao": "andar",
+     "quem": "frankie",
+     "ate": 232
+    },
+    {
+     "acao": "olhar",
+     "quem": "frankie",
+     "para": -1
+    },
+    {
+     "fala": "lm",
+     "texto": "Enquanto vocês fazem isso, eu vou ver alguma rota de fuga daqui do AP, tem um duto de ar no banheiro que deve levar em algum lugar."
+    },
+    {
+     "fala": "rilley",
+     "texto": "Como tu sabe??",
+     "emocao": "surpreso",
+     "para": "lm"
+    },
+    {
+     "fala": "lm",
+     "texto": "Senti o cheiro de ferro no banheiro",
+     "emocao": "neutro",
+     "para": "rilley"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.6
+    },
+    {
+     "fala": "frankie",
+     "texto": "...",
+     "para": "lm",
+     "emocao": "bravo"
+    },
+    {
+     "fala": "rilley",
+     "texto": "...",
+     "para": "lm",
+     "emocao": "bravo",
+     "_encenacao": "a piada do ferro: as duas encarando o LM"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.5
+    },
+    {
+     "fala": "lm",
+     "texto": "tô zoando... Eh... Bem...",
+     "emocao": "feliz"
+    },
+    {
+     "fala": "rilley",
+     "texto": "Sem detalhes.",
+     "emocao": "bravo",
+     "para": "lm"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "frankie"
+     ],
+     "delta": -1
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "rilley"
+     ],
+     "delta": -1
+    },
+    {
+     "fala": "lm",
+     "texto": "Tá bom, tá bom... Eu já volto.",
+     "emocao": "neutro",
+     "para": "rilley"
+    },
+    {
+     "acao": "andar",
+     "quem": "lm",
+     "ate": 340,
+     "rubrica": "*LM sai*"
+    },
+    {
+     "acao": "ocultar",
+     "quem": "lm"
+    },
+    {
+     "acao": "som",
+     "evento": "porta_fecha"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.9
+    },
+    {
+     "acao": "andar",
+     "quem": "rilley",
+     "ate": 118
+    },
+    {
+     "acao": "olhar",
+     "quem": "rilley",
+     "para": 1
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "fala": "rilley",
+     "texto": "Ok, o que temos?",
+     "para": "chaz"
+    },
+    {
+     "acao": "contar",
+     "quem": "chaz",
+     "seg": 2.6,
+     "rubrica": "*Chaz conta*"
+    },
+    {
+     "fala": "rilley",
+     "texto": "Ok... ",
+     "emocao": "triste",
+     "para": "chaz"
+    },
+    {
+     "fala": "frankie",
+     "texto": "Isso é bem pouco. Dura quanto? 1 semana?",
+     "emocao": "triste",
+     "para": "chaz"
+    },
+    {
+     "fala": "chaz",
+     "texto": "Somos 4, então uns... 4 dias. E é uma boa ideia encher a banheira e todas as garrafas que temos de água, né?",
+     "para": "rilley"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.8
+    },
+    {
+     "fala": "rilley",
+     "texto": "Essa ideia merece entrar para o Oscar de \"senhor óbvio\"",
+     "emocao": "neutro",
+     "para": "chaz"
+    },
+    {
+     "fala": "frankie",
+     "texto": "Eu admito, é uma boa ideia.",
+     "emocao": "neutro",
+     "para": "chaz"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "chaz",
+      "frankie"
+     ],
+     "delta": 1
+    },
+    {
+     "fala": "chaz",
+     "texto": "Hehe...",
+     "emocao": "feliz"
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.0
+    },
+    {
+     "acao": "corte",
+     "para": "duto6",
+     "modo": "preto",
+     "rubrica": "Cena corta, tela preta"
+    }
+   ]
+  },
+  "duto6": {
+   "titulo": "Parte 6: o duto",
+   "somAmbiente": [
+    {
+     "som": "amb_vento",
+     "vol": 0.35
+    }
+   ],
+   "cenario": "duto",
+   "velJogavel": 30,
+   "duto": {
+    "largura": 440,
+    "grade": 300
+   },
+   "atores": {
+    "lm": {
+     "x": 40,
+     "olha": 1
+    }
+   },
+   "passos": [
+    {
+     "acao": "montarDuto"
+    },
+    {
+     "acao": "esperar",
+     "seg": 2.2,
+     "rubrica": "LM se arrastando nos dutos de ventilação"
+    },
+    {
+     "acao": "rastejar",
+     "quem": "lm",
+     "ate": 284
+    },
+    {
+     "acao": "agachar",
+     "quem": "lm",
+     "seg": 0.9,
+     "_encenacao": "pedido do LM: ele se agacha nessa parte"
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.4,
+     "rubrica": "*LM passando por uma saída de ventilação, escutando sons de grunhido de zumbi*"
+    },
+    {
+     "fala": "lm",
+     "texto": "*Falando baixo* Caraca... Mal cheguei e já tá dando maior pepino-",
+     "cortada": true
+    },
+    {
+     "acao": "ceder",
+     "seg": 0.9,
+     "rubrica": "*LM cai de um duto de ventilação sem querer, cai de cara no chão*"
+    },
+    {
+     "acao": "corte",
+     "para": "corredor6"
+    }
+   ]
+  },
+  "corredor6": {
+   "titulo": "Parte 6: o corredor",
+   "somAmbiente": [
+    {
+     "som": "amb_elevador",
+     "vol": 0.4
+    },
+    {
+     "som": "amb_vento",
+     "vol": 0.2
+    }
+   ],
+   "cenario": "corredor6",
+   "corredor6": {
+    "largura": 430,
+    "porta": 30
+   },
+   "atores": {
+    "lm": {
+     "x": 72,
+     "olha": 1,
+     "oculto": true
+    }
+   },
+   "passos": [
+    {
+     "acao": "montarCorredor"
+    },
+    {
+     "acao": "tombo",
+     "quem": "lm",
+     "seg": 2.4
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.6
+    },
+    {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": 1
+    },
+    {
+     "fala": "lm",
+     "texto": "*Olhando para um machado de emergência do corredor, e para uma três zumbis parados no fim do corredor* Isso vai servir como uma luva.",
+     "para": false
+    },
+    {
+     "acao": "andar",
+     "quem": "lm",
+     "ate": 150
+    },
+    {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": 1
+    },
+    {
+     "acao": "quebrarVidro",
+     "quem": "lm",
+     "seg": 1.3
+    },
+    {
+     "fala": "lm",
+     "texto": "*Ele quebra o vidro com a própria mão e pega o machado* Caraca, é mais pesada do que me lembro.",
+     "para": false
+    },
+    {
+     "acao": "luta",
+     "quem": "lm",
+     "arma": "machado",
+     "lado": -1,
+     "manter": true,
+     "zumbis": 3,
+     "de": 40,
+     "ate": 372
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.8
+    },
+    {
+     "acao": "jogavel",
+     "quem": "lm",
+     "de": 40,
+     "ate": 398,
+     "dica": true,
+     "rubrica": "No fim do corredor, uma escada de emergência"
+    },
+    {
+     "acao": "escada",
+     "quem": "lm",
+     "seg": 0.9
+    },
+    {
+     "acao": "corte",
+     "para": "fogueira6",
+     "modo": "preto",
+     "rubrica": "tela preta"
+    }
+   ]
+  },
+  "escada6": {
+   "titulo": "Parte 6: a escada",
+   "somAmbiente": [
+    {
+     "som": "amb_elevador",
+     "vol": 0.35
+    }
+   ],
+   "cenario": "escada6",
+   "conversaAoFalar": true,
+   "atores": {
+    "lm": {
+     "x": 70,
+     "olha": 1,
+     "arma": true
+    },
+    "chaz": {
+     "x": 42,
+     "olha": 1
+    },
+    "rilley": {
+     "x": 14,
+     "olha": 1
+    },
+    "frankie": {
+     "x": -14,
+     "olha": 1
+    }
+   },
+   "passos": [
+    {
+     "acao": "montarEscada"
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.2
+    },
+    {
+     "fala": "lm",
+     "texto": "Tá com quanto?",
+     "para": false
+    },
+    {
+     "fala": "chaz",
+     "texto": "Oito por cento.",
+     "para": false
+    },
+    {
+     "fala": "lm",
+     "texto": "Samsung.",
+     "para": false
+    },
+    {
+     "fala": "chaz",
+     "texto": "Vai se foder.",
+     "para": false
+    },
+    {
+     "acao": "descer",
+     "quem": "lm",
+     "ate": 262,
+     "rubrica": "No terceiro andar, uma porta aberta, TV ligada, prato de comida na mesa. Ninguém."
+    },
+    {
+     "acao": "ursoSobe",
+     "ate": 318,
+     "seg": 3.2,
+     "rubrica": "No segundo, um urso vem subindo, sem ar, sacola de mercado na mão, pano enrolado no braço, sangue até o cotovelo"
+    },
+    {
+     "fala": "urso",
+     "texto": "Graças a Deus. Gente, gente, me ajuda a—",
+     "cortada": true
+    },
+    {
+     "acao": "mirar",
+     "quem": "lm"
+    },
+    {
+     "fala": "lm",
+     "texto": "*escopeta levantada* Fica aí.",
+     "emocao": "bravo",
+     "para": false,
+     "_encenacao": "de frente pro urso, sem virar pros outros"
+    },
+    {
+     "acao": "urso",
+     "estado": 4
+    },
+    {
+     "fala": "urso",
+     "texto": "Não, calma, isso é do vidro, eu cortei no vidro—",
+     "cortada": true
+    },
+    {
+     "fala": "lm",
+     "texto": "Fica. Aí.",
+     "emocao": "bravo",
+     "para": false,
+     "_encenacao": "de frente pro urso, sem virar pros outros"
+    },
+    {
+     "fala": "frankie",
+     "texto": "LM.",
+     "emocao": "assustado",
+     "para": false,
+     "_encenacao": "o LM nao tira o olho do urso pra ouvir"
+    },
+    {
+     "fala": "urso",
+     "texto": "Cara, eu só preciso subir—",
+     "cortada": true
+    },
+    {
+     "acao": "decidirEscada",
+     "rubrica": "*Atirar ou abaixar a arma. Se ninguém decide, ele sobe um degrau e o dedo do LM decide.*",
+     "_encenacao": "a escolha na escada, aprovada pelo LM em 23/12/2026: filmada por cima do ombro do LM (sistemas/escada_decisao.js). O degrau que o urso sobe aparece la"
+    },
+    {
+     "acao": "rotulo",
+     "id": "abaixou",
+     "_sobre": "o caminho de nao atirar. Falas novas aprovadas pelo LM em 23/12/2026, exatamente estas"
+    },
+    {
+     "acao": "mirar",
+     "quem": "lm",
+     "baixar": true
+    },
+    {
+     "acao": "pose",
+     "quem": "lm",
+     "pose": "maos",
+     "_encenacao": "a arma pro chao, e ele olha a propria pata tremendo: quase"
+    },
+    {
+     "acao": "urso",
+     "estado": 0,
+     "_encenacao": "ele solta o ar"
+    },
+    {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "frankie"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.7,
+     "foco": "lm"
+    },
+    {
+     "fala": "urso",
+     "texto": "Valeu. Meu menino tá lá em cima.",
+     "para": false
+    },
+    {
+     "acao": "ursoCorre",
+     "ate": -70,
+     "seg": 2.9,
+     "rubrica": "*Ele passa por todo mundo, correndo. Uma chave cai.*"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "chaz"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.9,
+     "_encenacao": "os quatro olhando pra cima, pra onde ele foi"
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 341
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "acao": "pose",
+     "quem": "chaz",
+     "pose": "agachado",
+     "_encenacao": "um joelho no degrau, com a chave na pata"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.6,
+     "foco": "chaz"
+    },
+    {
+     "fala": "chaz",
+     "texto": "...caiu uma chave.",
+     "para": false,
+     "emocao": "neutro"
+    },
+    {
+     "acao": "olharPara",
+     "alvo": "chaz",
+     "quem": "todos",
+     "seg": 1.4,
+     "rubrica": "*Todo mundo olha pro Chaz.*"
+    },
+    {
+     "acao": "vai",
+     "para": "carroNe",
+     "_sobre": "a fala do carro e a mesma dos dois caminhos"
+    },
+    {
+     "acao": "rotulo",
+     "id": "atirou"
+    },
+    {
+     "acao": "tiro6",
+     "seg": 2.6,
+     "rubrica": "*Tiro. A câmera não mostra ele. Mostra Frankie.*",
+     "_encenacao": "todo mundo encolhe com o estouro; a Frankie abre o olho, ve, e poe as patas na boca"
+    },
+    {
+     "acao": "pose",
+     "quem": "chaz",
+     "pose": "boca"
+    },
+    {
+     "acao": "cair",
+     "seg": 3.0,
+     "rubrica": "*O pano solta do braço. Um corte reto. Nenhuma mordida.* *A sacola rola escada abaixo: uma lata de leite em pó e um pacote de fralda.*"
+    },
+    {
+     "fala": "lm",
+     "texto": "...Ele tava vindo.",
+     "emocao": "assustado",
+     "para": false,
+     "_encenacao": "ainda com a arma apontada, o cano tremendo"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "chorando"
+    },
+    {
+     "acao": "esperar",
+     "seg": 2.4,
+     "rubrica": "*Ninguém responde.*",
+     "foco": [
+      [
+       "frankie",
+       1.4
+      ],
+      [
+       "lm",
+       9
+      ]
+     ],
+     "_encenacao": "o silencio e a resposta: a Frankie chorando, e o LM esperando alguem falar"
+    },
+    {
+     "acao": "mirar",
+     "quem": "lm",
+     "baixar": true,
+     "_encenacao": "abaixa a arma e vira pros tres"
+    },
+    {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": -1
+    },
+    {
+     "fala": "lm",
+     "texto": "Ele tava VINDO, mano.",
+     "efeito": "grito",
+     "emocao": "bravo",
+     "para": false
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "frankie"
+     ],
+     "delta": -2
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "rilley"
+     ],
+     "delta": -1
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "chaz"
+     ],
+     "delta": -1
+    },
+    {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "panico"
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.0
+    },
+    {
+     "acao": "olhar",
+     "quem": "rilley",
+     "para": 1
+    },
+    {
+     "acao": "emocao",
+     "quem": "rilley",
+     "emocao": "neutro"
+    },
+    {
+     "acao": "olhos",
+     "quem": "rilley",
+     "para": "baixo",
+     "seg": 0.9,
+     "_encenacao": "o olho faz a rubrica: olha o braco dele, olha a escada pra cima"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.95,
+     "foco": "rilley"
+    },
+    {
+     "acao": "olhos",
+     "quem": "rilley",
+     "para": "cima",
+     "seg": 0.8
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.85,
+     "foco": "rilley"
+    },
+    {
+     "acao": "andar",
+     "quem": "rilley",
+     "ate": 392,
+     "rubrica": "*Rilley olha o braço. Olha o resto da escada, pra cima. Desce sem falar nada.*"
+    },
+    {
+     "acao": "olhar",
+     "quem": "lm",
+     "para": 1
+    },
+    {
+     "acao": "semBala",
+     "quem": "lm",
+     "seg": 1.8,
+     "rubrica": "*LM abre a escopeta. Vazia.*"
+    },
+    {
+     "acao": "pose",
+     "quem": "lm",
+     "pose": "maos",
+     "_encenacao": "a arma pra baixo e a pata tremendo"
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.7,
+     "foco": "lm"
+    },
+    {
+     "acao": "andar",
+     "quem": "chaz",
+     "ate": 341
+    },
+    {
+     "acao": "olhar",
+     "quem": "chaz",
+     "para": -1
+    },
+    {
+     "acao": "pose",
+     "quem": "chaz",
+     "pose": "agachado",
+     "_encenacao": "um joelho no chao do lado do urso"
+    },
+    {
+     "fala": "chaz",
+     "texto": "*agachado do lado do urso* ...tem uma chave aqui.",
+     "para": false,
+     "emocao": "triste"
+    },
+    {
+     "acao": "olharPara",
+     "alvo": "chaz",
+     "quem": "todos",
+     "seg": 1.4,
+     "rubrica": "*Todo mundo olha pro Chaz.*"
+    },
+    {
+     "acao": "rotulo",
+     "id": "carroNe"
+    },
+    {
+     "fala": "chaz",
+     "texto": "A gente precisa de um carro. Né?",
+     "para": false
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.8,
+     "rubrica": "*Ninguém diz que sim. Frankie pega a chave.*"
+    },
+    {
+     "acao": "olhar",
+     "quem": "frankie",
+     "para": 1
+    },
+    {
+     "acao": "andar",
+     "quem": "frankie",
+     "ate": 296
+    },
+    {
+     "acao": "pegaChave"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "chaz",
+      "frankie"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "esperar",
+     "seg": 2.2
+    },
+    {
+     "acao": "corte",
+     "para": "garagem6",
+     "modo": "preto"
+    }
+   ]
+  },
+  "garagem6": {
+   "titulo": "Parte 6: a garagem",
+   "somAmbiente": [
+    {
+     "som": "amb_vento",
+     "vol": 0.15
+    }
+   ],
+   "cenario": "garagem6",
+   "atores": {
+    "chaz": {
+     "x": -68,
+     "olha": 1,
+     "sentado": true
+    },
+    "rilley": {
+     "x": -34,
+     "olha": 1,
+     "sentado": true
+    },
+    "lm": {
+     "x": 4,
+     "olha": 1,
+     "sentado": true
+    },
+    "frankie": {
+     "x": 37,
+     "olha": 1,
+     "sentado": true
+    }
+   },
+   "passos": [
+    {
+     "acao": "montarCarro"
+    },
+    {
+     "acao": "emocao",
+     "quem": "frankie",
+     "emocao": "chorando",
+     "_encenacao": "a cara que cada um trouxe da escada. Se o urso esta vivo ninguem chora: eles so estao levando o carro dele",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
+    },
+    {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "assustado",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
+    },
+    {
+     "acao": "emocao",
+     "quem": "chaz",
+     "emocao": "triste",
+     "urso_vivo": {
+      "emocao": "neutro"
+     }
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.8
+    },
+    {
+     "acao": "radio",
+     "seg": 9.5,
+     "rubrica": "*O carro liga e entra um pagode no talo. Ninguém mexe.*"
+    },
+    {
+     "acao": "desligarRadio",
+     "quem": "lm",
+     "seg": 1.4,
+     "rubrica": "*O LM desliga. No banco de trás tem uma cadeirinha. Chaz do lado dela.*"
+    },
+    {
+     "acao": "olhos",
+     "quem": "chaz",
+     "para": "tras",
+     "seg": 1.6,
+     "so_urso_vivo": true,
+     "_encenacao": "ele olha a cadeirinha"
+    },
+    {
+     "fala": "rilley",
+     "texto": "O portão não abre sem luz.",
+     "para": false
+    },
+    {
+     "fala": "frankie",
+     "texto": "Segura em alguma coisa.",
+     "emocao": "bravo",
+     "para": false
+    },
+    {
+     "acao": "arrancar",
+     "seg": 3.4,
+     "rubrica": "*Ela não espera ninguém segurar.*"
+    },
+    {
+     "acao": "corte",
+     "para": "carro7",
+     "modo": "preto"
+    }
+   ]
+  },
+  "sitio6": {
+   "titulo": "Parte 6: três anos depois",
+   "somAmbiente": [
+    {
+     "som": "amb_vento",
+     "vol": 0.35
+    }
+   ],
+   "cenario": "sitio6",
+   "mortosSomem": true,
+   "atores": {
+    "lm": {
+     "x": -26,
+     "olha": 1,
+     "sentado": true
+    },
+    "rilley": {
+     "x": 56,
+     "olha": -1
+    },
+    "frankie": {
+     "x": 95,
+     "olha": 1,
+     "sentado": true
+    },
+    "chaz": {
+     "x": 138,
+     "olha": -1
+    }
+   },
+   "passos": [
+    {
+     "acao": "montarSitio"
+    },
+    {
+     "acao": "titulo",
+     "texto": "3 anos depois",
+     "seg": 2.8
+    },
+    {
+     "acao": "esperar",
+     "seg": 2.2,
+     "rubrica": "Amanhecendo num sítio. Cerca remendada, balde, galinha magra."
+    },
+    {
+     "se_vivo": "chaz",
+     "fala": "chaz",
+     "texto": "Essa porra não bota ovo faz uma semana.",
+     "para": "frankie"
+    },
+    {
+     "se_vivo": "chaz",
+     "fala": "frankie",
+     "texto": "*cortando mandioca, unha roída até o talo* Ela sabe o que vem depois.",
+     "para": "chaz"
+    },
+    {
+     "se_vivo": "chaz",
+     "fala": "chaz",
+     "texto": "Cadê ele?",
+     "para": "frankie"
+    },
+    {
+     "se_vivo": "chaz",
+     "fala": "frankie",
+     "texto": "Onde tu acha?",
+     "para": "chaz"
+    },
+    {
+     "acao": "escalar",
+     "quem": "rilley",
+     "escada": 44,
+     "ate": 24,
+     "rubrica": "*LM no telhado, escopeta no colo, olhando a estrada. Rilley sobe com duas canecas.*"
+    },
+    {
+     "fala": "rilley",
+     "texto": "Tu não dormiu.",
+     "para": false
+    },
+    {
+     "fala": "lm",
+     "texto": "Dormi.",
+     "para": false
+    },
+    {
+     "fala": "rilley",
+     "texto": "LM.",
+     "para": false
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.2
+    },
+    {
+     "fala": "lm",
+     "texto": "...Uns vinte minuto.",
+     "emocao": "neutro",
+     "para": false
+    },
+    {
+     "acao": "caneca",
+     "quem": "lm",
+     "seg": 1.6,
+     "rubrica": "*Café ralo.*"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "rilley"
+     ],
+     "delta": 1
+    },
+    {
+     "fala": "rilley",
+     "texto": "Tem gente vindo pela estrada velha.",
+     "para": false
+    },
+    {
+     "fala": "lm",
+     "texto": "Quantos?",
+     "para": false
+    },
+    {
+     "fala": "rilley",
+     "texto": "Um. Mancando. Tá sangrando.",
+     "para": false
+    },
+    {
+     "acao": "pegaArma",
+     "quem": "lm",
+     "seg": 1.4,
+     "rubrica": "*LM pega a escopeta. Rilley segura o cano.*",
+     "urso_vivo": false
+    },
+    {
+     "fala": "rilley",
+     "texto": "Dessa vez tu olha primeiro.",
+     "emocao": "neutro",
+     "para": false,
+     "urso_vivo": false
+    },
+    {
+     "acao": "encarar",
+     "seg": 3.4,
+     "rubrica": "*LM olha pra Rilley. Demora.*",
+     "urso_vivo": false
+    },
+    {
+     "acao": "esperar",
+     "seg": 1.1,
+     "foco": "lm",
+     "so_urso_vivo": true,
+     "_encenacao": "a escopeta fica no colo"
+    },
+    {
+     "fala": "rilley",
+     "texto": "É um urso.",
+     "emocao": "neutro",
+     "para": false,
+     "so_urso_vivo": true,
+     "_sobre": "aprovada pelo LM em 23/12/2026, no lugar de 'Dessa vez tu olha primeiro'"
+    },
+    {
+     "acao": "olharCarro",
+     "quem": "lm",
+     "seg": 5.2,
+     "so_urso_vivo": true,
+     "rubrica": "*O LM olha o carro no quintal.*"
+    },
+    {
+     "acao": "preto",
+     "seg": 1.4,
+     "rubrica": "*Corta antes da resposta.*"
+    },
+    {
+     "acao": "fim",
+     "texto": "continua..."
+    }
+   ]
+  },
+  "fogueira6": {
+   "titulo": "Parte 6: cinco anos depois",
+   "somAmbiente": [
+    {
+     "som": "amb_vento",
+     "vol": 0.25
+    }
+   ],
+   "cenario": "fogueira",
+   "atores": {
+    "rilley": {
+     "x": -70,
+     "olha": 1,
+     "sentado": true
+    },
+    "chaz": {
+     "x": -34,
+     "olha": 1,
+     "sentado": true
+    },
+    "lm": {
+     "x": 34,
+     "olha": -1,
+     "sentado": true
+    },
+    "frankie": {
+     "x": 70,
+     "olha": -1,
+     "sentado": true
+    }
+   },
+   "passos": [
+    {
+     "acao": "montarFogueira"
+    },
+    {
+     "acao": "relacao",
+     "entre": [
+      "lm",
+      "chaz"
+     ],
+     "delta": 1
+    },
+    {
+     "acao": "titulo",
+     "texto": "Após 5 anos depois...",
+     "seg": 3.2
+    },
+    {
+     "acao": "panorama",
+     "seg": 7.5,
+     "rubrica": "O fundo preto se esvaindo lentamente, virando um céu azul estralado. E a câmera descendo, se afastando levemente"
+    },
+    {
+     "acao": "esperar",
+     "seg": 4.0,
+     "rubrica": "O som da fogueira cripitando enquanto os personagens Rilley, Chaz, LM e Frankie juntos, assando uma carne na fogueira"
+    },
+    {
+     "acao": "fim",
+     "texto": "continua..."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,72 @@
+{
+  "_sobre": [
+    "A HISTORIA EM CAPITULOS (planos/capitulos.md): cada capitulo e uma arvore de nos, e a historia passa de no em no (sistemas/capitulo.js). A mesma arvore aparece na tela (motor/arvore.js).",
+    "Capitulo: id, nome, cenas (as cenas de ORDEM_HISTORIA, motor/menu.js, que sao dele), pontos (onde o jogo grava; o Continuar volta pro ultimo) e nos.",
+    "No: id; tipo cena | jogo | escolha; fase antes | durante | depois; nome (so aparece depois de visto; antes e ???); cena (a cena que ele abre) ou dentro (acontece no meio dessa cena); col e lin (o lugar na tela).",
+    "prox: o que vem depois, na ordem em que se joga. liga: as linhas desenhadas, quando sao outras (o LM na rua e o Chaz no mercado sao ao mesmo tempo, mas se joga um depois do outro). Sem liga, vale prox.",
+    "em3d: a cena jogavel em 2D com 3D que entra no lugar de 'cena' quando o aparelho tem placa de video. Sem placa, passa a 2D de sempre.",
+    "O TEMPO: dia (0 = o dia do alerta) e hora. certa: true so quando a hora esta no roteiro ou na tela; as outras sao estimadas e aparecem com ~. quando: texto no lugar da hora.",
+    "causa: o no que fez este acontecer (o fio vermelho da tela e a causa do surto; surto: true).",
+    "Escolha: escolha = o id dela na cena, e opcoes [{marca, nome, prox}]. ouve: o evento que marca um no de dentro {tipo, campo: valor}.",
+    "opcional: da pra passar sem. falta: ainda nao existe no jogo (fica trancado)."
+  ],
+  "capitulos": [
+    {
+      "id": "dia", "nome": "O dia do alerta",
+      "cenas": ["elevador", "rua", "apartamento3", "corredor4", "apartamento5", "apartamento6", "carro7"],
+      "pontos": ["elevador", "apartamento5", "carro7"],
+      "nos": [
+        {"id": "mosca", "tipo": "cena", "fase": "antes", "nome": "A mosca no trigo", "cena": "origem", "dia": -2, "hora": "05:00", "quando": "2 dias antes", "col": 0, "lin": 1, "prox": ["pao"], "surto": true},
+        {"id": "pao", "tipo": "cena", "fase": "antes", "nome": "O pão da padaria", "dentro": "origem", "ouve": {"tipo": "origem_plano", "plano": "fila"}, "dia": 0, "hora": "08:00", "quando": "No dia", "col": 1, "lin": 1, "prox": ["elevador"], "causa": "mosca", "surto": true},
+        {"id": "elevador", "tipo": "cena", "fase": "antes", "nome": "O elevador", "cena": "elevador", "dia": 0, "hora": "17:20", "col": 2, "lin": 1, "prox": ["onibus"], "liga": ["onibus", "apartamento"]},
+        {"id": "onibus", "tipo": "cena", "fase": "antes", "nome": "O ônibus", "cena": "onibus", "dia": 0, "hora": "17:30", "col": 3, "lin": 0, "prox": ["apartamento"], "liga": ["rua"]},
+        {"id": "apartamento", "tipo": "cena", "fase": "antes", "nome": "Cadê o refri?", "cena": "apartamento", "dia": 0, "hora": "17:40", "col": 3, "lin": 2, "prox": ["rua"], "liga": ["mercado"]},
+        {"id": "rua", "tipo": "jogo", "fase": "antes", "nome": "A rua", "cena": "rua", "em3d": "rua3d", "dia": 0, "hora": "18:00", "certa": true, "col": 4, "lin": 0, "prox": ["mercado"], "liga": ["bloco"], "causa": "pao", "surto": true},
+        {"id": "mercado", "tipo": "jogo", "fase": "antes", "nome": "O mercado", "cena": "mercado", "em3d": "mercado3d", "dia": 0, "hora": "18:05", "col": 4, "lin": 2, "prox": ["bloco"], "liga": ["bloco", "arroz", "paoMercado"], "causa": "apartamento"},
+        {"id": "arroz", "tipo": "jogo", "fase": "antes", "nome": "O preço do arroz", "dentro": "mercado3d", "ouve": {"tipo": "olhou", "o": "arroz"}, "dia": 0, "hora": "18:06", "opcional": true, "col": 4, "lin": 3},
+        {"id": "paoMercado", "tipo": "jogo", "fase": "antes", "nome": "O pão na prateleira", "dentro": "mercado3d", "ouve": {"tipo": "olhou", "o": "pao"}, "dia": 0, "hora": "18:08", "opcional": true, "col": 5, "lin": 3, "causa": "mosca"},
+        {"id": "bloco", "tipo": "cena", "fase": "antes", "nome": "Frente do prédio", "cena": "bloco", "dia": 0, "hora": "18:20", "col": 5, "lin": 1, "prox": ["chegada"]},
+        {"id": "chegada", "tipo": "cena", "fase": "antes", "nome": "O LM chega", "cena": "apartamento2", "dia": 0, "hora": "18:25", "col": 6, "lin": 1, "prox": ["chaves"]},
+        {"id": "chaves", "tipo": "cena", "fase": "antes", "nome": "Hora do Chaves", "cena": "apartamento3", "dia": 0, "hora": "21:20", "col": 7, "lin": 1, "prox": ["porta"]},
+        {"id": "porta", "tipo": "cena", "fase": "antes", "nome": "A porta da Frankie", "cena": "corredor4", "dia": 0, "hora": "21:25", "col": 8, "lin": 1, "prox": ["jornal"]},
+        {"id": "jornal", "tipo": "cena", "fase": "antes", "nome": "O plantão", "cena": "apartamento4", "dia": 0, "hora": "21:40", "col": 9, "lin": 1, "prox": ["alerta"], "causa": "rua", "surto": true},
+        {"id": "alerta", "tipo": "cena", "fase": "durante", "nome": "O alerta", "cena": "apartamento5", "dia": 0, "hora": "21:47", "certa": true, "col": 10, "lin": 1, "prox": ["arma1"], "causa": "jornal", "surto": true},
+        {"id": "arma1", "tipo": "escolha", "fase": "durante", "nome": "O grito lá fora", "dentro": "apartamento5", "escolha": "arma1", "dia": 0, "hora": "21:50", "col": 11, "lin": 1, "prox": ["arma2"], "opcoes": [{"marca": "pegar", "nome": "Pegou a arma"}, {"marca": "nao_pegar", "nome": "Deixou a arma"}]},
+        {"id": "arma2", "tipo": "escolha", "fase": "durante", "nome": "Os tiros", "dentro": "apartamento5", "escolha": "arma2", "dia": 0, "hora": "21:55", "col": 12, "lin": 1, "prox": ["luta"], "opcoes": [{"marca": "pegar", "nome": "Arma na mão"}, {"marca": "nao_pegar", "nome": "Sem arma"}]},
+        {"id": "luta", "tipo": "jogo", "fase": "durante", "nome": "A porta arrombada", "dentro": "apartamento5", "ouve": {"tipo": "cena_luta"}, "dia": 0, "hora": "21:56", "col": 13, "lin": 1, "prox": ["depoisDaLuta"], "causa": "alerta", "surto": true},
+        {"id": "depoisDaLuta", "tipo": "escolha", "fase": "durante", "nome": "Barrar ou fugir", "cena": "apartamento6", "escolha": "fugirOuBarrar", "dia": 0, "hora": "21:58", "col": 14, "lin": 1, "prox": ["escada", "duto"], "opcoes": [{"marca": "fugir", "nome": "Fugiram", "prox": ["escada"]}, {"marca": "ficar", "nome": "Barraram a porta", "prox": ["duto"]}]},
+        {"id": "escada", "tipo": "jogo", "fase": "durante", "nome": "A escada", "cena": "escada6", "dia": 0, "hora": "22:15", "col": 15, "lin": 0, "prox": ["urso"]},
+        {"id": "urso", "tipo": "escolha", "fase": "durante", "nome": "O urso", "dentro": "escada6", "escolha": "escada", "dia": 0, "hora": "22:18", "col": 16, "lin": 0, "prox": ["garagem"], "opcoes": [{"marca": "abaixar", "nome": "Abaixou a arma"}, {"marca": "atirar", "nome": "Atirou"}, {"marca": "tempo", "nome": "Não escolheu"}]},
+        {"id": "garagem", "tipo": "jogo", "fase": "durante", "nome": "A garagem", "cena": "garagem6", "dia": 0, "hora": "22:25", "col": 17, "lin": 0, "prox": ["carro"], "causa": "urso"},
+        {"id": "duto", "tipo": "jogo", "fase": "durante", "nome": "O duto", "cena": "duto6", "dia": 0, "hora": "22:30", "col": 15, "lin": 2, "prox": ["corredor"]},
+        {"id": "corredor", "tipo": "jogo", "fase": "durante", "nome": "O corredor", "cena": "corredor6", "dia": 0, "hora": "22:35", "col": 16, "lin": 2, "prox": ["fogueira"]},
+        {"id": "fogueira", "tipo": "cena", "fase": "depois", "nome": "A fogueira", "cena": "fogueira6", "dia": 1826, "hora": "20:00", "quando": "5 anos depois", "certa": true, "col": 18, "lin": 2, "prox": [], "fim": true},
+        {"id": "carro", "tipo": "cena", "fase": "depois", "nome": "Pra onde?", "cena": "carro7", "dia": 0, "hora": "22:40", "col": 18, "lin": 0, "prox": ["avenida"], "causa": "garagem"},
+        {"id": "avenida", "tipo": "jogo", "fase": "depois", "nome": "A avenida", "cena": "avenida7", "dia": 0, "hora": "23:00", "col": 19, "lin": 0, "prox": ["reserva"], "liga": [], "causa": "rua", "surto": true}
+      ]
+    },
+    {
+      "id": "posto", "nome": "O posto",
+      "cenas": ["carro8", "telhado8b"],
+      "pontos": ["carro8"],
+      "nos": [
+        {"id": "reserva", "tipo": "cena", "fase": "antes", "nome": "A reserva", "cena": "carro8", "dia": 1, "hora": "02:00", "quando": "Madrugada", "certa": true, "col": 0, "lin": 1, "prox": ["posto"]},
+        {"id": "posto", "tipo": "jogo", "fase": "antes", "nome": "A gasolina", "cena": "posto8", "dia": 1, "hora": "02:10", "quando": "Madrugada", "certa": true, "col": 1, "lin": 1, "prox": ["foto"], "causa": "reserva"},
+        {"id": "foto", "tipo": "escolha", "fase": "antes", "nome": "A foto", "cena": "foto8", "escolha": "fotoDoAndy", "dia": 1, "hora": "02:30", "quando": "Madrugada", "certa": true, "col": 2, "lin": 1, "prox": ["fotoTurma", "telhado"], "liga": ["telhado"], "opcoes": [{"marca": "guardar", "nome": "Guardou"}, {"marca": "mostrar", "nome": "Mostrou"}, {"marca": "jogar", "nome": "Jogou fora"}]},
+        {"id": "fotoTurma", "tipo": "cena", "fase": "antes", "nome": "De mão em mão", "cena": "fotoTurma8", "opcional": true, "dia": 1, "hora": "02:32", "quando": "Madrugada", "certa": true, "col": 2, "lin": 2, "prox": ["telhado"], "causa": "foto"},
+        {"id": "telhado", "tipo": "jogo", "fase": "durante", "nome": "O telhado", "cena": "telhado8b", "dia": 1, "hora": "02:40", "quando": "Madrugada", "certa": true, "col": 3, "lin": 1, "prox": ["frentista"]},
+        {"id": "frentista", "tipo": "escolha", "fase": "durante", "nome": "O frentista", "dentro": "telhado8b", "escolha": "telhado", "dia": 1, "hora": "02:45", "quando": "Madrugada", "certa": true, "col": 4, "lin": 1, "prox": ["fotoChao", "casa"], "liga": ["fotoChao"], "opcoes": [{"marca": "puxar", "nome": "Puxou o Chaz"}, {"marca": "atras", "nome": "Foi atrás"}, {"marca": "tempo", "nome": "Não escolheu"}]},
+        {"id": "fotoChao", "tipo": "cena", "fase": "depois", "nome": "A foto no chão", "cena": "fotoChao8", "opcional": true, "dia": 1, "hora": "03:00", "quando": "Madrugada", "certa": true, "col": 5, "lin": 1, "prox": ["casa"], "liga": [], "causa": "foto"}
+      ]
+    },
+    {
+      "id": "roca", "nome": "A roça",
+      "cenas": ["cinema9", "sitio6"],
+      "pontos": ["cinema9"],
+      "nos": [
+        {"id": "casa", "tipo": "cena", "fase": "antes", "nome": "A casa vazia", "cena": "cinema9", "dia": 1, "hora": "05:30", "quando": "Amanhecendo", "certa": true, "col": 0, "lin": 1, "prox": ["sitio"]},
+        {"id": "sitio", "tipo": "cena", "fase": "depois", "nome": "O sítio", "cena": "sitio6", "dia": 1096, "hora": "05:30", "quando": "3 anos depois", "certa": true, "col": 1, "lin": 1, "prox": [], "fim": true}
+      ]
+    }
+  ]
+}

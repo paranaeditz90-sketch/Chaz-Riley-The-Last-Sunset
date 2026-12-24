@@ -1,0 +1,22 @@
+{
+  "_sobre": "Fisica dos personagens. Unidades: px e segundos (1 bloco = 16 px).",
+  "_notas": {"velMax": "velocidade de andar (px/s)", "acelChao": "arrancada no chao", "freioChao": "parada no chao", "virada": "trocar de lado no chao", "acelAr": "controle no ar", "freioAr": "freio no ar", "alturaPulo": "altura do pulo segurando o botao (px)", "tempoSubida": "tempo ate o topo segurando (s)", "multCorte": "soltou o botao subindo: gravidade x isso (pulo curto)", "multQueda": "descida mais pesada", "multTopo": "segurando perto do topo: flutua um pouco", "faixaTopo": "velocidade em que conta como 'perto do topo'", "quedaMax": "velocidade maxima caindo", "coyote": "ainda pode pular logo depois de sair da beirada (s)", "buffer": "apertou pular um pouco antes de cair no chao (s)", "pxPorQuadro": "distancia andada por quadro de animacao (pe nao escorrega)", "velCorrer": "velocidade correndo (segurando Shift ou com o botao Correr ligado)", "pxPorQuadroCorrer": "distancia por quadro da animacao de correr"},
+  "velMax": 100,
+  "acelChao": 900,
+  "freioChao": 1300,
+  "virada": 2100,
+  "acelAr": 650,
+  "freioAr": 260,
+  "alturaPulo": 88,
+  "tempoSubida": 0.4,
+  "multCorte": 3,
+  "multQueda": 1.8,
+  "multTopo": 0.55,
+  "faixaTopo": 50,
+  "quedaMax": 480,
+  "coyote": 0.1,
+  "buffer": 0.12,
+  "pxPorQuadro": 7.5,
+  "velCorrer": 170,
+  "pxPorQuadroCorrer": 13
+}

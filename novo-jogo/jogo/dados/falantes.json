@@ -1,0 +1,55 @@
+{
+  "_sobre": "Quem fala nas conversas: nome na etiqueta, cor do texto e retrato. retrato.sprite usa a cabeca do sprite parado; retrato.letra mostra uma letra na cor; null esconde o retrato. voz: evento de som que toca a cada fala nova (latido do Chaz e do LM, miado da Rilley); uma lista toca varios.",
+  "chaz": {
+    "nome": "Chaz",
+    "cor": "#2458b3",
+    "retrato": {
+      "sprite": "chazParado"
+    },
+    "voz": "voz_chaz"
+  },
+  "rilley": {
+    "nome": "Rilley",
+    "cor": "#7b1e2e",
+    "retrato": {
+      "sprite": "rilleyParado"
+    },
+    "voz": "voz_rilley"
+  },
+  "frankie": {
+    "nome": "Frankie",
+    "cor": "#b5452a",
+    "retrato": {
+      "sprite": "frankieParado"
+    },
+    "voz": "voz_frankie", "_sobre": "cachorra cavalier de orelhas ruivas; voz provisoria (latido animado mais agudo)"
+  },
+  "lm": {
+    "nome": "LM",
+    "cor": "#474b52",
+    "retrato": {
+      "sprite": "lmParado"
+    },
+    "voz": "voz_lm"
+  },
+  "moacir": {
+    "nome": "Seu Moacir",
+    "cor": "#5b4632",
+    "retrato": {
+      "letra": "?"
+    }
+  },
+  "motorista": {
+    "nome": "Motorista do ônibus",
+    "cor": "#5e6b4c",
+    "retrato": {
+      "letra": "M"
+    },
+    "_provisorio": "sem sprite nem retrato ainda: silhueta e letra"
+  },
+  "narrador": {
+    "nome": "",
+    "cor": "#3a2a22",
+    "retrato": null
+  }
+}

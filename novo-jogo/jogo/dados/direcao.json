@@ -1,0 +1,14 @@
+{
+  "_sobre": "A camera das cenas de historia (sistemas/direcao.js). planos: quanto chegar perto em cada tipo de momento (vezes o plano aberto do lugar) e a pressa da camera. lugares: aberto = o plano aberto; jogando = zoom no trecho em que o jogador anda (sem isso, aberto); fora = tem camera propria; semBarras = nao desenha as barras pretas aqui; todos = o plano da conversa sempre mostra todo mundo; reserva = quanto do quadro fica embaixo do chao (o resto vira ceu).",
+  "planos": {"fala": 1.25, "sozinho": 1.5, "grito": 1.5, "silencio": 1.55, "pesado": 1.42, "bravo": 1.36, "escolha": 1.5, "andando": 1.08, "abraco": 1.7, "foco": 1.7, "rapidez": 1.5, "segura": 1.6},
+  "lugares": {
+    "elevador": {"aberto": 1.2},
+    "escada6": {"aberto": 1.25, "jogando": 1.35, "reserva": 0.22},
+    "sitio6": {"aberto": 1, "todos": true, "reserva": 0.22},
+    "garagem6": {"aberto": 1.35, "fala": 1, "max": 1.4, "reserva": 0.2},
+    "carro7": {"aberto": 1.35, "fala": 1, "max": 1.4, "reserva": 0.2},
+    "telhado8b": {"fora": true, "semBarras": true},
+    "sitio9": {"fora": true, "semBarras": true},
+    "casa9": {"fora": true, "semBarras": true}
+  }
+}

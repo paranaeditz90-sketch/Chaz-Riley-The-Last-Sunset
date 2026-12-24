@@ -1,0 +1,80 @@
+{
+  "_como_funciona": [
+    "Cena 3 (Parte 3 do roteiro do LM, de 21/12, palavra por palavra): continua no apartamento da Cena 2, depois de um corte. Mesma estrutura da cena2.json; o construir.py junta tudo.",
+    "Acoes novas: tv {estado: ligar | abertura | desligar, seg} (o aparelho fica no movel baixo do apartamento, desligado nas outras cenas); caneca {quem, estado: pegar | largar} (caneca de cafe na mao); pular {quem, altura, seg, sentar: true} (pulo de brincadeira no lugar e termina sentado; LM no sofa); suspirar {quem, seg} (ja existia). Na cena: mochilaInicial {onde, x} deixa a mochila ja largada no comeco (passou um tempo entre as cenas).",
+    "Fala com para: false = o ator nao vira pra ninguem (fala so de rubrica, ex.: a Rilley bebendo cafe). Fala com emocoes: {id: emocao} muda a cara de outros atores na hora.",
+    "_encenacao: o que o passo acrescenta de encenacao (precisa do OK do LM). Nao e fala nem rubrica do roteiro.",
+    "A ABERTURA DO CHAVES e um PLACEHOLDER: a tela mostra um ceu com nuvem e uma bola pulando e toca um jingle generico nosso (sons sintetizados). O audio e a imagem originais sao protegidos por direito autoral e nao entram no jogo. Quando o LM decidir como mostrar, troca-se aqui.",
+    "Sem Frankie na tela: ela so e citada (a Rilley sai pela porta pra ir atras dela)."
+  ],
+  "sons": {
+    "tv_liga": {"onda": "square", "volume": 0.035, "notas": [[90, 0.04], [0, 0.02], [2600, 0.04], [2000, 0.04], [3000, 0.03], [0, 0.04], [240, 0.16]]},
+    "tv_desliga": {"onda": "sine", "volume": 0.06, "notas": [[1400, 0.03], [700, 0.05], [220, 0.09]]},
+    "tv_abertura": {"onda": "triangle", "volume": 0.07, "notas": [[523, 0.13], [659, 0.13], [784, 0.13], [1047, 0.32], [784, 0.13], [1047, 0.45]], "_nota": "jingle generico NOSSO (arpejo de do maior); nao imita a abertura original"},
+    "caneca_pega": {"onda": "triangle", "volume": 0.05, "notas": [[520, 0.03], [0, 0.02], [430, 0.05]]}
+  },
+  "cenas": {
+    "apartamento3": {
+      "titulo": "Parte 8: o apartamento (o Chaves)",
+      "somAmbiente": [{"som": "amb_apartamento", "vol": 1}, {"som": "amb_rua_transito", "vol": 0.12}],
+      "cenario": "apartamento",
+      "conversaAoFalar": true,
+      "portaInicial": 1,
+      "cafe": true,
+      "mochilaInicial": {"onde": "chao", "x": 240, "de": "lm"},
+      "apartamento": {
+        "_notas": "o mesmo apartamento da Cena 1 e 2. tv.x: meio do movel da TV (a TV ja existe desligada nas outras cenas).",
+        "largura": 500, "altura": 106, "porta": 30, "interruptor": 52, "sofa": 156,
+        "tv": {"x": 96}
+      },
+      "atores": {
+        "rilley": {"x": 204, "olha": 1},
+        "lm": {"x": 140, "olha": -1},
+        "chaz": {"x": 36, "olha": 1}
+      },
+      "passos": [
+        {"acao": "esperar", "seg": 1.4, "rubrica": "Rilley terminando de passar o café", "_encenacao": "veio de um corte (passou um tempo): a escopeta ja esta guardada e a mochila do LM ja esta perto da geladeira; o cafe pinga na jarra"},
+        {"fala": "rilley", "texto": "Aliás, tava quanto o refri Chaz?"},
+        {"fala": "chaz", "texto": "Eh... Tava uns 20 reais."},
+        {"fala": "rilley", "texto": "Ok então... Então cadê a nota fiscal?"},
+        {"fala": "chaz", "texto": "Não peguei"},
+        {"fala": "rilley", "texto": "Tá, blz, não tava tão caro?"},
+        {"fala": "chaz", "texto": "Não. "},
+        {"fala": "chaz", "texto": "Alias, algum de vocês conhece um jogo chamado \"Project zomboid\""},
+        {"fala": "lm", "emocao": "feliz", "texto": "EU! EU! É... É um projeto. Que zomba... *Ele fazendo uma cara de preocupado*"},
+        {"fala": "chaz", "emocoes": {"lm": "assustado"}, "texto": "LM...", "_encenacao": "a cara preocupada do LM (a rubrica da fala anterior) aparece aqui, quando ele termina a piada"},
+        {"fala": "lm", "emocao": "feliz", "texto": "To zoando tu *rindo* "},
+        {"fala": "lm", "texto": "É um jogo de zumbi, foda pra caralho inclusive."},
+        {"acao": "caneca", "quem": "rilley", "estado": "pegar", "_encenacao": "a Rilley pega a caneca do cafe que acabou de passar"},
+        {"acao": "andar", "quem": "rilley", "ate": 198, "esperar": false, "_encenacao": "ela vai ate a janela (x 168 a 212)"},
+        {"fala": "rilley", "para": false, "texto": "*bebendo um café, indo olhar a janela*"},
+        {"fala": "lm", "para": "chaz", "texto": "porque?", "_encenacao": "a pergunta e pro Chaz (foi ele que puxou o assunto), nao pra Rilley que foi pra janela"},
+        {"fala": "chaz", "texto": "Ouvi falar no corredor do supermercado. Tavam falando sobre esse jogo.."},
+        {"acao": "andar", "quem": "chaz", "ate": 60, "esperar": false, "_encenacao": "ele vai ate a TV (no movel baixo, atras do sofa a esquerda)"},
+        {"fala": "chaz", "texto": "*indo ligar a TV* quase esqueci"},
+        {"acao": "olhar", "quem": "chaz", "para": 1},
+        {"acao": "esperar", "seg": 0.35},
+        {"acao": "tv", "estado": "ligar", "seg": 1.0, "_encenacao": "a TV liga (chuvisco e depois um canal qualquer)"},
+        {"fala": "rilley", "texto": "*olhando para o Chaz e em seguida para a tv* Ai não..", "_encenacao": "ela vira da janela pra ele e depois pra TV"},
+        {"fala": "lm", "texto": "o que deu rilley?"},
+        {"fala": "chaz", "texto": "Só um pouco!! Por favor rilley!"},
+        {"acao": "suspirar", "quem": "rilley", "seg": 1.0},
+        {"fala": "rilley", "texto": "*suspirando* Ele ama desenho, agora vai passar chaves. Sabe?"},
+        {"acao": "andar", "quem": "lm", "ate": 146, "esperar": false, "aoChegar": [{"acao": "olhar", "quem": "lm", "para": -1}, {"acao": "pular", "quem": "lm", "altura": 11, "seg": 0.5, "sentar": true}], "_encenacao": "o LM vai pro sofa, pula e cai sentado olhando pra TV"},
+        {"fala": "lm", "efeito": "grito", "emocao": "feliz", "texto": "*já pulando no sofá* QUE HORAS PASSA?"},
+        {"fala": "rilley", "texto": "Puta que pariu... E, LM, e as suas coisas?"},
+        {"acao": "tv", "estado": "abertura", "_encenacao": "comeca a abertura (placeholder, sem audio original)"},
+        {"fala": "lm", "texto": "Deixei na mochila, perto da geladeira *ainda olhando para a tela, clássico som da abertura do chaves, seriado.*"},
+        {"fala": "rilley", "texto": "Tá, ok, vou ir na Frankie ver porque ela tá demorando, fiquem aí. *Saindo pela porta*"},
+        {"acao": "porta", "estado": "abrir", "seg": 0.6},
+        {"acao": "andar", "quem": "rilley", "ate": 30},
+        {"acao": "ocultar", "quem": "rilley"},
+        {"acao": "porta", "estado": "fechar", "seg": 0.5},
+        {"acao": "esperar", "seg": 1.2},
+        {"acao": "corte", "para": "corredor4", "_encenacao": "corta pra Parte 4: a Rilley chegando na porta da Frankie"}
+      ],
+      "luzes": {"teto": {"tipo": "lampada", "acesa": true}},
+      "luz": {"ambiente": "#3a3660", "acesa": "#c9b8b0", "lampada": "#fff0cf", "sol": "#ff9e5c", "corredor": "#ffe2a8", "fora": "#2a2c52"}
+    }
+  }
+}

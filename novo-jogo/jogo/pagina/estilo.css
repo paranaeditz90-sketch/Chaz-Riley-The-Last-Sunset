@@ -1,0 +1,214 @@
+/* Visual da pagina: tela, botoes de toque, caixa de fala, painel de estado. */
+html,body{margin:0;height:100%;background:#1b1310;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif;color:#f3ead8}
+#tela{position:fixed;left:0;top:0;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+/* o jogo inteiro mora aqui: num celular em pe ele gira (motor/giro.js) */
+#giro{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
+body.girado #giro{transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+/* ---------- topo: quem e voce (esquerda) e o que carrega (direita) ---------- */
+#topo{position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:3}
+button{font-family:ui-monospace,Menlo,Consolas,monospace}
+#btPularCena{margin-left:auto}
+body.conversando #controles{visibility:hidden}
+body.conversando #btTrocar{opacity:.4}
+body.conversando #direita{opacity:.4}
+/* caixa de fala: papel creme, retrato com moldura na cor de quem fala e a etiqueta do nome pendurada na borda de cima */
+#fala{--cor:#474b52;--rw:84px;--rh:70px;position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;display:none;align-items:center;gap:12px;background:#f3ead8;color:#2a1d16;border:3px solid #2a1d16;box-shadow:inset 0 0 0 2px #f3ead8,inset 0 0 0 3px #cdbd9a,0 0 0 3px #f3ead8,0 0 0 6px #2a1d16,0 6px 0 6px rgba(0,0,0,.35);padding:15px 14px 13px 11px;z-index:4;touch-action:manipulation}
+#fala.aberta{display:flex}
+#retratoCx{flex:none;width:calc(var(--rw) + 6px);display:flex;flex-direction:column;align-items:center}
+#retrato{display:block;width:var(--rw);height:var(--rh);image-rendering:pixelated;image-rendering:crisp-edges;background:linear-gradient(180deg,#efe2c4,#d8c7a0);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 20%,#f4e8ca),color-mix(in srgb,var(--cor) 46%,#d9c9a2));border:3px solid #2a1d16;box-shadow:inset 0 0 0 2px var(--cor),inset 0 -6px 0 rgba(42,29,22,.16)}
+#falaCorpo{flex:1;min-width:0;min-height:calc(var(--rh) + 6px);display:flex;flex-direction:column;justify-content:center;gap:8px}
+#falaNome{position:absolute;top:-20px;left:calc(11px + var(--rw) + 6px + 12px);max-width:calc(100% - var(--rw) - 60px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 13px/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5);background:var(--cor);padding:3px 10px 4px;border:3px solid #2a1d16;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);letter-spacing:.4px}
+#falaTexto{font:700 17px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;padding-right:20px}
+#falaTexto .resto{visibility:hidden}
+#falaSeta{position:absolute;right:13px;bottom:7px;font-size:12px;line-height:1;color:var(--cor);animation:pisca .8s steps(2) infinite;visibility:hidden}
+#falaSeta.on{visibility:visible}
+@keyframes pisca{50%{opacity:0}}
+#opcoes{display:flex;flex-direction:column;gap:6px}
+.opcao{text-align:left;background:#fffaf0;color:#2a1d16;border:2px solid #2a1d16;font:700 15px/1.3 system-ui,sans-serif;padding:9px 10px;cursor:pointer;touch-action:manipulation;border-radius:0}
+.opcao.sel{background:#2a1d16;color:#f3ead8}
+.opcao b{opacity:.6;margin-right:6px}
+@media (min-width:640px) and (min-height:501px){#fala{--rw:96px;--rh:80px}#falaTexto{font-size:18px}}
+@media (max-width:480px){#fala{--rw:72px;--rh:60px;gap:10px}#falaTexto{font-size:16px;padding-right:16px}}
+@media (max-height:500px), (orientation:portrait) and (max-width:500px){#fala{--rw:72px;--rh:60px;padding:14px 12px 10px 9px;gap:10px}#falaTexto{font-size:16px}#falaNome{font-size:12px}.opcao{padding:6px 10px;font-size:14px}}
+
+#painel{position:fixed;top:calc(50px + env(safe-area-inset-top));left:8px;right:8px;max-height:62%;display:none;flex-direction:column;gap:6px;background:rgba(15,10,9,.94);border:2px solid #5a463a;border-radius:10px;padding:8px;z-index:5}
+#painel.aberto{display:flex}
+#painel .linha{display:flex;gap:6px;align-items:center}
+#painel .linha span{margin-right:auto;font-weight:700;font-size:13px}
+#painel pre{margin:0;overflow:auto;touch-action:pan-x pan-y;font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;flex:1;color:#e8dcc4;-webkit-user-select:text;user-select:text}
+#carregando{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+#avisoSom{position:fixed;top:calc(44px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(20,14,12,.75);border:1px solid rgba(243,234,216,.4);color:#f3ead8;font:600 12px system-ui,sans-serif;padding:4px 10px;border-radius:8px;pointer-events:none;z-index:3;white-space:nowrap}
+/* ---------- cenas com roteiro ---------- */
+#btPularCena{display:none}
+body.emCena #btPularCena{display:inline-block}
+#btArvore{display:none}
+body.emCena.naHistoria #btArvore{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+body.emCena.naHistoria #btPularCena{margin-left:0}
+#btFimArvore{display:none}body.naHistoria #btFimArvore{display:block}
+body.emCena #hud,body.emCena #direita,body.emCena .painel,body.emCena #toast{display:none}
+body.emCena #curativo{visibility:hidden!important}
+body.emCena #controles{visibility:hidden}
+/* trecho jogavel da cena 2 (o jogador anda com o LM na rua e com o Chaz no mercado): so o direcional e o Correr */
+body.emCena.cenaJogavel #controles{visibility:visible}
+body.emCena.cenaJogavel #pulo,body.emCena.cenaJogavel #atirar,body.emCena.cenaJogavel #falar,body.emCena.cenaJogavel #trocarArma{display:none}
+body.emCena.cenaLuta #controles{visibility:visible}
+body.emCena.cenaLuta #pulo,body.emCena.cenaLuta #falar,body.emCena.cenaLuta #trocarArma,body.emCena.cenaLuta #correr{display:none}
+#falaTexto .rubrica{font:italic 500 13px/1.35 system-ui,sans-serif;color:#7a6a5c}
+#falaTexto.grito{font-size:21px;letter-spacing:.5px}
+#fala.treme{animation:treme .38s steps(2) 1}
+@keyframes treme{0%{transform:translate(0,0)}20%{transform:translate(-4px,1px)}40%{transform:translate(4px,-1px)}60%{transform:translate(-3px,0)}80%{transform:translate(3px,1px)}100%{transform:translate(0,0)}}
+#retratoCx.riso #retrato{animation:riso .5s steps(2) 3}
+@keyframes riso{0%{transform:translateY(0)}50%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+#fimCena{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.82);z-index:6}
+#fimCena.on{display:flex}
+#fimCena .cx{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
+#fimTexto{font:700 30px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#f3ead8;margin-bottom:10px;letter-spacing:1px}
+#fimCena button{pointer-events:auto;touch-action:manipulation;background:#f3ead8;color:#2a1d16;border:3px solid #2a1d16;box-shadow:0 0 0 3px #f3ead8;font:700 16px system-ui,sans-serif;padding:10px 18px;min-width:220px;cursor:pointer}
+#fimCena button:active{background:#d8c7a6}
+
+/* ---------- aviso de relacao (estilo Detroit: Become Human): Rilley & Frankie, Amizade ▲ ---------- */
+#relacao{display:none;position:fixed;left:0;top:calc(52px + env(safe-area-inset-top));z-index:5;align-items:center;gap:8px;padding:8px 16px 8px 10px;background:linear-gradient(90deg,rgba(12,14,24,.92),rgba(12,14,24,.74));border-left:3px solid #7ad0ff;border-radius:0 12px 12px 0;color:#f3ead8;font:600 12px system-ui,sans-serif;transform:translateX(-110%);transition:transform .4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+body.emCena #relacao{display:flex}
+#relacao.on{transform:none}
+#relacao canvas{width:58px;height:48px;image-rendering:pixelated;background:rgba(122,208,255,.12);border-radius:8px}
+#relacao .rel-elo{color:#ff6b8a;font-size:15px;animation:batida .9s ease-in-out infinite}
+#relacao .rel-texto{display:flex;flex-direction:column;gap:2px}
+#relacao .rel-texto b{font-size:15px;letter-spacing:.4px;text-transform:uppercase}
+#relacao .rel-texto span{color:#7ad0ff;font-size:14px}
+#relPips{display:flex;gap:2px;margin-top:2px}
+#relPips i{width:12px;height:6px;border-radius:2px;background:rgba(243,234,216,.2)}
+#relPips i.cheio{background:#7ad0ff}
+#relPips i.novo{background:#fff;animation:pip 1.1s ease-out .45s both}
+@keyframes batida{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes pip{0%{background:rgba(243,234,216,.2);box-shadow:none}35%{background:#fff;box-shadow:0 0 8px 2px #7ad0ff}100%{background:#7ad0ff;box-shadow:none}}
+@media (max-width:480px){body:not(.girado) #relacao{top:calc(98px + env(safe-area-inset-top))}}   /* celular em pe com o jogo girado e tela deitada */
+
+#relacao.desce{border-left-color:#ff6b6b}
+#relacao.desce .rel-texto span{color:#ff8a8a}
+#relacao.desce .rel-elo{color:#7a7f92;animation:none}
+#relPips i.perdeu{background:rgba(243,234,216,.2);animation:perde 1.2s ease-out .35s both}
+@keyframes perde{0%{background:#7ad0ff}30%{background:#ff6b6b;box-shadow:0 0 8px 2px #ff6b6b}100%{background:rgba(243,234,216,.2);box-shadow:none}}
+
+/* ---------- Cena 5: alerta no celular do Chaz e dica da luta ---------- */
+#alertaCel{position:fixed;left:0;right:0;top:0;bottom:0;z-index:2;display:none;align-items:center;justify-content:center;background:rgba(6,6,14,.62);padding:calc(50px + env(safe-area-inset-top)) 12px 165px;box-sizing:border-box;overflow:hidden}
+#alertaCel.on{display:flex}
+#alertaCel .cel{width:min(430px,100%);max-height:100%;box-sizing:border-box;background:#0b0c10;border:5px solid #2b2d36;border-radius:26px;padding:7px 12px 14px;box-shadow:0 0 0 2px #0b0c10,0 14px 44px rgba(0,0,0,.6);animation:celSobe .45s cubic-bezier(.2,.9,.3,1.1) both;color:#eceef4;font-family:system-ui,sans-serif}
+#alertaCel.sai .cel{animation:celDesce .28s ease-in both}
+.cel-barra{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:2px 8px 8px;opacity:.85}
+.cel-icones i{display:inline-block;width:4px;margin-left:2px;background:#eceef4;height:5px}
+.cel-icones i:nth-child(2){height:8px}.cel-icones i:nth-child(3){height:11px}
+.cel-caixa{background:#23252e;border-radius:18px;padding:13px 16px 9px}
+.cel-caixa b{display:flex;align-items:center;gap:8px;font-size:17px}
+.cel-caixa svg{width:22px;height:20px;flex:none}
+.cel-caixa p{margin:8px 0 6px;font-size:14px;line-height:1.38;color:#d3d6e0}
+#btAlertaOk{display:block;width:100%;background:none;border:0;border-top:1px solid #3a3d49;color:#8ab8ff;font:700 16px system-ui,sans-serif;padding:11px 0 6px;min-height:44px;cursor:pointer;touch-action:manipulation}
+#alertaCel.pede #btAlertaOk{animation:okPulsa .8s ease-in-out infinite;border-radius:10px;color:#fff}
+#btAlertaOk.on{background:#4a6cff!important;color:#fff}
+@keyframes okPulsa{0%,100%{background:rgba(90,130,255,.18)}50%{background:rgba(90,130,255,.6)}}
+@keyframes celSobe{from{transform:translateY(70%) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes celDesce{to{transform:translateY(60%) scale(.5);opacity:0}}
+@media (max-height:500px), (orientation:portrait) and (max-width:500px){#alertaCel{padding-top:48px;padding-bottom:128px}#alertaCel .cel{width:min(560px,100%);padding:3px 9px 7px;border-radius:20px;border-width:4px}.cel-barra{padding:0 8px 3px;font-size:11px}.cel-caixa{padding:8px 13px 2px;border-radius:14px}.cel-caixa b{font-size:15px}.cel-caixa p{font-size:12.5px;line-height:1.3;margin:4px 0 3px}#btAlertaOk{padding:5px 0 4px;min-height:34px;font-size:15px}}
+#dicaLuta{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:3;display:none;pointer-events:none;color:#f3ead8;background:rgba(20,8,8,.72);border:1px solid rgba(255,120,110,.5);font:700 14px system-ui,sans-serif;padding:7px 14px;border-radius:9px;white-space:nowrap}
+#dicaLuta.on{display:block}
+/* ---------- menu inicial: PC na mesa. As teclas do teclado dele sao os botoes. As medidas (--p = 1 pixel de arte, tela, teclado) vem do motor/menu.js ---------- */
+/* letra: Jersey 10 (Soft Type Project), licenca SIL OFL 1.1, em assets/fonte/ */
+@font-face{font-family:Jersey10;src:url(/*FONTE_MENU*/) format("woff")}
+#inicio{--p:2px;position:fixed;inset:0;z-index:10;display:none;background:#17132f;overflow:hidden;font-family:Jersey10,ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:none;color:#fff0d8}
+#inicio.aberto{display:block}
+#inicioTela,#inicioLuta,#inicioFrente{position:absolute;left:0;top:0;image-rendering:crisp-edges;image-rendering:pixelated}
+#inicioTela,#inicioLutaCx{transform-origin:0 0;will-change:transform}
+#inicioLutaCx{position:absolute;left:0;top:0;display:none;overflow:hidden;background:#17132f}
+#inicioLuta{will-change:transform}
+#inicioFrente{pointer-events:none}
+#inicioVeu{position:fixed;inset:0;z-index:12;background:#0c0818;opacity:0;pointer-events:none;transition:opacity .4s}
+#inicioVeu.fecha{opacity:1;pointer-events:auto}
+.soLeitor{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#inicioSom{position:absolute;left:calc(var(--sx) + var(--p)*6);top:calc(var(--sy) + var(--sh) - var(--f2)*1.02);font-style:normal;font-size:var(--f2);line-height:1;color:#ffe2a0;text-shadow:0 calc(var(--p)*.5) 0 #140f28,0 0 calc(var(--p)*2) #140f28;pointer-events:none;width:calc(var(--sw) - var(--p)*12);text-align:center;animation:piscaSom 2.4s steps(1) infinite}
+@keyframes piscaSom{0%,70%{opacity:1}71%,100%{opacity:.35}}
+.inicioPagina{display:none}
+.inicioPagina.ativa{display:block}
+.visor{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:auto auto 1fr;justify-items:center;animation:ligaVisor .2s steps(1)}
+@keyframes ligaVisor{0%{opacity:0}100%{opacity:1}}
+.visor>b,.visor>span,.visor>p{grid-column:1/-1;z-index:1;pointer-events:none;text-shadow:0 var(--p) 0 #140f28,0 0 calc(var(--p)*3) #140f28}
+.visor>b{grid-row:1;margin-top:calc(var(--p)*6);font-weight:400;font-size:var(--f1);line-height:1;text-transform:uppercase;letter-spacing:var(--p);color:#ffe2a0}
+.visor>span{grid-row:2;font-size:var(--f2);line-height:1;color:#ecd5dc}
+.visor>p{grid-row:3;align-self:center;margin:0;padding-bottom:calc(var(--p)*4);font-size:var(--f2);line-height:calc(var(--p)*11.5);text-align:center;white-space:nowrap}
+.coluna{grid-row:1/-1;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#colLm{grid-column:1}#col_facil{grid-column:1}#col_medio{grid-column:2}#col_dificil{grid-column:3}#col_hardcore{grid-column:4}
+.coluna:active{background:rgba(255,226,160,.12)}
+/* paginas com a luta atras: titulo no alto da tela inteira e a area de toque de cada coluna so em cima da figura dela */
+.naLuta .visor{top:0;height:var(--ky);animation-delay:.3s;animation-fill-mode:backwards}
+.naLuta .coluna{align-self:end;height:calc(var(--p)*56)}
+.inicioPagina.ativa .tecla{animation:sobeTecla .24s steps(5) backwards}
+.inicioPagina .tecla:nth-child(2){animation-delay:.04s}.inicioPagina .tecla:nth-child(3){animation-delay:.08s}.inicioPagina .tecla:nth-child(4){animation-delay:.12s}.inicioPagina .tecla:nth-child(5){animation-delay:.16s}
+@keyframes sobeTecla{0%{transform:translateY(calc(var(--p)*7));filter:brightness(.45)}100%{transform:none;filter:none}}
+.teclas{position:absolute;left:var(--kx);top:var(--ky);width:var(--kw);height:var(--kh);display:grid;gap:calc(var(--p)*2);grid-template-rows:100%;grid-template-columns:1.4fr 1.4fr 1fr 1.05fr}
+/* sete teclas no menu (oito com "Continuar"): cada coluna do tamanho da palavra dela, e "Fase de teste" em duas linhas. Tecla nova aqui = coluna nova aqui, senao a ultima some (ja aconteceu) */
+.teclas.cinco{grid-template-columns:1fr 1.15fr 1.1fr 1.35fr 1.1fr 1.15fr 1.3fr}
+.teclas.cinco .tecla{font-size:calc(var(--f1)*.84)}
+.teclas.cinco.seis{grid-template-columns:1.55fr .95fr 1fr .95fr 1.1fr .9fr 1fr 1.15fr}
+#btContinuar small{white-space:nowrap}
+.teclas.cinco.seis .tecla{font-size:calc(var(--f1)*.7)}
+.teclas.cinco #btTeste,.teclas.cinco.seis #btJogar{white-space:normal;text-align:center;line-height:.82}
+.tecla[hidden]{display:none}
+.teclas.quatro{grid-template-columns:var(--volta) repeat(4,calc((var(--sw) - var(--p)*6)/4)) 1fr}
+.teclas.duas{grid-template-columns:var(--volta) 1fr 1fr}
+.teclas.seis{grid-template-columns:var(--volta) repeat(5,minmax(0,1fr))}   /* opcoes: som, tela, camera, falas e FPS numa fileira so */
+.teclas.seis .tecla{white-space:normal;font-size:calc(var(--f1)*.62);line-height:1.15;text-align:center;padding-left:var(--p);padding-right:var(--p)}
+.teclas.uma{grid-template-columns:var(--volta) 1fr 5fr 1fr}
+.tecla{--c:#e6d9d6;--b:#fff8ee;--s:#a693ac;--e:#75648a;--t:#33244e;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;margin:0;padding:0 0 calc(var(--p)*5);border:0;border-radius:0;font:400 var(--f1)/.8 Jersey10,ui-monospace,Menlo,Consolas,monospace;color:var(--t);white-space:nowrap;cursor:pointer;touch-action:manipulation;
+background:linear-gradient(var(--b),var(--b)) calc(var(--p)*2) 0/calc(100% - var(--p)*4) var(--p) no-repeat,linear-gradient(var(--e),var(--e)) 0 100%/100% var(--p) no-repeat,linear-gradient(var(--s),var(--s)) 0 100%/100% calc(var(--p)*5) no-repeat,linear-gradient(var(--b),var(--b)) 0 0/var(--p) 100% no-repeat,linear-gradient(var(--s),var(--s)) 100% 0/var(--p) 100% no-repeat,var(--c);
+clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p),calc(var(--p)*2) var(--p),calc(var(--p)*2) 0,calc(100% - var(--p)*2) 0,calc(100% - var(--p)*2) var(--p),calc(100% - var(--p)) var(--p),calc(100% - var(--p)) calc(var(--p)*2),100% calc(var(--p)*2),100% calc(100% - var(--p)),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)) 100%,var(--p) 100%,var(--p) calc(100% - var(--p)),0 calc(100% - var(--p)))}
+.tecla small{font-size:var(--f2);line-height:.85;margin-top:var(--p)}
+.tecla:active{padding-bottom:calc(var(--p)*2);top:calc(var(--p)*3);height:calc(100% - var(--p)*3);background-size:calc(100% - var(--p)*4) var(--p),100% var(--p),100% calc(var(--p)*2),var(--p) 100%,var(--p) 100%,auto}
+.tecla:focus-visible{--b:#ffd98a;outline:0;text-decoration:underline}
+.tecla.sol{--c:#f79a62;--b:#ffd9a0;--s:#b8524c;--e:#7a2f48;--t:#3c1430}
+.tecla.volta{--c:#9484b0;--b:#bcaed0;--s:#5b4c7c;--e:#3c3058;--t:#1f1538}
+.tecla.d1{--c:#a9cfa0;--b:#dcf2c4;--s:#5f8a78;--e:#3a5a5a}
+.tecla.d2{--c:#f3cf85;--b:#fff0c0;--s:#b88452;--e:#7a5040}
+.tecla.d3{--c:#f0935f;--b:#ffc99a;--s:#ad4f48;--e:#702f44}
+.tecla.d4{--c:#c24a58;--b:#ee8a80;--s:#762a4a;--e:#481a38;--t:#ffeadb}
+.tecla:disabled,.tecla.lisa{--c:#5a4c78;--b:#6d5e8c;--s:#40345c;--e:#2f2548;--t:#c3b2d0;cursor:default;pointer-events:none}
+body.noMenu #topo,body.noMenu #controles,body.noMenu #toast,body.noMenu .painel,body.noMenu #avisoSom,body.noMenu #fala,body.noMenu #fimCena,body.noMenu #missaoHud,body.noMenu #chefeHud,body.noMenu #perigo,body.noMenu #fimMissao{display:none!important}
+/* teclas so de enfeite confundiam com botao desligado */
+.tecla.lisa{visibility:hidden}
+/* cartao de morte: grande, no meio, tempo de ler */
+#morteCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:none;align-items:center;gap:14px;width:min(440px,80%);box-sizing:border-box;padding:14px 16px;background:rgba(30,14,24,.96);color:#f7ead6;border:3px solid #1b120d;border-radius:10px;box-shadow:0 0 0 3px #c8303a,0 12px 0 3px rgba(0,0,0,.45);font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+#morteCard.on{display:flex;animation:morteEntra .25s ease-out both}
+@keyframes morteEntra{from{opacity:0;transform:translate(-50%,-40%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+#morteCard canvas{width:104px;height:128px;image-rendering:pixelated;background:#3a1622;border:2px solid #1b120d;filter:grayscale(.55);flex:none}
+#morteCard div{display:flex;flex-direction:column;gap:8px;min-width:0}
+#morteCard b{font-size:20px;text-transform:uppercase;letter-spacing:1px;color:#ff6b6b}
+#morteCard span{font-size:15px;font-weight:700;line-height:1.35}
+#morteCard i{font-size:12px;font-style:normal;opacity:.75;line-height:1.4}
+#morteCard.lado{top:8px;transform:translateX(-50%);width:auto;max-width:38%;padding:6px 12px;gap:10px;animation:none}
+#morteCard.lado canvas{width:39px;height:48px}
+#morteCard.lado b{font-size:13px}#morteCard.lado span{font-size:11px}#morteCard.lado i{display:none}
+body.emCena #morteCard,body.noMenu #morteCard{display:none!important}
+/* aviso de classificacao: antes de tudo */
+#aviso18{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 24px;box-sizing:border-box;background:#0b0a10;color:#fff;text-align:center;font-family:system-ui,-apple-system,sans-serif;overflow:auto;touch-action:pan-y}
+#aviso18.fechado{display:none}
+#aviso18 .selo18{width:76px;height:76px;flex:none;display:flex;align-items:center;justify-content:center;background:#000;border:3px solid #fff;border-radius:10px;font-size:40px;font-weight:900}
+#aviso18 b{font-size:17px;text-transform:uppercase;letter-spacing:.5px}
+#aviso18 p{margin:0;max-width:520px;font-size:14px;line-height:1.5}
+#aviso18 .cvv{font-size:12px;opacity:.7}
+#aviso18 .bt{flex:none;font-size:14px;padding:12px 22px}
+
+/* falas em legenda, como na cutscene da 8B (Opcoes > Falas) */
+body.falaLegenda.emCena #fala{background:none;border:0;box-shadow:none;padding:0 12px 4px;max-width:none;justify-content:center;bottom:calc(2px + env(safe-area-inset-bottom))}
+body.falaLegenda.emCena #retratoCx,body.falaLegenda.emCena #falaSeta{display:none}
+body.falaLegenda.emCena #falaCorpo{flex:0 1 auto;min-height:0;display:block;text-align:center;text-shadow:0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,0 0 8px #000}
+body.falaLegenda.emCena #falaNome{position:static;display:inline;max-width:none;background:none!important;border:0;box-shadow:none;padding:0;font-size:16px;color:color-mix(in srgb,var(--cor) 45%,#fff);text-shadow:inherit}
+body.falaLegenda.emCena #falaNome::after{content:": "}
+body.falaLegenda.emCena #falaTexto{display:inline;color:#f6f1e6;padding:0;font-size:17px}
+body.falaLegenda.emCena #falaTexto .rubrica{color:#c9bca8}
+body.falaLegenda.emCena #opcoes{flex-direction:row;justify-content:center;margin-top:8px;text-shadow:none}
+
+/* ---------- modo Mundo (sistemas/mundo.js): no "antes" so andar, pular, correr e a acao; o botao do tempo fica em cima, no meio ---------- */
+#btTempo{display:none}
+body.noMundo #btTempo{display:flex;flex-direction:column;align-items:center;gap:2px;position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);min-width:132px;z-index:4}
+body.noMundo #avisoSom{top:calc(72px + env(safe-area-inset-top))}   /* o aviso de som ficava escondido atras do botao do tempo */
+#btTempo b{font-weight:inherit}#btTempo small{opacity:.75;font-size:.8em;letter-spacing:1px}
+body.mundoAntes #btCorpo,body.mundoAntes #grupoHud,body.mundoAntes #atalhos,body.mundoAntes #btMochila,body.mundoAntes #atirar,body.mundoAntes #curativo,body.mundoAntes #trocarArma,body.noMundo #btEmocao{display:none!important}
+#topo,#controles{transition:opacity .7s}
+body.mundoQuieto #topo,body.mundoQuieto #controles{opacity:.12}

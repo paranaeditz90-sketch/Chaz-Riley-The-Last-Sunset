@@ -1,0 +1,69 @@
+{
+  "_como_funciona": "Cena 9 (a roca), pedida pelo LM em 22/12/2026 (planos/roteiro_cena_9.md). Falas palavra por palavra. Entra depois da 8B e antes do sitio de tres anos depois. As acoes estao em sistemas/cena9.js. _encenacao = o que o roteiro nao dizia. passoSom = o som do pe nesse chao.",
+  "cenas": {
+    "sitio9": {
+      "titulo": "Cena 9: a roça",
+      "somAmbiente": [{"som": "amb_vento", "vol": 0.45}, {"som": "amb_passaros", "vol": 0.8}, {"pontual": "galo", "cada": [13, 24], "vol": 0.8}, {"pontual": "galinha", "cada": [4, 9], "vol": 0.7}],
+      "cenario": "sitio9", "passoSom": "passo_terra", "mortosSomem": true,
+      "sitio9": {"dia": 0, "carro": 372},
+      "atores": {"rilley": {"x": 352, "olha": -1, "oculto": true}, "chaz": {"x": 384, "olha": -1, "oculto": true}, "frankie": {"x": 410, "olha": -1, "oculto": true}, "lm": {"x": 344, "olha": -1, "oculto": true}},
+      "passos": [
+        {"acao": "montar9"},
+        {"acao": "chegada9", "seg": 7.2, "rubrica": "*Amanhecendo. Um sítio pequeno. A luz da varanda acesa.*", "_encenacao": "comeca de perto na lampada da varanda e abre ate o sitio inteiro; o LM desce com o carro ainda andando"},
+        {"fala": "lm", "texto": "*já descendo do carro* MÃE!", "efeito": "grito", "emocao": "assustado", "para": false},
+        {"acao": "soGalinha9", "seg": 3.4, "rubrica": "*Nada. Só galinha.*"},
+        {"fala": "lm", "texto": "Mãe, trouxe os menino!", "emocao": "neutro", "para": false},
+        {"acao": "descem9", "seg": 1.8, "_encenacao": "os outros descem devagar; se a confianca do Chaz com o LM esta abaixo de 5, o Chaz fica do outro lado do carro, de costas"},
+        {"acao": "entrar9", "quem": "lm", "_encenacao": "o jogador leva o LM ate a porta"},
+        {"acao": "corte", "para": "casa9"}
+      ]
+    },
+    "casa9": {
+      "titulo": "Cena 9: dentro de casa",
+      "somAmbiente": [{"som": "amb_apartamento", "vol": 0.5}, {"som": "amb_passaros", "vol": 0.28}, {"som": "amb_chiado_tv", "vol": 0.8}, {"pontual": "galinha", "cada": [9, 18], "vol": 0.3}],
+      "cenario": "casa9", "passoSom": "passo_madeira", "mortosSomem": true,
+      "casa9": {
+        "largura": 520, "quarto": 178, "cozinha": 332,
+        "coisas": [
+          {"id": "retrato", "x": 104, "texto": "Olhar a foto", "seg": 2.2, "emocao": "triste"},
+          {"id": "tv", "x": 154, "texto": "Desligar a TV", "seg": 1.8, "emocao": "surpreso"},
+          {"id": "cama", "x": 226, "texto": "Olhar a cama", "seg": 2, "emocao": "triste"},
+          {"id": "armario", "x": 296, "texto": "Abrir o armário", "seg": 2.6, "emocao": "surpreso"},
+          {"id": "prato", "x": 396, "texto": "Levantar o pano", "seg": 2.6, "emocao": "feliz"},
+          {"id": "bilhete", "x": 482, "texto": "Ler o bilhete"}
+        ]
+      },
+      "atores": {"rilley": {"x": 318, "olha": 1, "oculto": true}, "lm": {"x": 22, "olha": 1}},
+      "passos": [
+        {"acao": "montar9"},
+        {"acao": "procurar9", "quem": "lm", "pronto": "leu", "rubrica": "*Ninguém ataca. Não tem sangue, não tem bagunça. Na mesa, um prato coberto com pano. Na geladeira, um bilhete.*",
+          "bilhete": ["Filho, tu esqueceu a blusa.", "Vi na TV. Fui te buscar.", "Não sai daí. Tem bolo."],
+          "_encenacao": "sala (TV fora do ar, foto do LM), quarto (cama feita, chinelo, armario com um cabide vazio) e cozinha. Cada coisa tem uma reacao sem fala"},
+        {"acao": "rotulo", "id": "leu"},
+        {"acao": "naPorta9", "seg": 1.5},
+        {"fala": "rilley", "texto": "*da porta* LM? Achou ela?", "para": false},
+        {"acao": "dobrar9", "seg": 9.2, "rubrica": "*LM dobra o bilhete. Dobra de novo. Dobra até não dar mais.*"},
+        {"acao": "perto9", "quem": "lm", "seg": 1.4},
+        {"fala": "lm", "texto": "Tem bolo.", "emocao": "triste", "para": false},
+        {"acao": "larga9", "seg": 6.2, "_encenacao": "ele deixa o bilhete dobrado do lado do prato e sai; Rilley pega"},
+        {"acao": "corte", "para": "quintal9"}
+      ]
+    },
+    "quintal9": {
+      "titulo": "Cena 9: o telhado",
+      "somAmbiente": [{"som": "amb_vento", "vol": 0.6}, {"som": "amb_passaros", "vol": 0.6}, {"pontual": "galinha", "cada": [6, 13], "vol": 0.6}],
+      "cenario": "sitio9", "passoSom": "passo_terra", "mortosSomem": true,
+      "sitio9": {"dia": 0.62, "carro": 372},
+      "atores": {"rilley": {"x": 88, "olha": -1}, "frankie": {"x": 125, "olha": -1}, "chaz": {"x": 162, "olha": -1}, "lm": {"x": 0, "olha": 1}},
+      "passos": [
+        {"acao": "montar9"},
+        {"acao": "telhado9", "quem": "lm", "rubrica": "*Ele passa pelos três, pega a escada do galinheiro e sobe no telhado com a escopeta. Senta virado pra estrada.*"},
+        {"acao": "turma9", "seg": 1.2},
+        {"fala": "frankie", "texto": "O que ele tá fazendo?", "para": false},
+        {"fala": "rilley", "texto": "*com o bilhete na mão* Esperando.", "emocao": "triste", "para": false},
+        {"acao": "estrada9", "seg": 15, "_encenacao": "por tras do LM, na altura do olho: a camera se afasta devagar, o sol sai, ninguem vem"},
+        {"acao": "corte", "para": "sitio6", "modo": "preto"}
+      ]
+    }
+  }
+}

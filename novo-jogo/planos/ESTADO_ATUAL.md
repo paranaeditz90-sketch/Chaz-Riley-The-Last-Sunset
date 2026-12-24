@@ -1,0 +1,85 @@
+# Estado atual (passagem de bastão, 24/12/2026)
+
+Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outros arquivos desta pasta.
+
+## Primeiro da fila (24/12, vídeo do LM no Sítio 3D, 14:26)
+
+- Bug visto no vídeo: os companheiros param na frente da câmera e da mira (ficam gigantes) e entram um dentro do outro (Frankie por cima do Chaz). Já era queixa antiga dele. Arrumar: distância mínima de quem joga, da câmera e entre eles, e ficar atrás ou do lado, fora da linha de tiro. O código é o dos companheiros (`sistemas/proto3d_gente.js`), que a luta do AP também usa: conferir lá.
+- O contador no vídeo marca 97 a 120 fps, com "pior" passando de 100 ms: há engasgo, causa não investigada.
+- Recomendação feita ao LM, AINDA NÃO aprovada por ele: congelar o resto (Sítio, Mundo, armas novas) e deixar o capítulo 1 inteiro bom, do ônibus à garagem, com o que se compra no mercado mudando a fuga.
+
+## Onde está tudo
+
+- Ramo: `claude/affectionate-goodall-l4w6f0` (só se empurra nele; PR só se o LM pedir).
+- Jogo: `novo-jogo/jogo/`. Montar: `python3 construir.py` (gera `saida/jogo.html`). Testes: `NODE_PATH=/opt/node-tools/node_modules node testes/testar*.js`, em paralelo (`xargs -P 6`, uns 70 s); olhar também linhas "FALHA ". `testar_missao`, `testar_zumbis` e `testar_rato` às vezes falham por sorteio: rodar de novo.
+- Artefato do jogo: https://claude.ai/artifact/6xGdspBSyvq2WWDicstzfz (slug `30353c8e-97f0-4b82-ac08-e814e2abcf11`, declara `db` e `user` pro save).
+- Roteiro compartilhado (Claude Docs): https://claude.ai/artifact/4DhHP4qMNRHvpvwLszNVD8 . As cenas 10B a 14B estão escritas ali, mas o LM ainda NÃO aprovou.
+
+## O rumo (pedidos do LM, 24/12)
+
+- O jogo inteiro em "2D com 3D", em CAPÍTULOS como Detroit: Become Human: as cenas 2D ficam como cutscene, a parte jogável é 2D com 3D (`sistemas/palco.js`), com cortes entre elas e uma árvore de história (botão História). Ver `capitulos.md`.
+- Todo capítulo tem antes, durante e depois: tem que dar pra dizer "ok, isso aconteceu de fato e combina".
+- TRÊS ESTADOS, correção dele: (1) JOGO: câmera nas costas, sem corte, e correr, perseguir e lutar são do jogador; (2) AÇÃO/ESCOLHA: só em certos momentos, o mundo congela e o tempo é curto; (3) CUTSCENE: só cutscene de verdade.
+- "Evite agentes desnecessários." Quem faz o jogo é compositor, criador, animador, editor, designer e roteirista, exigente: diferença pequena se arruma.
+- Fala nova só entra depois que o LM vê e aprova (texto de interface não é fala). Sprite novo tem que ser consistente; personagem sem referência, não.
+- 60 FPS sempre (até 16,7 ms por quadro), num celular em pé, tela de alta densidade.
+
+## Plano mestre (24/12): `plano_mestre.md`
+
+- LM aprovou: quem morre fica morto e a história segue com quem sobrou (quem está sendo controlado volta ao começo do trecho; no hardcore vale); começar pelo MERCADO, onde o que o Chaz leva volta como opção na fuga.
+- LM respondeu às três perguntas: o curativo É a terceira opção na escada (o LM joga pro urso, ele tira o pano: corte reto, não é mordida); o urso da escada APARECE no mercado; cada capítulo tem um dono: 1 LM, 2 Rilley, 3 Chaz, por último Frankie.
+- Próxima obra: etapa 2 do plano, a noite que responde ao que o Chaz comprou (`historia.compras`): curativo na escada e na mão cortada, pilha no duto e no posto, fita na barricada, água e chocolate. O curativo na escada muda uma cena aprovada: o LM já disse sim. Fala nova, mostrar antes.
+
+## Pronto
+
+- Rua em 3D entre a Cena 1 e a 2 (`sistemas/rua3d.js`), com a árvore da história.
+- LM de costas novo, no desenho do Gemini (o Chaz de costas que o LM mandou), animado: `ferramentas/lm_costas.py` (peças) e `ferramentas/desenhar_lm_costas.py` (folhas). É a única fonte do LM de costas; os geradores antigos saíram.
+  - `cutscene8b/lmBackRun.png` 64x72, 24 quadros: 0 a 7 correndo, 8 a 15 andando, 16 a 23 parado. Quem escolhe o quadro é `costasLm3d` (`sistemas/palco.js`).
+  - `proto3d/lmCostasArma.png` 80x82, 24 quadros: 0 parado, 1 a 8 andando, 9 mirando, 10 tranco, 11 bombeando, 12 a 19 andando mirando, 20 a 23 parado respirando. `lmCostasArmaCorre.png`: 8 quadros correndo armado.
+  - Também: `lmSobe`, `lmBorda`, `lmBack` (8B), `lmCostas`, `lmSentaCostas` (Cena 9), `escada6/lmMira`.
+- O apartamento em 3D, só o lugar (`sistemas/apartamento3d_lugar.js`): sala, cozinha, corredor, banheiro e quarto da cena 2D, no mesmo lugar e tamanho.
+- Ganchos `E.L` em `sistemas/proto3d.js` e `proto3d_gente.js`: a luta do Sítio 3D pode rodar em outro lugar. Sem `E.L`, o Sítio é igual a antes (testado).
+
+## Pronto, esperando o LM jogar: o mercado em 3D (Chaz, 18:06)
+
+- Entra no lugar da cena `mercado` quando há placa de vídeo (`em3d` em `dados/capitulos.json`); sem placa, ou se ela cair, roda a cena 2D. As falas são lidas da cena 2D, nenhuma é nova.
+- Código: `sistemas/mercado3d.js` (o que acontece) e `sistemas/mercado3d_lugar.js` (o lugar, os móveis, os itens e preços em `ITENS_MERC`). R$ 28 na carteira, o refri leva 10, e cabem mais dois itens de cinco: pilha 8, chocolate 6, curativo 7, fita 9, água 4. Dá pra devolver e trocar.
+- A loja anda sozinha: aos 50 s de loja a estudante leva a última pilha; aos 85 s o do escritório leva o último curativo. O panda vai embora depois do refri; o urso fica olhando a prateleira vazia do leite em pó, e some antes do caixa.
+- O que ele leva fica em `historia.compras` (até 2, conferido em `motor/salvar.js`). AINDA NÃO MUDA NADA na fuga: isso é a etapa 2.
+- `sistemas/jogo3d.js` agora anda com qualquer um que tenha folha (`CORPOS3D`: lm, chaz).
+- Chaz de costas animado: `ferramentas/desenhar_chaz_costas.py` (24 quadros de 72x72). O rabo é o do desenho do Gemini, ponto por ponto; o LM recusou a versão redesenhada.
+- Teste: `testes/testar_mercado3d.js`. Fotos e medida: `ferramentas/ver_mercado3d.js <pasta> [medir]`. Medido com o processador freado 4x: 2,5 a 3,5 ms de código por quadro, pior 7,4. No celular do LM, NÃO medido.
+
+## Pronto, esperando o LM jogar: a luta no apartamento em 3D (noite do alerta)
+
+Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo `ap3d`. Sem placa de vídeo, ou se der erro no 3D, a mesma parte segue em 2D, do começo dela.
+
+- Abre no enquadramento da cena 2D (`ladoAp`), a câmera gira pra trás do LM sem corte, a porta apanha e cai, 5 infectados (no máximo 3 de cada vez). No fim a câmera volta pro lado e cai no rótulo `fimLuta1` ou `fimLuta2`, logo depois da luta 2D: o silêncio e a pata tremendo continuam valendo.
+- Caminho `armado` e caminho `mochila` (guardou a arma: pega na mochila depois da primeira pancada; a porta não espera).
+- Ninguém morre nem é mordido: eles agarram, o LM empurra. Os corpos ficam onde caíram e a munição que sobrou vale (`entregarAp`: `cena.luta`, `historia.balas`).
+- Números (ritmo das pancadas, infectado, munição, por onde os amigos correm): `dados/apartamento3d.json`. Código: `sistemas/apartamento3d.js`. Teste: `testes/testar_apartamento3d.js`. Fotos e medida: `ferramentas/ver_apartamento3d.js <pasta> [mochila] [medir]`.
+- Medido no navegador de teste, processador freado 4x: uns 3 ms de código por quadro, pior 11. Maior parada enquanto monta por baixo da cena 2D: 60 a 100 ms (era 242). A placa do celular do LM NÃO foi medida.
+- O atlas de bonecos da placa fica quase cheio no caminho da mochila (0,99). Folha nova ali: tirar outra, senão ele zera e dá engasgo (`jogo.sitio3d.atlas()`).
+- `P.falhou` (`sistemas/palco.js`): erro num quadro do palco encerra a cena com erro, em vez de congelar a tela.
+
+## 60 quadros: o que se sabe (24/12)
+
+- No celular do LM: a rua em 3D a 120 por segundo; a fila da padaria (2D) a 5, com só 80 desenhos e 0,3 ms de código por quadro. Suspeita forte, NÃO provada (aqui não tem placa de vídeo pra reproduzir): cópia de folhas entre a memória e a placa todo quadro.
+- Mudança: todo o 2D é pintado na memória (`NA_MEMORIA`, `motor/desenho.js`; `novoCanvas` e `P.tela`). Folha nova nasce sempre dessas duas funções. Imagem idêntica à de antes em 5 cenas comparadas.
+- `motor/ritmo.js`: os gráficos leves agora ligam também quando o quadro inteiro passa de 40 ms, e o mostrador de FPS mostra "código N ms". FPS baixo com código baixo = o atraso é da pintura.
+- A abertura (`origem`) entrou em `ferramentas/medir_cenas2d.js`. O trigo faz uns 3.900 retângulos por quadro: é o próximo a guardar em folha.
+
+## Depois
+
+- Consertos já aprovados, sem fala nova: passagem de tempo de umas 3 h entre a chegada do LM e o Chaves; o pão do LM aparecer como sendo da farinha limpa da família; a janela do plantão mostra pôr do sol e a cena seguinte é noite; o LM está sem mochila no ônibus e na rua, mas com mochila na frente do prédio; no prólogo, o pão assado vem antes do cartão "Dois dias depois".
+- Partes da fuga em 3D.
+
+## Esperando o LM
+
+- FPS no celular dele nas cenas 2D (padaria) depois da mudança e no apartamento em 3D, e o que achou da luta e do LM de costas novo.
+- Leitura e sim nas falas das cenas 10B a 14B, e as perguntas do roteiro: a cena da mãe antes ou depois da gasolina; nome da Moça; o que acontece se atirar na frente do Andy; se Rilley viu a Moça na escada; se a tia tinha acabado de se mudar.
+
+## Nunca conferido (não afirmar que funciona)
+
+- O save no celular do LM, dentro do artefato.
+- Os sons: ninguém ouviu, só foram medidos.

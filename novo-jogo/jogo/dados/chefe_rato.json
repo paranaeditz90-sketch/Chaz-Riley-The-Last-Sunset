@@ -1,0 +1,31 @@
+{
+  "_sobre": "O rato do esgoto (sistemas/chefe_rato.js). col em blocos, tempos em s, distancias em px. Lista ou valor por dificuldade: facil, medio, dificil, hardcore. Regras combinadas: planos/chefes.md.",
+  "nome": "Rato do esgoto",
+  "arena": {"de": 60, "ate": 103, "chao": 16, "grupo": {"chaz": 69, "rilley": 66, "frankie": 63}, "rato": 91},
+  "vida": {"facil": 230, "medio": 330, "dificil": 400, "hardcore": 440},
+  "_acerto": "quanto do dano da arma vale em cada lugar. barriga: so de pe e pela frente",
+  "acerto": {"corpo": 0.6, "cabeca": 1, "barriga": 2.2, "costas": 0.7},
+  "vel": {"facil": 62, "medio": 74, "dificil": 82, "hardcore": 90},
+  "_furia": "abaixo dessa parte da vida ele anda mais rapido e agarra mais",
+  "furia": 0.4, "furiaVel": 1.25,
+  "mordida": {"perto": 112, "prepara": {"facil": 0.7, "medio": 0.55, "dificil": 0.48, "hardcore": 0.42}, "bote": 0.2, "alcance": 122, "mult": 1.6, "empurra": 190, "espera": [1.6, 2.6]},
+  "_agarrao": "aviso = tempo de pe antes do bote (a hora de sair ou de acertar a barriga). tonteia = dano na barriga que derruba ele antes",
+  "agarrao": {"cada": {"facil": [8, 11], "medio": [6, 9], "dificil": [5, 8], "hardcore": [4.5, 7]}, "perto": 175, "fareja": 0.75, "levanta": 0.42, "aviso": {"facil": 1.25, "medio": 1.0, "dificil": 0.88, "hardcore": 0.78}, "bote": 0.22, "alcance": 128, "altura": 74, "erra": 0.75, "tonteia": 34, "tonto": 1.9},
+  "solta": {"toques": {"facil": 8, "medio": 10, "dificil": 11, "hardcore": 12}, "tempo": {"facil": 3.4, "medio": 3.0, "dificil": 2.8, "hardcore": 2.6}, "perdePorSegundo": 1.4, "fraco": 3},
+  "socorro": {"reage": 0.7, "mira": 0.75, "alcance": 330, "dano": 6},
+  "_final": "so quem nao se soltou e esta com ate esta vida leva o finalizador; os outros sao arremessados",
+  "final": {"vidaAte": 45, "batidas": 3},
+  "arremesso": {"dano": 2, "vx": 250, "vy": 190},
+  "vapor": {"valvulas": [{"col": 65, "bico": 73}, {"col": 98, "bico": 90}], "dano": {"facil": 60, "medio": 52, "dificil": 51, "hardcore": 46}, "largo": 78, "dura": 1.5, "espera": {"facil": 8, "medio": 10, "dificil": 12, "hardcore": 13}, "queimaVoce": 26, "tonto": 2.3},
+  "_esperto": "so quem tem numeros aqui (hardcore). finta: braco caido e boca fechada = mentira; braco no alto = agarrao de verdade; demora = espera a mais, sorteada. bote: agachado, depois passa rente ao chao: pular. agua: abaixo de 'abaixo' da vida mergulha; bolhas paradas = onde vai sair, com 'aviso' de antecedencia. vapor: queimado uma vez, foge do chiado se estiver solto. come: cura essa parte da vida, larga se levar 'larga' de dano",
+  "esperto": {"hardcore": {
+    "finalAte": 45, "raivaVel": 0.1, "raivaPressa": 0.85,
+    "finta": {"chance": 0.42, "dura": [0.4, 0.75], "depois": [1.2, 2.6], "demora": [0, 0.8]},
+    "bote": {"cada": [4, 6.5], "de": 100, "ate": 320, "prepara": 0.56, "prepara2": 0.46, "chance2": 0.75, "vel": 520, "anda": 320, "altura": 28, "mult": 3.2, "empurra": 210, "para": 0.5},
+    "agua": {"abaixo": 0.5, "cada": [13, 18], "nada": [1.3, 2.4], "aviso": 1.0, "largo": 60, "mult": 3.2},
+    "vapor": {"reage": 0.08, "vel": 390, "folga": 14},
+    "come": {"parte": 0.24, "dura": 6, "larga": 26}
+  }},
+  "tentativas": {"dificil": 3},
+  "suprimentos": {"facil": 3, "medio": 2, "dificil": 2, "hardcore": 1}
+}

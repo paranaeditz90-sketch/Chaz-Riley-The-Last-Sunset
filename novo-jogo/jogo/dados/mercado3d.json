@@ -1,0 +1,13 @@
+{
+  "_sobre": "O mercado (Chaz) em 2D com 3D (sistemas/mercado3d.js). Entra na historia no lugar da cena 'mercado' (dados/cena2.json) quando ha placa de video (dados/capitulos.json, em3d). As falas sao as de la: aqui nao se escreve fala nenhuma.",
+  "cenas": {
+    "mercado3d": {
+      "titulo": "Parte 5: o mercado (Chaz)",
+      "palco3d": true,
+      "somAmbiente": [{"som": "amb_mercado", "vol": 0.9}, {"pontual": "vida_bip", "cada": [7, 16], "vol": 0.35}],
+      "cenario": "cinema9",
+      "atores": {},
+      "passos": [{"acao": "mercado3d"}, {"acao": "corte", "para": "bloco"}]
+    }
+  }
+}

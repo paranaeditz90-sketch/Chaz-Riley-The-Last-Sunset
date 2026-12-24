@@ -1,0 +1,257 @@
+{
+ "_sobre": "Personagens jogaveis e as folhas de sprite. Cada folha e uma tira horizontal de quadros do mesmo tamanho.",
+ "_notas_voz": "voz do grito de dor, por bicho: cachorro, cachorro_grande, cachorra (mais agudo) ou gato. Sons em sons.json grito_dor_<voz> e grito_morte_<voz>.",
+ "vozDor": {"chaz": "cachorro", "lm": "cachorro_grande", "rilley": "gato", "frankie": "cachorra"},
+ "quadro": {
+  "largura": 52,
+  "altura": 64
+ },
+ "_notas_corpo": "Fatias do quadro pro movimento natural (sistemas/movimento.js): cabeca = linha onde ela acaba, tronco = onde o tronco acaba (o resto sao os pes); padrao 36 e 51. cauda = [coluna de, coluna ate, linha de, linha ate] do rabo no quadro virado pra direita (o rabo abana de leve); sem cauda: nao abana. caudaAlta = [ultima coluna, primeira linha] da ponta do rabo que sobe do lado do rosto (so usada com a cabeca curvada de dor). Um quinto valor 'h' no rabo = rabo em pe (a ponta balanca pro lado em vez de subir e descer).",
+ "corpo": {
+  "chaz": {
+   "cabeca": 37,
+   "cauda": [
+    0,
+    13,
+    37,
+    51
+   ]
+  },
+  "rilley": {
+   "cauda": [
+    0,
+    11,
+    34,
+    51,
+    "h"
+   ],
+   "caudaAlta": [9, 28]
+  },
+  "lm": {
+   "cabeca": 38,
+   "tronco": 52,
+   "cauda": [
+    5,
+    16,
+    40,
+    53
+   ]
+  },
+  "frankie": {
+   "cabeca": 44,
+   "tronco": 53,
+   "cauda": [
+    1,
+    13,
+    41,
+    52
+   ]
+  }
+ },
+ "_notas_sentado": "Pose sentada montada por codigo (sistemas/sentado.js) a partir do quadro parado: cabeca+tronco ate o 'quadril', rabo mais baixo, duas pernas dobradas desenhadas por codigo (SENT_PERNA) com as cores do sprite. assento = altura do assento (px acima do chao) por cenario. padrao = numeros de todo mundo; cada sprite (id do SPRITE, ex.: urso) so poe o que muda. coxaAlta = px da coxa acima da linha do quadril; coxaX = onde a anca comeca, a partir do meio do corpo; longe = px que a perna de longe aparece a frente da de perto; dedos = risco dos dedos no pe; estica = ate quantos px a canela estica pra chegar no chao; afunda = px que o quadril afunda na almofada; rabo.desce/recua = px que o rabo desce / vai pra tras; quadril = linha do quadro onde o tronco acaba (padrao: corpo.tronco); cores = {corpo, claro, sombra, contorno} da coxa quando a leitura automatica das cores da perna erra; cauda = [de, ate, linha de, linha ate] do rabo (padrao: corpo.cauda; NPC sem rabo definido nao mexe nele).",
+ "sentado": {
+  "assento": {
+   "apartamento": 15,
+   "onibus": 15, "fogueira": 10, "garagem6": 36, "carro7": 36, "sitio6": 11
+  },
+  "padrao": {
+   "coxaAlta": 6,
+   "coxaX": -5,
+   "longe": 5,
+   "estica": 5,
+   "afunda": 1,
+   "rabo": {
+    "desce": 2,
+    "recua": 0
+   }
+  },
+  "chaz": {"rabo": {"vira": true, "eixo": 46, "desce": 1}},
+  "lm": {"dedos": true, "rabo": {"vira": true, "eixo": 50, "desce": 1}},
+  "frankie": {"rabo": {"desce": 3}},
+  "urso": {"quadril": 54},
+  "onca": {"quadril": 54, "cores": {"corpo": "#d69532", "claro": "#e2a848", "sombra": "#b37a22"}},
+  "panda": {"quadril": 54},
+  "caramelo": {"quadril": 54},
+  "rilley": {"rabo": {"desce": 0}}
+ },
+ "colisao": {
+  "largura": 20,
+  "altura": 48
+ },
+ "_notas_arma": "Folhas {folha}Arma1 / {folha}Arma2: o mesmo quadro sem o braco de perto / sem os dois bracos, usadas so com uma arma na pata (o braco e desenhado do ombro ate a arma: sistemas/arma.js). Geradas por ferramentas/desenhar_sem_braco.py: mudou a folha, rode de novo.",
+ "sprites": {
+    "chazBoteGolpe": "assets/sprites/chaz_bote_golpe.png",
+    "rilleyBoteGolpe": "assets/sprites/rilley_bote_golpe.png",
+    "frankieBoteGolpe": "assets/sprites/frankie_bote_golpe.png",
+    "lmBoteGolpe": "assets/sprites/lm_bote_golpe.png",
+    "chazBoteFrente": "assets/sprites/chaz_bote_frente.png",
+    "rilleyBoteFrente": "assets/sprites/rilley_bote_frente.png",
+    "frankieBoteFrente": "assets/sprites/frankie_bote_frente.png",
+    "lmBoteFrente": "assets/sprites/lm_bote_frente.png",
+    "chazBote": "assets/sprites/chaz_bote.png",
+    "rilleyBote": "assets/sprites/rilley_bote.png",
+    "frankieBote": "assets/sprites/frankie_bote.png",
+    "lmBote": "assets/sprites/lm_bote.png",
+  "chazParadoArma1": "assets/sprites/chaz_parado_arma1.png",
+  "chazParadoArma2": "assets/sprites/chaz_parado_arma2.png",
+  "chazAndarArma1": "assets/sprites/chaz_andar_arma1.png",
+  "chazAndarArma2": "assets/sprites/chaz_andar_arma2.png",
+  "chazCorrerArma1": "assets/sprites/chaz_correr_arma1.png",
+  "chazCorrerArma2": "assets/sprites/chaz_correr_arma2.png",
+  "chazPuloArma1": "assets/sprites/chaz_pulo_arma1.png",
+  "chazPuloArma2": "assets/sprites/chaz_pulo_arma2.png",
+  "rilleyParadoArma1": "assets/sprites/rilley_parado_arma1.png",
+  "rilleyParadoArma2": "assets/sprites/rilley_parado_arma2.png",
+  "rilleyAndarArma1": "assets/sprites/rilley_andar_arma1.png",
+  "rilleyAndarArma2": "assets/sprites/rilley_andar_arma2.png",
+  "rilleyCorrerArma1": "assets/sprites/rilley_correr_arma1.png",
+  "rilleyCorrerArma2": "assets/sprites/rilley_correr_arma2.png",
+  "rilleyPuloArma1": "assets/sprites/rilley_pulo_arma1.png",
+  "rilleyPuloArma2": "assets/sprites/rilley_pulo_arma2.png",
+  "frankieParadoArma1": "assets/sprites/frankie_parado_arma1.png",
+  "frankieParadoArma2": "assets/sprites/frankie_parado_arma2.png",
+  "frankieAndarArma1": "assets/sprites/frankie_andar_arma1.png",
+  "frankieAndarArma2": "assets/sprites/frankie_andar_arma2.png",
+  "frankieCorrerArma1": "assets/sprites/frankie_correr_arma1.png",
+  "frankieCorrerArma2": "assets/sprites/frankie_correr_arma2.png",
+  "frankiePuloArma1": "assets/sprites/frankie_pulo_arma1.png",
+  "frankiePuloArma2": "assets/sprites/frankie_pulo_arma2.png",
+  "lmParadoArma1": "assets/sprites/lm_parado_arma1.png",
+  "lmParadoArma2": "assets/sprites/lm_parado_arma2.png",
+  "chazQueda": "assets/sprites/chaz_queda.png",
+  "chazLuta": "assets/sprites/chaz_luta.png",
+  "rilleyQueda": "assets/sprites/rilley_queda.png",
+  "rilleyLuta": "assets/sprites/rilley_luta.png",
+  "frankieQueda": "assets/sprites/frankie_queda.png",
+  "frankieLuta": "assets/sprites/frankie_luta.png",
+  "chazAndar": "assets/sprites/chaz_andar.png",
+  "chazParado": "assets/sprites/chaz_parado.png",
+  "chazCorrer": "assets/sprites/chaz_correr.png",
+  "chazPulo": "assets/sprites/chaz_pulo.png",
+  "chazPegar": "assets/sprites/chaz_pegar.png",
+  "chazRostos": "assets/sprites/chaz_rostos.png",
+  "rilleyAndar": "assets/sprites/rilley_andar.png",
+  "rilleyParado": "assets/sprites/rilley_parado.png",
+  "rilleyCorrer": "assets/sprites/rilley_correr.png",
+  "rilleyPulo": "assets/sprites/rilley_pulo.png",
+  "rilleyPegar": "assets/sprites/rilley_pegar.png",
+  "rilleyRostos": "assets/sprites/rilley_rostos.png",
+  "frankieAndar": "assets/sprites/frankie_andar.png",
+  "frankieParado": "assets/sprites/frankie_parado.png",
+  "frankieCorrer": "assets/sprites/frankie_correr.png",
+  "frankiePulo": "assets/sprites/frankie_pulo.png",
+  "frankiePegar": "assets/sprites/frankie_pegar.png",
+  "frankieRostos": "assets/sprites/frankie_rostos.png",
+  "lmAndar": "assets/sprites/lm_andar.png",
+  "lmParado": "assets/sprites/lm_parado.png",
+  "lmCorrer": "assets/sprites/lm_correr.png",
+  "lmRostos": "assets/sprites/lm_rostos.png",
+  "ursoParado": "assets/sprites/npcs/urso_parado.png",
+  "oncaParado": "assets/sprites/npcs/onca_parado.png",
+  "pandaParado": "assets/sprites/npcs/panda_parado.png"
+ },
+ "_notas_queda": "folhaQueda: quadros de queda, chao e levantar (80x64), gerados por ferramentas/desenhar_quedas.py",
+ "_notas_jogaveis": "andar/parado: nome da folha em sprites. pulo: folha do pulo (0 agachar, 1 subir, 2 topo, 3 cair, 4 pousar); sem ela usa quadroPulo/quadroQueda da folha de andar. pegar: folha de pegar item (5 quadros). As folhas {id}Rostos sao as caras das emocoes e as bocas de fala (sistemas/rostos.js), geradas por emocoes/gerador/exportar.py. quadrosAndar: quantos quadros tem o loop de andar. quadroPulo/quadroQueda: quadro da folha de andar usado no ar. atrasoParado: em que quadro o loop parado comeca (o Rilley comeca no meio pra nao piscar junto com o Chaz). correr/quadrosCorrer: folha e quadros da corrida (opcional; quem nao tem corre com a folha de andar, mais rapido). dupla: com quem a conversa companheiro acontece (opcional; quem nao tem nao conversa com outro jogavel).",
+ "jogaveis": {
+  "chaz": {
+   "nome": "Chaz",
+   "andar": "chazAndar",
+   "quadrosAndar": 8,
+   "parado": "chazParado",
+   "correr": "chazCorrer",
+   "pulo": "chazPulo",
+   "pegar": "chazPegar", "folhaQueda": "chazQueda", "folhaLuta": "chazLuta",
+   "quadrosCorrer": 8,
+   "quadroPulo": 2,
+   "quadroQueda": 6,
+   "quadrosParado": 16,
+   "tempoQuadroParado": 0.15,
+   "atrasoParado": 0,
+   "dupla": "rilley"
+  },
+  "rilley": {
+   "nome": "Rilley",
+   "andar": "rilleyAndar",
+   "quadrosAndar": 8,
+   "parado": "rilleyParado",
+   "correr": "rilleyCorrer",
+   "pulo": "rilleyPulo",
+   "pegar": "rilleyPegar", "folhaQueda": "rilleyQueda", "folhaLuta": "rilleyLuta",
+   "quadrosCorrer": 8,
+   "quadroPulo": 2,
+   "quadroQueda": 6,
+   "quadrosParado": 16,
+   "tempoQuadroParado": 0.15,
+   "atrasoParado": 7,
+   "dupla": "chaz"
+  },
+  "frankie": {
+   "nome": "Frankie",
+   "andar": "frankieAndar",
+   "quadrosAndar": 8,
+   "parado": "frankieParado",
+   "correr": "frankieCorrer",
+   "pulo": "frankiePulo",
+   "pegar": "frankiePegar", "folhaQueda": "frankieQueda", "folhaLuta": "frankieLuta",
+   "quadrosCorrer": 8,
+   "quadroPulo": 2,
+   "quadroQueda": 6,
+   "quadrosParado": 16,
+   "tempoQuadroParado": 0.15,
+   "atrasoParado": 11,
+   "_sobre": "Frankie (2026-12-20): cabeca da imagem #2 do PixelLab + corpo do Chaz v10 recolorido; feita por codigo em personagens/gerador_frankie/. Sem falas ainda, entao sem dupla."
+  }
+ },
+ "_notas_provisorios": "provisorios: folhas geradas pelo construir.py trocando cores de outra folha (de). So pra cena, ate chegar a arte de verdade. cores: cor velha -> cor nova (hex). Hoje nenhum personagem usa (o LM ganhou sprite proprio em 2026-12-18).",
+ "provisorios": {},
+ "_notas_soEmCena": "Personagens que so aparecem nas cenas (nao sao jogaveis na fase). Mesmo formato dos jogaveis.",
+ "soEmCena": {
+  "lm": {
+   "nome": "LM",
+   "andar": "lmAndar",
+   "quadrosAndar": 8,
+   "parado": "lmParado",
+   "correr": "lmCorrer",
+   "quadrosCorrer": 8,
+   "quadroPulo": 2,
+   "quadroQueda": 6,
+   "quadrosParado": 16,
+   "tempoQuadroParado": 0.15,
+   "atrasoParado": 3,
+   "_sobre": "LM novo (2026-12-20): base do Gemini aprovada; andar e corrida do PixelLab com o rosto da base fixo (gemini_teste/lm/andar_pixellab e correr_pixellab); parado por codigo, respiracao + rabo (gemini_teste/lm/parado_codigo). As cenas ainda nao fazem ator correr, entao a corrida fica pronta sem uso. Emocoes e bocas de fala por codigo (emocoes/gerador/lm.py), aprovadas 20/12; assustado com a boca neutra, pedido do LM. Ainda sem pulo e pegar. Antigas guardadas em lm_andar_antes.png e lm_parado_antes.png."
+  },
+  "urso": {
+   "nome": "Urso",
+   "andar": "ursoParado",
+   "quadrosAndar": 1,
+   "parado": "ursoParado",
+   "quadrosParado": 1,
+   "tempoQuadroParado": 1,
+   "atrasoParado": 0,
+   "desliza": true,
+   "_sobre": "NPC parado aprovado (novo-jogo/npcs/sprites/, 2026-12-20). Ainda sem andar: quando anda, desliza com rastro (LM pediu 'deslizar + blur')."
+  },
+  "onca": {
+   "nome": "Onça",
+   "andar": "oncaParado",
+   "quadrosAndar": 1,
+   "parado": "oncaParado",
+   "quadrosParado": 1,
+   "tempoQuadroParado": 1,
+   "atrasoParado": 0,
+   "desliza": true,
+   "_sobre": "NPC parado aprovado (novo-jogo/npcs/sprites/, 2026-12-20). Ainda sem andar: quando anda, desliza com rastro (LM pediu 'deslizar + blur')."
+  },
+  "panda": {
+   "nome": "Panda",
+   "andar": "pandaParado",
+   "quadrosAndar": 1,
+   "parado": "pandaParado",
+   "quadrosParado": 1,
+   "tempoQuadroParado": 1,
+   "atrasoParado": 0,
+   "desliza": true,
+   "_sobre": "NPC parado aprovado (novo-jogo/npcs/sprites/, 2026-12-20). Ainda sem andar: quando anda, desliza com rastro (LM pediu 'deslizar + blur')."
+  }
+ }
+}

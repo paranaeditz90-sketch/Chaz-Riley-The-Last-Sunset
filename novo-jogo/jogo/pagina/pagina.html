@@ -1,0 +1,286 @@
+<!-- Esqueleto da pagina. O construir.py coloca o estilo e o codigo nos marcadores. -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1310">
+<title>Fase de teste: Chaz e Rilley (motor)</title>
+<meta name="claude:search" content="Jogo +18 de história e sobrevivência em pixel art chibi com bichos antropomórficos: Chaz e Rilley, The Last Sunset. Menu lo-fi, história em cenas com escolhas (do elevador ao posto de estrada), missão de chegar no carro antes de escurecer com quatro dificuldades, e fase de teste com zumbis, armas, ferimentos, curativo, fôlego, infecção e mochila. Controles de toque, celular deitado.">
+<style>
+/*ESTILO*/
+</style>
+</head>
+<body>
+<div id="giro">
+<div id="inicio">
+  <div id="inicioLutaCx"><canvas id="inicioLuta"></canvas></div>
+  <canvas id="inicioTela"></canvas>
+  <canvas id="inicioFrente"></canvas>
+  <h1 class="soLeitor">Chaz &amp; Rilley: The Last Sunset</h1>
+  <i id="inicioSom">toque na tela pra ligar o som</i>
+  <div id="pgMenu" class="inicioPagina ativa">
+    <div class="teclas cinco" id="teclasMenu">
+      <button id="btContinuar" class="tecla sol" hidden>Continuar<small id="continuarOnde"></small></button>
+      <button id="btJogar" class="tecla sol">Jogar</button>
+      <button id="btMissao" class="tecla sol">Missão</button>
+      <button id="btMundo" class="tecla sol">Mundo</button>
+      <button id="btSitio3d" class="tecla sol">Sítio 3D</button>
+      <button id="btTeste" class="tecla">Fase de teste</button>
+      <button id="btOpcoes" class="tecla">Opções</button>
+      <button id="btCreditos" class="tecla">Créditos</button>
+    </div>
+  </div>
+  <div id="pgPersonagem" class="inicioPagina naLuta">
+    <div class="visor">
+      <b>Quem chega da roça?</b>
+      <button id="colLm" class="coluna" aria-label="LM" tabindex="-1"></button>
+    </div>
+    <div class="teclas quatro">
+      <button id="voltarPers" class="tecla volta">Voltar</button>
+      <button id="persLm" class="tecla sol">LM</button>
+      <button class="tecla" disabled>Chaz<small>em breve</small></button>
+      <button class="tecla" disabled>Rilley<small>em breve</small></button>
+      <button class="tecla" disabled>Frankie<small>em breve</small></button>
+      <i class="tecla lisa" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div id="pgDificuldade" class="inicioPagina naLuta">
+    <div class="visor">
+      <b>Dificuldade</b><span id="difSobre">chance de uma mordida infectar</span>
+      <button id="col_facil" class="coluna" aria-label="Fácil" tabindex="-1"></button>
+      <button id="col_medio" class="coluna" aria-label="Médio" tabindex="-1"></button>
+      <button id="col_dificil" class="coluna" aria-label="Difícil" tabindex="-1"></button>
+      <button id="col_hardcore" class="coluna" aria-label="Hardcore" tabindex="-1"></button>
+    </div>
+    <div class="teclas quatro">
+      <button id="voltarDif" class="tecla volta">Voltar</button>
+      <button id="df_facil" class="tecla d1">Fácil<small id="chance_facil"></small></button>
+      <button id="df_medio" class="tecla d2">Médio<small id="chance_medio"></small></button>
+      <button id="df_dificil" class="tecla d3">Difícil<small id="chance_dificil"></small></button>
+      <button id="df_hardcore" class="tecla d4">Hardcore<small id="chance_hardcore"></small></button>
+      <i class="tecla lisa" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div id="pgSobrescrever" class="inicioPagina">
+    <div class="visor"><b>Já tem um jogo salvo</b><p><span id="salvoOnde"></span><br>Começar outro apaga esse.</p></div>
+    <div class="teclas duas">
+      <button id="voltarSob" class="tecla volta">Voltar</button>
+      <button id="btContinuarSalvo" class="tecla sol">Continuar o salvo</button>
+      <button id="btSobrescrever" class="tecla d4">Apagar e começar</button>
+    </div>
+  </div>
+  <div id="pgOpcoes" class="inicioPagina">
+    <div class="visor"><b>Opções</b></div>
+    <div class="teclas seis">
+      <button id="voltarOpc" class="tecla volta">Voltar</button>
+      <button id="btSomInicio" class="tecla">Som: tudo</button>
+      <button id="btCheiaInicio" class="tecla">Tela cheia</button>
+      <button id="btCamera" class="tecla">Câmera: cinema</button>
+      <button id="btLegenda" class="tecla">Falas: caixa</button>
+      <button id="btFps" class="tecla">FPS: não</button>
+    </div>
+  </div>
+  <div id="pgCreditos" class="inicioPagina">
+    <div class="visor">
+      <b>Créditos</b>
+      <p>História e direção: LM<br>Chaz, Riley e Andy: personagens de Bruce Bronze<br>Música: "Chill (Loopable)", Pro Sensory (CC0)<br>Chuva e fogueira: OpenGameArt (CC0)<br>Sons de besta: HolgiB, CC-BY 3.0, modificados<br>Demais sons: gravações CC0<br>Fonte: Jersey 10, Soft Type Project (SIL OFL)</p>
+    </div>
+    <div class="teclas uma">
+      <button id="voltarCred" class="tecla volta">Voltar</button>
+      <i class="tecla lisa" aria-hidden="true"></i><i class="tecla lisa" aria-hidden="true"></i><i class="tecla lisa" aria-hidden="true"></i>
+    </div>
+  </div>
+</div>
+<div id="inicioVeu"></div>
+<div id="aviso18">
+  <div class="selo18">18</div>
+  <b>Não recomendado para menores de 18 anos</b>
+  <p>Contém: violência extrema, sangue e mutilação, morte, suicídio, violência contra inocentes, linguagem imprópria, luto e loucura.</p>
+  <p class="cvv">Jogo de ficção. Se algo aqui pesar demais, ligue 188 (CVV): de graça, 24 horas.</p>
+  <button id="btAviso18" class="bt">Entendi, continuar</button>
+</div>
+<canvas id="tela"></canvas>
+<div id="morteCard"><canvas id="morteFace" width="52" height="64"></canvas><div><b id="morteNome"></b><span id="morteCausa"></span><i id="morteDica"></i></div></div>
+<div id="carregando">carregando...</div>
+<div id="avisoSom" style="display:none"></div>
+<div id="topo">
+  <div id="hud">
+    <button id="btCorpo" title="Ver o corpo"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><i class="pulso"></i><span id="hudRosto"><canvas id="hudFace" width="48" height="40"></canvas></span>
+      <span class="pingos"></span>
+      <span class="hud-txt"><b id="hudNome">Chaz</b><span class="barra"><em>vida</em><span class="folego"><i id="hudVida" class="vida"></i></span></span><span class="barra" id="hudFolegoLinha"><em>fôlego</em><span class="folego"><i id="hudFolego"></i></span></span><span class="hud-linha"><canvas id="hudIcone" width="7" height="9"></canvas><span id="hudEstado">Bem</span></span></span></button>
+    <button class="bt" id="btTrocar">Trocar</button>
+    <button class="bt" id="btTempo"><b id="tempoPara"></b><small id="tempoHora"></small></button>
+    <div id="grupoHud"></div>
+  </div>
+  <div id="direita">
+    <div id="atalhos"></div>
+    <div id="direita2">
+      <button id="btMochila" title="Mochila"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><span class="pingos"></span><canvas data-ic="mochila"></canvas><small id="mochilaN" class="selo">2/3</small></button>
+      <button id="btMenu" title="Menu"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas data-hud="engrenagem"></canvas></button>
+    </div>
+  </div>
+  <button class="bt" id="btArvore"><canvas></canvas>História</button>
+  <button class="bt" id="btPularCena">Pular cena</button>
+</div>
+<div id="menu" class="painel">
+  <div class="cab"><b>Menu</b><span id="nome">Chaz</span><button class="bt" id="menuFechar">Fechar</button></div>
+  <div class="grade"><button id="btInicio" class="bt">Menu principal</button></div>
+  <div class="secao">História</div>
+  <div class="grade">
+    <button class="bt" id="btOrigem">Como aconteceu</button>
+    <button class="bt" id="btCena">Ver cena</button>
+    <button class="bt" id="btCena2">Cena 2</button>
+    <button class="bt" id="btCena3">Cena 3</button>
+    <button class="bt" id="btCena4">Cena 4</button>
+    <button class="bt" id="btCena5">Cena 5</button>
+    <button class="bt" id="btCena6">Cena 6</button>
+    <button class="bt" id="btCena7">Cena 7</button>
+    <button class="bt" id="btCena8">Cena 8</button>
+    <button class="bt" id="btCena8b">Cena 8B</button>
+    <button class="bt" id="btCena9">Cena 9</button>
+    <button class="bt" id="btCena9c">Cena 9 (cinema)</button>
+    <button class="bt" id="btRato">Chefe: rato</button>
+  </div>
+  <div class="grade" id="ratoDif">
+    <button class="bt" id="rato_facil">Fácil</button>
+    <button class="bt" id="rato_medio">Médio</button>
+    <button class="bt" id="rato_dificil">Difícil</button>
+    <button class="bt" id="rato_hardcore">Hardcore</button>
+  </div>
+  <div class="secao">Fase de teste</div>
+  <div class="grade">
+    <button class="bt" id="btZumbi">Zumbi</button>
+    <button class="bt" id="btEmocao">Emoção</button>
+    <button class="bt" id="btEstado">Estado</button>
+    <button class="bt" id="btSom">Som: tudo</button>
+    <button class="bt" id="btCheia">Tela cheia</button>
+    <button class="bt" id="btFpsJogo">Mostrar FPS: não</button>
+  </div>
+</div>
+<div id="mochilaPainel" class="painel">
+  <div class="cab"><b id="mochilaTitulo">Bolsos 2/3</b><button class="bt" id="mochilaFechar">Fechar</button></div>
+  <div id="mochilaGrade"></div>
+  <div id="mochilaNome">—</div>
+  <div class="grade"><button class="bt" id="mochilaUsar">Usar</button><button class="bt" id="mochilaLargar">Largar</button><button class="bt" id="mochilaDar">Dar</button><button class="bt" id="mochilaDarMunicao">Dar munição</button></div>
+</div>
+<div id="corpoPainel" class="painel">
+  <div class="cab"><b id="corpoTitulo">Corpo</b><button class="bt" id="corpoFechar">Fechar</button></div>
+  <div class="corpo-linha"><canvas id="corpoDesenho" width="52" height="64"></canvas><ul id="corpoLista"></ul></div>
+  <div class="grade"><button class="bt" id="corpoCurar">Fazer curativo</button></div>
+</div>
+<div id="toast" aria-live="polite"></div>
+<div id="controles">
+  <div id="direcional"><div id="setaE"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><canvas class="ic" data-hud="esquerda"></canvas><canvas class="ic ic-mal"></canvas></div><div id="setaD"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><canvas class="ic" data-hud="esquerda" data-esp="1"></canvas><canvas class="ic ic-mal"></canvas></div></div>
+  <div id="acoes">
+    <button id="falar">Falar</button>
+    <button id="acaoCena"></button>
+    <button id="trocarArma">Escopeta</button>
+    <div class="fileira">
+      <div id="curativo" class="redondo"><canvas class="placa"></canvas><i class="pulso"></i><canvas data-ic="curativo"></canvas><small id="curativoN">×2</small></div>
+      <div id="correr" class="redondo"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><span class="miolo"><canvas class="ic" data-hud="correr"></canvas><canvas class="ic ic-mal"></canvas><small>Correr</small></span></div>
+    </div>
+    <div class="fileira">
+      <div id="atirar" class="redondo"><span class="tremor"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><span class="miolo"><span class="cx-arma"><canvas class="ic" id="icAtaque"></canvas><canvas class="ic ic-mal" id="icAtaqueMal"></canvas></span><span id="rotuloAtirar">Atirar</span><small id="municao">6/6</small></span></span></div>
+      <div id="pulo" class="redondo"><canvas class="placa"></canvas><canvas class="placa dano"></canvas><canvas class="bafo"></canvas><span class="pingos"></span><span class="miolo"><canvas class="ic" data-hud="pulo"></canvas><canvas class="ic ic-mal"></canvas><small>Pular</small></span></div>
+    </div>
+  </div>
+</div>
+<div id="relacao" aria-live="polite">
+  <canvas id="relRetA" width="24" height="20"></canvas>
+  <span class="rel-elo">&#9829;</span>
+  <canvas id="relRetB" width="24" height="20"></canvas>
+  <div class="rel-texto"><b id="relNomes">Rilley &amp; Frankie</b><span id="relRotulo">Amizade</span><div id="relPips"></div></div>
+</div>
+<div id="fala">
+  <div id="retratoCx"><canvas id="retrato" width="48" height="40"></canvas></div>
+  <div id="falaCorpo">
+    <div id="falaNome">Nome</div>
+    <div id="falaTexto"></div>
+    <div id="opcoes"></div>
+    <div id="falaSeta">&#9660; toque pra seguir</div>
+  </div>
+</div>
+<div id="alertaCel" aria-live="assertive"><div class="cel">
+  <div class="cel-barra"><span id="alertaHora">21:47</span><span class="cel-icones"><i></i><i></i><i></i></span></div>
+  <div class="cel-caixa">
+    <b><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1 23 21H1Z" fill="#e5484d"/><path d="M11 8h2v6h-2zM11 16h2v2h-2z" fill="#fff"/></svg>Alerta extremo</b>
+    <p>Defesa Civil: ALERTA EXTREMO: Surto biológico grave em curso. Risco iminente de contágio e agressividade. Tranque portas e janelas. Não saia de casa. Emergência: 190 ou 199</p>
+    <button id="btAlertaOk">OK</button>
+  </div>
+</div></div>
+<div id="dicaLuta"></div>
+<div id="cut8b"><div id="c8s"><canvas id="c8c" width="480" height="270"></canvas>
+<div id="c8leg" aria-live="polite"></div>
+<button class="op" id="c8a" hidden><span>IR ATRÁS DO CARA</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b0b12"/><circle class="r" cx="20" cy="20" r="17" fill="none" stroke="#ffd23e" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/><path d="M9 20l10-9v6h11v6H19v6z" fill="#f2efe6"/></svg></button>
+<button class="op" id="c8b" hidden><span>PUXAR O CHAZ</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b0b12"/><circle class="r" cx="20" cy="20" r="17" fill="none" stroke="#ffd23e" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/><path d="M20 8l9 11h-6v11h-6V19h-6z" fill="#f2efe6"/></svg></button>
+<button class="flu aviso" id="c8p" hidden><span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b0b12"/><circle class="r" cx="20" cy="20" r="17" fill="none" stroke="#ffd23e" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/><path class="seta" fill="#f2efe6"/></svg></button>
+<button class="flu rota" id="c8r1" hidden></button><button class="flu rota" id="c8r2" hidden></button>
+<div id="c8rt" hidden><u><i></i></u><b></b></div>
+<div id="c8ch" hidden>Tempo <i id="c8pc">6</i></div>
+<div id="c8q"></div>
+<div id="c8m" hidden><h1></h1><p></p><div></div></div>
+</div></div>
+<div id="palco"><div id="pls"><canvas id="plc" width="480" height="270"></canvas>
+<div id="plleg" aria-live="polite"></div>
+<button class="flu aviso" id="plp" hidden><span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b0b12"/><circle cx="20" cy="20" r="17" fill="none" stroke="#ffd23e" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#f2efe6"/></svg></button>
+<button class="op" id="plop1" hidden><span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b0b12"/><circle class="r" cx="20" cy="20" r="17" fill="none" stroke="#ffd23e" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/><path class="ic" fill="#f2efe6"/></svg></button>
+<button class="op" id="plop2" hidden><span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b0b12"/><circle class="r" cx="20" cy="20" r="17" fill="none" stroke="#ffd23e" stroke-width="4" pathLength="100" stroke-dasharray="100" transform="rotate(-90 20 20)"/><path class="ic" fill="#f2efe6"/></svg></button>
+<div id="plch" hidden>Tempo <i id="plpc">6</i></div>
+<button class="seg" id="plesq" hidden aria-label="voltar"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 7v26L9 20z" fill="#f2efe6"/></svg></button><button class="seg" id="pldir" hidden aria-label="seguir"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 7v26l17-13z" fill="#f2efe6"/></svg></button>
+</div></div>
+<div id="p3" hidden>
+  <div id="p3carrega">carregando...</div>
+  <div id="p3compras" hidden><span><b id="p3dinheiro"></b><small>na carteira</small></span><canvas width="40" height="40"></canvas><canvas width="40" height="40"></canvas><canvas width="40" height="40"></canvas></div>
+  <div id="p3jogo" hidden>
+    <div id="p3toque"></div>
+    <div id="p3anel"><canvas class="placa"></canvas><canvas id="p3bola"></canvas></div>
+    <div id="p3anelmira" hidden><canvas class="placa"></canvas><canvas id="p3bolamira"></canvas></div>
+    <i id="p3mira"></i>
+    <div id="p3saude"><em>vida</em><span><i id="p3vida"></i></span></div>
+    <div id="p3obj" hidden><i id="p3objSeta"></i><span id="p3objTxt"></span></div>
+    <div id="p3cantos">
+      <button id="p3bolsa" class="redondo" aria-label="Mochila"><canvas class="placa"></canvas><canvas class="ic"></canvas></button>
+      <button id="p3sair" class="redondo" aria-label="Sair"><canvas class="placa"></canvas><b>X</b></button>
+    </div>
+    <div id="p3botoes">
+      <button id="p3agir"></button>
+      <div class="fileira">
+        <button id="p3correr" class="redondo" aria-label="Correr"><canvas class="placa"></canvas><span class="miolo"><canvas class="ic"></canvas><small>Correr</small></span></button>
+        <button id="p3visao" class="redondo" aria-label="Trocar de visão"><canvas class="placa"></canvas><span class="miolo"><canvas class="ic"></canvas><small>Visão</small></span></button>
+      </div>
+      <div class="fileira">
+        <button id="p3recarga" class="redondo" aria-label="Recarregar"><canvas class="placa"></canvas><canvas class="ic"></canvas></button>
+        <button id="p3atirar" class="redondo" aria-label="Atirar"><canvas class="placa"></canvas><span class="miolo"><span class="cx-arma"><canvas class="ic"></canvas></span><small>Atirar</small><small id="p3balas">6/12</small></span></button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="p3nao" hidden><div><p>O Sítio 3D precisa da placa de vídeo (WebGL2), e ela não respondeu neste aparelho. O resto do jogo funciona normal.</p><button id="p3naoVoltar" class="bt">Voltar</button></div></div>
+<div id="perigo" aria-live="assertive"></div>
+<div id="fps" hidden></div>
+<div id="missaoHud"><div id="missaoRelogio"><i id="missaoSol"></i></div><b id="missaoTempo"></b><span id="missaoObjetivo"></span></div>
+<div id="chefeHud"><b id="chefeNome"></b><div><i id="chefeVida"></i></div><small id="chefeTenta"></small></div>
+<div id="fimMissao"><div class="cx"><b id="fimMissaoTitulo"></b><p id="fimMissaoTexto"></p><p id="fimMissaoConta"></p><div class="grade"><button class="bt" id="btDeNovo">Tentar de novo</button><button class="bt" id="btFimMenu">Menu principal</button></div></div></div>
+<div id="fimCena"><div class="cx">
+  <div id="fimTexto">continua...</div>
+  <button id="btIrFase">Jogar a fase de teste</button>
+  <button id="btRever">Ver a cena de novo</button>
+  <button id="btFimArvore">Ver o caminho</button>
+</div></div>
+<div id="arvore" hidden>
+  <div id="avTopo"><b id="avTitulo"></b><div id="avCaps"></div><button class="bt" id="avMenu">Menu principal</button><button class="bt" id="avFechar">Voltar</button></div>
+  <div id="avTela"><div id="avMapa"><canvas id="avLinhas"></canvas><div id="avNos"></div></div></div>
+  <div id="avPe" aria-live="polite"></div>
+</div>
+<div id="painel">
+  <div class="linha"><span>Estado do jogo (pra IA)</span><button class="bt" id="btCopiar">Copiar</button><button class="bt" id="btFechar">Fechar</button></div>
+  <pre id="json"></pre>
+  <div style="font-size:11px;opacity:.7;padding:4px 0">Créditos: sons da besta por HolgiB (opengameart.org/content/crossbow-sounds), CC-BY 3.0, modificados. Os demais sons são CC0.</div>
+</div>
+</div>
+<script>
+/*CODIGO*/
+</script>
+</body>
+</html>
