@@ -232,7 +232,8 @@
   <div id="p3carrega">carregando...</div>
   <div id="p3jogo" hidden>
     <div id="p3toque"></div>
-    <div id="p3anel"><i id="p3bola"></i></div>
+    <div id="p3anel"><canvas class="placa"></canvas><canvas id="p3bola"></canvas></div>
+    <div id="p3anelmira" hidden><canvas class="placa"></canvas><canvas id="p3bolamira"></canvas></div>
     <i id="p3mira"></i>
     <div id="p3saude"><em>vida</em><span><i id="p3vida"></i></span></div>
     <div id="p3cantos">
@@ -241,7 +242,10 @@
     </div>
     <div id="p3botoes">
       <button id="p3agir"></button>
-      <button id="p3visao" class="redondo" aria-label="Trocar de visão"><canvas class="placa"></canvas><span class="miolo"><canvas class="ic"></canvas><small>Visão</small></span></button>
+      <div class="fileira">
+        <button id="p3correr" class="redondo" aria-label="Correr"><canvas class="placa"></canvas><span class="miolo"><canvas class="ic"></canvas><small>Correr</small></span></button>
+        <button id="p3visao" class="redondo" aria-label="Trocar de visão"><canvas class="placa"></canvas><span class="miolo"><canvas class="ic"></canvas><small>Visão</small></span></button>
+      </div>
       <div class="fileira">
         <button id="p3recarga" class="redondo" aria-label="Recarregar"><canvas class="placa"></canvas><canvas class="ic"></canvas></button>
         <button id="p3atirar" class="redondo" aria-label="Atirar"><canvas class="placa"></canvas><span class="miolo"><span class="cx-arma"><canvas class="ic"></canvas></span><small>Atirar</small><small id="p3balas">6/12</small></span></button>
