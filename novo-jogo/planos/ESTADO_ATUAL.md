@@ -2,6 +2,12 @@
 
 Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outros arquivos desta pasta.
 
+## Primeiro da fila (24/12, vídeo do LM no Sítio 3D, 14:26)
+
+- Bug visto no vídeo: os companheiros param na frente da câmera e da mira (ficam gigantes) e entram um dentro do outro (Frankie por cima do Chaz). Já era queixa antiga dele. Arrumar: distância mínima de quem joga, da câmera e entre eles, e ficar atrás ou do lado, fora da linha de tiro. O código é o dos companheiros (`sistemas/proto3d_gente.js`), que a luta do AP também usa: conferir lá.
+- O contador no vídeo marca 97 a 120 fps, com "pior" passando de 100 ms: há engasgo, causa não investigada.
+- Recomendação feita ao LM, AINDA NÃO aprovada por ele: congelar o resto (Sítio, Mundo, armas novas) e deixar o capítulo 1 inteiro bom, do ônibus à garagem, com o que se compra no mercado mudando a fuga.
+
 ## Onde está tudo
 
 - Ramo: `claude/affectionate-goodall-l4w6f0` (só se empurra nele; PR só se o LM pedir).
