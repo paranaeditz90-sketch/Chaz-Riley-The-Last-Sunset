@@ -286,19 +286,24 @@ function criarPalco() {
   const poeAviso = () => { if (!acao) return; const p = acao.tela ? [acao.tela[0] / 2, acao.tela[1] / 2] : proj(acao.x, acao.y, acao.z), b = $('p').style; b.left = cl(p[0] * 2, 130, 830) + 'px'; b.top = cl(p[1] * 2, 120, 390) + 'px'; };
   const tecla = v => e => {
     const esq = e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.code === 'KeyA' || e.code === 'KeyS', dir = e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.code === 'KeyD' || e.code === 'KeyW';
-    if (esq || dir) { if (v && opcoes) { if (!e.repeat) escolhe(esq ? 0 : 1); return; } if (v && $('esq').hidden) return; seg[esq ? 'esq' : 'dir'] = v; recalc(); if (e.preventDefault) e.preventDefault(); }
+    if (esq || dir) { if (v && opcoes) { if (!e.repeat) escolhe(opcoes[2] && /ArrowUp|ArrowDown|KeyW|KeyS/.test(e.code || e.key) ? 2 : esq ? 0 : 1); return; } if (v && $('esq').hidden) return; seg[esq ? 'esq' : 'dir'] = v; recalc(); if (e.preventDefault) e.preventDefault(); }
     else if (v && !e.repeat && (e.code === 'Space' || e.key === 'Enter' || e.code === 'KeyE') && acao) { if (e.preventDefault) e.preventDefault(); P.tocaAviso(); }
   };
   const desce = tecla(true), sobe = tecla(false);
   // ---------- escolha com tempo ----------
   // await P.decide([{id, texto, icone}, {id, texto, icone}], segundos, fn(k, t, dt)): os dois botoes da 8B, o anel fecha e o numero desce.
   // Devolve o id escolhido, ou 'tempo' se ninguem escolheu. Tambem vale seta pra esquerda e pra direita
-  let opcoes = null, escolhida = null; const BOT = () => [$('op1'), $('op2')], TRAVA = 0.4;   // trava: quem estava tocando pra passar a fala nao escolhe sem querer
-  const escolhe = i => { if (opcoes && opcoes.t > TRAVA && !escolhida) escolhida = opcoes[i].id; };
+  // Uma terceira opcao, se tiver, fica embaixo no meio (seta pra cima ou pra baixo). trancada: true = aparece so um cadeado, sem dizer o que era, e nao da pra escolher
+  let opcoes = null, escolhida = null; const BOT = () => [$('op1'), $('op2'), $('op3')], TRAVA = 0.4;   // trava: quem estava tocando pra passar a fala nao escolhe sem querer
+  const escolhe = i => {
+    if (!opcoes || opcoes.t <= TRAVA || escolhida) return;
+    if (opcoes[i].trancada) { const b = BOT()[i]; b.classList.remove('nega'); void b.offsetWidth; b.classList.add('nega'); tocarSom('metal', { volume: 0.5, taxa: 1.5 }); return; }
+    escolhida = opcoes[i].id;
+  };
   const fechaOpcoes = () => { opcoes = null; for (const b of BOT()) b.hidden = true; $('ch').hidden = true; };
   P.decide = (ops, segundos, fn) => {
     opcoes = ops; opcoes.t = 0; escolhida = null; let ult = 99; P.aviso(null); P.controles(null);
-    BOT().forEach((b, i) => { b.querySelector('span').textContent = ops[i].texto; b.querySelector('.ic').setAttribute('d', ops[i].icone); b.hidden = false; b.onclick = () => escolhe(i); });
+    BOT().forEach((b, i) => { b.hidden = true; if (!ops[i]) return; b.classList.toggle('trancada', !!ops[i].trancada); b.classList.remove('nega'); b.setAttribute('aria-label', ops[i].trancada ? 'Trancada' : ops[i].texto); b.querySelector('span').textContent = ops[i].trancada ? '' : ops[i].texto; b.querySelector('.ic').setAttribute('d', ops[i].icone); b.hidden = false; b.onclick = () => escolhe(i); });
     $('pc').textContent = segundos; $('ch').hidden = false;
     return P.ate((dt, t) => {
       const k = cl(t / segundos), s = Math.max(1, Math.ceil(segundos - t)); opcoes.t = t; if (s !== ult) { ult = s; $('pc').textContent = s; tocarSom('decide_tique', { taxa: s < 3 ? 1.4 : 1 }); }
@@ -308,7 +313,9 @@ function criarPalco() {
   };
   Object.defineProperty(P, 'decidindo', { get: () => !!opcoes });
   // ---------- laco ----------
-  const cabe = P.cabe = () => { const k = P.cheio ? Math.max(larguraCss() / 960, alturaCss() / (2 * (H - 2 * BAR))) : Math.min(larguraCss() / 960, alturaCss() / 540); P.zoom = k; $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
+  const cabe = P.cabe = () => { const k = P.cheio ? Math.max(larguraCss() / 960, alturaCss() / (2 * (H - 2 * BAR))) : Math.min(larguraCss() / 960, alturaCss() / 540); P.zoom = k; $('s').style.transform = `scale(${k}) translate(-50%,-50%)`;
+    raiz.classList.toggle('cheio', !!P.cheio); const st = $('s').style, f = (n, v) => st.setProperty && st.setProperty(n, (P.cheio ? Math.max(0, Math.round(v)) : 0) + 'px'); f('--sobraX', 480 - larguraCss() / k / 2); f('--sobraY', 270 - alturaCss() / k / 2);   // cheio: quanto a tela corta de cada lado, pros botoes nao sairem dela
+    };
   let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
   // erro no meio de um quadro: a cena acaba com o erro e quem chamou decide (quase sempre a versao 2D), em vez de a tela congelar
   function laco(n) { try { quadro(n); } catch (e) { if (P.falhou) P.falhou(e); else throw e; } }

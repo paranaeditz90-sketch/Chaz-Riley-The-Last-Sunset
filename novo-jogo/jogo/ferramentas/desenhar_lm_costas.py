@@ -51,7 +51,19 @@ grava('cena9', 'lmSentaCostas', [senta(d) for d in (0, 1, 3)])
 
 # com a escopeta. O corpo fica 4 pontos pra esquerda do meio: a arma sai pela direita
 AR = lambda g: corta(g, 80, 82, 78, 36); BR = dict(br=(-4, None)); BAIXA, MIRA = .95, -.42
-grava('escada6', 'lmMira', [AR(L.quadro(**BR, antes=L.escopeta(a, s))) for a, s in ((MIRA, 0), (MIRA, 1), (.25, 0), (BAIXA, -1))])
+def joga(x, y, caixa=False):      # a pata livre: x, y = onde ela esta; caixa: a caixinha de curativo entre os dedos
+    def f(g, cx, cy):
+        L.mao(-1, x, y)(g, cx, cy)
+        if caixa:
+            for i, l in enumerate(CAIXA): poe(g, l, x - 5, y - 9 + i)
+    return f
+CAIXA = ['ooooooooooo', 'oHHHHVHHHho', 'oHHHHVHHHho', 'oHHVVVVVHho', 'oHHHHVHHHho', 'oVVVVVVVVVo', 'ooooooooooo']
+L.PAL.update({'H': (242, 239, 230), 'V': (200, 48, 48)})
+def poe(g, l, x, y):
+    for k, c in enumerate(l): g[y + L.DY, x + k + L.DX] = c
+# 0 mirando, 1 tremendo, 2 e 3 a arma desce. 4 a caixinha na pata livre, 5 o braco pra tras, 6 jogou
+J = lambda x, y, c, **k: AR(L.quadro(br=(None, None), atras=joga(x, y, c), antes=L.escopeta(BAIXA, -1), **k))
+grava('escada6', 'lmMira', [AR(L.quadro(**BR, antes=L.escopeta(a, s))) for a, s in ((MIRA, 0), (MIRA, 1), (.25, 0), (BAIXA, -1))] + [J(9, 26, True), J(4, 19, True, corpo=(-1, 0), orl=(1, 1)), J(12, 13, False, corpo=(1, 0), orl=(1, 0))])
 # 0 parado, 1 a 8 andando, 9 mirando, 10 o tranco, 11 bombeando, 12 a 19 andando e mirando, 20 a 23 parado (respira)
 arma = lambda f, q, a, s=0: AR(f(q, **BR, antes=L.escopeta(a, s)))
 grava('proto3d', 'lmCostasArma', [arma(L.para, 0, BAIXA, -1)] + [arma(L.anda, q, BAIXA, -1) for q in range(8)] + [arma(L.para, 0, MIRA), AR(L.quadro(**BR, corpo=(-1, 0), orl=(1, 1), antes=L.escopeta(MIRA - .22, 1))), AR(L.quadro(**BR, antes=L.escopeta(-.1, 0, 3)))]

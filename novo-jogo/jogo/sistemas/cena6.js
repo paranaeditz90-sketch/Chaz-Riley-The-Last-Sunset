@@ -418,7 +418,7 @@ function passoFuga6(dt) {
     });
     const U = C.urso;
     if (U && U.estado === 'corre') {   // arranca, e quem esta na escada vira a cabeca pra ver ele passar
-      U.t += dt; const k = Math.min(1, U.t / U.seg); U.x = entre(U.de, U.ate, k < 0.18 ? k * k / 0.36 : 0.09 + (k - 0.18) * 0.91 / 0.82); U.q = Math.floor(U.t * 11) % 4;
+      U.t += dt; const k = Math.min(1, U.t / U.seg); U.x = entre(U.de, U.ate, k < 0.18 ? k * k / 0.36 : 0.09 + (k - 0.18) * 0.91 / 0.82); U.q = Math.floor(U.t * 11) % 4 + (C.curado ? 12 : 0);
       if (Math.floor(U.t * 5.5) !== U.n) { U.n = Math.floor(U.t * 5.5); som('passo', {}); }
       for (const nome in cena.atores) { const q = cena.atores[nome]; if (q.alvoX === null && !q.pose && Math.abs(q.x - U.x) > 8) q.olha = U.x < q.x ? -1 : 1; }
       if (k >= 1) C.urso = null;

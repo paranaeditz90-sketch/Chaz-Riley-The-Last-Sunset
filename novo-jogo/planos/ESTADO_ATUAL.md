@@ -8,8 +8,10 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - A luta do AP não usa essa nota: lá eles têm coreografia própria (correm pro fundo da cozinha na primeira pancada). Conferido no código e nas fotos, não precisou mexer.
 - O contador no vídeo marca 97 a 120 fps, com "pior" passando de 100 ms: há engasgo, causa não investigada.
 - **DECIDIDO pelo LM (24/12, "Congela"):** Sítio, Mundo e armas novas ficam parados até o capítulo 1 inteiro estar bom, do ônibus à garagem. O conserto dos companheiros continua, porque a luta do AP usa o mesmo código.
-- Ordem nova: (1) estudo de Detroit e Zomboid, FEITO: `estudo_detroit_zomboid.md`; (2) companheiros, FEITO; (3) as compras mudando a fuga, começando pelo curativo na escada.
-- Proposta parada, esperando o LM: a passagem escada → garagem → carro (a mais fraca que temos), no fim do estudo.
+- Ordem nova: (1) estudo de Detroit e Zomboid, FEITO: `estudo_detroit_zomboid.md`; (2) companheiros, FEITO; (3) o curativo na escada, FEITO; (4) a GARAGEM JOGÁVEL (proposta B do estudo; o LM disse "Pode sim" em 24/12, 18:16 UTC); (5) as outras compras: pilha, fita, água, chocolate, e o curativo na mão cortada.
+- **A META, nas palavras do LM (24/12):** "Não quero realismo, quero um jogo tão completo quanto detroid (pra ficar com as escolhas e jeitos de câmera/cutscenes iguais)". Na prática: corte em cima de um gesto, escolha dentro do plano, a última imagem da cutscene já é a câmera do jogo, e a escolha aparece na árvore depois. A arte continua chibi em pixel.
+- Curativo na escada (24/12): terceira opção embaixo no meio, só pra quem comprou; quem não comprou vê um cadeado mudo. O LM joga a caixinha, a câmera vai atrás, o urso tira o pano, o corte é reto, e ele sobe com a faixa nova. NENHUMA fala nova: usa as do caminho de abaixar a arma. Frankie e LM ganham 2 de amizade em vez de 1. Na árvore: "Jogou o curativo". Código: `sistemas/escada_decisao.js` (`com_curativo` nos dados), quadros 8 a 15 de `urso_escada.png` e 4 a 6 de `lmMira.png`, feitos pelos mesmos programas dos aprovados. Fotos: `ferramentas/ver_curativo.js`. A escolha agora cobre a tela toda, sem barras pretas, e os botões não ficam mais por baixo de História e Pular cena.
+- Só ideia, o LM ainda não disse sim: jogar a noite no AP antes do alerta; alguém de fora testando; cada tiro no AP chamar mais gente pra garagem.
 
 ## Onde está tudo
 
@@ -48,7 +50,7 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - Entra no lugar da cena `mercado` quando há placa de vídeo (`em3d` em `dados/capitulos.json`); sem placa, ou se ela cair, roda a cena 2D. As falas são lidas da cena 2D, nenhuma é nova.
 - Código: `sistemas/mercado3d.js` (o que acontece) e `sistemas/mercado3d_lugar.js` (o lugar, os móveis, os itens e preços em `ITENS_MERC`). R$ 28 na carteira, o refri leva 10, e cabem mais dois itens de cinco: pilha 8, chocolate 6, curativo 7, fita 9, água 4. Dá pra devolver e trocar.
 - A loja anda sozinha: aos 50 s de loja a estudante leva a última pilha; aos 85 s o do escritório leva o último curativo. O panda vai embora depois do refri; o urso fica olhando a prateleira vazia do leite em pó, e some antes do caixa.
-- O que ele leva fica em `historia.compras` (até 2, conferido em `motor/salvar.js`). AINDA NÃO MUDA NADA na fuga: isso é a etapa 2.
+- O que ele leva fica em `historia.compras` (até 2, conferido em `motor/salvar.js`). Na fuga, por enquanto só o CURATIVO muda alguma coisa (escada); o resto é a etapa 2.
 - `sistemas/jogo3d.js` agora anda com qualquer um que tenha folha (`CORPOS3D`: lm, chaz).
 - Chaz de costas animado: `ferramentas/desenhar_chaz_costas.py` (24 quadros de 72x72). O rabo é o do desenho do Gemini, ponto por ponto; o LM recusou a versão redesenhada.
 - Teste: `testes/testar_mercado3d.js`. Fotos e medida: `ferramentas/ver_mercado3d.js <pasta> [medir]`. Medido com o processador freado 4x: 2,5 a 3,5 ms de código por quadro, pior 7,4. No celular do LM, NÃO medido.

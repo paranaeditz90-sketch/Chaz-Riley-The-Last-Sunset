@@ -1268,6 +1268,7 @@
     {
      "acao": "urso",
      "estado": 0,
+     "com_curativo": {"estado": 12},
      "_encenacao": "ele solta o ar"
     },
     {
@@ -1286,7 +1287,8 @@
       "lm",
       "frankie"
      ],
-     "delta": 1
+     "delta": 1,
+     "com_curativo": {"delta": 2}
     },
     {
      "acao": "esperar",

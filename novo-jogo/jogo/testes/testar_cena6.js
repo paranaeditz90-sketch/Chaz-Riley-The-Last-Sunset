@@ -85,6 +85,13 @@ setTimeout(()=>{
   ok(![...V.emo].some(e=>/chorando|panico/.test(e)||/^(escada6|garagem6)/.test(e)),'ninguem chora nem fica com a cara de quem viu alguem morrer ('+[...V.emo].join(', ')+')');
   ok(V.falas[V.falas.length-1]==='É um urso.'&&V.olhaCarro&&!V.pegou,'3 anos depois: "É um urso.", ele olha o carro e nao pega a escopeta');
   ok([...V.rel].some(x=>/^lm\+frankie\+/.test(x)||/^frankie\+lm\+/.test(x)),'a Frankie confia mais no LM'); }
+ // ---- o curativo do mercado: a terceira saida. Mesmas falas de abaixar a arma, o urso sobe com a faixa nova, e sem ter comprado nao da ----
+ { const dele=()=>{const c=J.cena&&J.cena.c6; if(c&&c.urso){vistos.add(c.urso.q); if(c.curado) curou=true;}}; let vistos=new Set(),curou=false; const at=J.atualizar;
+  J.atualizar=d=>{at(d); dele();}; J.historia.compras=['agua','curativo']; const V=jogar(1,'curativo'), Q=[...vistos]; const abaixa=(J.historia.compras=null,jogar(1,'abaixar'));
+  ok(V.fim&&J.historia.urso==='vivo'&&curou&&JSON.stringify(V.falas)===JSON.stringify(abaixa.falas),'jogar o curativo: o urso vive e nenhuma fala nova entra');
+  ok([12,13,14,15].every(q=>Q.includes(q)),'ele sobe com o curativo novo no braco ('+Q.sort((x,y)=>x-y).join(',')+')');
+  ok(!V.tiro&&!V.corpo&&[...V.rel].some(x=>/frankie.*2|2.*frankie/.test(x)),'sem tiro, e a Frankie confia mais ainda ('+[...V.rel].filter(x=>/frankie/.test(x)&&/lm/.test(x)).join(' ')+')');
+  J.historia.compras=['agua']; jogar(1,'curativo'); ok(J.historia.urso==='morto','sem ter comprado o curativo, a terceira saida nao existe'); J.atualizar=at; J.historia.compras=null; }
  const R=jogar(0);
  ok(JSON.stringify(R.cenas)===JSON.stringify(['apartamento6','duto6','corredor6','fogueira6']),'ficar: passa pelos quatro lugares ('+R.cenas.join(' > ')+')');
  ok(R.barricada,'sofa e geladeira vao pra porta');

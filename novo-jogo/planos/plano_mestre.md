@@ -8,6 +8,8 @@
 
 Detroit dá a estrutura, Zomboid dá o peso, a tua história decide. A regra que liga os três **[LM ok]**: o que tu carrega, gasta ou machuca vira opção na hora da escolha.
 
+A meta, nas palavras do LM (24/12): "Não quero realismo, quero um jogo tão completo quanto detroid (pra ficar com as escolhas e jeitos de câmera/cutscenes iguais)". **[LM ok]**
+
 ## 2. As sete ideias
 
 ### 1. O item comum que volta como escolha

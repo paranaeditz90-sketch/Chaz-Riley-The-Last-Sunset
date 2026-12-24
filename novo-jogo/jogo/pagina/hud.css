@@ -244,6 +244,13 @@ body.noMenu #cut8b{display:none!important}
 #palco .op svg{width:94px;height:94px;shape-rendering:crispEdges;overflow:visible}
 #palco .op:active span,#palco .op:hover span,#palco .op.foi span{background:#ffd23e;color:#14101f;border-color:#ffd23e}
 #palco #plop1{left:22px}#palco #plop2{right:22px}#plop1 span{transform:rotate(-2deg)}#plop2 span{transform:rotate(2deg)}
+/* a terceira opcao: embaixo, no meio, deitada. Trancada e so o cadeado */
+#palco #plop3{left:290px;top:auto;bottom:calc(var(--sobraY,0px) + 14px);width:380px;height:104px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:10px}
+#palco #plop3[hidden]{display:none}
+#palco .op.trancada{width:120px;left:420px;opacity:.62;animation:none}#palco .op.trancada span,#palco .op.trancada .r{display:none}#palco .op.trancada svg{width:78px;height:78px}
+#palco .op.nega svg{animation:plnega .28s steps(6)}@keyframes plnega{20%{transform:translateX(-7px)}60%{transform:translateX(7px)}100%{transform:none}}
+/* palco cobrindo a tela toda: os botoes ficam pra dentro do que aparece, abaixo de Historia e Pular cena */
+#palco.cheio .op{top:calc(var(--sobraY,0px) + 62px)}#palco.cheio #plop1{left:calc(var(--sobraX,0px) + 22px)}#palco.cheio #plop2{right:calc(var(--sobraX,0px) + 22px)}#palco.cheio #plop3{top:auto}#palco.cheio #plch{top:calc(var(--sobraY,0px) + 14px)}
 #plch{position:absolute;left:330px;width:300px;top:50px;pointer-events:none;text-align:center;font-size:32px;color:#ffd23e;text-shadow:3px 3px 0 #000}
 #plch i{font-style:normal;font-size:60px;color:#fff;margin-left:6px;vertical-align:-6px}
 #palco .aviso:active span{background:#ffd23e;color:#14101f;border-color:#ffd23e}

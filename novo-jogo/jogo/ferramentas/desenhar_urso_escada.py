@@ -3,8 +3,9 @@
 
 Uso:  python3 ferramentas/desenhar_urso_escada.py [--out PASTA] [--contato ARQUIVO.png]     (depois rode construir.py)
 
-  urso_escada.png    8 quadros de 80x64, olhando pra ESQUERDA, linha 61 = pixel mais baixo, corpo em x = 40:
-                     0-3 subindo (loop), 4 implorando, 5 um passo com a mao estendida, 6 o tranco do tiro, 7 morto, recostado.
+  urso_escada.png    16 quadros de 80x64, olhando pra ESQUERDA, linha 61 = pixel mais baixo, corpo em x = 40:
+                     0-3 subindo (loop), 4 implorando, 5 um passo com a mao estendida, 6 o tranco do tiro, 7 morto, recostado. Com o curativo que o
+                     LM joga: 8 pegou a caixinha, 9 tirando o pano, 10 o corte reto a mostra, 11 enrolando, 12-15 subindo de curativo limpo.
   objetos_escada.png 7 quadros de 32x32 (linha 29): 0 sacola cheia, 1 sacola caida aberta, 2 lata de leite em po, 3 lata
                      deitada, 4 pacote de fralda, 5 chave do carro, 6 caneca esmaltada com vapor.
   cadeirinha.png     32x40, a cadeirinha de carro vazia, de lado (linha 37).
@@ -163,21 +164,25 @@ def braco(t, ombro, cotov, mao, perto, palma=False, r=3.2):
             t[y - 2, x + dx] = CREME
 
 
-def curativo(t, cotov, mao, r=3.6, pingos=True):
+def curativo(t, cotov, mao, r=3.6, pingos=True, limpo=False):
     """pano enrolado no antebraco; o sangue escorre dele ate o cotovelo."""
     a = soma(cotov, (mao[0] - cotov[0], mao[1] - cotov[1]), .30)
     b = soma(cotov, (mao[0] - cotov[0], mao[1] - cotov[1]), .66)
-    # sangue do pano pro cotovelo, por cima do pelo
-    alvo = m_capsula(soma(cotov, (0, .8)), a, 1.7)
-    t[alvo & (t != K)] = SANG
-    baixo = m_capsula(soma(cotov, (-1, 1.8)), soma(a, (0, 1.6)), .9)
-    t[baixo & (t != K)] = SANG_E
+    if not limpo:      # sangue do pano pro cotovelo, por cima do pelo
+        alvo = m_capsula(soma(cotov, (0, .8)), a, 1.7)
+        t[alvo & (t != K)] = SANG
+        baixo = m_capsula(soma(cotov, (-1, 1.8)), soma(a, (0, 1.6)), .9)
+        t[baixo & (t != K)] = SANG_E
     m = m_capsula(a, b, r)
     # corta as pontas redondas: so a faixa entre a e b
     vx, vy = b[0] - a[0], b[1] - a[1]
     L = (vx * vx + vy * vy) or 1
     s = ((dq.XS - a[0]) * vx + (dq.YS - a[1]) * vy) / L
     m &= (s > -.25) & (s < 1.25)
+    if limpo:          # a faixa nova: branca, com as voltas aparecendo
+        forma(t, m, PLAS_L, PLAS)
+        t[m & ((np.abs(s - .2) < .1) | (np.abs(s - .75) < .1))] = PLAS_S
+        return
     forma(t, m, PANO, PANO_S)
     t[m & (np.abs(s - .5) < .12)] = PANO_S
     cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
@@ -274,9 +279,11 @@ def urso(p):
                 t[y - 1, x] = cor('d98a7a')
                 t[y + 1, x] = SANG
     elif not p.get('sem_pano'):
-        curativo(t, cot, mao, pingos=p.get('pingo', False))
+        curativo(t, cot, mao, pingos=p.get('pingo', False), limpo=p.get('limpo', False))
     for spr, x, y in p.get('extra', []):
         cola(t, spr, x, y)
+    for x, y in p.get('dedos', []):      # a pata por cima do que ela segura
+        forma(t, m_capsula((x, y), (x, y), 2.4), LONGE)
     ys = np.nonzero(t.any(axis=1))[0]
     if ys.max() != CHAO:
         t = shift(t, 0, CHAO - int(ys.max()))
@@ -323,6 +330,30 @@ POSES = [
          perto=((34, 54), (49, 55)), longe=((48, 51), (55, 56)), corte=True, extra=[(PANO_CHAO, 51, 57)],
          pes=((44, 57), (58, 61), (52, 56), (64, 59))),
 ]
+
+# a caixinha de curativo do mercado (a mesma de sistemas/mercado3d_lugar.js, menor)
+CAIXINHA = texto(['###########', '#LLLLrLLLS#', '#LLLLrLLLS#', '#LLrrrrrLS#', '#LLLLrLLLS#', '#LLLLrLLLS#', '#rrrrrrrrR#', '###########'])
+PANO_SOLTO = texto(['.####..', '#wwwW#.', '#wrwW#.', '#wrrw#.', '.#rRrw#', '.#wrrw#', '.#wwrW#', '#wwwW#.', '#wwW#..', '.###...'])
+FAIXA = texto(['.####.', '#LLLS#', '#LPPS#', '#LLLS#', '.####.'])
+CHAO_SAC = dict(sacola=((70, 47), 0), solta=True)      # a sacola no degrau: ele precisa das duas maos
+POSES += [
+    # 8 pegou a caixinha no ar e olha pra ela
+    dict(tronco=(35, 45), ang=0, pesc=(36, 37), cab=6, olhos='medo', boca='fechada', **CHAO_SAC,
+         perto=((38, 49), (50, 46)), longe=((53, 47), (57, 42)), extra=[(CAIXINHA, 50, 35)], dedos=[(57, 43)],
+         pes=((30, 55), (29, 61), (41, 55), (42, 61))),
+    # 9 puxa o pano sujo: doi
+    dict(tronco=(35, 45), ang=-3, pesc=(35, 36), cab=-4, olhos='dor', boca='ofega2', **CHAO_SAC, sem_pano=True, corte=True,
+         perto=((38, 49), (54, 47)), longe=((55, 41), (62, 31)), extra=[(PANO_SOLTO, 60, 31)], dedos=[(62, 30)],
+         pes=((30, 55), (29, 61), (41, 55), (42, 61))),
+    # 10 o braco estendido, virado pro LM ver: um corte reto e mais nada
+    dict(tronco=(35, 45), ang=4, pesc=(38, 36), cab=2, olhos='cansado', boca='ofega', **CHAO_SAC, sem_pano=True, corte=True,
+         perto=((43, 46), (63, 45)), longe=((52, 50), (57, 51)), extra=[(PANO_CHAO, 50, 57)],
+         pes=((30, 55), (29, 61), (41, 55), (42, 61))),
+    # 11 enrolando a faixa nova
+    dict(tronco=(35, 45), ang=2, pesc=(36, 37), cab=6, olhos='fechado', boca='fechada', **CHAO_SAC, limpo=True,
+         perto=((40, 48), (54, 44)), longe=((54, 43), (56, 38)), extra=[(PANO_CHAO, 50, 57), (FAIXA, 52, 34)], dedos=[(57, 39)],
+         pes=((30, 55), (29, 61), (41, 55), (42, 61))),
+] + [dict(p, limpo=True, pingo=False) for p in POSES[:4]]      # 12 a 15: os quatro de subir, de curativo novo
 
 
 # ---------------------------------------------------------------- objetos
