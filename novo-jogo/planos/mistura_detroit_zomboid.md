@@ -1,4 +1,4 @@
-# Detroit + Project Zomboid + a nossa história (PROPOSTA, 24/12/2026; o LM ainda não respondeu)
+# Detroit + Project Zomboid + a nossa história (24/12/2026; o LM aprovou a morte que fica e o mercado. O plano completo é `plano_mestre.md`)
 
 Pergunta do LM: "como fazemos o jogo ficar com jeito de Detroid become human (o jeito de jogar + layout e história) e ao mesmo tempo ficar parecido com project zomboid e também com a história de nosso jogo?"
 

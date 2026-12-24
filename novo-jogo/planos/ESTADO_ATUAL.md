@@ -18,6 +18,12 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 - Fala nova só entra depois que o LM vê e aprova (texto de interface não é fala). Sprite novo tem que ser consistente; personagem sem referência, não.
 - 60 FPS sempre (até 16,7 ms por quadro), num celular em pé, tela de alta densidade.
 
+## Plano mestre (24/12): `plano_mestre.md`
+
+- LM aprovou: quem morre fica morto e a história segue com quem sobrou (quem está sendo controlado volta ao começo do trecho; no hardcore vale); começar pelo MERCADO, onde o que o Chaz leva volta como opção na fuga.
+- Esperando resposta: curativo como terceira opção na escada; o urso no mercado; trocar de personagem por capítulo (como já é) em vez de escolher no menu.
+- Próxima obra: etapa 1 do plano (mercado em 3D, dois itens livres de cinco, prateleira que esvazia).
+
 ## Pronto
 
 - Rua em 3D entre a Cena 1 e a 2 (`sistemas/rua3d.js`), com a árvore da história.
@@ -46,7 +52,6 @@ Trecho JOGO no meio de `apartamento5` (`dados/cena5.json`), passo `ap3d`. Sem pl
 - Mudança: todo o 2D é pintado na memória (`NA_MEMORIA`, `motor/desenho.js`; `novoCanvas` e `P.tela`). Folha nova nasce sempre dessas duas funções. Imagem idêntica à de antes em 5 cenas comparadas.
 - `motor/ritmo.js`: os gráficos leves agora ligam também quando o quadro inteiro passa de 40 ms, e o mostrador de FPS mostra "código N ms". FPS baixo com código baixo = o atraso é da pintura.
 - A abertura (`origem`) entrou em `ferramentas/medir_cenas2d.js`. O trigo faz uns 3.900 retângulos por quadro: é o próximo a guardar em folha.
-- Proposta de mistura Detroit + Zomboid, esperando resposta: `mistura_detroit_zomboid.md`.
 
 ## Depois
 
