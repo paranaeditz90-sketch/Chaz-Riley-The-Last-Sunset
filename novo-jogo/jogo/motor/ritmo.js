@@ -6,7 +6,7 @@
 // ---------- o mostrador ----------
 let mostraFps = false;
 try { mostraFps = window.localStorage.getItem('mostrarFps') === '1'; } catch (e) {}
-const fpsEl = document.getElementById('fps'), MF = { antes: 0, n: 0, t: 0, pior: 0, piores: [] };
+const fpsEl = document.getElementById('fps'), MF = { antes: 0, n: 0, t: 0, pior: 0, piores: [], codigo: 0, nc: 0 };
 function opcaoFps() {
   for (const [id, rotulo] of [['btFps', 'FPS: '], ['btFpsJogo', 'Mostrar FPS: ']]) { const b = document.getElementById(id); if (b) b.textContent = rotulo + (mostraFps ? 'sim' : 'não'); }
   if (fpsEl) { fpsEl.hidden = !mostraFps; if (!mostraFps) fpsEl.textContent = ''; } MF.antes = 0; MF.n = MF.t = MF.pior = 0; MF.piores = [];
@@ -24,9 +24,9 @@ function medirFps(agora) {
   MF.antes = agora; MF.n++; MF.t += d; if (d > MF.pior) MF.pior = d;
   if (MF.t < 500) return;
   MF.piores.push(MF.pior); if (MF.piores.length > 6) MF.piores.shift();   // o pior dos ultimos 3 segundos: da tempo de ler
-  fpsEl.textContent = Math.round(MF.n * 1000 / MF.t) + ' fps\npior ' + Math.round(Math.max(...MF.piores)) + ' ms' + (RENDER === 1 || linhasLeves() ? '\nleve' : '') + (ritmos3d.some(r => r.ligado()) ? (placaUnica && placaUnica.usos !== MF.placa ? '\nplaca de vídeo' : '\nsem placa') : '');
+  fpsEl.textContent = Math.round(MF.n * 1000 / MF.t) + ' fps\npior ' + Math.round(Math.max(...MF.piores)) + ' ms' + (MF.nc > 2 ? '\ncódigo ' + (MF.codigo / MF.nc).toFixed(1) + ' ms' : '') + (RENDER === 1 || linhasLeves() ? '\nleve' : '') + (ritmos3d.some(r => r.ligado()) ? (placaUnica && placaUnica.usos !== MF.placa ? '\nplaca de vídeo' : '\nsem placa') : '');
   MF.placa = placaUnica ? placaUnica.usos : 0;   // se a placa pintou algum quadro desde a ultima vez
-  MF.n = 0; MF.t = 0; MF.pior = 0;
+  MF.n = 0; MF.t = 0; MF.pior = 0; MF.codigo = 0; MF.nc = 0;
 }
 const ritmos3d = [];
 function linhasLeves() { return ritmos3d.some(r => r.leve && r.ligado()); }
@@ -50,8 +50,9 @@ function criarRitmo3d(ligado) {
 const QN = { n: 0, lentos: 0, medios: 0, seg: 0, folga: 0, espera: 8, desde: 0, volta: 99, lugar: '', novo: 0 };
 function lugarDoRitmo() { return cenaAtiva() ? cena.id : mundoAtivo() ? 'mundo' : chefeAtivo() ? 'chefe' : 'fase'; }
 function mudarNitidez(v) { QN.novo = v; QN.seg = QN.folga = 0; if (v === 1) { QN.desde = 0; if (QN.volta < 20) QN.espera = Math.min(120, QN.espera * 2); } else QN.volta = 0; }
-function medirNitidez(ms) {   // uma vez por quadro
-  QN.n++; if (ms > LENTO_MS) QN.lentos++; if (ms > LENTO_MS * 0.6) QN.medios++;
+const ARRASTA_MS = 40;   // o quadro demorou isso pra voltar, mesmo com o codigo rapido: quem esta atrasando e a pintura. (Celular preso em 30 por segundo da 33: nao conta)
+function medirNitidez(codigo, inteiro) {   // uma vez por quadro. codigo: quanto o jogo gastou; inteiro: de um quadro ao outro. So o codigo nao basta: a 5 por segundo ele dizia 0,3 ms
+  const ms = inteiro > ARRASTA_MS ? Math.max(codigo, inteiro) : codigo; MF.codigo += codigo; MF.nc++; QN.n++; if (ms > LENTO_MS) QN.lentos++; if (ms > LENTO_MS * 0.6) QN.medios++;
 }
 function segundoNitidez() {   // uma vez por segundo. Conta quadros, nao a media: um quadro de meio segundo e um quadro lento so
   if (QN.n) { QN.seg = QN.lentos > QN.n * 0.6 ? QN.seg + 1 : 0; QN.folga = QN.medios < QN.n * 0.1 ? QN.folga + 1 : 0; }

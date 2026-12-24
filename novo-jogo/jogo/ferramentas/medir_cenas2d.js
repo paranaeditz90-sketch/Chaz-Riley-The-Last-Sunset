@@ -64,7 +64,7 @@ async function abrir(html, conta, op = {}) {
   for (let i = 0; i < 200 && !(await p.evaluate(() => __V.raf.length)); i++) await new Promise(r => setTimeout(r, 50)); await p.evaluate(ROBO); return { b, p };
 }
 const [modo, ...r] = process.argv.slice(2).map((a, i) => (i && /\.html$/.test(a) ? path.resolve(a) : a));
-const TODAS = 'elevador onibus apartamento rua mercado bloco apartamento2 apartamento3 corredor4 apartamento4 apartamento5 apartamento6 escada6 garagem6 carro7 avenida7 carro8 posto8 foto8 sitio6 duto6 corredor6 fogueira6 mundo'.split(' ');
+const TODAS = 'origem elevador onibus apartamento rua mercado bloco apartamento2 apartamento3 corredor4 apartamento4 apartamento5 apartamento6 escada6 garagem6 carro7 avenida7 carro8 posto8 foto8 sitio6 duto6 corredor6 fogueira6 mundo'.split(' ');
 const NQ = +(process.env.NQ || 900), CADA = +(process.env.CADA || 30), PAR = +(process.env.PAR || 4), RND = process.env.LEVE;
 async function comeca(p, c) { await p.evaluate(c => { const V = __V; V.k = 0; V.t = 100000 + 1e6; V.semente(99); if (c === 'mundo') jogo.comecarMundo(); else { jogo.comecarHistoria('medio'); if (jogo.historia) jogo.historia.galoes = 2; jogo.comecarCena(c, true); } for (let i = 0; i < 3; i++) { __V.quadro(1000 / 60); } }, c); }
 (async () => {

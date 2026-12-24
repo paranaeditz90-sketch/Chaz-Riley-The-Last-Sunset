@@ -6,7 +6,7 @@
    A tela desta luta tem a resolucao da arte; zoom, tremida e o resto do movimento da camera sao transform do CSS (a placa faz).
    Mundo de cada plano: x livre, chao em y = 0. */
 const MG = 12;   // folga em volta da vista, pra camera tremer sem mostrar a borda
-const lutaTela = el('inicioLuta'), lutaCtx = lutaTela.getContext('2d');
+const lutaTela = el('inicioLuta'), lutaCtx = lutaTela.getContext('2d', NA_MEMORIA);
 let lu = null, lutaTempo = 0;
 
 // ---------- cenarios (faixas de paralaxe que se repetem a cada 512 px) ----------

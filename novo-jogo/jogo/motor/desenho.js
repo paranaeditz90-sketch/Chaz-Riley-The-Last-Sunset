@@ -3,9 +3,13 @@
 
 // ---------- desenho ----------
 const tela = document.getElementById('tela');
-let ctx = tela.getContext('2d', { alpha: false });   // let: sistemas/camadas.js troca por uma folha enquanto pinta nela. A tela nunca e transparente: o navegador compoe mais barato
+// O 2D inteiro e pintado na MEMORIA (willReadFrequently), e nao na placa de video: no celular do LM (24/12/2026) a fila da padaria, com 80 desenhos e
+// 0,3 ms de codigo, rodava a 5 quadros por segundo, e o 3D, que so manda um quadro pronto pra placa, a 120. Sao centenas de folhas: folha na placa e
+// tela na memoria (ou o contrario) obriga a copiar entre as duas todo quadro. TODA folha do 2D nasce daqui ou de novoCanvas(): nao misturar.
+const NA_MEMORIA = { willReadFrequently: true };
+let ctx = tela.getContext('2d', { alpha: false, willReadFrequently: true });   // let: sistemas/camadas.js troca por uma folha enquanto pinta nela. A tela nunca e transparente: o navegador compoe mais barato
 const CHAO_BAIXO = Math.max(...DADOS.fase.terreno.filter(t => t.tipo === 'chao').map(t => t.linha));   // abaixo disso so tem terra: nao precisa pintar ceu nem morro
-function novoCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function novoCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', NA_MEMORIA); return c; }
 function hash(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
 
 let faseCanvas = null, morrosLonge = null, morrosPerto = null;

@@ -52,7 +52,7 @@ function criarPalco() {
   }
   const proj = P.proj = (x, y, z) => { const dx = x - cam.x, dy = y - cam.y, dz = z - cam.z, xr = dx * C.c - dz * C.s, zr = dx * C.s + dz * C.c, yr = dy * C.cp - zr * C.sp, d = dy * C.sp + zr * C.cp; return [W / 2 + F * xr / d, H / 2 - F * yr / d, d]; };
   // ---------- texturas ----------
-  const tela = P.tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); return c; };
+  const tela = P.tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w | 0); c.height = Math.max(1, h | 0); c.getContext('2d', NA_MEMORIA); return c; };
   // pinta(r, g, w, h): r(x, y, w, h, cor) com y contado de baixo pra cima, como nos cenarios do jogo. luz(u, v) opcional devolve [r,g,b] que multiplica (luz assada)
   // depois (opcional): lista que recebe a conta da luz em faixas {h, faixa(y0, y1)}, pra quem monta o lugar aos poucos (cena9_lugar.js)
   P.textura = (w, h, pinta, luz, depois) => {

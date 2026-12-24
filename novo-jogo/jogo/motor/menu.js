@@ -207,7 +207,7 @@ function camera(e, c) {
   const zoom = c.zoom + soco; lutaTela.style.transform = 'translate(' + c.dx * zoom * p + 'px,' + c.dy * zoom * p + 'px) scale(' + zoom + ')';
 }
 function desenharSala(t, dt) {
-  const { x0, y0, sw, sh } = mm, g = inicioTela.getContext('2d');
+  const { x0, y0, sw, sh } = mm, g = inicioTela.getContext('2d', NA_MEMORIA);
   g.imageSmoothingEnabled = false;
   g.drawImage(mm.fundo, 0, 0); chuvaNaJanela(g, t);
   g.drawImage(mm.frente, 0, 0);
@@ -229,7 +229,7 @@ function pintarSombra(w, h, ty) {   // escurece embaixo (atras das escolhas), um
   g.putImageData(im, 0, 0); return c;
 }
 function desenharFrente(t, dt) {
-  const g = inicioFrente.getContext('2d'), passo = dt / 0.32;
+  const g = inicioFrente.getContext('2d', NA_MEMORIA), passo = dt / 0.32;
   elenco = pagInicio === 'pgPersonagem' && entra > 0.45 ? Math.min(1, elenco + passo) : Math.max(0, elenco - passo * 1.6);
   noites = pagInicio === 'pgDificuldade' && entra > 0.45 ? Math.min(1, noites + passo) : Math.max(0, noites - passo * 1.6);
   if (!entra && !elenco && !noites) { if (frenteSuja) { g.clearRect(0, 0, mm.w, mm.h); g.drawImage(mm.teclado, 0, 0); frenteSuja = false; } return; }
