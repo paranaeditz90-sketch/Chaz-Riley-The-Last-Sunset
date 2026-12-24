@@ -309,7 +309,8 @@ function criarPalco() {
   const cabe = P.cabe = () => { const k = P.cheio ? Math.max(larguraCss() / 960, alturaCss() / (2 * (H - 2 * BAR))) : Math.min(larguraCss() / 960, alturaCss() / 540); P.zoom = k; $('s').style.transform = `scale(${k}) translate(-50%,-50%)`; };
   let antes = 0, raf = 0, nQ = 0; const ritmo = criarRitmo3d(() => P.ativo);
   function laco(n) {
-    if (!P.ativo) return; const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
+    if (!P.ativo) return; if (arvoreAberta()) { antes = n; raf = requestAnimationFrame(laco); return; }   // a tela da arvore pausa (motor/arvore.js)
+    const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
     if (passoFn) passoFn(dt); for (const k in P.atores) { const a = P.atores[k]; a.t += dt; passoDe(a); }
     if (P.lugar && P.lugar.passo) P.lugar.passo(dt); moveCam(dt); if (P.vigia) P.vigia(dt);

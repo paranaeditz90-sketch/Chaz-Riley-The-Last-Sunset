@@ -42,8 +42,10 @@ ARQUIVOS = [
     'motor/morte.js',          # cartao de morte: quem, do que e o que teria salvado
     'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
     'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas
+    'sistemas/capitulo.js',   # a historia de no em no: a arvore de cada capitulo (dados/capitulos.json)
     'motor/salvar.js',        # o save: capitulo da historia, tentativas contra chefe, aparelho e banco da pagina
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
+    'motor/arvore.js',        # a tela da arvore do capitulo, com a linha do tempo
     'motor/ritmo.js',         # mostrar FPS, e os graficos leves que ligam e desligam sozinhos
     'sistemas/caixa_fala.js',
     'sistemas/cena.js',

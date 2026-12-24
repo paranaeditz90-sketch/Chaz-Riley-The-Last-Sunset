@@ -310,7 +310,12 @@ function proximaDaHistoria() {
   return i >= 0 ? ORDEM_HISTORIA[i + 1] || null : null;
 }
 function pularCena() {
-  const prox = naHistoria ? proximaDaHistoria() : null;
+  if (arvoreAberta()) { fecharArvore(); return; }
+  const prox = naHistoria ? seguirHistoria(cena.id, proximaDaHistoria()) : null; if (naHistoria) pulouNos(cena.id);
+  if (prox && viraCapitulo(cena.id, prox)) { abrirArvore({ cap: capDaCena(cena.id), fim: true, aoFechar: () => pularPara(prox) }); return; }   // o capitulo acabou: a arvore dele
+  pularPara(prox);
+}
+function pularPara(prox) {
   sairDaCena(true);
   if (!naHistoria) return;
   if (prox) { relFotos[prox] = JSON.stringify(relacoes); comecarCena(prox); }   // pular nao apaga a amizade

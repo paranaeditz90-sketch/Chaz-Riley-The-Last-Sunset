@@ -65,6 +65,7 @@ let pronto = false, ultimo = 0, fpsN = 0, fpsT = 0, fpsAtual = 0, msSoma = 0, ms
 const LENTO_MS = 18;   // quadro lento: motor/ritmo.js corta a nitidez se a maioria passar disso por 3 segundos
 function laco(agora) {
   let dt = Math.min(0.1, Math.max(0, (agora - ultimo) / 1000)); ultimo = agora; medirFps(agora);
+  if (arvoreAberta()) { requestAnimationFrame(laco); return; }   // a tela da arvore pausa a historia (motor/arvore.js)
   if (noMenu) { desenharInicio(dt); requestAnimationFrame(laco); return; }   // no menu o jogo fica parado (motor/menu.js)
   if (dt > 0.02 && cenaAtiva() && cena.t < 0.04 && (cena.fade > 0 || cena.funde)) dt = 1 / 60;   // o primeiro desenho de uma cena pesa (monta a arte), com a tela ainda preta: esse tempo nao come o clarear
   aplicarNitidez();
@@ -131,4 +132,5 @@ Object.assign(window.jogo, { chefe, esperto, poseDoRato, montarRato, rcCorpo, on
 Object.defineProperty(window.jogo, 'palco', { get: () => palcoAtual });   // cenas do palco (sistemas/palco.js), pra teste
 Object.assign(window.jogo, { mundo, comecarMundo, sairMundo, mundoTrocarTempo, estadoMundo, mundoInteragir, apiMundo: { muPessoa, muComecar, muPlanejar, muSentar, muPorPeca, muInfectado, muJogador, muFundos, muPreparar } });   // modo Mundo, pra teste
 window.jogo.sitio3d = { atlas: () => placaUnica && [placaUnica.cheio(), placaUnica.zeradas], comecarProto3d, sairProto3d, atirarProto3d, recarregarProto3d, agirProto3d, trocarVista3d, correrProto3d, contraluz3d, passoProto3d, bate3d, tapado3d, naCasa3d, nasceInfectado3d, LUGARES3D, semWebgl2, get E() { return proto3d; } };   // o sitio em 3D jogavel (sistemas/proto3d.js), pra teste
+window.jogo.arvore = { ver: verArvore, abrir: abrirArvore, fechar: fecharArvore, rolar: rolarArvore, get aberta() { return arvore; }, NOS, NO_DA_CENA, caminho, seguirHistoria, nosSeguintes, caminhoAte, forca3d, noAgora, vistosTodos };   // a arvore da historia (sistemas/capitulo.js, motor/arvore.js)
 window.jogo.sentado = apiSentado();   // ator sentado (sistemas/sentado.js), pra teste
