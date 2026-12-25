@@ -109,7 +109,7 @@ FR = {
   'chaz': (pe(1, 0, -3, cx=1), ['s3']), 'chazO': (pe(1, 0, -3, cx=1), []),   # os olhos vao pra frente, onde o Chaz esta
   'cruza': (pe(-1, 1, 3, bp=CRUZA, frente=1), ['s3', 'o2']), 'fere': (pe(-1, 1, 0, bp=CRUZA, frente=1), ['s3']), 'fere0': (pe(-1, 1, 0, bp=CRUZA, frente=1), ['s3', 'b14']), 'fere1': (pe(-1, 1, 0, bp=CRUZA, frente=1), ['s3', 'b15']),
   'denovo0': (pe(-1, 2, 5, bp=CRUZA, frente=1), ['s3', 'o2', 'b14']), 'denovo1': (pe(-1, 2, 5, bp=CRUZA, frente=1), ['s3', 'o2', 'b15']),
-  'junta0': (pe(-1, 2, 6, bp=CRUZA, frente=1), ['s3', 'o0']), 'junta1': (pe(-2, 4, 7, cy=1), ['s3', 'o0']), 'junta2': (pe(-3, 1, -4), ['s3', 'o1']),   # antes de virar: fecha o olho, recolhe, e o corpo puxa pro outro lado
+  'junta0': (pe(-1, 2, 6, bp=CRUZA, frente=1), ['s3', 'o0']), 'junta1': (pe(-2, 4, 7, cy=1), ['s3', 'o0']), 'junta2': (pe(-2, 1, -4), ['s3', 'o1']),   # antes de virar: fecha o olho, recolhe, e o corpo puxa pro outro lado
   'ombro': (pe(0, -1, -3, bp=((16, 43), (12, 46)), bl=((37, 43), (42, 45))), ['o1']), 'ombro2': (pe(0, 1, 2), ['o1']),
 }
 DENTRO = ((33, 52), (40, 57)); LADO = ((37, 50), (43.5, 55))
@@ -158,7 +158,7 @@ def panela():
         h = Image.fromarray(cab); x0, y0 = max(0, -cx), max(0, -cy); im.alpha_composite(h.crop((x0, y0, 64, h.height)), (max(0, cx), max(0, cy))); return im
     P = {'mexe0': q(), 'mexe1': q(1, 0, (57, 22)), 'mexe2': q(1, 1, (56, 25), 0, None, -1), 'mexe3': q(0, 1, (53, 24), 0, None, 1), 'para': q(0, 0, (55, 24)), 'paraR': q(0, 1, (55, 24), 0, None, -1), 'ergue': q(0, -2, (55, 24), 0, None, 1), 'ergue2': q(0, -1, (55, 24)),
          'corre0': q(1, 4, (57, 22), 2), 'corre1': q(0, 4, (53, 22), 2, None, 1), 'corre2': q(1, 3, (54, 25), 1), 'corre3': q(1, 4, (57, 25), 2, None, -1), 'fala0': q(1, -1, (55, 24), 0, None, 1), 'fala1': q(2, 1, (55, 24), 0, None, -1), 'fala2': q(1, 0, (55, 24))}
-    for k, c, dy in (('olha', [], 0), ('olhaB', ['o2'], 1), ('olhaP', ['o0'], 0), ('olhaL', ['o3'], -1), ('entende', ['f8'], -2), ('entende2', ['f9'], -1), ('ah0', ['f14'], 0), ('ah1', ['f15'], -1), ('ah', [], 0), ('outra0', ['o3', 'f14'], -1), ('outra1', ['o3', 'f15'], 0), ('outra', ['f1'], 0)): P[k] = q(0, dy, (55, 24), 0, c)
+    for k, c, dy in (('olha', [], 0), ('olhaB', ['o2'], 1), ('olhaP', ['o0'], 0), ('olhaL', ['o3'], -1), ('entende', ['f8'], -2), ('entende2', ['f9'], -1), ('ah0', ['f14'], 0), ('ah1', ['f15'], -1), ('ah', [], 0), ('outra0', ['o3', 'f14'], -1), ('outra1', ['o3', 'f15'], 0), ('outra', ['o3'], 0), ('engoleC', ['o3'], 2)): P[k] = q(0, dy, (55, 24), 0, c)
     return P
 def atras():
     """A Frankie de costas: 0 parada, 1 acabou de virar (afunda e as orelhas passam), 2 as orelhas voltam, 3 cabeca baixa, 4 cabeca baixa respirando, 5 orelha levanta (ouviu)"""
@@ -173,15 +173,29 @@ def atras():
                 e = ORE[y, x] and y > 14; Y, X = y + d + (ore if e else 0), x + (passa if e else 0)
                 if 0 <= Y < 64 and 0 <= X < 64: h[Y, X] = a[y, x]
         k = h[..., 3] > 0; o[k] = h[k]; return Image.fromarray(tampa(o, 46))
-    return {'costas': q(), 'costasX': q(2, 1, 1, 1), 'costasV': q(1, 0, -1, -1), 'baixa': q(0, 2, 1), 'baixaR': q(1, 2, 0), 'ouviu': q(0, -1, 1), 'ouviu2': q(0, 0, -1)}
+    def gira(im, graus):   # a cabeca ainda nao chegou: a listra e a nuca escorregam pro lado do rosto, como num cilindro
+        o = np.array(im); n = o.copy(); c, R, th = 32.5, 12.0, np.radians(graus)
+        for y in range(4, 36):
+            for x in range(21, 45):
+                if o[y, x, 3] == 0: continue
+                fi = np.arcsin(max(-1, min(1, (x - c) / R))) + th; X = int(round(c + R * np.sin(min(fi, np.pi / 2)))); X = max(21, min(43, X)); p = o[y, X]
+                n[y, x] = p if p[3] and p[:3].sum() > 90 else o[y, x] if o[y, x, :3].sum() <= 90 else (189, 64, 31, 255)
+        return Image.fromarray(n)
+    def fina(id_, nome):   # de lado pra costas: a pose de frente mais estreita (o corpo de quina)
+        P_, c_ = FR[nome][:2]; b = Quem('frankie'); t = np.array(dq.para_img(b.virado(b.quadro(P_, c_)))); xs = np.where(t[..., 3].any(0))[0]; x0, x1 = xs[0], xs[-1]; w = int((x1 - x0 + 1) * .8); o = np.zeros((64, 64, 4), np.uint8); ini = 32 - w // 2
+        for x in range(w): o[:, ini + x] = t[:, x0 + int(round(x * (x1 - x0) / (w - 1)))]
+        return Image.fromarray(o)
+    return {'fina': fina('frankie', 'chaz'), 'quarto': gira(q(1), 52), 'quase': gira(q(1, 1, 1, 1), 24), 'costas': q(), 'costasX': q(2, 1, 1, 1), 'costasV': q(1, 0, -1, -1), 'baixa': q(0, 2, 1), 'baixaR': q(1, 2, 0), 'ouviu': q(0, -2, 2), 'ouviu2': q(0, -1, -2), 'ouve0': q(2, 1, -1)}
 def dentro():
     """O LM visto de dentro da mochila: o lmReach aprovado, mais a piscada dele (a palpebra na inclinacao do olho)"""
     R = Image.open(os.path.join(AQUI, '..', 'assets', 'cutscene8b', 'lmReach.png')).convert('RGBA'); out = []
     for i in (0, 1):
         f = R.crop((80 * i, 0, 80 * i + 80, 64)); a = np.array(f); claro = (a[..., 3] > 0) & (a[..., :3].astype(int).sum(2) > 380) & (np.mgrid[0:64, 0:80][0] > 36); out.append(f); p = a.copy(); pele = (56, 40, 45, 255)
         for x0, y0, x1, y1 in (((44, 40, 55, 48), (56, 46, 64, 51)), ((35, 42, 46, 49), (50, 41, 56, 48)))[i]:   # a caixa de cada olho
-            m = np.zeros_like(claro); m[y0:y1 + 1, x0:x1 + 1] = claro[y0:y1 + 1, x0:x1 + 1]; cols = [x for x in range(x0, x1 + 1) if m[:, x].any()]; p[m] = pele
-            for x in cols: ys = np.where(m[:, x])[0]; p[int(round(ys.min() * .3 + ys.max() * .7)), x] = (176, 138, 144, 255)
+            m = np.zeros_like(claro); m[y0:y1 + 1, x0:x1 + 1] = claro[y0:y1 + 1, x0:x1 + 1]; cols = [x for x in range(x0, x1 + 1) if m[:, x].any()]; g = m.copy()
+            for _ in range(2): h = np.pad(g, 1); g = h[1:-1, 1:-1] | h[:-2, 1:-1] | h[2:, 1:-1] | h[1:-1, :-2] | h[1:-1, 2:]
+            p[g & (a[..., 3] > 0) & (a[..., :3].astype(int).sum(2) != 175 + 143 + 154)] = pele; med = [(np.where(m[:, x])[0].min() + np.where(m[:, x])[0].max()) / 2 + 1 for x in cols]; k, b = np.polyfit(cols, med, 1)
+            for x in cols: u = (x - cols[0]) / (cols[-1] - cols[0]) * 2 - 1; p[int(round(k * x + b + 1.2 * (1 - u * u))), x] = (176, 138, 144, 255)
         out.append(Image.fromarray(p))
     return dict(zip(('olha', 'olhaP', 'acha', 'achaP'), out))
 

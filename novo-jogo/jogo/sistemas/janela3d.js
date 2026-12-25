@@ -102,7 +102,7 @@ async function roteiroJanela3d(P, liga) {
     P.brilho(X(96), X(24), 1.45, 1.0, [0.35, 0.5, 0.85], 0.22 + 0.08 * Math.sin(P.T * 7) * Math.sin(P.T * 2.3));
     if (info.leite === 1 && !lm.oculto && info.parte === 'andar') { const r = lm.rumo + 0.9; P.poe('janLata', 0, lm.x + Math.sin(r) * 0.26, 0.52, lm.z + Math.cos(r) * 0.26, 8 * P.PXU, { sombra: 0, frente: lm.tras ? 0.1 : 0.4 }); } if (info.leite === 2) P.poe('janLata', 0, X(287), X(28), 1.45, 8 * P.PXU, { sombra: 0 });
     if (info.luz && !info.fora) { const { t, f } = info.luz, k = cl(t / 0.7) * cl((3.4 - t) / 0.9) * (0.35 + 0.65 * f), x = mix(JN.x1 + 0.3, JN.x0 - 0.3, t / 3.4), c = (t * 2.8 | 0) % 2 ? [0.95, 0.1, 0.14] : [0.15, 0.25, 1]; P.brilho(x, 1.95, KA.z1 - 0.12, 0.75, c, 0.75 * k); P.brilho(mix(x, JN.meio, 0.3), 2.6, 0.7, 1.7, c, 0.26 * k * f); }   // a viatura passando la embaixo: a luz varre o vidro e a parede
-    chaleiraAp(P, info.rel); bancoAp(P, cz); if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, E.pose && E.pose[1] ? 0.02 : 0.24, lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
+    chaleiraAp(P, info.rel); bancoAp(P, cz); if (info.lataChao) P.poe('janLata', 0, info.lataChao[0], 0, info.lataChao[1], 8 * P.PXU, { sombra: 0.14 }); if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, E.pose && E.pose[1] ? 0.02 : 0.24, lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
     if (info.fora) { const t = info.sirene, k = cl(t / 0.8) * cl((4.4 - t) / 1.2), f = (t * 2.6 | 0) % 2; P.brilho(mix(8.4, 1.2, cl(t / 4.4)), -0.6, KA.z1 + 0.35, 2.6, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.5 * k); for (const a of [lm, ri]) P.brilho(a.x, a.y + 1.0, a.z - 0.02, 0.8, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.3 * k); }   // uma ambulancia passa la embaixo. Os dois estao se olhando
   };
 
