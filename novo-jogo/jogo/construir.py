@@ -81,6 +81,8 @@ ARQUIVOS = [
     'sistemas/garagem3d_lugar.js', # a garagem do predio em 3D: vagas, carros, portao, a luz do pisca-alerta
     'sistemas/garagem3d.js',      # a garagem (Frankie) jogavel em 3D, entre a escada e o carro (Cena 6, fugir)
     'sistemas/carro3d.js',        # dentro do carro, ainda na garagem: o radio, a cadeirinha, quem bate no vidro
+    'sistemas/estrada3d_lugar.js', # a avenida de noite correndo pelos vidros do carro
+    'sistemas/estrada3d.js',      # "Pra onde?" (carro7) filmado dentro do carro
     'sistemas/mercado3d_lugar.js', # o mercado Santo Antonio em 3D: gondolas, geladeira, caixa
     'sistemas/mercado3d.js',      # o mercado (Chaz) jogavel em 3D, no lugar da cena 'mercado'
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio

@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), path = require('path'); const [pasta
  if (process.argv[6] === 'pega') { await p.evaluate(() => { const E = jogo.garagem3d.E, z = E.inf[0]; E.lm.x = 7; E.lm.z = 7.4; z.x = 7.5; z.z = 7.7; z.estado = 'persegue'; z.susto = 0; z.alvo = { x: 7, z: 7.4 }; }); for (let i = 0; i < 8; i++) { await foto('pega'); await p.waitForTimeout(500); } await b.close(); return; }
  if (process.argv[6] === 'dentro') {   // o que se passa dentro do carro ate a estrada
   await p.evaluate(() => { jogo.garagem3d.E.fim = 'entrou'; window.__k = 0.6; }); await p.waitForFunction(() => jogo.palco.info && jogo.palco.info.parte === 'dentro', null, { timeout: 40000 }); await p.evaluate(() => { window.__k = 0.3; });
-  for (let i = 0; i < 110; i++) { const q = await p.evaluate(() => (jogo.palco && jogo.palco.ativo ? jogo.palco.info.parte : 'fim')); await foto(q); if (q === 'fim') break; await p.waitForTimeout(250); } console.log(await p.evaluate(() => jogo.cena.id + ' ' + jogo.cena.i + ' ' + JSON.stringify(jogo.palco.ditas))); await b.close(); return;
+  for (let i = 0; i < 110; i++) { const q = await p.evaluate(() => (jogo.palco && jogo.palco.ativo ? jogo.palco.info.parte : 'fim')); await foto(q); if (q === 'fim' || q === 'estrada') break; await p.waitForTimeout(250); } console.log(await p.evaluate(() => jogo.cena.id + ' ' + jogo.cena.i + ' ' + JSON.stringify(jogo.palco.ditas))); await b.close(); return;
  }
  await p.evaluate(() => { jogo.garagem3d.E.fim = 'entrou'; }); for (let i = 0; i < 44; i++) { const a = await p.evaluate(() => jogo.palco && jogo.palco.ativo); await foto('entra'); if (!a) break; await p.waitForTimeout(140); }
  await b.close(); })();

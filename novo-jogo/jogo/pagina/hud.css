@@ -237,6 +237,7 @@ body.noMenu #cut8b{display:none!important}
 #plleg b{font-weight:400;margin-right:10px}
 /* tela cheia: a imagem passa da tela em cima e embaixo, e a legenda tem que ficar no que aparece */
 #palco.cheio #plleg{bottom:calc(var(--sobraY,0px) + 14px)}
+#palco.cheio #plleg:not(:empty){background:linear-gradient(90deg,transparent 12%,rgba(8,6,14,.5) 32%,rgba(8,6,14,.5) 68%,transparent 88%)}
 #palco .flu{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:4px;padding:16px;z-index:1}
 #palco .aviso span{background:#0b0b12;border:3px solid #f2efe6;padding:4px 12px 7px;font-size:30px;white-space:nowrap}
 #palco .aviso svg{width:64px;height:64px;shape-rendering:crispEdges}
