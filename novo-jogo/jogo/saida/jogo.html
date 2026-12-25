@@ -17653,7 +17653,7 @@ async function roteiroJanela3d(P, liga) {
     P.aviso(null); P.cala(); ligaControle(E, false); lm.vel = 0; info.parte = 'cena'; const q = quer || 'tempo'; quer = null; return q;
   };
   evento('cena_jogavel', { quem: 'lm', em: 'janela3d' }); let q = await jogar(JN.seg);
-  if (q === 'rilley') { info.falou = true; await conversa(); if (JN.seg - info.tempo > 14 && info.leite < 2) { poeAtor(lm, X(150), -0.25, 0); poeAtor(ri, ...JN.rilley, 0, JN.sofa); naSala(); ri.cara = ''; E.yaw = E.yawA = 0.6; E.k = E.vista = 1; P.corta(() => lugarDaCamera3d(E)); q = await jogar(Math.min(JN.seg, info.tempo + 32)); } }
+  if (q === 'rilley') { info.falou = true; await conversa(); info.emCima = historia.janela === 'tempo'; if (JN.seg - info.tempo > 14 && info.leite < 2) { info.emCima = false; poeAtor(lm, X(150), -0.25, 0); poeAtor(ri, ...JN.rilley, 0, JN.sofa); naSala(); ri.cara = ''; E.yaw = E.yawA = 0.6; E.k = E.vista = 1; P.corta(() => lugarDaCamera3d(E)); q = await jogar(Math.min(JN.seg, info.tempo + 32)); } }
   else { respostaJanela('ninguem'); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; }   // Rilley espera, olha pra ele e desiste. Ninguem fala nada
   await sofa(); evento('cena_jogavel_fim', { quem: 'lm', em: 'janela3d' }); if (cena !== esta) throw 'fim';
 
@@ -17695,9 +17695,9 @@ async function roteiroJanela3d(P, liga) {
   }
   // ---------- 4. ele se joga no sofa. No baque, corta seco pro alerta, com todo mundo ja no lugar ----------
   async function sofa() {
-    info.parte = 'sofa'; poeAtor(ri, 5.1, 1.24, 0, JN.sofa); naSala(); const S0 = folhaSentadaAp(P, Object.assign({}, at.lm, { sentado: true, olha: -1 })), chao = P.A[S0].chao * P.PXU; poeAtor(lm, X(146), 0.15, 0); E.pose = null;
-    P.corta(P.olhaPara(5.35, 1.25, -2.35, 4.35, 1.12, 1.1)); P.camera(P.olhaPara(5.25, 1.22, -2.15, 4.33, 1.12, 1.1), 1.7); await P.ate(dt => P.vai(lm, X(146), 0.72, 1.5, dt)); await P.plano(0.14, () => { lm.vel = 0; lm.rumo = vira3d(lm.rumo, -PI / 2, 0.4); }); lm.rumo = -PI / 2;
-    await P.plano(0.36, k => { lm.z = mix(0.72, 1.2, k); lm.y = Math.sin(k * PI) * 0.34 + chao * k; lm.sombra = 0; lm.frente = 0.6; if (k > 0.62) E.pose = [S0, 0, false]; }); toca('sentar', 1.4, 0.8); P.trem = 2.2; ri.pulo = 1; await P.plano(0.12); lm.frente = 0;
+    info.parte = 'sofa'; poeAtor(ri, 4.94, 1.24, 0, JN.sofa); naSala(); const cima = info.emCima, S0 = folhaSentadaAp(P, Object.assign({}, at.lm, { sentado: true, olha: -1 })), chao = P.A[S0].chao * P.PXU; poeAtor(lm, X(146), cima ? 1.2 : 0.15, 0, cima ? JN.sofa : 0); if (cima) lm.frente = 0.6; E.pose = null;   // emCima: o tempo acabou, e o LM ja estava de pe no sofa
+    P.corta(P.olhaPara(5.35, 1.25, -2.35, 4.35, 1.12, 1.1)); P.camera(P.olhaPara(5.25, 1.22, -2.15, 4.33, 1.12, 1.1), 1.7); if (cima) await P.plano(0.55); else await P.ate(dt => P.vai(lm, X(146), 0.72, 1.5, dt)); await P.plano(0.14, () => { lm.vel = 0; lm.rumo = vira3d(lm.rumo, -PI / 2, 0.4); }); lm.rumo = -PI / 2;
+    await P.plano(0.4, k => { lm.z = mix(cima ? 1.2 : 0.72, 1.2, k); lm.y = Math.sin(k * PI) * 0.34 + mix(cima ? JN.sofa : 0, chao, k); lm.sombra = 0; lm.frente = 0.6; if (k > 0.2) E.pose = [S0, 0, false]; }); toca('sentar', 1.4, 0.8); P.trem = 2.2; ri.pulo = 1; await P.plano(0.12); lm.frente = 0;
   }
 }
 
