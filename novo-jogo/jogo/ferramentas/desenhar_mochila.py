@@ -117,7 +117,7 @@ LM = {
   'mexe0': (joelho(9, 7), ['o2']), 'mexe1': (joelho(10, 8, bp=((33, 53), (41, 57.5)), bl=((37, 51), (44, 56))), ['o2']), 'mexe2': (joelho(9, 6, bp=((32, 52), (38.5, 56))), ['o2']),
   'ouve': (joelho(9, 4), ['o1']), 'olha': (joelho(7, -5, cy=0, cx=3), ['o3']), 'gela': (joelho(7, -3, cy=0, cx=3), ['f8']),
   'lata': (joelho(7, -3, cy=0, cx=3, bl=((38, 47), (44, 46))), ['o3'], lata(43, 39)),
-  'pao0': (joelho(7, -3, cy=0, cx=3, bl=((38, 48), (43, 47))), ['o3', 'f14'], pao(38, 41)), 'pao1': (joelho(7, -3, cy=0, cx=3, bl=((38, 48), (43, 46))), ['o3', 'f15'], pao(38, 40)), 'pao': (joelho(7, -3, cy=0, cx=3, bl=((38, 48), (43, 47))), ['f1'], pao(38, 41)),
+  'paoS': (joelho(9, 2, cx=2, bl=((38, 50), (43, 55))), ['o0'], pao(38, 50)), 'paoM': (joelho(8, 0, cx=3, bl=((38, 49), (43, 51))), ['o2'], pao(38, 45)), 'pao0': (joelho(7, -3, cy=0, cx=3, bl=((38, 48), (43, 47))), ['o3', 'f14'], pao(38, 41)), 'pao1': (joelho(7, -3, cy=0, cx=3, bl=((38, 48), (43, 46))), ['o3', 'f15'], pao(38, 40)), 'pao': (joelho(7, -3, cy=0, cx=3, bl=((38, 48), (43, 47))), ['f1'], pao(38, 41)),
   'engole': (joelho(8, 3), ['o2']), 'conta0': (joelho(8, 1), ['f14']), 'conta1': (joelho(8, 1), ['f15']), 'conta': (joelho(8, 1), []),
   'mae': (joelho(8, -1, cx=3), ['o3']), 'mae2': (joelho(8, -1, cx=3), ['o3', 'f14']), 'mae3': (joelho(8, -1, cx=3), ['o3', 'f15']), 'ombros': (joelho(10, 4, corc=2.6), ['o0']), 'ombros2': (joelho(10, 4, corc=2.6), ['o2']), 'fuzO': (joelho(8, -4, cy=0, cx=3, bp=((34, 50), (42, 54)), bl=((39, 49), (46, 53))), ['o0']), 'fuzB': (joelho(8, -4, cy=0, cx=3, bp=((34, 50), (42, 54)), bl=((39, 49), (46, 53))), ['o3']),
   'abre0': (joelho(9, 5, bp=((32, 51), (37, 54)), bl=((37, 50), (42, 53))), ['o2']), 'abre1': (joelho(9, 5, bp=((30, 51), (33.5, 55)), bl=((39, 50), (47, 54))), ['o2']),
@@ -128,7 +128,7 @@ LM = {
 }
 # Vida: todo quadro parado ganha tres irmaos feitos da mesma pose. R = soltou o ar (a cabeca desce 1), P = piscou, X = chegou na pose passando do ponto (afunda e
 # inclina mais, por um instante, antes de assentar). Boca mexendo, riso e pata trabalhando ja tem os proprios quadros
-RAPIDO = re.compile(r'(pao|conta|mae|defesa|blusa|fere|denovo)[01]$|mae[23]$|(ri|mexe|abre|fecha|junta)\d$')
+RAPIDO = re.compile(r'pao[SM]$|(pao|conta|mae|defesa|blusa|fere|denovo)[01]$|mae[23]$|(ri|mexe|abre|fecha|junta)\d$')
 def vida(D):
     o = {}
     for k, d in D.items():
@@ -145,7 +145,7 @@ def panela():
     F = Image.open(os.path.join(SPR, 'chaz_costas.png')).convert('RGBA'); base = F.crop((0, 0, 64, 64)); a = np.array(base); corpo = 33; b = Quem('chaz')
     cor = tuple(int(v) for v in a[44, 32]); K = (14, 10, 34, 255); esc = (26, 28, 150, 255); YY, XX = np.mgrid[0:64, 0:64]
     seg = lambda P, Q, r: (lambda t: np.hypot(P[0] + t * (Q[0] - P[0]) - XX, P[1] + t * (Q[1] - P[1]) - YY) <= r)(np.clip(((XX - P[0]) * (Q[0] - P[0]) + (YY - P[1]) * (Q[1] - P[1])) / (((Q[0] - P[0]) ** 2 + (Q[1] - P[1]) ** 2) or 1), 0, 1))
-    def q(cx=0, cy=0, mao=(55, 23), ombro=0, caras=None, orelha=0):   # caras: a cabeca vira por cima do ombro, com esses olhos. orelha: quanto a orelha atrasa
+    def q(cx=0, cy=0, mao=(55, 23), ombro=0, caras=None, orelha=0, fino=0):   # caras: a cabeca vira por cima do ombro, com esses olhos. orelha: quanto a orelha atrasa
         im = Image.new('RGBA', (64, 64)); im.paste(base.crop((0, corpo, 64, 64)), (0, corpo)); im.paste(base.crop((22, corpo - 5, 43, corpo)), (22, corpo - 5)); an = np.array(im); an[33:54, 43:54] = 0; m0 = (an[36:47, 42, 3] == 0) & (an[36:47, 41, 3] > 0); an[36:47, 42][m0] = K
         cot = (48 - ombro, 36 - ombro); c = [(176, 122, 72, 255), (106, 62, 34, 255)]
         m = seg((41, 38 - ombro), cot, 3.0) | seg(cot, mao, 2.6) | seg(mao, mao, 3.1); v = np.pad(m, 1); anel = (v[:-2, 1:-1] | v[2:, 1:-1] | v[1:-1, :-2] | v[1:-1, 2:]) & ~m; dentro = (XX < 42) & (an[..., 3] > 0); an[anel & ~dentro] = K; an[m] = cor; an[m & ~np.roll(m, -2, 0) & (XX > 43)] = esc
@@ -155,9 +155,14 @@ def panela():
         else: b.cara(caras); cb = b.cab[:, ::-1]; cab = np.zeros((A, 64, 4), np.uint8); cab[:, 4:56] = np.array(dq.para_img(cb)); cab = cab[:36]
         if orelha and caras is None:   # as pontas das orelhas chegam depois
             o = cab.copy(); cab[:, :19] = 0; cab[:, 45:] = 0; r = np.roll(o, orelha, 0); r[:max(0, orelha)] = 0; cab[:, :19] = r[:, :19]; cab[:, 45:] = r[:, 45:]
+        if fino:   # no meio da virada: a cabeca de quina, mais estreita
+            xs = np.where(cab[..., 3].any(0))[0]; a0, a1 = xs[0], xs[-1]; w = int((a1 - a0 + 1) * fino); n = np.zeros_like(cab); ini = (a0 + a1 - w) // 2
+            for x in range(w): n[:, ini + x] = cab[:, a0 + int(round(x * (a1 - a0) / (w - 1)))]
+            cab = n
         h = Image.fromarray(cab); x0, y0 = max(0, -cx), max(0, -cy); im.alpha_composite(h.crop((x0, y0, 64, h.height)), (max(0, cx), max(0, cy))); return im
     P = {'mexe0': q(), 'mexe1': q(1, 0, (57, 22)), 'mexe2': q(1, 1, (56, 25), 0, None, -1), 'mexe3': q(0, 1, (53, 24), 0, None, 1), 'para': q(0, 0, (55, 24)), 'paraR': q(0, 1, (55, 24), 0, None, -1), 'ergue': q(0, -2, (55, 24), 0, None, 1), 'ergue2': q(0, -1, (55, 24)),
          'corre0': q(1, 4, (57, 22), 2), 'corre1': q(0, 4, (53, 22), 2, None, 1), 'corre2': q(1, 3, (54, 25), 1), 'corre3': q(1, 4, (57, 25), 2, None, -1), 'fala0': q(1, -1, (55, 24), 0, None, 1), 'fala1': q(2, 1, (55, 24), 0, None, -1), 'fala2': q(1, 0, (55, 24))}
+    P['quina'] = q(-1, 0, (55, 24), 0, None, 0, .82); P['quina2'] = q(-1, 1, (55, 24), 0, ['o0'], 0, .82)
     for k, c, dy in (('olha', [], 0), ('olhaB', ['o2'], 1), ('olhaP', ['o0'], 0), ('olhaL', ['o3'], -1), ('entende', ['f8'], -2), ('entende2', ['f9'], -1), ('ah0', ['f14'], 0), ('ah1', ['f15'], -1), ('ah', [], 0), ('outra0', ['o3', 'f14'], -1), ('outra1', ['o3', 'f15'], 0), ('outra', ['o3'], 0), ('engoleC', ['o3'], 2)): P[k] = q(0, dy, (55, 24), 0, c)
     return P
 def atras():
@@ -179,7 +184,8 @@ def atras():
             for x in range(21, 45):
                 if o[y, x, 3] == 0: continue
                 fi = np.arcsin(max(-1, min(1, (x - c) / R))) + th; X = int(round(c + R * np.sin(min(fi, np.pi / 2)))); X = max(21, min(43, X)); p = o[y, X]
-                n[y, x] = p if p[3] and p[:3].sum() > 90 else o[y, x] if o[y, x, :3].sum() <= 90 else (189, 64, 31, 255)
+                n[y, x] = p if p[3] and p[:3].astype(int).sum() > 90 and not (x > 30 and p[0] < 170) else o[y, x] if o[y, x, :3].sum() <= 90 else (189, 64, 31, 255)
+                if x > 28 and 90 < n[y, x, :3].astype(int).sum() < 215 and y < 34: n[y, x] = (189, 64, 31, 255)
         return Image.fromarray(n)
     def fina(id_, nome):   # de lado pra costas: a pose de frente mais estreita (o corpo de quina)
         P_, c_ = FR[nome][:2]; b = Quem('frankie'); t = np.array(dq.para_img(b.virado(b.quadro(P_, c_)))); xs = np.where(t[..., 3].any(0))[0]; x0, x1 = xs[0], xs[-1]; w = int((x1 - x0 + 1) * .8); o = np.zeros((64, 64, 4), np.uint8); ini = 32 - w // 2
