@@ -173,6 +173,7 @@ function comecarLuta(p, at) {
   const antes = p.manter ? cena.luta : null, machado = p.arma === 'machado';
   cena.luta = { ativa: true, quem: p.quem, total: p.zumbis || 5, de: p.de, ate: p.ate, nasceram: antes ? antes.z.length : 0, mortos: 0, t: 0, fimT: 0, prox: 0.1, z: antes ? antes.z : [], corpos: [], gotas: antes ? antes.gotas : [], manchas: antes ? antes.manchas : [], pocas: [], arma: p.arma || 'escopeta', lado: p.lado || 1, golpe: undefined,
     cart: LUTA.cartuchos, espera: 0, bombeou: true, recarregando: false, tRec: 0, clarao: 0, recuo: 0, preso: 0, tiros: 0 };
+  if (!machado && !antes && historia.janela === 'deu') Object.assign(cena.luta, { cart: 0, ajuda: 2 });   // as balas estao com Rilley: comeca vazia, e com ajuda recarrega na metade do tempo
   ent.pedido = false; soltarTudo();
   document.body.classList.add('cenaLuta');
   if (dicaLutaEl) { dicaLutaEl.textContent = machado ? 'Machadada! Botão Machado ou tecla J' : 'Atira! Botão Atirar ou tecla J'; dicaLutaEl.classList.add('on'); }
@@ -281,7 +282,7 @@ function passoLuta(dt) {
   }
   if (L.arma !== 'machado' && !L.bombeou && L.espera < LUTA.cadencia * 0.45) { L.bombeou = true; som('bomba'); }
   if (L.arma !== 'machado' && L.cart === 0 && L.espera <= 0) L.recarregando = true;
-  if (L.recarregando) { L.tRec += dt; if (L.tRec >= LUTA.recarga) { L.tRec = 0; L.cart++; som('recarga', { cartuchos: L.cart }); if (L.cart >= LUTA.cartuchos) L.recarregando = false; } }
+  if (L.recarregando) { L.tRec += dt * (L.ajuda || 1); if (L.tRec >= LUTA.recarga) { L.tRec = 0; L.cart++; som('recarga', { cartuchos: L.cart }); if (L.cart >= LUTA.cartuchos) L.recarregando = false; } }
   // os zumbis
   let frente = null;
   const lado = L.lado || 1;

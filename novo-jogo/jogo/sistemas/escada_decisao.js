@@ -8,6 +8,7 @@
 
 // o passo do roteiro como ele fica neste caminho da historia (null = este passo nao acontece). Quem chama: proximoPasso (sistemas/cena.js)
 function passoDoCaminho(p) {
+  if (historia.janela === 'deu') { if (p.balas_dadas === false) return null; if (p.balas_dadas) p = Object.assign({}, p, p.balas_dadas); }   // Rilley ficou com as balas (sistemas/janela3d.js)
   const vivo = historia.urso === 'vivo';
   if (vivo ? p.urso_vivo === false : p.so_urso_vivo) return null;
   const q = vivo && p.urso_vivo ? Object.assign({}, p, p.urso_vivo) : p;

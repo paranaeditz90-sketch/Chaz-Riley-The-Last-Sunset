@@ -38,7 +38,7 @@ function caminhoAp(z, alvo) {
 // ---------- as folhas ----------
 // montadas aos poucos durante a propria cena 2D (motor/laco.js), uma por vez, pra entrada nao engasgar
 async function folhasAp3d(P, folga = () => new Promise(ok => setTimeout(ok))) {
-  await P.traz(P3.folhas); await folga(); await P.traz(DADOS.costas); await folga(); P.doJogo('lmAgacha', 'lmTombo', 'lmAtuacao'); await folga(); await folhasSoltas3d(P); await folga();
+  await P.traz(P3.folhas); await folga(); await P.traz(DADOS.costas); await folga(); await P.traz(DADOS.janela); await folga(); P.doJogo('lmAgacha', 'lmTombo', 'lmAtuacao', 'rilleyPegar'); await folga(); await folhasSoltas3d(P); await folga();
   for (const id of AMIGOS_AP) { P.doJogo(id + 'Parado', id + 'Andar'); await folga(); P.doJogo(id + 'Correr', id + 'Atuacao'); await folga(); if (!P.A[id + 'SoltoVira']) virando3d(P, id + 'SoltoVira', [[id + 'Parado', 0], [id + 'Costas', 0]]); if (!P.A['ap' + id + 'Panico']) P.caras(id, ['panico'], 'ap' + id + 'Panico'); await folga(); }
   const fila = []; folhasDoLm3d(P, fila); for (const f of fila) { f(); await folga(); } folhasDoInfectado3d(P); await folga(); folhasPequenas3d(P); await folga();
   if (!P.A.apLmBarra) { const com = pintorArmado3d('lm', 'escopeta'), x = ARMAS.escopeta.pose.x; tira3d(P, 'apLmBarra', LARG3D, ALT3D, PES3D, 4, (g, X, p, f, q) => com(g, X, p, f, 'Parado', 0, [{ ang: -66, x: x - 2 }, { ang: -58, x: x - 1 }, { ang: -48, x: x + 5 }, { ang: -34, x: x + 7 }][q]), (NUMERO3.lmParado || []).some(Boolean)); }   // a escopeta atravessada segurando o infectado, e o empurrao
@@ -61,12 +61,12 @@ function novaLutaAp(P, S, caminho) {
   E.amigos = AMIGOS_AP.map(id => { const q = cena.atores[id], d = A3.amigos[id], a = P.ator(id, { x: KA.p(q.x), z: q.sentado ? 1.2 : d.z, rumo: q.olha * Math.PI / 2, tTiro: 9, modo: q.sentado ? 'sofa' : 'fica', foge: d.foge, d, tSusto: -9, alfa: 1, medo: 0 }); if (q.sentado) { a.senta = folhaSentadaAp(P, q); a.sombra = 0; } a.gesto = () => poseAmigoAp(E, a); return a; });
   S.quem = lm; S.mochila = true;
   Object.assign(L, {
-    folhas: caminho === 'armado' ? /^((chaz|rilley|frankie)(Parado|Andar|Correr|Atuacao|Costas|SoltoVira)$|ap)/ : /^(lm(BackRun|Parado|Andar|Correr|Caras|Atuacao|SoltoVira)|(chaz|rilley|frankie)(Parado|Andar|Correr|Atuacao|Costas|SoltoVira)$|ap)/, semFolhas: /^(p3(Chaz|Rilley|Frankie)|p3_|esc|lmSenta|lmTombo)/,
+    folhas: caminho === 'armado' ? /^((chaz|rilley|frankie)(Parado|Andar|Correr|Atuacao|Costas|SoltoVira|Pegar)$|ap)/ : /^(lm(BackRun|Parado|Andar|Correr|Caras|Atuacao|SoltoVira)|(chaz|rilley|frankie)(Parado|Andar|Correr|Atuacao|Costas|SoltoVira|Pegar)$|ap)/, semFolhas: /^(p3(Chaz|Rilley|Frankie)|p3_|esc|lmSenta|lmTombo)/,
     paredes: () => (aberta3d(S) ? PAREDES_AP : FECHADAS_AP), bate: (x, z, r, quem) => bateAp(E, x, z, r, quem), caminho: caminhoAp,
     alvo: z => { let m = lm, d = longe3d(z, lm) - 1; for (const a of E.amigos) { const n = longe3d(z, a); if (n < d) { d = n; m = a; } } return m; },   // vai no LM; so vai num deles se o LM deixou passar
     poseLm: () => poseLmAp(E), agarrou: (z, quem) => agarraAp(E, z, quem), atirou: (yaw, n) => atirouAp(E, yaw, n), passo: dt => passoAp(E, dt), amigos: dt => passoAmigosAp(E, dt), semPlaca: () => { const esta = cena; ap2d(esta); },
     morreu: z => { L.mortos++; if (L.segurando === z) { L.segurando = null; E.preso = 0; L.livreEm = P.T + D.folga; } const v = 1 / (1 + longe3d(z, lm) * 0.1); E.toca('acerto_alvo', 1.5 * v, 0.7); E.toca('golpe_pesado', 0.9 * v, 0.6, 0.34); evento('cena_zumbi_morreu', { zumbi: 'ap' + (z.n + 1), faltam: A3.total - L.mortos }); },
-    lugares: [{ id: 'mochila', x: KA.p(KA.mochila[0]), y: 0.62, z: KA.mochila[1], perto: 1.3, texto: () => (E.desarmado ? (L.nBat ? 'Pegar a escopeta' : '') : arma.cartuchos + arma.reserva < 2 && L.mortos < A3.total ? 'Procurar cartuchos' : ''), fazer: () => { if (!E.desarmado) { arma.reserva += A3.acha; E.toca('mochila'); avisar('Cartuchos: +' + A3.acha); return; } E.desarmado = false; E.toca('mochila'); E.toca('sacar_longa', 1, 1, 0.2); E.tTiro = 1; objetivoAp(E); evento('cena_escopeta', { quem: 'lm' }); } }],
+    lugares: [{ id: 'mochila', x: KA.p(KA.mochila[0]), y: 0.62, z: KA.mochila[1], perto: 1.3, texto: () => (E.desarmado ? (L.nBat ? 'Pegar a escopeta' : '') : arma.cartuchos + arma.reserva < 2 && !(L.balas && L.balas.tem) && L.mortos < A3.total ? 'Procurar cartuchos' : ''), fazer: () => { if (!E.desarmado) { arma.reserva += A3.acha; E.toca('mochila'); avisar('Cartuchos: +' + A3.acha); return; } E.desarmado = false; E.toca('mochila'); E.toca('sacar_longa', 1, 1, 0.2); E.tTiro = 1; objetivoAp(E); evento('cena_escopeta', { quem: 'lm' }); } }],
   });
   return E;
 }
@@ -85,7 +85,7 @@ function passoAp(E, dt) {
   S.clarao = Math.max(0, S.clarao - dt * 9); L.tranco *= Math.pow(0.002, dt); L.apaga = Math.max(0, (L.apaga || 0) - dt * 1.5); L.fresta = Math.max(0, L.fresta - dt * 9); Q.trem = Math.abs(Math.sin(P.T * 58)) * L.tranco; E.preso = Math.max(0, E.preso - dt);
   S.lamp = 1 - L.apaga * (0.6 + 0.4 * Math.sin(P.T * 47)); if (L.conta) L.t += dt;
   while (L.nTiro < R.tiros.length && L.t >= R.tiros[L.nTiro]) { L.nTiro++; L.fresta = 1; E.toca('tiro_corredor', 1.1, 0.96 + Math.random() * 0.08); evento('cena_tiro_corredor', { n: L.nTiro }); if (L.nTiro === R.tiros.length - 1) assustaAp(E); }
-  while (L.nBat < R.batidas.length && L.t >= R.batidas[L.nBat]) { L.nBat++; pancadaAp(E, 1 + L.nBat * 0.16); if (L.nBat === 1) { assustaAp(E); for (const a of E.amigos) a.vai = P.T + a.d.espera; objetivoAp(E); } }
+  while (L.nBat < R.batidas.length && L.t >= R.batidas[L.nBat]) { L.nBat++; pancadaAp(E, 1 + L.nBat * 0.16); if (L.nBat === 1) { assustaAp(E); for (const a of E.amigos) a.vai = P.T + (L.balas && a === L.balas.com ? A3.balas.espera : a.d.espera); objetivoAp(E); } }
   Q.racha = Math.min(3, L.nBat / R.batidas.length * 2.6 + L.racha);
   if (L.cai < 0 && L.t >= R.cai) { L.cai = 0; L.prox = 1.9; P.trem = 5; E.toca('porta_arromba', 1.5); poeira3d(E, 16, KA.portaX, 2, KA.z1 - 0.1, 2.2); assustaAp(E, true); evento('cena_porta_arrombada', {}); evento('cena_luta', { quem: 'lm', zumbis: A3.total }); nasceAp(E); nasceAp(E); }
   if (L.cai >= 0 && Q.cai < 1) {   // ela cai pra dentro, cada vez mais depressa. Quem estava embaixo e jogado pra tras
@@ -131,9 +131,23 @@ function poseLmAp(E) {
 function poseAmigoAp(E, a) {
   const { P } = E, id = a.id; if (a.senta && a.modo === 'sofa') return [a.senta, 0, false];
   const g = vista3d(E, a, azimute3d(E, a)), anda = a.vel > 0.12, t = P.T - a.tSusto, v = a.vira; if (g) return [id + 'SoltoVira', g[0] ? 1 : 0, g[0] ? false : g[1]];
+  if (a.da > 0 && !anda) return [id + 'Pegar', 4, v];   // passando as balas
   if (a.tras) return [id + 'Costas', anda ? 1 + (a.dist / 0.29 | 0) % 4 : 0, false]; if (anda) return [id + (a.corre ? 'Correr' : 'Andar'), a.dist / (a.corre ? 0.3 : 0.15) | 0, v];
   if (t >= 0 && t < (a.medo ? 1.5 : 0.75)) return [id + 'Atuacao', t < 0.09 ? 0 : t < 0.5 ? 1 : 2 + ((t - 0.5) / 0.07 | 0) % 2, v];   // o mesmo susto da cena 2D (sistemas/atuacao.js)
   return a.medo ? ['ap' + id + 'Panico', 3, v] : [id + 'Parado', a.t / 0.14 | 0, v];
+}
+// ---------- as balas ficaram com Rilley (sistemas/janela3d.js): a arma comeca vazia, Rilley corre pro lado do LM e vai passando, com a porta ja apanhando.
+// Comeca pior. Enquanto ficar do lado dele, recarregar leva metade do tempo ----------
+function passoBalasAp(E, a, dt) {
+  const { P, lm, L } = E, B = L.balas, D = A3.balas, dx = lm.x - KA.portaX, dz = lm.z - KA.z1, n = Math.hypot(dx, dz) || 1, livre = (x, z) => !bateAp(E, x, z, 0.24, a);
+  // do lado, nunca na frente: primeiro o que nao tapa a porta. Fica no lugar que escolheu enquanto couber
+  const ali = i => { const q = D.lados[i]; return [lm.x - dz / n * q - dx / n * 0.1, lm.z + dx / n * q - dz / n * 0.1]; }; if (B.i === undefined || !livre(...ali(B.i))) { B.i = D.lados.findIndex((_, i) => livre(...ali(i))); if (B.i < 0) B.i = undefined; } const alvo = B.i === undefined ? [lm.x + dx / n * 0.6, lm.z + dz / n * 0.6] : ali(B.i);
+  const d = Math.hypot(alvo[0] - a.x, alvo[1] - a.z), e = longe3d(a, lm); a.da = Math.max(0, (a.da || 0) - dt); B.anda = d > (B.anda ? 0.12 : 0.45);
+  a.frente = 0.25; if (B.anda) { a.corre = d > 1.1; a.vel += ((a.corre ? 4.1 : 2) - a.vel) * Math.min(1, dt * 8); const vx = (alvo[0] - a.x) / d, vz = (alvo[1] - a.z) / d, m = anda3d(E, a, vx * a.vel * dt, vz * a.vel * dt, 0.2); a.dist += m; a.rumo = vira3d(a.rumo, Math.atan2(vx, vz), Math.min(1, dt * 9)); if (m < a.vel * dt * 0.2) anda3d(E, a, 0, -dt * 2, 0.2); }
+  else { a.vel = 0; a.corre = false; a.rumo = vira3d(a.rumo, Math.atan2(lm.x - a.x, lm.z - a.z), Math.min(1, dt * 9)); }
+  const junto = e < D.perto && !E.desarmado; E.recargaVel = junto ? D.recarga : 1; if (junto && arma.reserva > 0 && arma.cartuchos < ARMAS.escopeta.cartuchos && E.tTiro > 0.75 && !E.mira.on) recarregarProto3d();   // a bala vem na mao: carrega sem o jogador pedir
+  if (!junto || !B.tem || E.preso > 0) { B.t = Math.min(B.t, D.cada * 0.5); return; }
+  if ((B.t += dt) >= D.cada) { B.t = 0; B.tem--; a.da = 0.42; arma.reserva++; E.toca('capsula', 0.6, 1.15); pintaHud3d(E); evento('cena_passou_bala', { quem: a.id, faltam: B.tem }); }
 }
 // ---------- os tres: levam o susto, correm pro fundo da cozinha e ficam la, virados pra porta ----------
 function passoAmigosAp(E, dt) {
@@ -141,13 +155,14 @@ function passoAmigosAp(E, dt) {
   for (const a of E.amigos) {
     const t = P.T - a.tSusto, pula = t > 0 && t < 0.24 && a.modo !== 'levanta' ? Math.sin(t / 0.24 * Math.PI) * 0.09 : 0; if (a.modo !== 'levanta') a.y = (a.modo === 'sofa' ? altoSofa(P, a) : 0) + pula;
     const p = P.proj(a.x, 0.8, a.z), q = P.proj(lm.x, 0.8, lm.z), perto = q[2] - 0.5 - p[2], some = perto <= 0 ? 1 : Math.abs(p[0] - q[0]) < 62 ? 0.3 : cl(1 - (perto - 0.6) / 1.6); a.alfa += ((E.k < 0.5 ? cl((longe3d(a, lm) - 0.7) / 0.6) : some) - a.alfa) * Math.min(1, dt * 7);   // entre a camera e o LM: vira sombra, e some se chega perto dela (senao fica gigante na frente da luta)
-    if (a.vai && P.T >= a.vai && (a.modo === 'fica' || a.modo === 'sofa')) { a.vai = 0; a.passo = 0; if (a.modo === 'sofa') { a.modo = 'levanta'; a.t0 = P.T; a.z0 = a.z; a.y0 = a.y; a.sombra = undefined; } else a.modo = 'foge'; }
+    if (a.vai && P.T >= a.vai && (a.modo === 'fica' || a.modo === 'sofa')) { a.vai = 0; a.passo = 0; if (a.modo === 'sofa') { a.modo = 'levanta'; a.t0 = P.T; a.z0 = a.z; a.y0 = a.y; a.sombra = undefined; } else a.modo = L.balas && a === L.balas.com ? 'balas' : 'foge'; }
     if (a.modo === 'levanta') { const k = cl((P.T - a.t0) / 0.3); a.z = P.mix(a.z0, a.d.z, k); a.y = P.mix(a.y0, 0, k) + Math.sin(k * Math.PI) * 0.16; if (k >= 1) { a.y = 0; a.modo = 'foge'; } continue; }
     if (a.modo === 'foge') {
       const w = a.foge[a.passo], fim = a.passo === a.foge.length - 1, d = Math.hypot(w[0] - a.x, w[1] - a.z); a.corre = true; if (d < (fim ? 0.12 : 0.5)) { if (fim) { a.modo = 'canto'; a.vel = 0; a.corre = false; } else a.passo++; continue; }
       a.vel += (4 * (fim ? Math.min(1, 0.3 + d * 0.7) : 1) - a.vel) * Math.min(1, dt * 7); let vx = (w[0] - a.x) / d, vz = (w[1] - a.z) / d; const e = longe3d(a, lm); if (e < 0.85) { const ux = (a.x - lm.x) / (e || 1), uz = (a.z - lm.z) / (e || 1); vx += ux * 0.9; vz += uz * 0.9; const m = Math.hypot(vx, vz) || 1; vx /= m; vz /= m; }
       const n = anda3d(E, a, vx * a.vel * dt, vz * a.vel * dt, 0.2); a.dist += n; a.rumo = vira3d(a.rumo, Math.atan2(vx, vz), Math.min(1, dt * 9)); a.preso = n < a.vel * dt * 0.3 ? (a.preso || 0) + dt : 0; if (a.preso > 0.25) { anda3d(E, a, 0, -dt * 2.4, 0.2); if (a.preso > 1.6) { a.modo = 'canto'; a.vel = 0; a.corre = false; } } continue;
     }
+    if (a.modo === 'balas') { passoBalasAp(E, a, dt); continue; }
     if (a.modo === 'volta') continue; a.vel = 0; if (a.modo === 'canto') { const z = E.infectados.find(z => !z.morto && longe3d(z, a) < 2.4); a.rumo = vira3d(a.rumo, z ? Math.atan2(z.x - a.x, z.z - a.z) : Math.atan2(KA.portaX - a.x, 1 - a.z), Math.min(1, dt * 6)); }
   }
 }
@@ -159,7 +174,9 @@ function cameraSegueAp(E, dt) {
 }
 
 // ---------- o lugar com a luta: o sangue, a fresta de luz embaixo da porta, quem esta la ----------
-function lugarAp3d(E) { const L = lugarProto3d(E), { P, S } = E, FRESTA = P.textura(4, 4, r => r(0, 4, 4, 4, '#fff0c0')); S.extras = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.chapa([PORTA_AP[0], 0.02, KA.z1 - 0.02], [PORTA_AP[2] - PORTA_AP[0], 0, 0], [0, 0, -0.14 - f * 0.2], FRESTA, { m: [1.5 * f, 1.25 * f, 0.8 * f] }); }; S.gente = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.brilho(KA.portaX, 0.06, KA.z1 - 0.1, 0.9, [1, 0.8, 0.45], 0.6 * f); }; return L; }
+function lugarAp3d(E) { const L = lugarProto3d(E), { P, S } = E, FRESTA = P.textura(4, 4, r => r(0, 4, 4, 4, '#fff0c0')); S.extras = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.chapa([PORTA_AP[0], 0.02, KA.z1 - 0.02], [PORTA_AP[2] - PORTA_AP[0], 0, 0], [0, 0, -0.14 - f * 0.2], FRESTA, { m: [1.5 * f, 1.25 * f, 0.8 * f] }); }; S.gente = () => { const f = E.L.fresta; if (f > 0.02 && E.L.cai < 0) P.brilho(KA.portaX, 0.06, KA.z1 - 0.1, 0.9, [1, 0.8, 0.45], 0.6 * f);
+  const B = E.L.balas, a = B && B.com; if (a && a.da > 0) { const k = 1 - a.da / 0.42, lm = E.lm; P.poe('cartuchoCai', (k * 5 | 0) % 4, P.mix(a.x, lm.x, k), 0.62 + Math.sin(k * Math.PI) * 0.5, P.mix(a.z, lm.z, k), 15 * P.PXU, { sombra: 0, frente: 1.1, brilha: 1 }); }   // a bala indo da mao de Rilley pra do LM, por cima dos dois
+  }; return L; }
 
 // ---------- o enquadramento da cena 2D, no palco: a mesma escala, o mesmo meio e o chao na mesma linha ----------
 function ladoAp(P) {
@@ -178,7 +195,7 @@ async function roteiroAp3d(P, liga, p) {
   await preparaAp3d(P); await P.fatias(() => adiantarAp3d(performance.now() + 24)); const S = P.ap3d; if (!S) throw new Error('o AP nao montou'); S.zera();
   if (!semPlaca) await P.fatias(() => { const G = placa3d(); if (G) { P.lugar = S; if (G.lugarPronto(S)) return true; } if (!placaUnica || performance.now() - t0 > 20000) throw new Error('sem placa'); return false; });
   clearTimeout(espera); el3('carrega').hidden = true;
-  P.dor = [0, 0]; const E = proto3d = novaLutaAp(P, S, p.caminho), { lm, L } = E; conferirKit(); porArmamento(['escopeta'], 'escopeta'); arma.cartuchos = ARMAS.escopeta.cartuchos; arma.reserva = Math.round(A3.reserva * DIF().municao); prepararHud3d(); P.lugar = lugarAp3d(E); P.info = { parte: 'lado', caminho: p.caminho };
+  P.dor = [0, 0]; const E = proto3d = novaLutaAp(P, S, p.caminho), { lm, L } = E; conferirKit(); porArmamento(['escopeta'], 'escopeta'); arma.cartuchos = ARMAS.escopeta.cartuchos; arma.reserva = Math.round(A3.reserva * DIF().municao); if (historia.janela === 'deu') { L.balas = { com: E.amigos.find(a => a.id === 'rilley'), tem: arma.cartuchos + arma.reserva, t: 0, voa: [] }; arma.cartuchos = arma.reserva = 0; } prepararHud3d(); P.lugar = lugarAp3d(E); P.info = { parte: 'lado', caminho: p.caminho };
   P.aoPisar = a => E.toca('passo_madeira', (a.id === 'lm' ? 1 : 0.55) * (a.corre ? 1.25 : 1) / (1 + longe3d(a, lm) * 0.18), a.id === 'lm' ? 1 : 1.1);
   const vive = dt => { E.tTiro += dt; for (let i = E.gotas.length - 1; i >= 0; i--) if ((E.gotas[i].t += dt) > 9) E.gotas.splice(i, 1); L.passo(dt); L.amigos(dt); }, voa = (seg, alvo, cada) => { const de = Object.assign({}, P.cam); return P.plano(seg, (k, t, dt) => { const s = sm(k), a = alvo(); vive(dt); if (cada) cada(dt, k, t); P.corta({ x: mix(de.x, a.x, s), y: mix(de.y, a.y, s), z: mix(de.z, a.z, s), yaw: de.yaw + angulo3d(a.yaw - de.yaw) * s, pit: mix(de.pit, a.pit, s), rol: 0 }); }); };
   // ---------- 1. o quadro da cena 2D vira 3D por baixo, e a camera vai pras costas dele sem corte ----------

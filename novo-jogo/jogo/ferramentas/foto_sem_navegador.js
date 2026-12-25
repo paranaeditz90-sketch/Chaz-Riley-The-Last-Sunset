@@ -1,0 +1,26 @@
+// O jogo inteiro rodando no Node, sem navegador, com um canvas de verdade (@napi-rs/canvas): o palco cai no desenho por codigo, que faz as mesmas contas
+// da placa. Serve pra fotografar o que o LM vai ver quando nao ha Chromium na maquina. Uso: const {abrir}=require('./foto_sem_navegador.js'); ver ferramentas/ver_janela3d.js
+const fs = require('fs'), vm = require('vm'), path = require('path'), { createCanvas, Image } = require('@napi-rs/canvas');
+const noop = () => {};
+async function abrir(op = {}) {   // op.cel: tamanho da tela (padrao: o POCO do LM deitado, 915 x 412)
+  const code = fs.readFileSync(path.join(__dirname, '..', 'saida', 'jogo.html'), 'utf8').match(/<script>([\s\S]*)<\/script>/)[1], S = { els: {}, quadros: [], relogio: 0, tocou: [], janela: {}, esperando: 0 }, guarda = {};
+  function el(id, tag) {
+    const o = { id, tag, style: { setProperty: noop }, dataset: {}, textContent: '', children: [], hidden: false, ouve: {}, offsetWidth: 10, clientWidth: 915, clientHeight: 412, classList: { _s: new Set(), toggle(c, v) { (v === undefined ? !this._s.has(c) : v) ? this._s.add(c) : this._s.delete(c); }, add(...c) { c.forEach(x => this._s.add(x)); }, remove(...c) { c.forEach(x => this._s.delete(x)); }, contains(c) { return this._s.has(c); } },
+      addEventListener(e, f) { (o.ouve[e] = o.ouve[e] || []).push(f); }, removeEventListener: noop, setAttribute: noop, getAttribute: () => null, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 80, right: 100, bottom: 80 }), setPointerCapture: noop, querySelector: () => o.filho || (o.filho = tela('filho')), querySelectorAll: () => [1, 2, 3].map(i => tela('f' + i)), appendChild(c) { this.children.push(c); return c; }, append: noop, remove: noop, focus: noop, get childElementCount() { return this.children.length; } };
+    Object.defineProperty(o, 'innerHTML', { get() { return ''; }, set() { o.children = []; } }); return o;
+  }
+  // canvas de verdade: o proprio objeto do pacote, com os metodos de elemento que o jogo chama
+  const tela = id => { const c = createCanvas(...((S.medidas || {})[id] || [300, 150])), e = el(id, 'canvas'), gc = c.getContext.bind(c); for (const k of Object.keys(e)) if (!(k in c)) try { c[k] = e[k]; } catch (x) {} c.getContext = t => (t === '2d' ? gc('2d') : null); c.addEventListener = e.addEventListener; c.classList = e.classList; c.style = e.style; return c; };
+  class Im extends Image { set src(v) { S.esperando++; const f = () => { S.esperando--; }; const on = this.onload; super.onload = () => { f(); if (this._on) this._on(); }; super.onerror = () => { f(); if (this._er) this._er(); }; super.src = typeof v === 'string' && v.startsWith('data:') ? Buffer.from(v.slice(v.indexOf(',') + 1), 'base64') : v; } get src() { return super.src; } set onload(f) { this._on = f; } get onload() { return this._on; } set onerror(f) { this._er = f; } }
+  const s = { console, Math, JSON, Date, Object, Array, Map, Set, Proxy, Promise, Float32Array, Float64Array, Int32Array, Uint32Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, ArrayBuffer, setTimeout, clearTimeout, clearInterval, setInterval: noop, localStorage: { getItem: k => guarda[k] || null, setItem: (k, v) => { guarda[k] = String(v); } },
+    document: { getElementById: id => S.els[id] || (S.els[id] = S.telas.includes(id) ? tela(id) : el(id)), createElement: t => (t === 'canvas' ? tela('c') : el('c', t)), createTextNode: t => ({ textContent: t }), addEventListener: noop, documentElement: { requestFullscreen: null, style: { setProperty: noop } }, body: el('body'), querySelector: () => tela('q'), querySelectorAll: () => [] },
+    navigator: {}, screen: {}, performance: { now: () => S.relogio }, requestAnimationFrame: f => { S.quadros.push(f); return S.quadros.length; }, cancelAnimationFrame: noop, Image: Im };
+  S.medidas = {}; for (const m of fs.readFileSync(path.join(__dirname, '..', 'saida', 'jogo.html'), 'utf8').matchAll(/<canvas[^>]*>/g)) { const q = k => (m[0].match(new RegExp('\\b' + k + '="([^"]+)"')) || [])[1]; S.medidas[q('id')] = [+q('width') || 300, +q('height') || 150]; } S.telas = Object.keys(S.medidas);
+  s.window = s; [s.innerWidth, s.innerHeight] = op.cel || [915, 412]; s.devicePixelRatio = op.dpr || 2; s.addEventListener = (e, f) => (S.janela[e] = S.janela[e] || []).push(f); s.removeEventListener = noop; s.aoSom = e => S.tocou.push(e);
+  vm.createContext(s); vm.runInContext(code.replace(/\}\)\(\);\s*$/, 'window.porDentro = c => eval(c);\n})();'), s); S.J = s.jogo; S.s = s; S.body = s.document.body; S.roda = c => s.porDentro(c);   // roda: olha por dentro (as const do jogo)
+  for (let i = 0; i < 400 && (S.esperando || i < 5); i++) await new Promise(r => setTimeout(r, 5)); if (S.J && S.J.arvore) S.J.arvore.forca3d.sim = true;
+  S.passo = async (n, ms = 33) => { for (let k = 0; k < n; k++) { S.relogio += ms; const q = S.quadros; S.quadros = []; q.forEach(f => f(S.relogio)); for (let j = 0; j < 3; j++) await null; if (k % 8 === 0) await new Promise(r => setImmediate(r)); } };
+  S.foto = (nome, id = 'plc') => { const c = S.els[id]; const z = createCanvas(c.width * 2, c.height * 2), g = z.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, z.width, z.height); fs.writeFileSync(nome, z.toBuffer('image/png')); };
+  return S;
+}
+module.exports = { abrir };

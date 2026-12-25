@@ -77,7 +77,7 @@ function laco(agora) {
   if (naHistoria && (cena.id === 'onibus' || cena.id === 'apartamento')) try { adiantarRua3d(performance.now() + 2.5); } catch (e) { console.error(e); }   // monta a rua em 3D aos poucos, antes dela (sistemas/rua3d_lugar.js)
   if (naHistoria && (cena.id === 'rua' || cena.id === 'rua3d')) try { adiantarMercado3d(performance.now() + (cena.id === 'rua3d' ? 1.2 : 2.5)); } catch (e) { console.error(e); }   // idem o mercado, com o LM na rua (sistemas/mercado3d_lugar.js)
   if (cena.id === 'escada6') try { prepararGaragem3d(performance.now() + 2.2); } catch (e) { console.error(e); }   // a garagem em 3D, durante a escada (sistemas/garagem3d.js)
-  if (naHistoria && cena.id === 'apartamento5') try { adiantarLutaAp3d(performance.now() + 2.5); } catch (e) { console.error(e); }   // idem o AP em 3D, antes da porta cair (sistemas/apartamento3d.js)
+  if (naHistoria && (cena.id === 'apartamento4' || cena.id === 'apartamento5')) try { adiantarLutaAp3d(performance.now() + 2.5); } catch (e) { console.error(e); }   // idem o AP em 3D, antes da porta cair (sistemas/apartamento3d.js)
   const gastou = performance.now() - ini; fpsN++; fpsT += dt; msSoma += gastou; medirNitidez(gastou, dt * 1000);
   if (fpsT >= 1) { fpsAtual = Math.round(fpsN / fpsT); msAtual = Math.round(msSoma / fpsN); fpsN = 0; fpsT = 0; msSoma = 0;
     segundoNitidez();
