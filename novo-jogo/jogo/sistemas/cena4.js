@@ -84,6 +84,7 @@ function acaoCena4(p) {
     cena.esperando = { tipo: 'tempo', seg: passo * (n - 1) + 0.5 }; return true;
   }
   if (a === 'relacao' && p.entre && p.entre.length === 2) {
+    if (p.arma_vista) { p = relacaoDaArma(p); if (!p) { proximoPasso(); return true; } }   // a primeira vez que a Frankie ve a escopeta (sistemas/mochila3d.js)
     mostrarRelacao(p);
     if (p.seg) { cena.esperando = { tipo: 'tempo', seg: p.seg }; return true; }
     proximoPasso(); return true;

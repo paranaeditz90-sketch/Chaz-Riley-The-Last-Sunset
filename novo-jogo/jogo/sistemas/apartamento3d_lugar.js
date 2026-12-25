@@ -146,13 +146,13 @@ vec3 chao(float X, float Q, float d){ int x = int((X + ${MX.toFixed(4)}) / ${U})
     if (S.extras) S.extras();
   };
   S.figuras = () => {
-    const c = P.cam, Q = U; P.poe('apPlanta', 0, X(7), 0, 1.6, 24 * Q, { sombra: 0.2 }); if (S.mochila) P.poe('apMochila', 0, X(KA.mochila[0]), 0, KA.mochila[1], 14 * Q, { sombra: 0.22 });
+    const c = P.cam, Q = U; P.poe('apPlanta', 0, X(7), 0, 1.6, 24 * Q, { sombra: 0.2 }); if (S.mochila) { const m = S.mochilaEm; P.poe('apMochila', 0, m ? m[0] : X(KA.mochila[0]), 0, m ? m[1] : KA.mochila[1], 14 * Q, { sombra: 0.22 }); }
     if (c.y < KA.alto) { P.poe('apLustre', 0, X(112), KA.alto - 15 * Q, -0.4, 15 * Q, { sombra: 0, brilha: 1 }); P.brilho(X(112), 2.45, -0.4, 0.9, [0.8, 0.68, 0.44], 0.55 * S.lamp); P.brilho(X(270), 2.75, -0.4, 0.6, [0.7, 0.68, 0.56], 0.4 * S.lamp); }
     if (c.z > KA.z0) P.poe('apFiltro', 0, X(250), X(27), -2.4, 24 * Q, { sombra: 0 }); if (c.z < KA.z1) { P.poe('apPanela', 0, X(268), X(29), 1.62, 12 * Q, { sombra: 0 }); P.poe('apLouca', 0, X(300), X(28), 1.7, 12 * Q, { sombra: 0 }); } if (!S.quem || S.quem.x > 6 || c.x > 8) { P.poe('apCadeira', 0, X(455), 0, 1.02, 34 * Q, { sombra: 0.24 }); P.brilho(X(371), X(42), 1.76, 0.5, [0.85, 0.62, 0.34], 0.5); P.brilho(X(456), X(38), 1.55, 0.55, [0.3, 0.5, 0.85], 0.35); }
     if (S.corr > 0 && c.z < KA.z1) P.brilho(KA.portaX, 1.5, KA.z1 + 0.5, 1.5, [0.7, 0.55, 0.3], 0.3 * S.corr * S.corrF);
     if (S.gente) S.gente();
   };
-  S.zera = () => { S.lamp = 1; S.corr = 0; S.corrF = 1; S.clarao = 0; S.porta = { cai: 0, trem: 0, racha: 0 }; S.mochila = true; S.quem = null; S.gente = S.extras = null; S.passo = null; S.verCorredor = false; }; S.passo = null;
+  S.zera = () => { S.lamp = 1; S.corr = 0; S.corrF = 1; S.clarao = 0; S.porta = { cai: 0, trem: 0, racha: 0 }; S.mochila = true; S.quem = null; S.gente = S.extras = null; S.passo = null; S.verCorredor = false; S.mochilaEm = null; }; S.passo = null;
   const G3 = placa3d(); if (G3) { do { G3.lugarPronto(S); yield; } while (S.placa.falta && S.placa.falta.length); const l = Object.values(T).flat().filter(t => t && t.d).sort((a, b) => b.h - a.h); for (const t of l) { G3.guardaParede(t); yield; } }
   S.T = T; return S;
 }

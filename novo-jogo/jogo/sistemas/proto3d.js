@@ -212,7 +212,7 @@ function acharLugar3d(E) {
   return melhor;
 }
 function agirProto3d() {
-  const E = proto3d, l = E && E.lugar; if (!l || E.alcanca > 0) return false;
+  const E = proto3d, l = E && E.lugar; if (!l || E.alcanca > 0) return false; if (l.trancado && l.trancado(E)) { E.toca('sem_municao', 0.7, 0.9); return false; }   // so um cadeado, sem dizer o que era, como na escada
   E.recarga = null; E.alcanca = 0.62; E.depois = { t: 0.3, f: () => l.fazer(E) }; if (E.k > 0.5) E.lm.rumo = Math.atan2(l.x - E.lm.x, l.z - E.lm.z); return true;
 }
 // a mochila de sempre (motor/interface.js) chama estes dois quando o modo esta aberto
@@ -271,7 +271,7 @@ function passoProto3d(E, dt) {
   // fazer
   if (E.alcanca > 0) E.alcanca = Math.max(0, E.alcanca - dt); if (E.depois && (E.depois.t -= dt) <= 0) { const f = E.depois.f; E.depois = null; f(); pintaHud3d(E); }
   passoRecarga3d(E, dt); if (arma.cartuchos < 1 && arma.reserva > 0 && !E.recarga && E.espera <= -0.15) recarregarProto3d();
-  miraDeCima3d(E, dt); if (E.L) E.L.amigos(dt); else passoAmigos3d(E, dt); passoInfectados3d(E, dt); E.nq = (E.nq || 0) + 1; const l = E.nq % 3 ? E.lugar : acharLugar3d(E); if ((l && l.id) !== (E.lugar && E.lugar.id) || (l && l.texto(E)) !== E.textoLugar) { E.lugar = l; E.textoLugar = l ? l.texto(E) : ''; const b = el3('agir'); b.textContent = E.textoLugar; b.classList.toggle('on', !!l); }
+  miraDeCima3d(E, dt); if (E.L) E.L.amigos(dt); else passoAmigos3d(E, dt); passoInfectados3d(E, dt); E.nq = (E.nq || 0) + 1; const l = E.nq % 3 ? E.lugar : acharLugar3d(E); if ((l && l.id) !== (E.lugar && E.lugar.id) || (l && l.texto(E)) !== E.textoLugar) { E.lugar = l; E.textoLugar = l ? l.texto(E) : ''; const b = el3('agir'), t = !!l && !!l.trancado && l.trancado(E); b.textContent = t ? '' : E.textoLugar; b.classList.toggle('on', !!l); b.classList.toggle('trancado', t); }
   if (E.vida !== E.vidaHud) pintaHud3d(E); camera3d(E);
 }
 function passoAmigosParados3d(E) { for (const a of E.amigos) a.rumo = vira3d(a.rumo, Math.atan2(estrada9c(-20) - a.x, -20 - a.z), 0.05); }

@@ -85,6 +85,7 @@ ARQUIVOS = [
     'sistemas/mercado3d.js',      # o mercado (Chaz) jogavel em 3D, no lugar da cena 'mercado'
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
     'sistemas/apartamento3d.js',  # a noite do alerta: a porta arrombada e a luta, na mao do jogador
+    'sistemas/mochila3d.js',      # a conversa da mochila com a Frankie: contar da escopeta ou mentir (roda dentro da noite, janela3d.js)
     'sistemas/janela3d.js',       # os sete minutos antes do alerta: Rilley na janela, as balas (usa apartamento3d_lugar, apartamento3d e jogo3d)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
@@ -163,6 +164,11 @@ def folhas_escada6():
 def folhas_janela():
     pasta = caminho('assets/janela'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_mao_rilley.py
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
+
+def folhas_mochila():
+    """A atuacao da conversa da mochila (ferramentas/desenhar_mochila.py): folhas [largura, normal, do outro lado] e o nome de cada quadro"""
+    pasta = caminho('assets/mochila'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8')); b = lambda n: data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]
+    return {'nomes': q['nomes'], 'folhas': {n: [fw, b(n)] + ([b(n + '_v')] if os.path.exists(os.path.join(pasta, n + '_v.png')) else []) for n, fw in q['larg'].items()}}
 
 def folhas_costas():
     """Chaz, Rilley e Frankie de costas (ferramentas/desenhar_costas.py): quadros de 64, 0 parado, 1 a 4 andando, 5 olhando pra cima"""
@@ -328,6 +334,7 @@ def main():
         'cena9': folhas_cena9(),
         'escada6': folhas_escada6(),
         'janela': folhas_janela(),
+        'mochila': folhas_mochila(),
         'proto3d': dict(dados('proto3d.json'), folhas=folhas_proto3d()),
         'apartamento3d': dados('apartamento3d.json'),
         'costas': folhas_costas(),
