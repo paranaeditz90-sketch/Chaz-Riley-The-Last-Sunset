@@ -14,10 +14,11 @@ function relacaoDaArma(p) {
   const m = historia.mochila, primeira = !historia.armaVista; historia.armaVista = true; if (primeira && m === 'mentiu') return Object.assign({}, p, { delta: -2 }); if (primeira && m === 'contou') return null; return p.delta ? p : null;
 }
 
+const LACO = { mexe: [5.2, ['mexe0', 'mexe1', 'mexe2', 'mexe3']], corre: [12, ['corre0', 'corre1', 'corre2', 'corre3']] };   // o que roda sozinho: o Chaz mexendo a panela
 const quadroMoc = (id, n) => { const i = Math.max(0, DADOS.mochila.nomes[id].indexOf(n)); return [id + 'Moc' + 'AB'[i / 70 | 0], i % 70]; };   // 70 quadros por folha
 async function montarMochila3d(P) {
-  const M = DADOS.mochila; await P.traz(M.folhas); await P.traz(DADOS.cut8b, ['lmPega', 'lmReach']); P.moc = P.moc || { arte: P.tela(160, 90) };
-  for (const n of ['lmPega', 'lmReach']) { const A = P.A[n]; if (A.cv) continue; A.cv = P.tela(A.w, A.h); const g = A.cv.getContext('2d'), I = g.createImageData(A.w, A.h); I.data.set(A.d); g.putImageData(I, 0, 0); }
+  const M = DADOS.mochila; await P.traz(M.folhas); await P.traz(DADOS.cut8b, ['lmPega']); P.moc = P.moc || { arte: P.tela(160, 90) };
+  for (const n of ['lmPega', 'lmDentro']) { const A = P.A[n]; if (A.cv) continue; A.cv = P.tela(A.w, A.h); const g = A.cv.getContext('2d'), I = g.createImageData(A.w, A.h); I.data.set(A.d); g.putImageData(I, 0, 0); }
 }
 
 // ---------- de perto: a mochila por dentro, por cima e fechando. PROVISORIO, por codigo: 160 x 90 pontos, como a mao de Rilley ----------
@@ -28,13 +29,13 @@ function arteMochila(P, pinta) {   // devolve a funcao pro P.sobre
 const bracoMoc = (P, q, x, y, vira) => { const A = P.A.lmPega; q.save(); if (vira) { q.translate(x * 2, 0); q.scale(-1, 1); } q.drawImage(A.cv, 0, 0, 20, 96, Math.round(x - 20), Math.round(y - 188), 40, 192); q.restore(); };   // a pata termina em (x, y)
 function dentroDaMochila(P, V) {   // olhando de dentro pra cima. V.abre 0..1: o ziper; V.x, V.y: a cabeca dele; V.pisca
   return arteMochila(P, (q, r) => {
-    const abre = P.cl(V.abre), A = P.A.lmReach; r(0, 0, 160, 90, '#e9c88e'); for (let i = 0; i < 6; i++) r(0, i * 15, 160, 7, '#f1d6a2'); r(98, 8, 30, 10, '#fff6d8'); r(102, 5, 22, 16, '#fff6d8');   // o teto da cozinha, com a lampada
-    q.drawImage(A.cv, (V.q || 0) * 80, 0, 80, 64, Math.round(-16 + V.x), Math.round(-37 + V.y), 160, 128); if (V.pisca) { r(63 + V.x, 46 + V.y, 24, 16, '#38282d'); r(63 + V.x, 54 + V.y, 22, 2, '#b08a90'); r(97 + V.x, 54 + V.y, 14, 16, '#38282d'); r(98 + V.x, 62 + V.y, 11, 2, '#b08a90'); }
+    const abre = P.cl(V.abre), A = P.A.lmDentro; r(0, 0, 160, 90, '#e9c88e'); for (let i = 0; i < 6; i++) r(0, i * 15, 160, 7, '#f1d6a2'); r(98, 8, 30, 10, '#fff6d8'); r(102, 5, 22, 16, '#fff6d8');   // o teto da cozinha, com a lampada
+    q.drawImage(A.cv, ((V.q || 0) * 2 + (V.pisca ? 1 : 0)) * 80, 0, 80, 64, Math.round(-16 + V.x), Math.round(-37 + V.y), 160, 128);
     for (let x = 0; x < 160; x++) {   // o pano por cima, com a boca do ziper aberta ate onde ele correu
       const k = P.cl((abre * 230 - x) / 70), s = Math.sqrt(Math.max(0, 1 - ((x - 80) / 86) ** 2)), h = Math.round(38 * s * k * (2 - k) + Math.sin(x * 0.3) * 1.2 * k), t = 45 - h, b = 45 + h, l = k > 0 ? 1 : 0;
       r(x, 0, 1, t, '#1b110b'); r(x, b, 1, 90 - b, '#1b110b'); if (h > 4) { r(x, t - 5, 1, 4, '#6a3e22'); r(x, b + 1, 1, 5, '#7a4a2a'); r(x, b + 6, 1, 2, '#3a2416'); } if (x % 4 < 2) { r(x, t - 1, 1, 3, l ? '#d8c08a' : '#4a3a28'); r(x, b - 2, 1, 3, l ? '#d8c08a' : '#4a3a28'); } else if (!l) r(x, 44, 1, 2, '#0e0806');
     }
-    const luz = abre > 0.55; r(0, 82, 160, 8, '#100a07'); r(18, 66, 26, 24, '#0c0806'); r(20, 64, 22, 4, luz ? '#8f98ac' : '#0c0806'); r(20, 68, 2, 22, luz ? '#4c5a86' : '#0c0806'); r(118, 72, 42, 18, '#0c0806'); r(122, 70, 38, 3, luz ? '#7a5230' : '#0c0806');   // a lata e o pao, de baixo, em silhueta
+    const luz = abre > 0.55; r(0, 82, 160, 8, '#100a07'); r(116, 66, 26, 24, '#0c0806'); r(118, 64, 22, 4, luz ? '#8f98ac' : '#0c0806'); r(118, 68, 2, 22, luz ? '#4c5a86' : '#0c0806'); r(0, 72, 42, 18, '#0c0806'); r(0, 70, 38, 3, luz ? '#7a5230' : '#0c0806');   // a lata e o pao, de baixo, em silhueta
   });
 }
 function porCimaDaMochila(P, V) {   // V: lata [x, y] (o fundo dela), pao (0 no lugar, 1 escorregou), cano 0..1 (quanto a luz pega nele), mao [x, y], outra [x, y]
@@ -50,10 +51,16 @@ function porCimaDaMochila(P, V) {   // V: lata [x, y] (o fundo dela), pao (0 no 
     if (V.outra) bracoMoc(P, q, V.outra[0], V.outra[1], true); if (V.mao) bracoMoc(P, q, V.mao[0], V.mao[1]);
   });
 }
+function abaAberta(P, V) {   // no pe do quadro, de costas pra camera: a aba da mochila que ele puxa, e a ponta do cano duplo aparecendo. V.k 0..1; V.brilho 0..1
+  return arteMochila(P, (q, r) => {
+    const k = V.k, topo = 82 - Math.round(8 * k); if (k > 0) { const y = topo - Math.round(11 * k), x = 10; for (const d of [0, 13]) { r(x + d, y, 12, 40, '#0a0709'); r(x + d + 1, y + 1, 10, 39, '#6c7384'); r(x + d + 2, y + 1, 3, 39, '#a8b0c2'); r(x + d + 9, y + 1, 2, 39, '#3a3f4c'); r(x + d + 2, y + 1, 8, 4, '#0a0709'); if (V.brilho > 0) r(x + d + 2, y + 4 + V.brilho * 14, 5, 3, '#f2f6ff'); } }
+    for (let x = 0; x < 62; x++) { const y = topo + Math.round(2 * Math.sin(x * 0.09) + (x > 44 ? (x - 44) * 0.8 : 0)); r(x, y, 1, 90 - y, '#4a2c18'); r(x, y, 1, 2, '#7a4a2a'); r(x, y - 1, 1, 1, '#15100c'); if (x % 4 < 2) r(x, y + 3, 1, 2, '#b49a64'); }
+  });
+}
 function ziperFechando(P, V) {   // V.k 0..1: ate onde fechou. Vista de frente, a pata leva o puxador
   return arteMochila(P, (q, r) => {
     r(0, 0, 160, 90, '#7a4a2a'); r(0, 0, 160, 30, '#93603a'); r(0, 29, 160, 1, '#5a3520'); for (let i = 0; i < 46; i++) r(hash(i, 3, 72) * 160, hash(i, 4, 72) * 90, 3, 1, i % 2 ? '#84532f' : '#6f4326'); r(34, 66, 92, 24, '#6a3e22'); r(34, 66, 92, 2, '#3a2416'); r(72, 72, 16, 8, '#c9a26a'); r(74, 74, 12, 4, '#8a6a3a');
-    const zx = 14 + V.k * 124; for (let x = 0; x < 160; x++) { const d = Math.max(0, x - zx), h = Math.round(Math.min(11, d * 0.3)), y = 46; r(x, y - h - 4, 1, 3, '#5a3520'); r(x, y + h + 2, 1, 3, '#5a3520'); if (h > 0) { r(x, y - h, 1, h * 2 + 1, '#120b08'); if (x > 40 && x < 128 && h > 7) r(x, y + 3, 1, 4, V.cano ? '#565c6c' : '#1c1416'); } if (x % 4 < 2) { r(x, y - h - 1, 1, 2, '#d8c08a'); r(x, y + h, 1, 2, '#c0a670'); } else if (!h) r(x, y - 1, 1, 3, '#8a7448'); }
+    const zx = 14 + V.k * 150; for (let x = 0; x < 160; x++) { const d = Math.max(0, x - zx), h = Math.round(Math.min(11, d * 0.3)), y = 46; r(x, y - h - 4, 1, 3, '#5a3520'); r(x, y + h + 2, 1, 3, '#5a3520'); if (h > 0) { r(x, y - h, 1, h * 2 + 1, '#120b08'); if (V.cano && x > 30 && h > 5) for (const d of [-5, 1]) { r(x, y + d, 1, 1, '#aab2c4'); r(x, y + d + 1, 1, 2, '#6c7384'); r(x, y + d + 3, 1, 1, '#3a3f4c'); r(x, y + d + 4, 1, 1, '#0a0709'); } } if (x % 4 < 2) { r(x, y - h - 1, 1, 2, '#d8c08a'); r(x, y + h, 1, 2, '#c0a670'); } else if (!h) r(x, y - 1, 1, 3, '#8a7448'); }
     r(zx - 4, 40, 9, 13, '#2a2a30'); r(zx - 3, 41, 7, 11, '#c8ccd6'); r(zx - 1, 52, 4, 12, '#2a2a30'); r(zx, 52, 2, 11, '#e4e8f0'); bracoMoc(P, q, zx + 7, 64 + (V.treme || 0));
   });
 }
@@ -62,30 +69,32 @@ function ziperFechando(P, V) {   // V.k 0..1: ate onde fechou. Vista de frente, 
 async function conversaMochila(P, N) {
   const { E, S, info, lm, ri, cz, fr, toca, diz, poeAtor, esta, raiz } = N, { cl, mix, sm } = P, PI = Math.PI, NOMES = DADOS.mochila.nomes; await montarMochila3d(P); evento('mochila_conversa', {});
   // cada um tem um "ato": um quadro parado, uma sequencia [nome, segundos] ou a boca mexendo. Todo quadro parado pisca (P), respira (R) e chega passando do ponto (X)
-  const ato = {}, pegaQuadro = (id, fala) => {   // devolve o quadro e a folha: 70 por folha
-    const a = ato[id], l = NOMES[id]; let t = info.rel - a.t, n = a.n, s = t; if (a.seq) { n = a.seq[a.seq.length - 1][0]; for (const [q, d] of a.seq) { if (s < d) { n = q; break; } s -= d; } } a.agora = n;
-    if (a.fala && fala) n = a.fala[[1, 2, 1, 0][(P.T * 9 | 0) % 4]]; else if (!info.para) { const v = info.rel + a.sorte, tenta = q => { if (l.includes(n + q)) n += q; }; if (s < 0.1 && t > 0.02) tenta('X'); else if (v % 2.9 < 0.12) tenta('P'); else if (v % 1.7 > 0.95) tenta('R'); }   // chega passando do ponto e assenta; depois respira e pisca
-    return quadroMoc(id, n);
+  const ato = {}, pegaQuadro = (id, fala) => {   // devolve [folha, quadro] (70 por folha), e [folha, quadro, false] pra quem esta de costas
+    const a = ato[id], l = NOMES[id === 'chaz' ? 'chazPanela' : id]; let t = info.rel - a.t, n = a.n, s = t; if (a.seq) { n = a.seq[a.seq.length - 1][0]; for (const [q, d] of a.seq) { if (s < d) { n = q; break; } s -= d; } } a.agora = n; const tras = id === 'frankie' && NOMES.frankieAtras.includes(n), L = tras ? NOMES.frankieAtras : l;
+    if (LACO[n]) n = LACO[n][1][(info.rel * LACO[n][0] | 0) % LACO[n][1].length];
+    else if (a.fala && fala) n = a.fala[[1, 2, 1, 0][(P.T * 9 | 0) % 4]]; else if (!info.para) { const v = info.rel + a.sorte, tenta = q => { if (L.includes(n + q)) n += q; }; if (s < 0.1 && t > 0.02) tenta('X'); else if (v % 2.9 < 0.12) tenta('P'); else if (v % 1.7 > 0.95) tenta('R'); }   // chega passando do ponto e assenta; depois respira e pisca
+    return tras ? ['frankieAtras', L.indexOf(n), false] : id === 'chaz' ? ['chazPanela', Math.max(0, L.indexOf(n)), false] : quadroMoc(id, n);
   };
   const faz = (id, n, o = {}) => { const seq = Array.isArray(n) ? n : null; ato[id] = Object.assign({ n: seq ? '' : n, seq, dura: seq ? seq.reduce((s, q) => s + q[1], 0) : 0, t: info.rel, sorte: ato[id] ? ato[id].sorte : Math.random() * 2.7 }, o); };
-  const guarda = [lm, fr, cz].map(a => [a, a.gesto]); info.rel = info.rel || 0; info.moc = true; const lado = { fr: true, lm: false, cz: true };
-  lm.gesto = fala => (ato.lm ? [...pegaQuadro('lm', fala), lado.lm] : null); fr.gesto = fala => (fr.vel > 0.12 || fr.sai || !ato.frankie ? guarda[1][1](fala) : [...pegaQuadro('frankie', fala), lado.fr]); const deTras = { v: false }, gFr = fr.gesto; fr.gesto = fala => (deTras.v ? ['frankieCostas', 0, false] : gFr(fala)); cz.gesto = fala => (ato.chaz ? [...pegaQuadro('chaz', fala), lado.cz] : ['chazPanela', panela(fala), false]);
-  const mexe = { v: 1 }, panela = fala => mexe.v === 0 ? 4 : mexe.v < 0 ? 5 : mexe.v > 1.5 ? 6 + ((info.rel * 11 | 0) % 2) : fala && (P.T * 8 | 0) % 3 === 0 ? 3 : (info.rel * 5.2 | 0) % 4;
-  const LUG = { moc: [6.75, -0.04], lm: [6.2, 0.02], fr: [8.12, 0.06], cz: [7.24, 0.92] }, arruma = () => { S.mochilaEm = LUG.moc; poeAtor(lm, ...LUG.lm, PI / 2); poeAtor(fr, ...LUG.fr, -PI / 2); poeAtor(cz, ...LUG.cz, 0); E.pose = null; lm.oculto = fr.oculto = cz.oculto = false; fr.frente = cz.frente = 0.4; };
+  const guarda = [lm, fr, cz].map(a => [a, a.gesto]); info.rel = info.rel || 0; info.moc = true;
+  lm.gesto = fala => (ato.lm ? [...pegaQuadro('lm', fala), false] : null); cz.gesto = fala => pegaQuadro('chaz', fala);
+  fr.gesto = fala => { if (fr.vel > 0.12 || fr.sai || !ato.frankie) return guarda[1][1](fala); const q = pegaQuadro('frankie', fala); return q.length > 2 ? q : [...q, true]; }; faz('chaz', 'mexe');
+  const LUG = { moc: [6.75, -0.04], lm: [6.2, 0.02], fr: [8.12, 0.06], cz: JN.fogao }, arruma = () => { S.mochilaEm = LUG.moc; poeAtor(lm, ...LUG.lm, PI / 2); poeAtor(fr, ...LUG.fr, -PI / 2); poeAtor(cz, ...LUG.cz, 0); E.pose = null; lm.oculto = fr.oculto = cz.oculto = false; fr.frente = cz.frente = 0.4; };
   const quieto = () => { P.sobre = null; N.mao(null); P.desfoca = 0; }, sobre = f => { N.mao(f); P.sobre = f; }, corta = (de, ate, seg) => { P.corta(P.olhaPara(...de)); if (ate) P.camera(P.olhaPara(...ate), seg); };
-  const LADO = [7.17, 1.12, -2.5, 7.15, 0.88, 0.3], LADO2 = [7.15, 1.06, -2.2, 7.13, 0.88, 0.3], CARA = [7.14, 0.98, -1.05, 8.1, 1.06, 0.06], CARA2 = [7.26, 0.99, -0.92, 8.1, 1.08, 0.06];
+  const LADO = [7.17, 1.12, -2.5, 7.15, 0.88, 0.3], LADO2 = [7.15, 1.06, -2.2, 7.13, 0.88, 0.3], CARA = [7.14, 0.98, -1.05, 8.1, 1.06, 0.06], CARA2 = [7.26, 0.99, -0.92, 8.1, 1.08, 0.06], FOGAO = [7.72, 1.42, -0.95, 7.2, 1.16, 1.1], FOGAO2 = [7.66, 1.4, -0.72, 7.2, 1.17, 1.1];
   arruma(); lm.oculto = fr.oculto = cz.oculto = true;
 
   // 1. de dentro da mochila, olhando pra cima: o ziper corre, entra a luz, ele aparece e procura
   const V = { abre: 0, x: 0, y: 26, pisca: false }; P.desfoca = 0; sobre(dentroDaMochila(P, V)); toca('mochila', 0.9, 0.85);
   await P.plano(2.3, (k, t) => { V.abre = sm((t - 0.15) / 0.7); V.y = Math.round(26 * (1 - sm((t - 0.35) / 0.5)) + (t > 1.45 ? 3 * sm((t - 1.45) / 0.15) : 0)); V.x = Math.round(t < 1.0 ? 0 : t < 1.38 ? mix(0, -9, sm((t - 1.0) / 0.12)) : t < 1.85 ? mix(-9, 6, sm((t - 1.38) / 0.16)) : 3); if (t > 1.0 && t < 1.7) V.y += t < 1.38 ? 1 : 2; V.q = t > 1.85 ? 1 : 0; V.pisca = V.q === 0 && ((t > 0.98 && t < 1.08) || (t > 1.4 && t < 1.49)); });
-  // 2. bem de perto: a lata sai, o pao escorrega, a luz pega no cano. A pergunta vem de fora do quadro, e a outra pata puxa o pao de volta
-  const B = { lata: [66, 52], pao: 0, cano: 0, brilho: 0, mao: [66, -6], outra: null }; sobre(porCimaDaMochila(P, B)); let pegou = 0, falou = null;
-  await P.plano(1.75, (k, t) => {
-    if (t < 0.4) B.mao = [66, mix(-10, 30, sm(t / 0.32))]; else { if (!pegou) { pegou = 1; toca('lata_pega', 0.7); P.trem = 0.4; } const a = sm((t - 0.4) / 0.12) * 2, s = sm((t - 0.54) / 0.42) + 0.12 * Math.sin(cl((t - 0.9) / 0.35) * PI); B.lata = [66 - 9 * s, 52 + a - 22 * s]; B.mao = [66 - 9 * s, 30 + a - 22 * s]; }   // aperta, puxa, passa do ponto e assenta
-    B.pao = sm((t - 0.62) / 0.3) * 1; B.cano = cl((t - 0.72) / 0.35); B.brilho = t > 1.0 && t < 1.45 ? (t - 1.0) / 0.45 : 0; if (t > 0.62 && pegou === 1) { pegou = 2; toca('pano', 0.5, 0.8); }
+  // 2. bem de perto: a lata sai do quadro, a luz pega no cano que estava embaixo dela, e a pata que voltava pro pao para no ar. A pergunta cai ai, e ele puxa o pao por cima
+  const B = { lata: [66, 52], pao: 0, cano: 0, brilho: 0, mao: [66, -6], outra: null }; sobre(porCimaDaMochila(P, B)); let pegou = 0;
+  await P.plano(2.15, (k, t) => {
+    if (t < 0.36) B.mao = [66, mix(-10, 30, sm(t / 0.3))]; else if (t < 1.1) { if (!pegou) { pegou = 1; toca('lata_pega', 0.7); P.trem = 0.4; } const a = sm((t - 0.36) / 0.12) * 3, s = sm((t - 0.5) / 0.4) ** 1.5; B.lata = [66 - 12 * s, 52 + a - 78 * s]; B.mao = [66 - 12 * s, 30 + a - 78 * s]; }   // aperta, puxa e leva embora
+    else { const s = sm((t - 1.15) / 0.32); B.mao = [mix(120, 104, s), mix(-12, 27, s) + (t > 1.5 && t < 1.62 ? 2 : 0) - (t > 1.62 ? 3 * sm((t - 1.62) / 0.14) : 0)]; }   // volta pro pao, ve o cano, freia e recua um tico
+    B.pao = sm((t - 0.62) / 0.3); B.cano = cl((t - 0.72) / 0.35); B.brilho = t > 1.3 && t < 1.8 ? (t - 1.3) / 0.5 : 0; if (t > 0.62 && pegou === 1) { pegou = 2; toca('pano', 0.5, 0.8); }
   });
-  const lata0 = B.lata.slice(), mao0 = B.mao.slice(); falou = diz('mocPergunta', { seg: 1.75, fn: (k, t) => { const g = t < 0.32 ? 0 : t < 0.4 ? 2 : t < 0.9 ? ((t * 26 | 0) % 2) : 0; B.lata = [lata0[0] + (t > 0.4 && t < 0.9 ? g : 0), lata0[1] + (t < 0.4 ? g : 1)]; B.mao = [mao0[0] + (t > 0.4 && t < 0.9 ? g : 0), mao0[1] + (t < 0.4 ? g : 1)]; if (t < 0.55) return; const s = sm((t - 0.55) / 0.22), v = sm((t - 0.85) / 0.4); B.outra = [mix(170, 134, s) - 30 * v, mix(-10, 44, s) + 13 * v]; B.pao = 1 - v; B.cano = 1 - v * 0.7; if (t > 0.85 && pegou === 2) { pegou = 3; toca('pano', 0.8, 1.1); } } }); await falou;
+  await diz('mocPergunta', { seg: 1.6, fn: (k, t) => { const s = sm((t - 0.62) / 0.16), v = sm((t - 0.85) / 0.34); B.mao = [104 + (t < 0.62 && (t * 15 | 0) % 2 ? 1 : 0) + 14 * s - 30 * v, 24 + 14 * s + 13 * v + (t > 1.2 ? Math.round(Math.sin((t - 1.2) * 7)) : 0)]; B.pao = 1 - v; B.cano = 1 - v * 0.7; if (t > 0.85 && pegou === 2) { pegou = 3; toca('pano', 0.8, 1.1); } } });
   // 3. a Frankie de frente, esperando: ela espia, levanta os olhos pra ele, pende a cabeca
   quieto(); arruma(); lm.oculto = true; faz('frankie', [['espia', 0.35], ['espia2', 0.3], ['perg0', 0.4], ['pende', 9]]); corta(CARA, CARA2, 2.2); await P.plano(1.65);
   // e o quadro de lado: os tres. A escolha acontece aqui, com ele de pata na mochila
@@ -95,36 +104,41 @@ async function conversaMochila(P, N) {
   info.para = false; P.corAlvo = 1; P.volume('amb_apartamento', 1, 0.6); escolhasFeitas.push({ t: +tempo.toFixed(2), personagem: 'lm', conversa: 'cena:' + esta.id, com: 'frankie', no: 'mochila', pergunta: '', escolha: r, marca: r, opcoes: [] }); evento('cena_escolheu', { cena: esta.id, id: 'mochila', escolha: r });
 
   if (r === 'contou') {
-    // ele engole seco, solta a do pao olhando pra ela, e a outra metade sai de olho baixo
-    // por cima do ombro dela
-    deTras.v = ri.oculto = true; poeAtor(fr, 8.17, -0.12, -PI / 2); fr.frente = 0; corta([7.97, 1.12, -1.72, 6.97, 0.86, 0.1], [7.83, 1.08, -1.55, 6.91, 0.84, 0.1], 3.8); faz('lm', [['engole', 0.3], ['olha', 0.3]]); await P.plano(0.6); faz('lm', 'pao', { fala: ['pao', 'pao0', 'pao1'] });
-    await diz('mocConta', { seg: 3.1, fn: (k, t) => { if (t > 1.5 && ato.lm.n === 'pao') faz('lm', 'engole'); if (t > 1.8 && ato.lm.n === 'engole') faz('lm', 'conta', { fala: ['conta', 'conta0', 'conta1'] }); } });
-    // o rosto dela, do riso ate o riso acabar. A camera nao sai dali. O ziper abre mais, fora do quadro
-    deTras.v = ri.oculto = false; poeAtor(fr, ...LUG.fr, -PI / 2); fr.frente = 0.4; lm.oculto = true; corta(CARA, CARA2, 4.2); faz('frankie', [['pende', 0.25], ['solta', 0.22], ['ri0', 0.14], ['ri1', 0.12], ['ri0', 0.12], ['ri1', 0.12], ['ri2', 0.14], ['ri1', 0.12], ['ri0', 0.13], ['ri2', 0.14], ['ri1', 0.2], ['rifim', 0.5], ['morre0', 0.45], ['morre1', 0.4], ['susto', 0.55], ['susto2', 0.5], ['morre1', 9]]); let z = 0, rir = 0;
-    await P.plano(4.75, (k, t) => { if (!z && t > 0.45) { z = 1; } if (t > 0.45 && t < 1.7 && t - rir > 0.24) { rir = t; toca('voz_frankie', 0.28, 1.5 + Math.random() * 0.25); } if (z === 1 && t > 1.75) { z = 2; toca('mochila', 0.8, 0.9); } });
-    // ele, sem levantar a cabeca ate o "Defesa pessoal"
-    lm.oculto = false; fr.oculto = cz.oculto = ri.oculto = true; corta([7.11, 0.86, -1.22, 6.37, 0.74, 0.05], [6.97, 0.85, -1.05, 6.35, 0.75, 0.05], 3.4); faz('lm', [['abre1', 0.35], ['abre0', 0.3]]); await P.plano(0.45); faz('lm', 'mexe0', { fala: ['mexe0', 'mae0', 'mae1'] });
-    await diz('mocMinha', { seg: 2.9, fn: (k, t) => { if (t > 1.35 && ato.lm.n === 'mexe0') faz('lm', 'defesa', { fala: ['defesa', 'defesa0', 'defesa1'] }); } });
-    // ela olha pro Chaz. As costas dele: a colher para, a cabeca sobe, e ele mexe mais rapido
-    lm.oculto = true; fr.oculto = cz.oculto = ri.oculto = false; corta(CARA2); faz('frankie', [['morre1', 0.3], ['ladoSP', 0.1], ['ladoS', 9]]); await P.plano(0.95);
-    fr.oculto = true; ato.chaz = null; mexe.v = 1; corta([7.62, 1.3, -0.72, 7.24, 1, 1], [7.54, 1.28, -0.5, 7.24, 1, 1], 2.2); await P.plano(2.0, (k, t) => { mexe.v = t < 0.35 ? 1 : t < 0.8 ? -1 : t < 1.0 ? 0 : 2; });
-    // volta nela: os bracos fecham, o olho cai no "De novo."
-    fr.oculto = false; corta([7.12, 0.98, -0.92, 7.98, 1.05, 0.06], [7.2, 0.98, -0.8, 7.98, 1.05, 0.06], 4); faz('frankie', [['ladoS', 0.3], ['cruza', 0.45], ['fere', 0.2]]); await P.plano(0.9); faz('frankie', 'fere', { fala: ['fere', 'fere0', 'fere1'] });
+    // por cima do ombro dela: ele engole seco e levanta o pao com mortadela. No "e uma escopeta" o olho dele desce, e a orelha dela levanta
+    ri.oculto = true; poeAtor(fr, 8.17, -0.12, -PI / 2); fr.frente = 0; faz('frankie', 'costas'); corta([7.97, 1.12, -1.72, 6.97, 0.86, 0.1], [7.83, 1.08, -1.55, 6.91, 0.84, 0.1], 3.8); faz('lm', [['engole', 0.3], ['olha', 0.3]]); await P.plano(0.6); faz('lm', 'pao', { fala: ['pao', 'pao0', 'pao1'] });
+    await diz('mocConta', { seg: 3.1, fn: (k, t) => { if (t > 1.4 && ato.lm.n === 'pao') faz('lm', 'engole'); if (t > 1.8 && ato.lm.n === 'engole') faz('lm', 'conta', { fala: ['conta', 'conta0', 'conta1'] }); if (t > 2.35 && ato.frankie.n === 'costas') faz('frankie', [['ouviu', 0.14], ['ouviu2', 0.12], ['ouviu', 9]]); } });
+    // o rosto dela, do riso ate o riso acabar. A camera nao sai dali: a aba da mochila abre no pe do quadro, o cano aparece, e o olho dela cai nele
+    ri.oculto = false; poeAtor(fr, ...LUG.fr, -PI / 2); fr.frente = 0.4; lm.oculto = true; corta(CARA, CARA2, 4.2); faz('frankie', [['pende', 0.25], ['solta', 0.22], ['ri0', 0.14], ['ri1', 0.12], ['ri0', 0.12], ['ri1', 0.12], ['ri2', 0.14], ['ri1', 0.12], ['ri0', 0.13], ['ri2', 0.14], ['ri1', 0.2], ['rifim', 0.45], ['morre0', 0.45], ['ve', 0.3], ['susto', 0.55], ['susto2', 0.5], ['morre1', 9]]); let z = 0, rir = 0; const ABA = { k: 0, brilho: 0 };
+    await P.plano(4.75, (k, t) => { if (t > 0.45 && t < 1.7 && t - rir > 0.24) { rir = t; toca('voz_frankie', 0.28, 1.5 + Math.random() * 0.25); } if (!z && t > 1.55) { z = 1; toca('mochila', 0.8, 0.9); sobre(abaAberta(P, ABA)); } if (z) { ABA.k = sm((t - 1.6) / 0.35) + 0.08 * Math.sin(cl((t - 1.9) / 0.3) * PI); ABA.brilho = t > 2.1 && t < 2.6 ? (t - 2.1) / 0.5 : 0; } }); quieto();
+    // ele: o olho na mochila, engole, levanta no "minha mae", e o ombro cai antes do "Defesa pessoal". O Chaz continua no fogao, atras
+    lm.oculto = false; fr.oculto = ri.oculto = true; corta([7.11, 0.86, -1.22, 6.37, 0.74, 0.05], [6.97, 0.85, -1.05, 6.35, 0.75, 0.05], 3.6); faz('lm', [['mexe0', 0.35], ['engole', 0.35]]); await P.plano(0.65); faz('lm', 'mexe0', { fala: ['mexe0', 'mae0', 'mae1'] });
+    await diz('mocMinha', { seg: 3.1, fn: (k, t) => { if (t > 0.55 && ato.lm.n === 'mexe0') faz('lm', 'mae', { fala: ['mae', 'mae2', 'mae3'] }); if (t > 1.5 && ato.lm.n === 'mae') faz('lm', [['ombros', 0.2], ['ombros2', 0.25]]); if (t > 1.95 && ato.lm.seq) faz('lm', 'defesa', { fala: ['defesa', 'defesa0', 'defesa1'] }); } });
+    // ela procura o Chaz: o olho primeiro, a cabeca depois. As costas dele: a colher para, a cabeca sobe, e ele mexe mais rapido
+    lm.oculto = true; fr.oculto = ri.oculto = false; corta(CARA2); faz('frankie', [['morre1', 0.25], ['chazP', 0.1], ['chaz', 9]]); await P.plano(0.95);
+    fr.oculto = true; faz('chaz', [['mexe', 0.45], ['ergue', 0.14], ['ergue2', 0.12], ['para', 0.4], ['corre', 9]]); corta(FOGAO, FOGAO2, 2.2); await P.plano(2.0, (k, t) => { P.trem = t > 1.15 && (t * 6 | 0) % 2 ? 0.12 : 0; });
+    // volta nela: os bracos fecham, o olho cai no "De novo."; ela fecha o olho, recolhe o corpo e vira as costas dentro do quadro. A orelha chega depois
+    fr.oculto = false; faz('chaz', 'mexe'); corta([7.12, 0.98, -0.92, 7.98, 1.05, 0.06], [7.2, 0.98, -0.8, 7.98, 1.05, 0.06], 5); faz('frankie', [['chaz', 0.3], ['cruza', 0.45], ['fere', 0.2]]); await P.plano(0.9); faz('frankie', 'fere', { fala: ['fere', 'fere0', 'fere1'] });
     await diz('mocSabia', { seg: 3.0, fn: (k, t) => { if (t > 1.62 && ato.frankie.n === 'fere') faz('frankie', 'cruza', { fala: ['cruza', 'denovo0', 'denovo1'] }); } }); respostaMochila('contou');
-    // de lado: ela vira as costas e sai. Ele fica com a mochila aberta
-    faz('lm', [['olha', 0.9], ['engole', 9]]); lm.oculto = false; corta(LADO2, [6.85, 1, -1.9, 6.7, 0.75, 0.3], 2.6); ato.frankie = null; fr.frenteA = 0; fr.rota = [[8.28, 0.72, 1.3]]; await P.plano(1.7); faz('lm', [['fecha0', 0.4], ['fecha1', 9]]); toca('mochila', 0.6, 1.15); await P.plano(0.7);
+    faz('frankie', [['junta0', 0.24], ['junta1', 0.2], ['junta2', 0.16], ['costasX', 0.12], ['costasV', 0.14], ['costas', 0.12], ['baixa', 9]]); await P.plano(1.75, (k, t) => { if (t > 0.55 && t < 0.62) toca('pano', 0.25, 1.2); });
+    // de lado: ela vai embora. Ele fica com a mochila aberta
+    faz('lm', [['olha', 0.9], ['ombros', 0.2], ['ombros2', 9]]); lm.oculto = false; ri.oculto = true; corta(LADO2, [6.85, 1, -1.9, 6.7, 0.75, 0.3], 2.6); ato.frankie = null; fr.frenteA = 0; fr.rota = [[8.28, 0.72, 1.3]]; await P.plano(1.7); faz('lm', [['fecha0', 0.4], ['fecha1', 9]]); toca('mochila', 0.6, 1.15); await P.plano(0.7);
   } else if (r === 'mentiu') {
-    // as tres falas no mesmo quadro. Ele tampa a mochila com o braco e olha pra qualquer lado menos pra ela
-    ato.chaz = null; mexe.v = 1; corta(LADO2, [7.25, 1.04, -1.75, 7.21, 0.88, 0.3], 9); faz('lm', [['olhaP', 0.12], ['tampa', 0.35]]); await P.plano(0.5); faz('lm', 'tampa', { fala: ['tampa', 'blusa0', 'blusa1'] }); await diz('mocBlusa', { seg: 1.25 }); faz('frankie', [['pende', 0.2], ['espia', 9]]); await P.plano(0.45);
-    mexe.v = -1; await P.plano(0.25); mexe.v = 1; faz('frankie', 'lado'); await diz('mocUe', { seg: 2.3, fn: (k, t) => { if (t > 1.0 && ato.lm.n === 'tampa') { faz('lm', [['vira', 0.55], ['fuzila', 0.9], ['tampa', 0.5], ['fuzila', 0.7], ['engole', 0.5], ['fuzila', 0.8], ['tampa', 9]]); faz('frankie', [['lado', 0.5], ['pende', 0.7], ['espia', 9]]); } } });
-    mexe.v = 0; faz('frankie', [['lado', 0.3], ['pende2', 9]]); await P.plano(0.45); lado.cz = true; faz('chaz', [['para', 0.4], ['baixa', 0.65], ['cai', 0.3], ['cai2', 0.35], ['ah', 9]]); cz.z = 0.78; toca('pano', 0.4, 1.1); await P.plano(1.75); faz('chaz', 'ah', { fala: ['ah', 'ah0', 'ah1'] });
-    await diz('mocOutra', { seg: 2.4, fn: (k, t) => { if (t > 1.05 && ato.chaz && ato.chaz.n === 'ah') faz('chaz', 'outra', { fala: ['outra', 'outra0', 'outra1'] }); } }); respostaMochila('mentiu'); faz('frankie', [['pende2', 0.35], ['ombro', 9]]); await P.plano(0.9); 
-    // tres cortes mudos de 1 s: o olho dele, o olho do Chaz, o ziper
-    fr.oculto = cz.oculto = true; faz('lm', [['fuzila', 0.7], ['alivio', 0.12], ['olha', 9]]); corta([6.87, 0.86, -0.5, 6.55, 0.8, 0.02]); await P.plano(1.05);
-    lm.oculto = true; cz.oculto = false; faz('chaz', [['para', 0.35], ['paraP', 0.12], ['para', 0.25], ['baixa', 9]]); corta([6.86, 1.02, 0.0, 7.22, 0.96, 0.78]); await P.plano(1.05);
-    const F = { k: 0.12, cano: true }; sobre(ziperFechando(P, F)); toca('mochila', 1, 1.1); await P.plano(1.05, (k, t) => { F.k = mix(0.12, 1, sm((t - 0.1) / 0.6)); }); quieto();
+    // ele tampa a mochila com o braco. "Blusa." A Frankie olha pra mochila, nao pra ele
+    corta(LADO2, [7.05, 1.0, -1.6, 7.0, 0.88, 0.3], 3); faz('lm', [['olhaP', 0.12], ['tampa', 0.35]]); await P.plano(0.5); faz('lm', 'tampa', { fala: ['tampa', 'blusa0', 'blusa1'] }); await diz('mocBlusa', { seg: 1.15 }); faz('frankie', [['pende', 0.2], ['espia', 9]]); await P.plano(0.55);
+    // as costas do Chaz: a colher para, a orelha levanta, e a cabeca balanca na fala, sem virar. No "nao trusse", o rosto do LM
+    fr.oculto = lm.oculto = ri.oculto = true; faz('chaz', [['mexe', 0.3], ['ergue', 0.14], ['ergue2', 0.12], ['para', 9]]); corta(FOGAO, FOGAO2, 2.6); await P.plano(0.6); faz('chaz', 'para', { fala: ['fala0', 'fala1', 'fala2'] }); let virou = false;
+    await diz('mocUe', { seg: 2.5, fn: (k, t) => { if (t > 1.25 && !virou) { virou = true; lm.oculto = false; cz.oculto = true; faz('lm', [['fuzO', 0.12], ['vira', 0.6], ['fuzila', 9]]); corta([6.95, 0.86, -0.75, 6.42, 0.78, 0.03], [6.87, 0.86, -0.6, 6.42, 0.79, 0.03], 2); } } }); await P.plano(0.35);
+    // ele, inteiro: olha a mochila por cima do ombro, pisca, olha pro LM, entende. "...Ah. A outra."
+    lm.oculto = true; cz.oculto = false; faz('chaz', [['para', 0.25], ['ergue', 0.12], ['olhaP', 0.1], ['olhaB', 0.6], ['olhaP', 0.1], ['olhaL', 0.5], ['entende', 0.3], ['entende2', 9]]); corta([7.5, 1.3, -0.62, 6.98, 1.2, 1.02], [7.38, 1.29, -0.42, 6.96, 1.2, 1.02], 4.4); toca('pano', 0.4, 1.1); await P.plano(2.0); faz('chaz', 'ah', { fala: ['ah', 'ah0', 'ah1'] });
+    await diz('mocOutra', { seg: 2.4, fn: (k, t) => { if (t > 0.9 && ato.chaz.n === 'ah') faz('chaz', 'olhaP'); if (t > 1.05 && ato.chaz.n === 'olhaP') faz('chaz', 'outra', { fala: ['outra', 'outra0', 'outra1'] }); } }); respostaMochila('mentiu');
+    // a Frankie, de um pro outro, ate dar de ombros
+    fr.oculto = false; corta(CARA, CARA2, 2.4); faz('frankie', [['espia', 0.45], ['espiaP', 0.12], ['chaz', 0.55], ['pende2', 0.35], ['ombro', 0.5], ['ombro2', 9]]); await P.plano(2.0);
+    // tres cortes mudos: o olho dele, o do Chaz, o ziper
+    fr.oculto = cz.oculto = true; lm.oculto = false; faz('lm', [['fuzB', 0.55], ['fuzO', 0.14], ['alivio', 9]]); corta([6.87, 0.86, -0.5, 6.55, 0.8, 0.02]); await P.plano(1.2);
+    lm.oculto = true; cz.oculto = false; faz('chaz', [['olhaL', 0.45], ['olhaP', 0.12], ['olhaB', 0.4], ['para', 9]]); corta([7.24, 1.28, -0.3, 6.94, 1.24, 1.02]); await P.plano(1.2);
+    const F = { k: 0.05, cano: true }; sobre(ziperFechando(P, F)); toca('mochila', 1, 1.1); await P.plano(1.2, (k, t) => { F.k = mix(0.05, 1, sm((t - 0.15) / 0.6)); }); quieto();
   } else {   // o tempo acabou: ele fecha o ziper e levanta a lata. Ela nao insiste
-    ato.chaz = null; corta(LADO2, [7.25, 1.05, -2.15, 7.21, 0.86, 0.3], 4); faz('lm', [['engole', 0.45], ['fecha0', 0.3], ['fecha1', 0.45], ['lata', 9]]); let z = 0; await P.plano(1.6, (k, t) => { if (!z && t > 0.7) { z = 1; toca('mochila', 0.8, 1.15); } });
+    corta(LADO2, [7.25, 1.05, -2.15, 7.21, 0.86, 0.3], 4); faz('lm', [['engole', 0.45], ['fecha0', 0.3], ['fecha1', 0.45], ['lata', 9]]); let z = 0; await P.plano(1.6, (k, t) => { if (!z && t > 0.7) { z = 1; toca('mochila', 0.8, 1.15); } });
     faz('frankie', [['pendeP', 0.12], ['espia', 0.35], ['ombro', 9]]); await P.plano(1.0); respostaMochila('tempo'); ato.frankie = null; fr.frenteA = 0; fr.rota = [[8.28, 0.72, 1.3]]; await P.plano(1.1);
   }
   P.cala(); quieto(); info.moc = false; S.mochilaEm = null; for (const [a, g] of guarda) { a.gesto = g; a.oculto = false; a.rota = []; a.vel = 0; } info.leite = Math.max(1, info.leite);
@@ -139,5 +153,12 @@ function chaleiraAp(P, t, jogou) {   // jogou: a agua ja foi (na luta)
   const U = P.PXU; if (!P.A.apChaleira) { const c = P.tela(16, 14), g = c.getContext('2d'), r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); }; r(4, 0, 8, 1, '#15101c'); r(3, 1, 1, 4, '#15101c'); r(12, 1, 1, 4, '#15101c'); r(6, 3, 4, 2, '#15101c'); r(3, 5, 10, 8, '#15101c'); r(4, 5, 8, 7, '#3f6f63'); r(4, 5, 8, 2, '#5c9585'); r(5, 6, 1, 5, '#9ccabb'); r(10, 7, 2, 5, '#2c5148'); r(13, 5, 2, 2, '#15101c'); r(12, 7, 3, 3, '#3f6f63'); r(14, 4, 2, 2, '#5c9585'); r(3, 13, 10, 1, '#15101c'); P.folha('apChaleira', c); const v = P.tela(9, 9), h = v.getContext('2d'); h.fillStyle = '#d6dce4'; for (const [x, y, w, a] of [[2, 1, 5, 1], [1, 2, 7, 5], [2, 7, 5, 1]]) h.fillRect(x, y, w, a); P.folha('apVapor', v); }
   if (P.cam.z > KA.z1) return; const X = KA.p; if (!historia.agua) { P.poe('apChaleira', 0, X(306), X(28), 1.5, 14 * U, { sombra: 0 }); return; }
   if (jogou) { P.poe('apChaleira', 0, X(292), X(28), 1.42, 14 * U, { sombra: 0 }); return; }
-  P.poe('apChaleira', 0, X(278), X(29), 1.5, 14 * U, { sombra: 0 }); P.brilho(X(278), X(29) + 0.02, 1.42, 0.22, [0.25, 0.45, 1], 0.7); for (let i = 0; i < 4; i++) { const k = (t * 0.55 + i / 4) % 1; P.poe('apVapor', 0, X(283) + Math.sin(k * 5 + i) * 0.05 + k * 0.08, X(29) + 0.2 + k * 0.62, 1.48, (4 + k * 7) * U, { sombra: 0, alfa: 0.55 * (1 - k), brilha: 0 }); }
+  P.poe('apChaleira', 0, X(265), X(29), 1.5, 14 * U, { sombra: 0 }); P.brilho(X(265), X(29) + 0.02, 1.42, 0.22, [0.25, 0.45, 1], 0.7); for (let i = 0; i < 4; i++) { const k = (t * 0.55 + i / 4) % 1; P.poe('apVapor', 0, X(270) + Math.sin(k * 5 + i) * 0.05 + k * 0.08, X(29) + 0.2 + k * 0.62, 1.48, (4 + k * 7) * U, { sombra: 0, alfa: 0.55 * (1 - k), brilha: 0 }); }
+}
+// o banquinho do Chaz: sem ele a pata nao chega na panela. Ele sobe quando chega no fogao
+const BANCO_AP = 9;
+function bancoAp(P, cz) {
+  if (!P.A.apBanco) { const c = P.tela(26, 9), g = c.getContext('2d'), r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); }; r(0, 0, 26, 4, '#15101c'); r(1, 1, 24, 2, '#b98a54'); r(1, 1, 24, 1, '#d6a96c'); for (const x of [3, 19]) { r(x, 4, 4, 5, '#15101c'); r(x + 1, 4, 2, 4, '#8a5f36'); } r(7, 5, 12, 2, '#15101c'); r(7, 5, 12, 1, '#8a5f36'); P.folha('apBanco', c); }
+  const [x, z] = JN.fogao, alt = BANCO_AP * P.PXU, d = Math.hypot(cz.x - x, cz.z - z), sobe = d < 0.16 ? alt : 0; cz.y = (cz.y || 0) + (sobe - (cz.y || 0)) * 0.35; if (Math.abs(cz.y - sobe) < 0.01) cz.y = sobe;
+  if (P.cam.z < KA.z1) P.poe('apBanco', 0, x, 0, z + 0.03, alt, { sombra: 0.34 });
 }

@@ -6,7 +6,7 @@
 // 'ninguem' = nao foi falar) e muda o 21:50 (passoDoCaminho) e a luta (passoBalasAp, em apartamento3d.js).
 const PASSOS_JAN = () => CENAS.apartamento4.passos, FALA_JAN = id => PASSOS_JAN().find(p => p.janela === id);
 const JN = { x0: KA.p(150), x1: KA.p(198), y0: KA.p(50), y1: KA.p(90), meio: KA.p(174), z: KA.z1, sofa: KA.p(16), seg: 80, escolha: 6,   // sofa: a altura do assento. seg: quanto dura o tempo escondido
-  rilley: [5.0, 1.24], fogao: [KA.p(257), 0.86], pia: [KA.p(290), 0.62], levanta: [KA.p(122), -0.4], espera: [7.86, 0.12], chaleira: [KA.p(304), 1.0],   // espera: a Frankie, do lado da mochila
+  rilley: [5.0, 1.24], fogao: [KA.p(253), 1.02], pia: [KA.p(290), 0.62], levanta: [KA.p(122), -0.4], espera: [7.86, 0.12], chaleira: [KA.p(304), 1.0],   // espera: a Frankie, do lado da mochila
   sirenes: [[16, 1.2], [36, 2], [52, 3.2], [64, 4.6], [73, 6.5]] };   // o tempo passando se ouve e se ve: uma sirene cada vez mais perto e a luz dela no vidro (LM, 25/12/2026: compare com o Detroit)
 const ICONE_MAO = 'M12 20V11h3v7h1V8h3v10h1V8h3v10h1v-7h3v13l-4 7h-9l-5-8 2-3zM9 19l3 4', ICONE_PUNHO = 'M10 14h4v-3h5v2h5v2h5v9l-4 7H14l-4-7z';
 function acaoJanela3d(p) {
@@ -102,7 +102,7 @@ async function roteiroJanela3d(P, liga) {
     P.brilho(X(96), X(24), 1.45, 1.0, [0.35, 0.5, 0.85], 0.22 + 0.08 * Math.sin(P.T * 7) * Math.sin(P.T * 2.3));
     if (info.leite === 1 && !lm.oculto && info.parte === 'andar') { const r = lm.rumo + 0.9; P.poe('janLata', 0, lm.x + Math.sin(r) * 0.26, 0.52, lm.z + Math.cos(r) * 0.26, 8 * P.PXU, { sombra: 0, frente: lm.tras ? 0.1 : 0.4 }); } if (info.leite === 2) P.poe('janLata', 0, X(287), X(28), 1.45, 8 * P.PXU, { sombra: 0 });
     if (info.luz && !info.fora) { const { t, f } = info.luz, k = cl(t / 0.7) * cl((3.4 - t) / 0.9) * (0.35 + 0.65 * f), x = mix(JN.x1 + 0.3, JN.x0 - 0.3, t / 3.4), c = (t * 2.8 | 0) % 2 ? [0.95, 0.1, 0.14] : [0.15, 0.25, 1]; P.brilho(x, 1.95, KA.z1 - 0.12, 0.75, c, 0.75 * k); P.brilho(mix(x, JN.meio, 0.3), 2.6, 0.7, 1.7, c, 0.26 * k * f); }   // a viatura passando la embaixo: a luz varre o vidro e a parede
-    chaleiraAp(P, info.rel); if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, E.pose && E.pose[1] ? 0.02 : 0.24, lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
+    chaleiraAp(P, info.rel); bancoAp(P, cz); if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, E.pose && E.pose[1] ? 0.02 : 0.24, lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
     if (info.fora) { const t = info.sirene, k = cl(t / 0.8) * cl((4.4 - t) / 1.2), f = (t * 2.6 | 0) % 2; P.brilho(mix(8.4, 1.2, cl(t / 4.4)), -0.6, KA.z1 + 0.35, 2.6, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.5 * k); for (const a of [lm, ri]) P.brilho(a.x, a.y + 1.0, a.z - 0.02, 0.8, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.3 * k); }   // uma ambulancia passa la embaixo. Os dois estao se olhando
   };
 
@@ -148,7 +148,7 @@ async function roteiroJanela3d(P, liga) {
     if (JN.seg - info.tempo < 10 || (historia.janela && historia.mochila && info.leite > 1)) break; info.emCima = false; if (q === 'rilley') deCostas(X(150), -0.25, 0.6); else deCostas(6.1, -0.2, -0.55); if (historia.janela && historia.mochila) ate = Math.min(JN.seg, info.tempo + 26);
   }
   // quem ficou esperando desiste. Ninguem fala nada
-  if (!historia.janela) { respostaJanela('ninguem'); poeAtor(ri, ...JN.rilley, 0, JN.sofa); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; }
+  if (!historia.janela) { respostaJanela('ninguem'); poeAtor(ri, ...JN.rilley, 0, JN.sofa + 0.16); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; }
   if (!historia.mochila) { historia.mochila = 'ninguem'; await montarMochila3d(P); await desisteMochila(P, N); }
   await sofa(); evento('cena_jogavel_fim', { quem: 'lm', em: 'janela3d' }); if (cena !== esta) throw 'fim';
 
