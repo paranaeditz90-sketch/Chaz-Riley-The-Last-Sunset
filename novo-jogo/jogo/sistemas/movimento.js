@@ -102,10 +102,12 @@ function comporFatiado(cv, fonte, q, olha, V) {
   g.drawImage(fonte, q * QL, H1, QL, hT, P + V.tron, P + H2 - (hT + E), QL, hT + E);           // tronco: estica ou achata
   const alta = V.dor && c.caudaAlta, yCab = P + H2 - (hT + E) - H1 + (V.cabY + E);
   if (alta) {   // cabeca curvada de dor: a ponta do rabo que sobe ate o rosto (Rilley) fica com o corpo, nao com a cabeca
-    const [x1, y0] = alta, l = QL - x1 - 1, de = olha < 0 ? 0 : x1 + 1, rb = olha < 0 ? QL - 1 - x1 : 0;
-    g.drawImage(fonte, q * QL + rb, y0, x1 + 1, H1 - y0, P + rb + V.tron, P + H2 - (hT + E) - H1 + y0, x1 + 1, H1 - y0);
-    g.drawImage(fonte, q * QL, 0, QL, y0, P + V.cabX, yCab, QL, y0);
-    g.drawImage(fonte, q * QL + de, y0, l, H1 - y0, P + de + V.cabX, yCab + y0, l, H1 - y0);
+    g.drawImage(fonte, q * QL, 0, QL, alta[0][1], P + V.cabX, yCab, QL, alta[0][1]);
+    alta.forEach(([x1, y0], i) => {   // em faixas: mais embaixo a ponta do rabo e mais larga
+      const y1 = Math.min(H1, i + 1 < alta.length ? alta[i + 1][1] : H1), h = y1 - y0, l = QL - x1 - 1, de = olha < 0 ? 0 : x1 + 1, rb = olha < 0 ? QL - 1 - x1 : 0; if (h <= 0) return;
+      g.drawImage(fonte, q * QL + rb, y0, x1 + 1, h, P + rb + V.tron, P + H2 - (hT + E) - H1 + y0, x1 + 1, h);
+      g.drawImage(fonte, q * QL + de, y0, l, h, P + de + V.cabX, yCab + y0, l, h);
+    });
   } else g.drawImage(fonte, q * QL, 0, QL, H1, P + V.cabX, yCab, QL, H1);   // cabeca: mola
   if (c.cauda && (V.rabo[0] || V.rabo[1])) {   // rabo: a ponta se mexe 1 px
     const [x0, x1, y0, y1, modo] = c.cauda, a = olha < 0 ? QL - 1 - x1 : x0, b = olha < 0 ? QL - 1 - x0 : x1, w = b - a + 1, h = y1 - y0 + 1;

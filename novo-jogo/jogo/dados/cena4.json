@@ -59,6 +59,7 @@
         "frankie": {"x": 445, "olha": -1, "oculto": true}
       },
       "passos": [
+        {"acao": "porta3d", "_encenacao": "com placa de video, a cena inteira filmada no palco (sistemas/porta3d.js), com estas mesmas falas; daqui ela pula pro corte. Sem placa, segue o 2D"},
         {"acao": "esperar", "seg": 1.2, "rubrica": "Cena corta, rilley batendo na porta de Frankie.", "_encenacao": "a Rilley ja esta na porta da Frankie (a Parte 3 terminou com ela saindo do AP dos meninos); a luz do corredor e de sensor, acesa"},
         {"acao": "bater", "quem": "rilley", "vezes": 3, "_encenacao": "tres batidas (som provisorio)"},
         {"fala": "rilley", "texto": "Frankie? Tá viva? Os meninos já tão lá na festa do pijama..."},

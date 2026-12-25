@@ -6,7 +6,7 @@
   "largura": 52,
   "altura": 64
  },
- "_notas_corpo": "Fatias do quadro pro movimento natural (sistemas/movimento.js): cabeca = linha onde ela acaba, tronco = onde o tronco acaba (o resto sao os pes); padrao 36 e 51. cauda = [coluna de, coluna ate, linha de, linha ate] do rabo no quadro virado pra direita (o rabo abana de leve); sem cauda: nao abana. caudaAlta = [ultima coluna, primeira linha] da ponta do rabo que sobe do lado do rosto (so usada com a cabeca curvada de dor). Um quinto valor 'h' no rabo = rabo em pe (a ponta balanca pro lado em vez de subir e descer).",
+ "_notas_corpo": "Fatias do quadro pro movimento natural (sistemas/movimento.js): cabeca = linha onde ela acaba, tronco = onde o tronco acaba (o resto sao os pes); padrao 36 e 51. cauda = [coluna de, coluna ate, linha de, linha ate] do rabo no quadro virado pra direita (o rabo abana de leve); sem cauda: nao abana. caudaAlta = faixas [ultima coluna, primeira linha] da ponta do rabo que sobe do lado do rosto (so usada com a cabeca curvada de dor). Um quinto valor 'h' no rabo = rabo em pe (a ponta balanca pro lado em vez de subir e descer).",
  "corpo": {
   "chaz": {
    "cabeca": 37,
@@ -25,7 +25,7 @@
     51,
     "h"
    ],
-   "caudaAlta": [9, 28]
+   "caudaAlta": [[9, 28], [12, 32], [14, 34]]
   },
   "lm": {
    "cabeca": 38,
