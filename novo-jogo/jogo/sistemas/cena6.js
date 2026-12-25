@@ -33,6 +33,7 @@ function montarRestos() {
 
 // ---------- as acoes novas ----------
 function acaoCena6(p) {
+  if (acaoEscada3d(p)) return true;   // sistemas/escada3d.js
   const a = p.acao, at = p.quem && cena.atores[p.quem], C = c6();
   const dura = () => { cena.esperando = { tipo: 'tempo', seg: p.seg || 1 }; return true; };
   if (a === 'restos') { montarRestos(); proximoPasso(); return true; }
@@ -351,7 +352,7 @@ function acaoFuga6(p) {
     cena.esperando = { tipo: 'jogavel' }; return true;
   }
   if (a === 'canal') { C.canal = { t: 0, seg: p.seg || 3, n: -1 }; return dura(); }
-  if (a === 'montarEscada') { C.seguem = ['chaz', 'rilley', 'frankie']; C.urso = null; C.objs = []; C.camY = 0; C.tiro = null; C.pegou = false; return segue(); }
+  if (a === 'montarEscada') { adiantaEscada3d(); C.seguem = ['chaz', 'rilley', 'frankie']; C.urso = null; C.objs = []; C.camY = 0; C.tiro = null; C.pegou = false; return segue(); }
   if (a === 'descer' && at) {
     c2().jog = { quem: p.quem, ate: p.ate, de: 60, dica: true, x0: at.x, andou: false, t: 0 };
     at.controlado = true; at.alvoX = null; at.vel = 0; ent.pedido = false;

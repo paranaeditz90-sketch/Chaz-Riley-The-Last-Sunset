@@ -159,11 +159,11 @@ function desenharAtor(a, sx, pes) {
     [0.34, 0.18, 0.08].forEach((al, k) => { ctx.globalAlpha = al; ctx.drawImage(img, q * QL, 0, QL, QA, dx - dir * (k + 1) * 3, dy, QL, QA); });
     ctx.globalAlpha = 1;
   }
-  const V = img && !emPose && !poseSentada(a) ? comArrepio(a, vivoAtor(a, d, tipo, pulo)) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
+  const V = a.vivo && img ? a.vivo : img && !emPose && !poseSentada(a) ? comArrepio(a, vivoAtor(a, d, tipo, pulo)) : null;   // movimento natural em cima do quadro (sistemas/movimento.js)
   if (a.arma === 'machado') machadoAtras(a, dx, dy); else if (a.arma === 'bracos') bracosAtras(a, dx, dy);   // o braco de longe e o machado levantado ficam atras do corpo (sistemas/cena6.js)
   if (img && !desenharSentado(ctx, a, d, nome, q, dx, dy, yPe, dyAnim, sx)) desenharVivo(ctx, img, q, dx, dy, V, a.olha);   // sentado: pernas dobradas, rabo caido (sistemas/sentado.js)
   if (img) desenharRosto(ctx, a.id, tipo, q, dx + (V ? V.cabX : 0), dy + (V ? V.cabY : 0), a.olha);   // emocao e boca falando
-  if (emPose) frenteDaPose(a, dx, dy, q);
+  if (emPose) frenteDaPose(a, dx + (a.vivo ? V.tron + (a.pata || 0) : 0), dy - (a.vivo ? V.est : 0), q);
   if (a.mochila) desenharMochila(dx, dy, a.olha);
   if (img && poseSentada(a)) desenharBordaSentado(a, img, nome, q, dx, dy, fino(sx), yPe - 30, dyAnim, d);
   else if (img) desenharBorda(img, nome, a.olha, q, dx, dy, fino(sx), yPe - 30, V);

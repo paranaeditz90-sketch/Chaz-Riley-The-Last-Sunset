@@ -31,7 +31,9 @@ function proximaEmocao() {
 
 // boca de quem esta falando: mexe enquanto as letras aparecem, fecha no espaco e na pontuacao
 const CICLO_BOCA = ['meio', 'aberta', 'meio', null];
+let bocaFixa;   // so enquanto fotosDoAtor() (sistemas/escada3d.js) monta uma folha: a boca que ela pediu, ou null
 function bocaDe(id, retrato) {
+  if (bocaFixa !== undefined) return bocaFixa;
   if (!dialogo.ativo || textoCompleto()) return null;
   if (dialogo.falante !== id) {   // fala em dupla (retrato.duo): os dois mexem a boca juntos
     const duo = ((FALANTES[dialogo.falante] || {}).retrato || {}).duo;
@@ -144,15 +146,16 @@ function desenharRosto(c, id, tipo, q, x, y, olha) {
   if (tipo === 'pose' && olhoApertado(id)) {   // o tranco do susto: os dois olhos apertados (coluna 2 das caretas)
     const cd = folha(id + 'Careta'); if (cd) { c.drawImage(cd, 2 * QL, 0, QL, QA, x + (olha < 0 ? -off[0] : off[0]), y + off[1], QL, QA); return; }
   }
-  const olho = em === 'neutro' && !off[2] ? quadroOlhos(o, tipo) : -1;
-  const doi = caraDeDor(id, em, olho === 0 || !!off[2]);   // com dor: a careta entra no lugar (sistemas/sofrer.js)
+  const olho = o && o.forca ? o.olhar : em === 'neutro' && !off[2] ? quadroOlhos(o, tipo) : -1;   // forca: quem atua no palco manda no olho (sistemas/marionete3d.js)
+  const at = cenaAtiva() && cena.atores[id], doi = at && at.careta ? { olhos: at.careta[0], boca: at.careta[1] } : caraDeDor(id, em, olho === 0 || !!off[2]);   // com dor: a careta entra no lugar (sistemas/sofrer.js)
   if (doi) {
     const cd = folha(id + 'Careta'), X = x + (olha < 0 ? -off[0] : off[0]), Y = y + off[1];
     if (cd) {
+      if (at && at.careta && doi.olhos === null && em !== 'neutro' && folha(R.folha)) c.drawImage(folha(R.folha), colunaEmocao(id, em, 0) * QL, 0, QL, QA, X, Y, QL, QA);   // so a boca e da careta: o olho e a sobrancelha sao da emocao
       if (doi.olhos !== null) c.drawImage(cd, doi.olhos * QL, 0, QL, QA, X, Y, QL, QA);
       else if (olho >= 0 && folha(id + 'Olhar')) c.drawImage(folha(id + 'Olhar'), olho * QL, 0, QL, QA, X, Y, QL, QA);
       const R1 = folha(R.folha);
-      if (!boca) c.drawImage(cd, doi.boca * QL, 0, QL, QA, X, Y, QL, QA);
+      if (!boca) { if (doi.boca !== null) c.drawImage(cd, doi.boca * QL, 0, QL, QA, X, Y, QL, QA); }
       else if (R1) c.drawImage(R1, (ROSTOS.emocoes.length * 2 + ROSTOS.bocas.indexOf(boca)) * QL, 0, QL, QA, X, Y, QL, QA);
       return;
     }

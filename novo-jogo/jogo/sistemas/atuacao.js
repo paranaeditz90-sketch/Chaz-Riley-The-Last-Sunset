@@ -85,7 +85,7 @@ function passoAtuacao(dt) {
 // depois do tiro da escada a arma treme na mao dele (a.treme)
 function tremorDaArma(a, ang) {
   const t = a.treme ? Math.sin(cena.t * 41) + Math.sin(cena.t * 67) : 0;
-  return { ang: ang + (t > 0.7 ? 5 : t < -0.9 ? -5 : 0), coice: t > 1.2 ? 1 : 0 };
+  return { ang: ang + (a.cano || 0) + (t > 0.7 ? 5 : t < -0.9 ? -5 : 0), coice: t > 1.2 ? 1 : 0, bombeou: a.bombeou };   // cano: quanto ele aponta pro chao; bombeou false: a telha puxada (fotosDoAtor, sistemas/escada3d.js)
 }
 // em quem a camera fica no silencio: "foco" do passo de esperar
 function focoDaCena() {

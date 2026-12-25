@@ -1195,6 +1195,10 @@
      "rubrica": "No terceiro andar, uma porta aberta, TV ligada, prato de comida na mesa. Ninguém."
     },
     {
+     "acao": "escada3d",
+     "parte": "chega"
+    },
+    {
      "acao": "ursoSobe",
      "ate": 318,
      "seg": 3.2,
@@ -1254,6 +1258,10 @@
      "acao": "rotulo",
      "id": "abaixou",
      "_sobre": "o caminho de nao atirar. Falas novas aprovadas pelo LM em 23/12/2026, exatamente estas"
+    },
+    {
+     "acao": "escada3d",
+     "parte": "abaixou"
     },
     {
      "acao": "mirar",
@@ -1362,6 +1370,11 @@
     {
      "acao": "rotulo",
      "id": "atirou"
+    },
+    {
+     "acao": "escada3d",
+     "parte": "tiro",
+     "_encenacao": "com placa de video o trecho todo, daqui ate o corte pra garagem, e filmado em cortes no palco (sistemas/escada3d.js). As falas sao estas aqui de baixo, na mesma ordem. Sem placa, passa direto e segue em 2D"
     },
     {
      "acao": "tiro6",

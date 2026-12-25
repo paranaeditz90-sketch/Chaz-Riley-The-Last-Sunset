@@ -56,7 +56,7 @@ function montarEscada3D(P) {
     if (vira) { g.save(); g.translate(X(3.5), h - (0.75 - piso) * TX); g.scale(-1, 1); g.fillStyle = '#a8a08a'; g.font = '700 62px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('2', 0, 0); g.restore(); }
   }, (u, v) => luz(x, TETO - v * alt, vira ? u * comp - 4 : ES6.fundo - u * comp));
   T.dir = lado(ES6.x1, true); T.esq = lado(ES6.x0, false);
-  T.fundo = P.textura(W * TX, alt * TX, (r, g, w, h) => { reboco(r, w, h, 9); const a = 26; r(a - 4, 82, 48, 82, '#4a3a2a'); r(a, 78, 40, 78, '#0b0c12'); r(w - 40, 96, 20, 9, '#20303a'); r(w - 38, 94, 16, 5, '#c85a3a'); }, (u, v) => { const l = luz(ES6.x0 + u * W, TETO - v * alt, ES6.fundo), e = 0.55 / (1 + ((u * W - 3.1) ** 2 + (TETO - v * alt - (piso + 2.6)) ** 2) * 1.4); l[0] += e; l[1] += e * 0.4; l[2] += e * 0.25; return l; });
+  T.fundo = P.textura(W * TX, alt * TX, (r, g, w, h) => { reboco(r, w, h, 9); const a = 26; r(a - 4, 82, 48, 82, '#4a3a2a'); r(a, 78, 40, 78, '#0b0c12'); r(36, 98, 20, 9, '#20303a'); r(38, 96, 16, 5, '#c85a3a'); }, (u, v) => { const l = luz(ES6.x0 + u * W, TETO - v * alt, ES6.fundo), e = 0.55 / (1 + ((u * W - 1.28) ** 2 + (TETO - v * alt - (piso + 2.6)) ** 2) * 1.4); l[0] += e; l[1] += e * 0.4; l[2] += e * 0.25; return l; });
   const pedra = (r, w, h, s) => { r(0, h, w, h, '#5c5964'); for (let i = 0; i < w * h / 60; i++) r(h2(i, s) * w, h2(i, s + 1) * h, 2, 1, i % 2 ? '#53505b' : '#66636f'); };
   T.patamar = P.textura(W * TX, (4 + ES6.z0) * TX, (r, g, w, h) => { pedra(r, w, h, 13); r(0, h, w, 3, '#8a8692'); }, (u, v) => luz(ES6.x0 + u * W, 0.02, ES6.z0 - v * (4 + ES6.z0)));
   T.pisa = []; T.espelho = [];
@@ -70,10 +70,11 @@ function montarEscada3D(P) {
     const m = [1, 1, 1 + S.tv * 0.14];
     P.chapa([ES6.x0, 0, ES6.z0], [W, 0, 0], [0, 0, -4 - ES6.z0], T.patamar, { m });
     for (const [t, y, z, f] of T.pisa) P.chapa([ES6.x0, y, z + f], [W, 0, 0], [0, 0, -f], t, { m });
-    P.chapa([ES6.x1, TETO, -4], [0, 0, comp], [0, -alt, 0], T.dir, { m }); P.chapa([ES6.x0, TETO, ES6.fundo], [0, 0, -comp], [0, -alt, 0], T.esq, { m }); P.chapa([ES6.x0, TETO, ES6.fundo], [W, 0, 0], [0, -alt, 0], T.fundo, { m });
+    if (!S.semDir) P.chapa([ES6.x1, TETO, -4], [0, 0, comp], [0, -alt, 0], T.dir, { m }); P.chapa([ES6.x0, TETO, ES6.fundo], [0, 0, -comp], [0, -alt, 0], T.esq, { m }); P.chapa([ES6.x0, TETO, ES6.fundo], [W, 0, 0], [0, -alt, 0], T.fundo, { m });
     // corrimao dos dois lados, descendo junto
     const c = ES6.n * ES6.passo, q = -ES6.n * ES6.alto;
     for (const [x, k] of [[ES6.x0 + 0.1, 1], [ES6.x1 - 0.1, 0.8]]) {
+      if (S.semDir && x > 0) continue;   // filmado de fora da parede da direita (sistemas/escada3d.js)
       const l = luz(x, 0.4, 1.6), cor = [0.34 * l[0] * k * 1.5, 0.25 * l[1] * k * 1.5, 0.18 * l[2] * k * 1.5]; P.chapa([x, 0.95, -4], [0, 0, 4 + ES6.z0], [0, -0.07, 0], cor); P.chapa([x, 0.95, ES6.z0], [0, q, c], [0, -0.07, 0], cor);
       for (let z = -1.4; z < 5.2; z += 0.92) { const y = z < ES6.z0 ? 0 : (z - ES6.z0) * q / c; P.chapa([x, y + 0.92, z], [0, 0, 0.05], [0, -0.95, 0], [cor[0] * 0.7, cor[1] * 0.7, cor[2] * 0.7]); }
     }
@@ -86,7 +87,7 @@ function montarEscada3D(P) {
 
 // ---------- o roteiro ----------
 async function roteiroEscada(P, liga) {
-  const { mix, sm, cl, PXU } = P; P.decidiu = null; P.cheio = true; P.cabe();
+  const { mix, sm, cl, PXU } = P; P.decidiu = null; P.cheio = P.emPe = true; P.cabe();
   await P.traz(DADOS.escada6);
   const S = P.lugar = P.escada6 || (P.escada6 = montarEscada3D(P));
   const lm = P.ator('lm', { x: -0.62, z: 0, sombra: 0, vira: false, luz: 0.72 }), U = { z: 1.5, q: 5, dy: 0 }, B = { lenta: 0, arma: 0, k: 0, olha: 0, voo: null };   // lenta: o relogio do mundo la dentro
