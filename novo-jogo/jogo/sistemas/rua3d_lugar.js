@@ -50,6 +50,10 @@ function oficina3d(P, T, folga, faixas) {
   return { veic, poeVeic, poeGira, caro };
 }
 
+// as medidas e a cara da ambulancia, pra rua das 18:00 e pra avenida travada (estrada3d_lugar.js)
+const ambulancia3d = () => ({ x0: AMB.x0 - 2, x1: AMB.x1 + 2, chao: 0, alto: 68, frenteEsq: true, esc: 1.22, larg: 2, rodas: AMB.rodas, r: AMB.r, tipo: 'van', vidros: [[-6, 15]], quadros: 3, teto: '#e4e2ec',
+    frente: (r, g, w, h) => { r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, '#e4e2ec'); r(1, h, w - 2, 2, '#ffffff'); r(1, h - 9, w - 2, 4, '#d8342c'); r(3, h - 3, 11, 7, '#fff4d0'); r(w - 14, h - 3, 11, 7, '#fff4d0'); r(16, h - 4, w - 32, 5, '#2a2632'); r(1, 10, w - 2, 9, '#4a4654'); r(w / 2 - 7, 9, 14, 5, '#d8d4e0'); },
+    tras: (r, g, w, h) => { r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, '#dcdae6'); r(w / 2, h, 1, h, '#8a8698'); for (const x of [6, w / 2 + 4]) { r(x, h - 7, w / 2 - 10, 15, '#39405a'); r(x, h - 7, w / 2 - 10, 5, '#6a7aa0'); } r(1, h - 30, w - 2, 5, '#d8342c'); r(2, h - 38, 6, 11, '#e0382c'); r(w - 8, h - 38, 6, 11, '#e0382c'); r(1, 9, w - 2, 8, '#4a4654'); } });
 function* montarRua3d(P) {
   const { TX, cl, mix, sm, N1, N2, N3 } = P, T = {}, S = { luzAmb: null, onibus: { z: KR.onibus.z, porta: 0, vel: 0, foi: false }, amb: null, carro: null, corte: 0, pao: true }, faixas = [], h2 = (i, k) => hash(i, k, 91), cor3 = c => rgbDe(c).slice(0, 3).map(v => v / 255);
   const textura = (w, h, f, luz) => P.textura(Math.round(w * TX), Math.round(h * TX), f, luz, faixas);
@@ -94,9 +98,7 @@ function* montarRua3d(P) {
   const { veic, poeVeic, caro } = oficina3d(P, T, folga, faixas);
   for (const [, , , tipo, c] of PARADOS_R) if (!T[tipo + c]) yield* veic(tipo + c, arteCarro(tipo, c, true), caro(c, tipo));
   yield* veic('carro', arteCarro('hatch', '#d8d4cc'), Object.assign(caro('#d8d4cc', 'hatch'), { quadros: 3 }));
-  yield* veic('amb', arteAmbulancia(), { x0: AMB.x0 - 2, x1: AMB.x1 + 2, chao: 0, alto: 68, frenteEsq: true, esc: 1.22, larg: 2, rodas: AMB.rodas, r: AMB.r, tipo: 'van', vidros: [[-6, 15]], quadros: 3, teto: '#e4e2ec',
-    frente: (r, g, w, h) => { r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, '#e4e2ec'); r(1, h, w - 2, 2, '#ffffff'); r(1, h - 9, w - 2, 4, '#d8342c'); r(3, h - 3, 11, 7, '#fff4d0'); r(w - 14, h - 3, 11, 7, '#fff4d0'); r(16, h - 4, w - 32, 5, '#2a2632'); r(1, 10, w - 2, 9, '#4a4654'); r(w / 2 - 7, 9, 14, 5, '#d8d4e0'); },
-    tras: (r, g, w, h) => { r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, '#dcdae6'); r(w / 2, h, 1, h, '#8a8698'); for (const x of [6, w / 2 + 4]) { r(x, h - 7, w / 2 - 10, 15, '#39405a'); r(x, h - 7, w / 2 - 10, 5, '#6a7aa0'); } r(1, h - 30, w - 2, 5, '#d8342c'); r(2, h - 38, 6, 11, '#e0382c'); r(w - 8, h - 38, 6, 11, '#e0382c'); r(1, 9, w - 2, 8, '#4a4654'); } });
+  yield* veic('amb', arteAmbulancia(), ambulancia3d());
   { const O = ONIBUS_RUA, amb = [0.74, 0.66, 0.78], larg = 2.35;   // o 17: os vidros e a porta acesos por dentro
     yield* veic('onibus', arteOnibus(O), { x0: O.frente - 6, x1: O.tras + 3, chao: O.chao, alto: O.chao - O.topo + 4, frenteEsq: true, esc: 1.16, larg, rodas: O.rodas, r: O.r, tipo: 'onibus', quadros: 7, teto: '#c89a3a',
       luz: (u, v) => { const x = u * (O.tras - O.frente + 9) + O.frente - 6, y = v * (O.chao - O.topo + 4) + O.topo - 4, vid = y > O.jan[0] && y < O.jan[1] && x > 78 && x < 220, por_ = x > O.porta[0] && x < O.porta[1] && y > O.ptTopo && y < O.saia; return vid || por_ ? [1.04, 0.98, 0.9] : amb; },

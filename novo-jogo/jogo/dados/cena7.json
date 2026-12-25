@@ -148,6 +148,10 @@
    },
    "passos": [
     {
+     "acao": "estrada3d",
+     "_encenacao": "com placa de video, a cena inteira filmada dentro do carro (sistemas/estrada3d.js), com as falas daqui. Sem placa, passa direto e segue em 2D"
+    },
+    {
      "acao": "montarCena7"
     },
     {

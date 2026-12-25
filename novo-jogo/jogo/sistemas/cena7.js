@@ -54,6 +54,7 @@ function andar7(q, alvo, vel, dt) {   // anda ate o alvo na velocidade dada; dev
 // ---------- acoes do roteiro ----------
 function acaoCena7(p) {
   const a = p.acao, at = p.quem && cena.atores[p.quem], C = c7(), cfg = cena.def[cena.def.cenario] || {};
+  if (acaoEstrada3d(p)) return true;
   const dura = () => { cena.esperando = { tipo: 'tempo', seg: p.seg || 1 }; return true; };
   const segue = () => { proximoPasso(); return true; };
   if (a === 'montarCena7') {
