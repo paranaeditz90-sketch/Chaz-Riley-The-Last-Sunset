@@ -71,6 +71,7 @@ ARQUIVOS = [
     'sistemas/palco.js',       # o palco: o jeito de filmar da 8B em pecas, pras cenas do capitulo
     'sistemas/cena9_lugar.js', # o sitio da mae do LM em 3D, por fora e por dentro (pro palco)
     'sistemas/marionete3d.js',   # o corpo e a cara de quem atua nas cutscenes do palco, montados dos desenhos aprovados
+    'sistemas/elevador3d.js',  # Cena 1: o hall, a cabine e a chegada no terceiro andar (usa o corredor da porta3d)
     'sistemas/porta3d.js',     # Cena 4: a porta da Frankie, o corredor e um pedaco do AP dela
     'sistemas/escada3d.js',    # Cena 6: o que vem depois do tiro, filmado no mesmo lugar
     'sistemas/escada_decisao.js', # Cena 6: atirar ou nao no urso, filmado no palco por cima do ombro do LM

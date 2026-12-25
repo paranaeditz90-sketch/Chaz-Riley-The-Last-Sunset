@@ -36,6 +36,7 @@
       "chaz": {"x": 478, "olha": -1, "mochila": true}
     },
     "passos": [
+      {"acao": "elevador3d", "_encenacao": "com placa de video, a cena inteira filmada no palco (sistemas/elevador3d.js), com estas mesmas falas; daqui ela pula pro corte. Sem placa, segue o 2D"},
       {"acao": "esperar", "seg": 0.7, "rubrica": "a cena começa eles entrando no elevador, subindo. Chaz de mochila no ombro", "_encenacao": "comeca no terreo, do lado de fora do predio"},
       {"acao": "porta", "qual": "rua", "estado": "abrir", "seg": 0.45},
       {"acao": "andar", "quem": "rilley", "ate": 236, "esperar": false},

@@ -77,7 +77,7 @@ function relacoesAoComecar(id, continuar) {
 // ---------- acoes do roteiro ----------
 // bater {quem, vezes}  ·  relacao {entre: [a, b], rotulo, delta, seg}  ·  zoomTV {estado: entrar | sair, seg}
 function acaoCena4(p) {
-  if (acaoPorta3d(p)) return true;
+  if (acaoPorta3d(p) || acaoElevador3d(p)) return true;
   const a = p.acao, at = p.quem && cena.atores[p.quem];
   if (a === 'bater' && at) {
     const n = p.vezes || 3, passo = 0.24;

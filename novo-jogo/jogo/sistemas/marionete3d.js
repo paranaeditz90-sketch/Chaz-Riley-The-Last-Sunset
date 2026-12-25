@@ -20,7 +20,7 @@ function pintaMarionete(P, id, o) {
   olhos[id] = { em: a.emocao, piscas: [], cara: 0, descanso: 0, vida: null, perto: false, preso: false, atras: false, forca: o.olhar !== undefined && o.olhar !== null, olhar: o.olhar === undefined ? null : o.olhar, ateOlhar: 1e12, proxOlhar: 1e12, proxPisca: 1e12 };
   try { comLuzMuda(() => {
     if (o.folha) { const im = (f < 0 ? espelho : imgs)[o.folha[0]]; if (im) g.drawImage(im, o.folha[1] * QL, 0, QL, QA, MARIO_L / 2 - QL / 2, MARIO_A - 4 - 63 + ((DADOS.pesPose || {})[o.folha[0]] || 0), QL, QA); return; }
-    const r = desenharAtor(a, MARIO_L / 2, MARIO_A - 4); if (o.extra && r) o.extra(r.dx, r.dy, f); }); }
+    const r = desenharAtor(a, MARIO_L / 2, MARIO_A - 4); if (o.extra && r) o.extra(r.dx, r.dy, f, o); }); }
   finally { [ctx, cena.atores, cena.t, tempo, olhos[id], cena.efeitos, cena.falando, cena.cel, cena.c2] = antes; bocaFixa = undefined; }
   const d = g.getImageData(0, 0, MARIO_L, MARIO_A).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 200) d[i] = 0; return d;   // sem a sombra do 2D: a do palco e outra
 }
@@ -48,7 +48,7 @@ function marionete3d(P, id, ator) {
   if (ator) ator.gesto = m.gesto; return m;
 }
 // de costas: a folha pronta (lmMira, chazCostas...) com a cabeca solta do corpo, pra ela respirar e virar um pouco. dx, dy em pixels; dy so pra baixo
-const NUCA3D = { lmMira: 51, frankieCostas: 43, rilleyCostas: 36, chazCostas: 34 };
+const NUCA3D = { lmMira: 51, frankieCostas: 43, rilleyCostas: 36, chazCostas: 34, chazMochCostas: 34 };
 function costasVivas3d(P, folha, q, dx, dy) {
   dx = Math.max(-2, Math.min(2, Math.round(dx))); dy = Math.max(0, Math.min(3, Math.round(dy))); if (!dx && !dy) return [folha, q, false];
   const nome = folha + '|' + q + '|' + dx + '|' + dy, A = P.A[folha], h = NUCA3D[folha]; if (P.A[nome] || !A) return [nome, 0, false];
