@@ -18,7 +18,7 @@ function* montarGaragem3d(P) {
     if (S.quem) { const q = (x - S.quem.x) ** 2 + (z - S.quem.z) ** 2, h = 0.24 / (1 + q * 0.3); r += h * 0.85; g += h * 0.9; b += h * 1.1; }
     if (S.pisca > 0) { const q = (x - S.piscaX) ** 2 + (z - S.piscaZ) ** 2, h = S.pisca * 1.15 / (1 + q * 0.035); r += h; g += h * 0.55; b += h * 0.14; }
     if (S.clarao > 0) { const q = (x - S.claraoX) ** 2 + (z - S.claraoZ) ** 2, h = S.clarao * 1.6 / (1 + q * 0.05); r += h; g += h * 0.82; b += h * 0.5; }
-    L3[0] = r; L3[1] = g; L3[2] = b; return L3;
+    L3[0] = r; L3[1] = g; L3[2] = b; if (S.interna) S.interna(x, y, z, L3); return L3;
   };
   // ---------- paredes: um pedaco por vaga, pra luz mudar de um pro outro ----------
   const canto = (u, v) => { const y = 1 - v, k = 0.72 + 0.28 * cl(y * 4) - 0.12 * cl((y - 0.8) * 5); L3[0] = L3[1] = L3[2] = k; return L3; }, reboco = (r, w, h, s) => { r(0, h, w, h, '#7c7a82'); for (let i = 0; i < w * h / 42; i++) r(h2(i, s) * w, h2(i, s + 1) * h, 2 + i % 3, 1, i % 3 ? '#737178' : '#86848c'); r(0, 34, w, 34, '#54606e'); r(0, 35, w, 2, '#b8a23c'); for (let i = 0; i < 20; i++) r(h2(i, s + 2) * w, h2(i, s + 3) * 32, 5, 1, '#4a5562'); r(0, 3, w, 3, '#2c2a32'); };
@@ -73,19 +73,26 @@ vec3 chao(float X, float Q, float t){ int x = int(X / ${U}), y = int(Q / ${U}); 
     P.chapa([X0, V.H * e, z0], [0, 0, q.r * comp], [0, -V.H * e, 0], [0.09, 0.08, 0.1], { m, pts: [[u(a) + 0.012, v(40)], [u(b) - (i ? 0.012 : 0.1), v(40)], [u(b) - 0.012, v(29)], [u(b) - 0.012, y1], ...(i ? [[u(-26), y1], [u(-28), v(17)], [u(a) + 0.012, v(20)]] : [[u(a) + 0.012, y1]])] });
     const zh = z0 + q.r * u(b) * comp, U1 = [-fora * Math.sin(g) * comp, 0, q.r * Math.cos(g) * comp]; P.chapa([X0 - U1[0] * u(b), V.H * e, zh - U1[2] * u(b)], U1, [0, -V.H * e, 0], T.ursoPorta || V.lado[0], { m: [m[0] * 0.8, m[1] * 0.8, m[2] * 0.85], pts });
   };
+  // visto da rua: a parede de fora, a calcada e o portao, que abre em dois quando o carro bate (F.k: 0 inteiro, 1 arrebentado)
+  const praFora = F => {
+    const C = P.chapa, [a, b, h] = KG.portao, x = KG.lx + 0.3, lua = [0.34, 0.38, 0.56], w = b - a, g = F.k * 1.45, sg = Math.sin(g) * w, cg = Math.cos(g) * w, cai = -0.35 * F.k, g2 = F.k * 1.0, sg2 = Math.sin(g2) * w, cg2 = Math.cos(g2) * w, cai2 = -0.95 * F.k, m = [0.5, 0.54, 0.72];
+    for (const z of [a - 3 * wz, a - 2 * wz, a - wz, b, b + wz, b + 2 * wz]) C([x, 3.6, z], [0, 0, wz], [0, -3.6, 0], T.muro[((z / wz | 0) + 8) % 4], { m: lua }); C([x, 3.6, a], [0, 0, w], [0, h - 3.6, 0], [0.3, 0.31, 0.38], { m: [0.55, 0.6, 0.85] }); for (const z of [a, b]) C([x, h, z], [-0.3, 0, 0], [0, -h, 0], [0.2, 0.2, 0.26], { m: [1, 1, 1] });
+    C([KG.lx, 0.005, a - 9], [12, 0, 0], [0, 0, w + 18], [0.075, 0.08, 0.115], {}); C([KG.lx + 1.7, 0.01, a - 9], [0.16, 0, 0], [0, 0, w + 18], [0.17, 0.17, 0.2], {});
+    C([KG.lx, h, b], [sg, cai, -cg], [0, -h, 0], T.portao, { m, pts: [[0, 0], [0.5, 0], [0.5, 1], [0, 1]] }); C([KG.lx + sg2, h + cai2, a + cg2], [-sg2, -cai2, -cg2], [0, -h, 0], T.portao, { m, pts: [[0.5, 0], [1, 0], [1, 1], [0.5, 1]] });
+  };
   S.coisas = () => {
     const c = P.cam, C = P.chapa, A = KG.alto, v = KG.vaga, nv = Math.ceil(KG.lx / v); P.nevoa[0] = P.nevoa[1] = 0.012; P.nevoa[2] = 0.025; P.nevoa[3] = 0;
     for (let i = 0; i < nv; i++) { const x = i * v, w = Math.min(v, KG.lx - x), u = w / v, o = w < v ? { pts: [[0, 0], [u, 0], [u, 1], [0, 1]] } : {}; C([x, A, KG.lz], [v, 0, 0], [0, -A, 0], T.muro[i % 4], Object.assign({ um: 1, m: mm(x + w / 2, 1, KG.lz - 0.4) }, o)); C([x + w, A, 0], [-w, 0, 0], [0, -A, 0], T.muro[(i + 2) % 4], { um: 1, m: mm(x + w / 2, 1, 0.4) }); }
     for (let i = 0; i < LD; i++) { const z = i * wz, m = mm(0.4, 1, z + wz / 2, 0.8); C([0, A, z], [0, 0, wz], [0, -A, 0], i === 3 ? T.escada : T.ponta[i % 2], { um: 1, m }); const zm = z + wz / 2; if (zm < KG.portao[0] || zm > KG.portao[1]) C([KG.lx, A, z + wz], [0, 0, -wz], [0, -A, 0], T.ponta[(i + 1) % 2], { um: 1, m: mm(KG.lx - 0.4, 1, zm) }); }
-    { const [a, b, h] = KG.portao, m = mm(KG.lx - 1, 1, 7); C([KG.lx + 0.5, h, b], [0, 0, a - b], [0, -h, 0], T.rua, { um: 1, m: [1.1, 1.1, 1.1], e: 1 }); C([KG.lx, h, b], [0, 0, a - b], [0, -h, 0], T.portao, { m }); C([KG.lx, A, b + 0.5], [0, 0, a - b - 1], [0, h - A, 0], [0.42, 0.41, 0.44], { um: 1, m }); for (const z of [b, a - 0.5]) C([KG.lx, h, z + 0.5], [0, 0, -0.5], [0, -h, 0], [0.4, 0.39, 0.42], { um: 1, m }); }
+    { const [a, b, h] = KG.portao, m = mm(KG.lx - 1, 1, 7), F = S.fora; if (F) praFora(F); else { C([KG.lx + 0.5, h, b], [0, 0, a - b], [0, -h, 0], T.rua, { um: 1, m: [1.1, 1.1, 1.1], e: 1 }); C([KG.lx, h, b], [0, 0, a - b], [0, -h, 0], T.portao, { m }); } C([KG.lx, A, b + 0.5], [0, 0, a - b - 1], [0, h - A, 0], [0.42, 0.41, 0.44], { um: 1, m }); for (const z of [b, a - 0.5]) C([KG.lx, h, z + 0.5], [0, 0, -0.5], [0, -h, 0], [0.4, 0.39, 0.42], { um: 1, m }); }
     if (S.porta < 0.9 || c.x > 0.3) { const [a, b, h] = KG.porta, g = S.porta * 3.0, m = mm(0.5, 1, 7, 0.9), w = b - a; C([0.01 + Math.sin(g) * w, h, a + Math.cos(g) * w], [-Math.sin(g) * w, 0, -Math.cos(g) * w], [0, -h, 0], T.folha, { m }); }   // a porta corta-fogo, dobradica em z menor
     for (const [x, z] of PILARES_G) { if (S.tira && Math.abs(x - S.tira.x) < 0.2 && Math.abs(z - S.tira.z) < 4) continue; const b = tapaPilar(c, x, z), h = b ? 0.95 : A; P.bloco(x - KG.pilar, 0, z - KG.pilar, x + KG.pilar, h, z + KG.pilar, b ? { x: T.pilarCorte, c: [0.2, 0.19, 0.22] } : { x: T.pilar }, mm(x, 1, z)); }
-    for (const q of S.carros) { if (q.gira !== undefined) { poeGira(T[q.arte], q.x, q.z, q.gira, mm(q.x, 0.8, q.z), q.roda || 0); continue; } const m = mm(q.x, 0.8, q.z + q.r * 0.6); poeVeic(T[q.arte], q.x, q.z, q.r, m); if (q.portas) q.portas.forEach((k, i) => k > 0.02 && portaAberta(q, i, k, m)); }
+    for (const q of S.carros) { if (q.some) continue; if (q.gira !== undefined) { poeGira(T[q.arte], q.x, q.z, q.gira, mm(q.x, 0.8, q.z), q.roda || 0); continue; } const m = mm(q.x, 0.8, q.z + q.r * 0.6); poeVeic(T[q.arte], q.x, q.z, q.r, m); if (q.portas) q.portas.forEach((k, i) => k > 0.02 && portaAberta(q, i, k, m)); }
     if (S.extras) S.extras();
   };
   S.figuras = () => {
-    const c = P.cam; for (const q of S.carros) if (q.urso) {
-      if (q.gira !== undefined) { const f0 = Math.sin(q.gira), f1 = Math.cos(q.gira); for (const s of [-1, 1]) { P.brilho(q.x + f1 * s * 0.68 - f0 * 1.98, 0.95, q.z - f0 * s * 0.68 - f1 * 1.98, 0.3, [1, 0.16, 0.1], 0.6); if ((c.x - q.x) * f0 + (c.z - q.z) * f1 > 0) P.brilho(q.x + f1 * s * 0.62 + f0 * 2.1, 0.66, q.z - f0 * s * 0.62 + f1 * 2.1, 0.9, [1, 0.95, 0.75], S.farol); } continue; }
+    const c = P.cam; for (const q of S.carros) if (q.urso && !q.some) {
+      if (q.gira !== undefined) { const f0 = Math.sin(q.gira), f1 = Math.cos(q.gira); for (const s of [-1, 1]) { P.brilho(q.x + f1 * s * 0.68 - f0 * 1.98, 0.95, q.z - f0 * s * 0.68 - f1 * 1.98, 0.3, [1, 0.16, 0.1], 0.3); if ((c.x - q.x) * f0 + (c.z - q.z) * f1 > 0) P.brilho(q.x + f1 * s * 0.62 + f0 * 2.1, 0.66, q.z - f0 * s * 0.62 + f1 * 2.1, 0.9, [1, 0.95, 0.75], S.farol, !!S.fora); } continue; }
       if (P.A.garCadeirinha) P.poe('garCadeirinha', 0, q.x + 0.1, 0.62, q.z - q.r * 0.95, 24 * U, { sombra: 0, luz: 1.3 + 0.6 * (S.dentro || 0) });   // a luz de dentro acende com a chave, e a cadeirinha aparece
       const comp = 1.9; if (S.pisca > 0.02) for (const s of [-1, 1]) for (const e of [-1, 1]) P.brilho(q.x + s * 0.7, 0.72, q.z + q.r * e * comp, 0.75, [1, 0.6, 0.14], S.pisca * 0.9);
       if (S.farol > 0.02) for (const s of [-1, 1]) P.brilho(q.x + s * 0.62, 0.66, q.z + q.r * (comp + 0.3), 0.6, [1, 0.95, 0.75], S.farol);
@@ -93,7 +100,7 @@ vec3 chao(float X, float Q, float t){ int x = int(X / ${U}), y = int(Q / ${U}); 
     if (S.lanterna > 0.05 && S.luzinha && Math.cos(P.C.a - S.luzinha.rumo) < 0.35) P.brilho(S.luzinha.x, S.luzinha.y, S.luzinha.z, 0.36, [0.9, 0.95, 1.1], 0.45 * S.lanterna);
     if (S.gente) S.gente();
   };
-  S.zera = () => { S.pisca = S.clarao = S.porta = S.farol = 0; S.lanterna = 1; S.carros = []; S.quem = S.passo = S.extras = S.gente = S.luzinha = S.tira = null; S.dentro = 0; S.corta = false; }; S.zera();
+  S.zera = () => { S.pisca = S.clarao = S.porta = S.farol = 0; S.lanterna = 1; S.carros = []; S.quem = S.passo = S.extras = S.gente = S.luzinha = S.tira = S.interna = S.fora = null; S.dentro = 0; S.corta = false; }; S.zera();
   const todas = x => (Array.isArray(x) ? x.flatMap(todas) : x && x.d ? [x] : x && x.lado ? [...x.lado, ...x.topo.map(t => t[4]), x.frente, x.tras] : []), G3 = placa3d(); if (G3) { do { G3.lugarPronto(S); yield; } while (S.placa.falta && S.placa.falta.length); for (const t of Object.values(T).flatMap(todas).sort((a, b) => b.h - a.h)) { G3.guardaParede(t); yield; } }
   S.T = T; return S;
 }

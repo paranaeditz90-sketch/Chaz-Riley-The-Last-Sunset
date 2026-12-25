@@ -14,7 +14,9 @@ function acaoGaragem3d(p) {
   if (p.acao !== 'garagem3d') return false; const P = !semGaragem3d && pode3d() ? palcoDoJogo() : null, esta = cena; if (!P) { semGaragem3d = false; proximoPasso(); return true; }
   cena.esperando = { tipo: 'jogavel' }; cena.fade = cena.fadeAlvo = 1;   // ate a primeira imagem, preto: nada da cena do carro aparece antes da hora
   const segue = () => { if (cena !== esta) return; cena.fade = cena.fadeAlvo = 0; cena.esperando = null; proximoPasso(); desenhar(); };   // desenhar: o corte e seco, sem um quadro preto velho no meio
-  P.rodar(roteiroGaragem3d, segue).catch(e => { console.error('garagem 3D:', e); garagem2d(esta); }); return true;
+  // a chave, a garagem, dentro do carro e a saida, no mesmo palco: um corte seco entre cada parte. No fim, direto pra estrada
+  const pula = () => { if (cena !== esta) return; const n = esta.def.passos.map(q => q.acao).lastIndexOf('corte'); cena.i = n - 1; segue(); };
+  P.rodar(async (P, liga) => { await roteiroGaragem3d(P, liga); const de = (esta.c6 || {}).saida3d; const f = P.aoParar; P.aoParar = null; if (f) f(); P.emPe = P.cheio = P.soPlaca = true; if (forca3d.sim) return; if (cena === esta) cena.fade = cena.fadeAlvo = 0; await roteiroDentro3d(P, de); await roteiroSaida3d(P, () => {}, de); esta.direto = true; }, () => (esta.direto ? pula() : segue())).catch(e => { console.error('garagem 3D:', e); garagem2d(esta); }); return true;
 }
 function garagem2d(esta) { limparPalco(); if (cena === esta && cena.ativa && cena.esperando && cena.esperando.tipo === 'jogavel') { cena.fade = cena.fadeAlvo = 0; cena.esperando = null; proximoPasso(); } }
 
@@ -200,16 +202,22 @@ async function roteiroSaida3d(P, liga, de) {
   const { cl, sm, mix } = P, PI = Math.PI, S = P.garagem3d, toca = (s, volume = 1, taxa = 1) => tocarSom(s, { volume, taxa }); P.soPlaca = P.emPe = P.cheio = true; P.cabe(); await P.garFolhas; S.zera();
   const t0 = performance.now(); await P.fatias(() => { const G = placa3d(); if (G) { P.lugar = S; if (G.lugarPronto(S)) return true; } if (!placaUnica || performance.now() - t0 > 6000) throw new Error('sem placa'); return false; });
   const [v, f] = LUGARES_G[0], c = Object.assign({ x: KG.vagaX(v), z: KG.fila[f], r: f ? -1 : 1 }, de.carro, { arte: 'urso', urso: true }), s = -c.r, z0 = c.z; S.carros = PARADOS_G.map(([v, f, tipo, cor]) => ({ x: KG.vagaX(v), z: KG.fila[f], r: f ? -1 : 1, arte: tipo + cor })).concat([c]);
-  const inf = (de.buzina ? [[c.x + 1.75, 7 - c.r * 0.7], [c.x - 1.9, 7 - c.r * 1.0], [c.x + 3.2, 7 + c.r * 0.6]] : [[c.x + 3.6, 7.2]]).map(([x, z], n) => ({ n, cab: n % 2, x, z, rumo: Math.atan2(c.x - x, c.z - z), estado: 'vai', t: n, ciclo: n * 2.3, vira: false, tVira: -9, anda: true, morto: false, tMorto: 0 })), E = { P, S, inf };
+  const inf = (de.buzina ? [[c.x + 1.95, c.z + c.r * 1.9], [c.x - 1.95, c.z + c.r * 1.5], [c.x - s * 3.6, c.z + c.r * 2.9]] : [[c.x + 3.6, 7.2]]).map(([x, z], n) => ({ n, cab: n % 2, x, z, rumo: Math.atan2(c.x - x, c.z - z), estado: 'vai', t: n, ciclo: n * 2.3, vira: false, tVira: -9, anda: true, morto: false, tMorto: 0 })), E = { P, S, inf };
   P.info = { parte: 'sai' }; P.nevoa[3] = 0; P.lugar = S; S.quem = c; S.porta = 1; S.lanterna = 0; S.farol = 0.5; S.gente = () => genteG(E); let anda = 0.6;
   S.passo = dt => { S.claraoX = c.gira === undefined ? c.x : c.x + 4.2; S.claraoZ = c.gira === undefined ? c.z + c.r * 3.6 : c.z; S.clarao = 0.62; for (const z of inf) { z.t += dt; if (z.morto) { z.tMorto += dt; z.x += z.vx * dt; z.z = cl(z.z + z.vz * dt, 5.1, 8.9); z.vx *= Math.pow(0.2, dt); z.vz *= Math.pow(0.1, dt); continue; } z.ciclo += dt * 4.6; z.x += Math.sin(z.rumo) * anda * dt; z.z += Math.cos(z.rumo) * anda * dt; } };
   // 1. de frente, na altura do farol
-  P.corta(P.olhaPara(c.x + s * 1.15, 0.62, z0 + c.r * 6.1, c.x + s * 0.1, 0.85, z0)); P.escuro = P.escuroAlvo = 0; liga(); toca('motor_pega', 1.2, 1.25); toca('pneu_cantando'); P.trem = 2;
+  P.corta(P.olhaPara(c.x + s * 1.15, 0.62, z0 + c.r * 6.1, c.x + s * 0.1, 0.85, z0)); P.escuro = P.escuroAlvo = 0; liga(); P.trem = 2;
   await P.plano(0.72, (k, t) => { c.z = z0 + c.r * 2.4 * k * k; P.trem = Math.max(P.trem, 1.2 * k); });
   // 2. atras do carro, ja no corredor
   const vagaX = c.x; c.gira = PI / 2; c.x = vagaX - 3.2; c.z = 6.85; anda = 1.3; const novos = (de.buzina ? [[4.6, 7.5], [5.4, 5.4], [6.4, 8.5], [7.2, 6.3]] : [[5.0, 7.4], [6.6, 5.4]]).map(([x, z]) => [Math.min(21, c.x + x), z]); inf.length = 0; novos.forEach(([x, z], n) => inf.push({ n, cab: n % 2, x, z, rumo: Math.atan2(-6, 6.85 - z), estado: 'vai', t: n, ciclo: n * 2.3, vira: false, tVira: -9, anda: true, morto: false, tMorto: 0 }));
-  let camX = c.x - 3.9; const fim = KG.lx - 2.1; P.corta(() => ({ x: camX, y: 1.62, z: 7.5, yaw: PI / 2 + 0.07, pit: -0.13, rol: Math.sin(P.T * 21) * 0.008 })); let vel = 4.5;
+  let camX = c.x - 3.9; const fim = KG.lx - 5.2; P.corta(() => ({ x: camX, y: 1.62, z: 7.5, yaw: PI / 2 + 0.07, pit: -0.13, rol: Math.sin(P.T * 21) * 0.008 })); let vel = 4.5;
   await P.ate(dt => { vel += dt * 8; c.x += vel * dt; c.roda = 0; c.z = 6.85 + Math.sin(c.x * 0.7) * 0.1; camX = c.x - 3.9 - (vel - 4.5) * 0.05; P.trem = Math.max(P.trem, 0.8);
     for (const z of inf) if (!z.morto && Math.abs(z.z - c.z) < 1.05 && z.x - c.x < 2.2 && z.x > c.x) { z.morto = true; z.tMorto = 0; z.vx = vel * 0.75; z.vz = (z.z > c.z ? 1 : -1) * 3.4; toca('golpe_pesado', 1.2, 0.8); P.trem = 4; } return c.x >= fim; });
-  toca('porta_arromba', 1.2); toca('metal', 1.2, 0.7); P.trem = 8; await P.plano(0.09); evento('cena_saiu_da_garagem', {});
+  // 3. do lado de fora, baixo, na rua: a luz do farol cresce atras da grade, o portao arrebenta e o carro passa rente a camera
+  const lx = KG.lx, solta = []; inf.length = 0; S.fora = { k: 0 }; c.x = lx - 7.5; c.z = 6.9; vel = 13; S.farol = 0.5; P.corta(P.olhaPara(lx + 5.4, 0.62, 9.0, lx - 0.4, 1.15, 6.9));
+  S.gente = () => { for (const f of solta) if (f.t < f.v) P.brilho(f.x, f.y, f.z, 0.1, [1, 0.75, 0.35], 1 - f.t / f.v); }; let bateu = 0;
+  await P.ate(dt => { c.x += vel * dt; c.roda = 0; S.farol = bateu ? Math.max(0.45, S.farol - dt * 5) : 0.5 + 0.5 * cl((c.x - lx + 7.5) / 5.5); P.trem = Math.max(P.trem, bateu ? 2 : 1); S.claraoX = Math.min(c.x + 3, lx + 3); S.claraoZ = c.z;
+    if (!bateu && c.x + 1.95 >= lx) { bateu = 0.001; vel = 8.5; P.trem = 9; toca('porta_arromba', 1.2); toca('metal', 1.2, 0.7); for (let n = 0; n < 16; n++) solta.push({ x: lx + 0.1, y: 0.5 + Math.random() * 1.2, z: 6 + Math.random() * 1.9, vx: 3 + Math.random() * 6, vy: Math.random() * 4, vz: (Math.random() - 0.5) * 7, t: 0, v: 0.3 + Math.random() * 0.4 }); }
+    if (bateu) { bateu += dt; S.fora.k = 1 - Math.exp(-bateu * 9); for (const f of solta) { f.t += dt; f.x += f.vx * dt; f.y = Math.max(0.05, f.y + f.vy * dt); f.z += f.vz * dt; f.vy -= 11 * dt; } } return c.x > lx + 6; });
+  S.fora = null; P.escuro = P.escuroAlvo = 1; await P.plano(0.16); evento('cena_saiu_da_garagem', {});
 }
