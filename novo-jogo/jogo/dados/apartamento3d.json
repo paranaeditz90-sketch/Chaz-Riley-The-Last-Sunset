@@ -9,6 +9,8 @@
   "infectado": {"manca": 1.15, "persegue": 1.32, "ve": 99, "vida": 14, "alcance": 1.15, "preparo": 0.5, "espera": 1.1, "mordida": 0, "juntos": 3, "pancadas": 5, "segura": 0.62, "folga": 1.2, "proximo": [1.3, 2.3]},
   "_balas": "quando as balas ficaram com Rilley na janela: espera = quanto demora pra sair correndo depois da primeira pancada, cada = segundos por bala, recarga = quantas vezes mais rapido se recarrega com ajuda, lados = de que lado do LM, em ordem de preferencia (+ e o lado que nao tapa a porta), perto = ate onde alcanca",
   "balas": {"espera": 2.3, "cada": 0.95, "recarga": 2, "lados": [0.8, 0.6, -0.8, -0.6], "perto": 1.5},
+  "_agua": "a agua do cafe, se o LM pos no fogo antes do alerta: longe = ate onde ela chega, abre = meio angulo, dano = quanto tira (nunca mata sozinha), tonto = segundos parados. Vale uma vez",
+  "agua": {"longe": 2.7, "abre": 0.75, "dano": 7, "tonto": 2.4},
   "_ritmo": "segundos desde que o jogador pega o controle. batidas = as pancadas na porta (cada vez mais juntas), cai = a porta vai pro chao. tiros = os do corredor, com o clarao por baixo da porta",
   "ritmo": {
     "armado": {"tiros": [], "batidas": [2.1, 3.7, 5, 6.05, 6.85, 7.45, 7.9, 8.25, 8.55], "cai": 9.1},

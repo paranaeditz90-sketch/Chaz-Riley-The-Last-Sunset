@@ -6,16 +6,18 @@
 // 'ninguem' = nao foi falar) e muda o 21:50 (passoDoCaminho) e a luta (passoBalasAp, em apartamento3d.js).
 const PASSOS_JAN = () => CENAS.apartamento4.passos, FALA_JAN = id => PASSOS_JAN().find(p => p.janela === id);
 const JN = { x0: KA.p(150), x1: KA.p(198), y0: KA.p(50), y1: KA.p(90), meio: KA.p(174), z: KA.z1, sofa: KA.p(16), seg: 80, escolha: 6,   // sofa: a altura do assento. seg: quanto dura o tempo escondido
-  rilley: [5.0, 1.24], fogao: [KA.p(257), 0.86], pia: [KA.p(290), 0.62], levanta: [KA.p(122), -0.4] };
+  rilley: [5.0, 1.24], fogao: [KA.p(253), 1.02], pia: [KA.p(290), 0.62], levanta: [KA.p(122), -0.4], espera: [7.86, 0.12], chaleira: [KA.p(304), 1.0],   // espera: a Frankie, do lado da mochila
+  sirenes: [[16, 1.2], [36, 2], [52, 3.2], [64, 4.6], [73, 6.5]] };   // o tempo passando se ouve e se ve: uma sirene cada vez mais perto e a luz dela no vidro (LM, 25/12/2026: compare com o Detroit)
 const ICONE_MAO = 'M12 20V11h3v7h1V8h3v10h1V8h3v10h1v-7h3v13l-4 7h-9l-5-8 2-3zM9 19l3 4', ICONE_PUNHO = 'M10 14h4v-3h5v2h5v2h5v9l-4 7H14l-4-7z';
 function acaoJanela3d(p) {
+  if (p.acao === 'mochilaResposta') { respostaMochila(p.fez); proximoPasso(); return true; }
   if (p.acao === 'janelaResposta') { respostaJanela(p.fez); proximoPasso(); return true; }
-  if (p.acao !== 'janela3d') return false; const P = pode3d() ? palcoDoJogo() : null, esta = cena; historia.janela = null; if (!P) { proximoPasso(); return true; }
+  if (p.acao !== 'janela3d') return false; const P = pode3d() ? palcoDoJogo() : null, esta = cena; historia.janela = historia.mochila = null; historia.agua = historia.armaVista = false; if (!P) { proximoPasso(); return true; }
   cena.esperando = { tipo: 'jogavel' }; const sai = () => { if (cena === esta) irPraRotulo(p.ir); };
   P.rodar((P, liga) => roteiroJanela3d(P, liga), sai).catch(e => { console.error('janela 3D:', e); janela2d(esta, p); }); return true;
 }
 // a placa caiu no meio: se ele ja respondeu, segue; senao a mesma conversa em 2D, do comeco
-function janela2d(esta, p) { limparPalco(); if (cena !== esta || !cena.ativa || !cena.esperando || cena.esperando.tipo !== 'jogavel') return; cena.esperando = null; if (historia.janela) irPraRotulo(p.ir); else proximoPasso(); }
+function janela2d(esta, p) { limparPalco(); if (cena !== esta || !cena.ativa || !cena.esperando || cena.esperando.tipo !== 'jogavel') return; cena.esperando = null; if (historia.janela) irPraRotulo(historia.mochila ? p.ir : 'mochila2d'); else proximoPasso(); }
 function respostaJanela(r) {   // vale pro 3D e pro 2D. Quem nao recebeu as balas, ou ficou esperando, perde 1 de amizade
   if (historia.janela) return; historia.janela = r; if (r !== 'deu') mostrarRelacao({ entre: ['lm', 'rilley'], delta: -1 });
 }
@@ -44,7 +46,7 @@ async function montarJanela3d(P, S) {
   });
   T.reflexo = [reflexo(0, 0), reflexo(1, 0), reflexo(2, 0), reflexo(0, 2), reflexo(0, 5)];
   const solta = P.tela(8, 8), s = solta.getContext('2d'); [['#5a6a8a', 1, 0, 6, 8], ['#e8ecf4', 1, 0, 6, 2], ['#3a5ab0', 1, 3, 6, 3], ['#d8dce8', 2, 0, 1, 8]].forEach(([c, x, y, a, b]) => { s.fillStyle = c; s.fillRect(x, y, a, b); }); s.fillStyle = '#100a15'; s.fillRect(0, 0, 1, 8); s.fillRect(7, 0, 1, 8); P.folha('janLata', solta);
-  await P.traz(DADOS.janela); P.doJogo('rilleyPegar', 'lmAgacha'); for (const id of AMIGOS_AP) if (!P.A['jan' + id]) P.caras(id, ['bravo', 'triste', 'surpreso'], 'jan' + id);
+  await P.traz(DADOS.janela); await montarMochila3d(P); P.doJogo('rilleyPegar', 'lmAgacha'); for (const id of AMIGOS_AP) if (!P.A['jan' + id]) P.caras(id, ['bravo', 'triste', 'surpreso'], 'jan' + id);
   for (const n of ['rilleyMao', 'rilleyPalma', 'cartuchoCai']) { const A = P.A[n]; if (A.cv) continue; A.cv = P.tela(A.w, A.h); const g = A.cv.getContext('2d'), I = g.createImageData(A.w, A.h); I.data.set(A.d); g.putImageData(I, 0, 0); }
   return P.janela3d = T;
 }
@@ -66,10 +68,11 @@ async function roteiroJanela3d(P, liga) {
   P.lugar = S; clearTimeout(espera); el3('carrega').hidden = true;
 
   // ---------- quem esta na sala, no lugar da cena 2D ----------
-  const at = cena.atores, X = KA.p, info = P.info = { parte: 'lado', tempo: 0, falou: false, leite: 0, fora: false, reflexo: 0, trinco: 0, para: false, sirene: 0, baixa: 0 };   // leite: 0 na mochila, 1 na mao do LM, 2 com o Chaz
+  const at = cena.atores, X = KA.p, info = P.info = { parte: 'lado', tempo: 0, falou: false, leite: 0, fora: false, reflexo: 0, trinco: 0, para: false, sirene: 0, baixa: 0, rel: 0, abriu: false, luz: null };   // leite: 0 na mochila, 1 na mao do LM, 2 com o Chaz
   const fundo = { rilley: 0.18, chaz: -0.16, frankie: 0.1 }, G = { S, amigos: [], lm: null };
   const E = novoJogo3d(P, { quem: 'lm', x: X(at.lm.x), z: at.lm.sentado ? 1.2 : 0, olha: at.lm.olha * PI / 2, cima: A3.camera, bate: (x, z, r) => bateAp(G, x, z, r, null) || G.amigos.some(a => !a.y && Math.hypot(a.x - x, a.z - z) < 0.3 + r) }), lm = E.lm; G.lm = S.quem = lm;
-  const pose = a => fala => { if (a.folha) return a.folha; const id = a.id, g = info.para ? null : vista3d(E, a, azimute3d(E, a)), anda = a.vel > 0.12, v = a.vira; if (g) return [id + 'SoltoVira', g[0] ? 1 : 0, g[0] ? false : g[1]]; if (a.tras) return [id + 'Costas', anda ? 1 + (a.dist / 0.29 | 0) % 4 : 0, false]; if (anda) return [id + 'Andar', a.dist / 0.15 | 0, v]; const C = P.A['jan' + id]; return fala || a.cara ? ['jan' + id, Math.max(0, C.emo.indexOf(a.cara)) * 3 + (fala ? 1 + (P.T * 8 | 0) % 2 : 0), v] : [id + 'Parado', info.para ? 0 : a.t / 0.14 | 0, v]; };
+  const pose = a => fala => { if (a.folha) return a.folha; const id = a.id, g = info.para ? null : vista3d(E, a, azimute3d(E, a)), anda = a.vel > 0.12, v = a.vira; if (g) return [id + 'SoltoVira', g[0] ? 1 : 0, g[0] ? false : g[1]]; if (id === 'frankie' && !a.tras && !anda && !fala && info.parte === 'andar' && !historia.mochila && !a.rota.length) { const t = info.rel % 6, n = t < 2.2 ? '' : t < 2.3 ? 'espiaX' : t < 3.9 ? 'espia' : t < 4 ? 'espiaP' : t < 4.1 ? 'pendeX' : t < 5.3 ? 'pende' : ''; if (n) return [...quadroMoc(id, n), v]; }   // ela espia a mochila e olha de volta, esperando
+    if (a.tras) return [id + 'Costas', anda ? 1 + (a.dist / 0.29 | 0) % 4 : 0, false]; if (anda) return [id + 'Andar', a.dist / 0.15 | 0, v]; const C = P.A['jan' + id]; return fala || a.cara ? ['jan' + id, Math.max(0, C.emo.indexOf(a.cara)) * 3 + (fala ? 1 + (P.T * 8 | 0) % 2 : 0), v] : [id + 'Parado', info.para ? 0 : a.t / 0.14 | 0, v]; };
   for (const id of AMIGOS_AP) { const q = at[id], a = P.ator(id, { x: X(q.x), z: fundo[id], rumo: q.olha * PI / 2, rota: [] }); a.gesto = pose(a); G.amigos.push(a); } const [ri, cz, fr] = ['rilley', 'chaz', 'frankie'].map(id => P.atores[id]); ri.cara = 'bravo';
   const senta = at.lm.sentado ? folhaSentadaAp(P, at.lm) : null; if (senta) { E.pose = [senta, 0, false]; lm.y = P.A[senta].chao * P.PXU; lm.sombra = 0; }
   const poeAtor = (a, x, z, rumo, y = 0) => { Object.assign(a, { x, y, z, rumo, vel: 0, rota: [], folha: null, oculto: false, alfa: 1, frente: 0, sombra: y ? 0 : undefined, tras: undefined, frenteA: undefined }); };
@@ -80,8 +83,8 @@ async function roteiroJanela3d(P, liga) {
     if (P.vai(a, w[0], w[1], w[2] || 1.7, dt)) a.rota.shift();
   }
   S.passo = dt => {   // o mundo. Na escolha ele para inteiro
-    if (info.para) return; for (const a of G.amigos) { seguirRota(a, dt); if (a.frenteA !== undefined && !a.rota.length && !a.vel) a.rumo = vira3d(a.rumo, a.frenteA, Math.min(1, dt * 7)); }
-    if (info.parte === 'andar') info.tempo += dt; info.sirene += dt; if (!semPlaca) { info.sem = P.semPlaca ? (info.sem || 0) + dt : 0; if (info.sem > 2.5) P.falhou(new Error('a placa caiu')); }
+    if (info.para) return; info.rel += dt; if (info.luz && (info.luz.t += dt) > 3.4) info.luz = null; for (const a of G.amigos) { seguirRota(a, dt); if (a.frenteA !== undefined && !a.rota.length && !a.vel) a.rumo = vira3d(a.rumo, a.frenteA, Math.min(1, dt * 7)); }
+    if (info.parte === 'andar') { const n = JN.sirenes.filter(q => q[0] <= info.tempo).length; info.tempo += dt; const m = JN.sirenes.filter(q => q[0] <= info.tempo).length; if (m > n) { info.luz = { t: 0, f: m / JN.sirenes.length }; toca('vida_sirene_longe', JN.sirenes[m - 1][1]); evento('janela_sirene', { n: m }); } } info.sirene += dt; if (!semPlaca) { info.sem = P.semPlaca ? (info.sem || 0) + dt : 0; if (info.sem > 2.5) P.falhou(new Error('a placa caiu')); }
   };
   P.vigia = dt => {   // quem fica entre a camera e o LM vira sombra, como na luta
     if (info.parte !== 'andar') return; for (const a of G.amigos) { const p = P.proj(a.x, 0.8, a.z), q = P.proj(lm.x, 0.8, lm.z), perto = q[2] - 0.5 - p[2], some = perto <= 0 ? 1 : Math.abs(p[0] - q[0]) < 62 ? 0.3 : 1; a.alfa = a.alfa === undefined ? 1 : a.alfa; a.alfa += ((E.k < 0.5 ? cl((longe3d(a, lm) - 0.7) / 0.6) : some) - a.alfa) * Math.min(1, dt * 7); }
@@ -98,7 +101,8 @@ async function roteiroJanela3d(P, liga) {
   S.gente = () => {
     P.brilho(X(96), X(24), 1.45, 1.0, [0.35, 0.5, 0.85], 0.22 + 0.08 * Math.sin(P.T * 7) * Math.sin(P.T * 2.3));
     if (info.leite === 1 && !lm.oculto && info.parte === 'andar') { const r = lm.rumo + 0.9; P.poe('janLata', 0, lm.x + Math.sin(r) * 0.26, 0.52, lm.z + Math.cos(r) * 0.26, 8 * P.PXU, { sombra: 0, frente: lm.tras ? 0.1 : 0.4 }); } if (info.leite === 2) P.poe('janLata', 0, X(287), X(28), 1.45, 8 * P.PXU, { sombra: 0 });
-    if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, E.pose && E.pose[1] ? 0.02 : 0.24, lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
+    if (info.luz && !info.fora) { const { t, f } = info.luz, k = cl(t / 0.7) * cl((3.4 - t) / 0.9) * (0.35 + 0.65 * f), x = mix(JN.x1 + 0.3, JN.x0 - 0.3, t / 3.4), c = (t * 2.8 | 0) % 2 ? [0.95, 0.1, 0.14] : [0.15, 0.25, 1]; P.brilho(x, 1.95, KA.z1 - 0.12, 0.75, c, 0.75 * k); P.brilho(mix(x, JN.meio, 0.3), 2.6, 0.7, 1.7, c, 0.26 * k * f); }   // a viatura passando la embaixo: a luz varre o vidro e a parede
+    chaleiraAp(P, info.rel); bancoAp(P, cz); if (info.lataChao) P.poe('janLata', 0, info.lataChao[0], 0, info.lataChao[1], 8 * P.PXU, { sombra: 0.14 }); if (info.bala) P.poe('cartuchoCai', 1, lm.x + 0.42, E.pose && E.pose[1] ? 0.02 : 0.24, lm.z, 13 * P.PXU, { sombra: 0, frente: 0.5 });
     if (info.fora) { const t = info.sirene, k = cl(t / 0.8) * cl((4.4 - t) / 1.2), f = (t * 2.6 | 0) % 2; P.brilho(mix(8.4, 1.2, cl(t / 4.4)), -0.6, KA.z1 + 0.35, 2.6, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.5 * k); for (const a of [lm, ri]) P.brilho(a.x, a.y + 1.0, a.z - 0.02, 0.8, f ? [0.9, 0.1, 0.12] : [0.16, 0.25, 1], 0.3 * k); }   // uma ambulancia passa la embaixo. Os dois estao se olhando
   };
 
@@ -111,9 +115,9 @@ async function roteiroJanela3d(P, liga) {
 
   // ---------- 1. o quadro da cena 2D vira 3D por baixo. Rilley aponta a janela e vai; o Chaz ja esta na cozinha ----------
   P.corta(ladoAp(P)); barras(1); P.escuro = P.escuroAlvo = 0; ligado = true; liga(); await P.plano(0.06); await P.plano(0.35, k => { raiz.style.opacity = k; }); raiz.style.opacity = ''; P.mostra2d = false;
-  naSala(); cz.rota = [[X(150), -0.7], [X(230), -0.3], JN.fogao]; cz.frenteA = 0; 
+  naSala(); cz.rota = [[X(150), -0.7], [X(230), -0.3], JN.fogao]; cz.frenteA = 0;
   await P.plano(0.5); await P.plano(0.5, () => { ri.rumo = vira3d(ri.rumo, 0.45, 0.2); }); await P.plano(0.5, () => { ri.rumo = vira3d(ri.rumo, PI / 2, 0.2); });   // olha pra janela, volta nele
-  fr.rota = [[X(70), -1.1], [X(250), -0.8], JN.pia]; fr.frenteA = 0;
+  fr.rota = [[X(70), -1.1], [X(250), -0.8], JN.espera]; fr.frenteA = -1.1;   // ela fica do lado da mochila, de olho nela
   ri.rota = [[X(128), 0.3], [JN.rilley[0] - 0.1, 0.62], ['sobe', ...JN.rilley]]; ri.frenteA = 0; await P.plano(0.7); info.parte = 'gira';
   const lev = { x: lm.x, y: lm.y, z: lm.z }; E.yaw = E.yawA = 0; let de = 0;
   await voa(2.3, () => lugarDaCamera3d(E), (dt, k, t) => { barras(1 - k * 1.3); if (t < 0.85) return; if (E.pose) { E.pose = null; lm.sombra = undefined; toca('pano', 0.6); } de = cl(de + dt / 0.32); if (de < 1) { lm.y = mix(lev.y, 0, de) + Math.sin(de * PI) * 0.1; lm.z = mix(lev.z, 0.62, de); return; } lm.y = 0; if (P.vai(lm, ...JN.levanta, 1.6, dt)) lm.rumo = vira3d(lm.rumo, 0, Math.min(1, dt * 7)); }); barras(0); P.sobre = null;
@@ -121,22 +125,31 @@ async function roteiroJanela3d(P, liga) {
   // ---------- 2. JOGO: dois chamam ao mesmo tempo ----------
   const perto = (x, z) => Math.hypot(lm.x - x, lm.z - z); let quer = null, pega = 0, some = null;
   const pegar = (fn, em) => { pega = 0.62; E.pose = ['lmAgacha', 0]; lm.vel = 0; lm.rumo = Math.atan2(em[0] - lm.x, em[1] - lm.z); some = fn; toca('mochila', 0.6); };
+  const porAgua = () => { pega = 1.7; E.pose = false; lm.vel = 0; lm.rumo = Math.atan2(JN.chaleira[0] - lm.x, 1.5 - lm.z); toca('vida_agua', 0.8); some = () => { historia.agua = true; info.chama = info.rel; evento('janela_agua', {}); }; };   // a agua do cafe: na luta ela esta fervendo (sistemas/apartamento3d.js)
   function avisoDaqui() {
     if (pega > 0) { P.aviso(null); return; } let m = 9, a = null; const v = (d, lim, x) => { if (d < lim && d < m) { m = d; a = x; } };
     if (!info.falou && ri.y > 0 && !ri.rota.length) v(perto(ri.x, ri.z), 1.42, { texto: 'Falar com Rilley', em: [ri.x + 0.6, 2.25, ri.z], f: () => { quer = 'rilley'; } });
-    if (info.pediu && info.leite === 0) v(perto(...[X(KA.mochila[0]), KA.mochila[1]]), 1.15, { texto: 'Pegar o leite condensado', em: [X(KA.mochila[0]), 0.75, KA.mochila[1]], f: () => pegar(() => { info.leite = 1; toca('lata_pega', 0.5); evento('janela_leite', { fez: 'pegou' }); }, [X(KA.mochila[0]), KA.mochila[1]]) });
+    if (info.pediu && !historia.mochila) v(perto(X(KA.mochila[0]), KA.mochila[1]), 1.15, { texto: 'Abrir a mochila', em: [X(KA.mochila[0]), 0.75, KA.mochila[1]], f: () => pegar(() => { quer = 'mochila'; }, [X(KA.mochila[0]), KA.mochila[1]]) });
+    if (!historia.agua) v(perto(...JN.chaleira), 1.25, { texto: 'Pôr água pro café', em: [JN.chaleira[0], 1.35, 1.5], f: porAgua });
     if (info.leite === 1) v(perto(cz.x, cz.z), 1.2, { texto: 'Entregar pro Chaz', em: [cz.x, 2.0, cz.z], f: () => { info.leite = 2; toca('lata_pega', 0.6, 0.9); cz.pulo = 1; evento('janela_leite', { fez: 'entregou' }); } });
-    if (info.falou) v(perto(X(150), 0.9), 0.95, { texto: 'Sentar', em: [X(150), 1.15, 1.2], f: () => { quer = 'sofa'; } });
+    if (info.falou || historia.mochila) v(perto(X(150), 0.9), 0.95, { texto: 'Sentar', em: [X(150), 1.15, 1.2], f: () => { quer = 'sofa'; } });
     P.aviso(a && { id: a.texto, texto: a.texto, x: a.em[0], y: a.em[1], z: a.em[2], fazer: a.f });
   }
-  const jogar = async ate => {   // devolve 'rilley', 'sofa' ou 'tempo'
+  const jogar = async ate => {   // devolve 'rilley', 'mochila', 'sofa' ou 'tempo'
     info.parte = 'andar'; quer = null; ligaControle(E, true, ''); el3('obj').hidden = true;
-    await P.ate(dt => { if (pega > 0) { pega -= dt; E.pose[1] = pega > 0.5 || pega < 0.12 ? 0 : 1; if (pega < 0.3 && some) { some(); some = null; } if (pega <= 0) E.pose = null; cameraJogo3d(E); } else passoJogo3d(E, dt); avisoDaqui(); if (!info.pediu && info.tempo > 1.1) { info.pediu = true; const f = FALA_JAN('leite'); P.diz(f.fala, f.texto); } else if (info.pediu && P.falando && P.tFala > P.durFala + 0.9) P.cala(); return pega <= 0 && (quer || info.tempo > ate); });
+    await P.ate(dt => { if (pega > 0) { pega -= dt; if (E.pose) E.pose[1] = pega > 0.5 || pega < 0.12 ? 0 : 1; if (pega < 0.3 && some) { some(); some = null; } if (pega <= 0) E.pose = null; cameraJogo3d(E); } else passoJogo3d(E, dt); avisoDaqui(); if (!info.pediu && info.tempo > 1.1) { info.pediu = true; const f = FALA_JAN('leite'); P.diz(f.fala, f.texto); } else if (info.pediu && P.falando && P.tFala > P.durFala + 0.9) P.cala(); return pega <= 0 && (quer || info.tempo > ate); });
     P.aviso(null); P.cala(); ligaControle(E, false); lm.vel = 0; info.parte = 'cena'; const q = quer || 'tempo'; quer = null; return q;
   };
-  evento('cena_jogavel', { quem: 'lm', em: 'janela3d' }); let q = await jogar(JN.seg);
-  if (q === 'rilley') { info.falou = true; await conversa(); info.emCima = historia.janela === 'tempo'; if (JN.seg - info.tempo > 14 && info.leite < 2) { info.emCima = false; poeAtor(lm, X(150), -0.25, 0); poeAtor(ri, ...JN.rilley, 0, JN.sofa); naSala(); ri.cara = ''; E.yaw = E.yawA = 0.6; E.k = E.vista = 1; P.corta(() => lugarDaCamera3d(E)); q = await jogar(Math.min(JN.seg, info.tempo + 32)); } }
-  else { respostaJanela('ninguem'); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; }   // Rilley espera, olha pra ele e desiste. Ninguem fala nada
+  const deCostas = (x, z, yaw) => { poeAtor(lm, x, z, yaw); E.pose = null; E.cara = ''; poeAtor(ri, ...JN.rilley, 0, JN.sofa); ri.cara = info.falou ? '' : 'bravo'; poeAtor(cz, ...JN.fogao, 0); poeAtor(fr, ...(historia.mochila ? JN.pia : JN.espera), historia.mochila ? 0 : -1.1); naSala(); E.yaw = E.yawA = yaw; E.k = E.vista = 1; P.corta(() => lugarDaCamera3d(E)); };
+  const N = { E, S, info, lm, ri, cz, fr, toca, diz, poeAtor, esta, raiz, mao: f => { mao = f; } };
+  evento('cena_jogavel', { quem: 'lm', em: 'janela3d' });
+  for (let ate = JN.seg; ;) {
+    const q = await jogar(ate); if (q === 'rilley') { info.falou = true; await conversa(); info.emCima = historia.janela === 'tempo'; } else if (q === 'mochila') { await conversaMochila(P, N); info.emCima = false; } else break;
+    if (JN.seg - info.tempo < 10 || (historia.janela && historia.mochila && info.leite > 1)) break; info.emCima = false; if (q === 'rilley') deCostas(X(150), -0.25, 0.6); else deCostas(6.1, -0.2, -0.55); if (historia.janela && historia.mochila) ate = Math.min(JN.seg, info.tempo + 26);
+  }
+  // quem ficou esperando desiste. Ninguem fala nada
+  if (!historia.janela) { respostaJanela('ninguem'); poeAtor(ri, ...JN.rilley, 0, JN.sofa + 0.16); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; }
+  if (!historia.mochila) { historia.mochila = 'ninguem'; await montarMochila3d(P); await desisteMochila(P, N); }
   await sofa(); evento('cena_jogavel_fim', { quem: 'lm', em: 'janela3d' }); if (cena !== esta) throw 'fim';
 
   // ---------- 3. A CONVERSA ----------

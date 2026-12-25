@@ -109,7 +109,7 @@ class Ator(F.Bicho):
                 mh, mw = self.pc.marca.shape
                 marca = (int(round(n[0] + self.pc.marca_off[0] - .5 + P.get('md', (0, 0))[0])), int(round(n[1] + 1 + P.get('md', (0, 0))[1])))
                 cola(t, self.pc.marca, *marca)
-        if marca:   # aparece inteira ou nao aparece
+        if marca and not P.get('corta'):   # aparece inteira ou nao aparece (corta: o braco pode passar na frente de um pedaco)
             mk = self.pc.marca; x0, y0 = marca
             rec = np.where(fr != 0, fr, t)[y0:y0 + mk.shape[0], x0:x0 + mk.shape[1]]
             if ((mk != 0) & (rec != mk)).any(): return self.monta(dict(P, _sem=1))
