@@ -44,7 +44,7 @@ function prepararArte() {
   if (artePronta) return artePronta;
   const luz = {}, de = {};
   for (const [q, dx, , esq] of RODA) if (imgs[q + 'Estrelas']) luz[q] = iluminar((esq ? espelho : imgs)[q + 'Estrelas'], 80, imgs[q + 'Estrelas'].width / 80, dx < 0 ? 1 : -1, 0, 0.75);
-  for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, q === 'lm' ? 0 : 0.5, q === 'lm' ? 0.6 : 0.08);
+  for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, 0, 0.6);
   return artePronta = { luz, de, logo: pintarLogo(), fita: pintarFita() };
 }
 function medirMenu() {
@@ -237,7 +237,7 @@ function desenharFrente(t, dt) {
   g.globalAlpha = macio(entra); g.drawImage(mm.sombra, 0, 0); g.globalAlpha = 1;
   const { x0, sw, tec, A } = mm, col = sw / 4, pe = tec.y + 20, sobe = (k, i) => { const u = Math.max(0, Math.min(1, k * 1.6 - i * 0.2)); return Math.round((1 - (1 - Math.pow(1 - u, 3)) * (1 + 0.12 * Math.sin(u * Math.PI))) * 50); };
   if (elenco > 0) {
-    if (elenco === 1) somarLuz(g, mm.luzPalco, x0, tec.y - 84);
+    if (elenco === 1) for (let i = 0; i < 4; i++) somarLuz(g, mm.luzPalco, Math.round(x0 + col * i), tec.y - 84);
     QUATRO.forEach((q, i) => { const cx = Math.round(x0 + col * (i + 0.5)), f = A.de[q]; if (f) g.drawImage(f, (Math.floor(t * 7 + i * 5) % 16) * 52, 0, 52, 64, cx - 26, pe - 63 + sobe(elenco, i), 52, 64); });
     if (elenco === 1) QUATRO.forEach((q, k) => {   // a setinha em cima de quem da pra escolher: os quatro, cada uma no seu tempo
       const sx = Math.round(x0 + col * (k + 0.5)), sy = pe - 73 + (Math.sin(t * 4 - k * 0.8) > 0 ? 1 : 0);

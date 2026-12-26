@@ -100,7 +100,7 @@ function continuarHistoria() {
   Object.assign(historia, E.historia); vestirPapel(historia.protagonista || 'lm'); historia.mortos.push(...mortos); relFotos[s.cena] = JSON.stringify(E.relacoes);
   zerarCaminho(s.caminho); naHistoria = true; pontoAtual = pontoDe(s.cena); fecharInicio(); palcoDoJogo(); return comecarCena(s.cena);
 }
-function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena), q = s.estado.historia.protagonista; return (q && q !== 'lm' ? NOME_GENTE[q] + ' · ' : '') + 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
+function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena), q = s.estado.historia.protagonista; return q && q !== 'lm' ? NOME_GENTE[q] + ' · Cap. ' + (c + 1) : 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
 
 // ---------- chefes: tentativas e quem nao volta ----------
 function chefeSalvo(k) { if (!salvo.chefes) salvo.chefes = { quando: 0 }; return salvo.chefes[k] || (salvo.chefes[k] = { usadas: 0, mortos: [], venceu: [] }); }

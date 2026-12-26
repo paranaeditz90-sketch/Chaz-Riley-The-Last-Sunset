@@ -116,8 +116,12 @@ function predio(){caixa(-RX,-.55,-.02,RX,-.02,0,[.85*neon,.18,.16],1);
  for(const x of[-3,1.2,5.4])caixa(x,GY,13.4,x+.9,GY+1.7,14,[.5,.42,.3]);if(!noPatio){caixa(6.8,GY,16,10.6,GY+.8,17.9,[.6,.1,.11]);caixa(7.7,GY+.8,16.2,9.7,GY+1.4,17.7,[.35,.08,.1])}}
 /* boneco 2D no mundo 3D */
 const D255=new Float64Array(256).map((_,v)=>v/255),TX=new Int32Array(W),ZERO3=[0,0,0];
+// quem anda pra esquerda e o desenho virado: a marca do peito (o 3) ja vai desvirada, pra ler certo dos dois lados
+const DO3=[[238,232,200],[238,224,200],[202,163,175]];
+function certo3(a){if(a.v3)return a.v3;const d=a.v3=new Uint8ClampedArray(a.d);for(let f=0;f<a.n;f++){let x0=99,x1=-1,y0=999,y1=-1;for(let y=a.h*.5|0;y<a.h;y++)for(let x=0;x<a.fw;x++){const i=(y*a.w+f*a.fw+x)*4;if(d[i+3]>127&&DO3.some(c=>c[0]===d[i]&&c[1]===d[i+1]&&c[2]===d[i+2])){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+  if(x1<0||x1-x0>6||y1-y0>7)continue;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(let k=0;k<4;k++)d[(y*a.w+f*a.fw+x)*4+k]=a.d[(y*a.w+f*a.fw+x0+x1-x)*4+k]}return d}
 function boneco(n,q,x,y,z,alt,o={}){const a=A[n];const p=proj(x,y+(o.meio||o.topo?0:alt/2),z);if(p[2]<.25)return;const e=F*alt/p[2],esc=e/a.h,w=a.fw*esc,x0=p[0]-w/2,y0=p[1]-(o.topo?o.topo*esc:e/2),d=p[2]-(o.frente||0);
- const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1,D=a.d,aw=a.w,ah=a.h,fw=a.fw,flip=o.flip,borda=o.borda>.5;
+ const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1,D=o.flip?certo3(a):a.d,aw=a.w,ah=a.h,fw=a.fw,flip=o.flip,borda=o.borda>.5;
  const s0=Math.max(0,x0-2|0),s1=Math.min(W,x0+w+2),y9=Math.min(LV1+1,y0+e),reto=!o.vento;if(reto&&!placa)for(let sx=s0;sx<s1;sx++)TX[sx]=Math.floor((sx+.5-x0)/esc);   // sem vento a coluna do desenho e a mesma em toda linha
  if(placa){placa.boneco(D,aw,ah,fr,fw,x0,y0,esc,d,ah,[lr,lg,lb],ZERO3,al,(flip?1:0)|(o.vira?2:0)|(borda?4:0)|16,ZERO3,o.vento?o.vento*esc:0,T*4,30,.3);return}
  for(let sy=Math.max(LV0,y0|0);sy<y9;sy++){let ty=((sy+.5-y0)/esc)|0;if(ty<0||ty>=ah)continue;if(o.vira)ty=ah-1-ty;const bal=o.vento?Math.sin(T*4+ty*.35)*o.vento*(ty<30?1:.3)*esc:0;

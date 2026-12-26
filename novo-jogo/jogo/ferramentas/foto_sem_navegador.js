@@ -19,6 +19,7 @@ async function abrir(op = {}) {   // op.cel: tamanho da tela (padrao: o POCO do 
   s.window = s; [s.innerWidth, s.innerHeight] = op.cel || [915, 412]; s.devicePixelRatio = op.dpr || 2; s.addEventListener = (e, f) => (S.janela[e] = S.janela[e] || []).push(f); s.removeEventListener = noop; s.aoSom = e => S.tocou.push(e);
   vm.createContext(s); vm.runInContext(code.replace(/\}\)\(\);\s*$/, 'window.porDentro = c => eval(c);\n})();'), s); S.J = s.jogo; S.s = s; S.body = s.document.body; S.roda = c => s.porDentro(c);   // roda: olha por dentro (as const do jogo)
   for (let i = 0; i < 400 && (S.esperando || i < 5); i++) await new Promise(r => setTimeout(r, 5)); if (S.J && S.J.arvore) S.J.arvore.forca3d.sim = true;
+  if (process.env.PAPEL && S.J && S.J.papel) { const q = process.env.PAPEL, c = S.J.comecarHistoria; await S.J.papel.preparaPapel(q); S.J.comecarHistoria = d => c(d, q); }   // PAPEL=rilley: outra pessoa chega da roca (sistemas/papeis.js)
   S.passo = async (n, ms = 33) => { for (let k = 0; k < n; k++) { S.relogio += ms; const q = S.quadros; S.quadros = []; q.forEach(f => f(S.relogio)); for (let j = 0; j < 3; j++) await null; if (k % 8 === 0) await new Promise(r => setImmediate(r)); } };
   S.foto = (nome, id = 'plc') => { const c = S.els[id]; const z = createCanvas(c.width * 2, c.height * 2), g = z.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, z.width, z.height); fs.writeFileSync(nome, z.toBuffer('image/png')); };
   return S;

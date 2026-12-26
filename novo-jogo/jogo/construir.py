@@ -43,6 +43,7 @@ ARQUIVOS = [
     'motor/menu_arte.js',     # menu inicial, a arte: sala, janela, PC, cafe, folhagem, fogo
     'motor/menu_luta.js',     # menu inicial: a luta que passa atras das escolhas
     'sistemas/capitulo.js',   # a historia de no em no: a arvore de cada capitulo (dados/capitulos.json)
+    'sistemas/papeis.js',       # quem chega da roca: troca folhas, cores, vozes e nomes entre o LM e quem foi escolhido
     'motor/salvar.js',        # o save: capitulo da historia, tentativas contra chefe, aparelho e banco da pagina
     'motor/menu.js',          # menu inicial: as teclas do PC sao os botoes; paginas e o que se mexe
     'motor/arvore.js',        # a tela da arvore do capitulo, com a linha do tempo
@@ -120,7 +121,6 @@ ARQUIVOS = [
     'sistemas/mundo_gente.js',  # modo Mundo: a rotina, a memoria e o desenho de quem mora la
     'sistemas/mundo.js',        # modo Mundo: os dois tempos, relogio, luz, chuva, carros, o violao do Chaz
     'sistemas/origem.js',       # Como aconteceu: a abertura sem fala (usa a rua e a gente do modo Mundo)
-    'sistemas/papeis.js',       # quem chega da roca: troca folhas, cores, vozes e nomes entre o LM e quem foi escolhido
     'sistemas/celular.js',      # o celular na tela, quando alguem olha a hora numa cena
     'motor/laco.js',
 ]

@@ -5662,6 +5662,110 @@ function caminhoAte(cena_, H) {
   return r;
 }
 
+// ===== sistemas/papeis.js =====
+// PAPEIS: quem chega da roca. O LM: "A historia e a mesma, muda o personagem" (26/12/2026). As cenas continuam escritas por PAPEL ('lm' = quem vem da
+// roca e joga; 'chaz', 'rilley', 'frankie' = quem mora no predio). Escolheu Rilley: Rilley veste o papel 'lm' inteiro, e o LM fica no lugar de Rilley.
+// Nada na cena muda de nome por dentro: aqui trocam as folhas, as cores, as vozes, as medidas do corpo e o nome escrito nas falas.
+// As poses que so um deles tinha vem de assets/papeis (ferramentas/papel_costas.py, papel_frente.py, papel_atuacao.py e papel_telhado.py).
+// papelDe(papel) = quem esta de verdade ali. vestirPapel('lm') desfaz tudo; o menu sempre desfaz (motor/menu.js).
+const PAPEIS = DADOS.papeis || {}, GENTE = ['lm', 'chaz', 'rilley', 'frankie'], NOME_GENTE = { lm: 'LM', chaz: 'Chaz', rilley: 'Rilley', frankie: 'Frankie' };
+let papelAtual = 'lm', desfazPapel = [];
+const papelDe = id => (papelAtual === 'lm' ? id : id === 'lm' ? papelAtual : id === papelAtual ? 'lm' : id);
+
+// ---------- o nome escrito ----------
+// so muda quando alguem e citado: o artigo acompanha (o LM -> a Frankie, da Frankie -> do LM) e, na linha toda em maiuscula, o nome tambem
+const ARTIGO = { o: 'a', do: 'da', no: 'na', pro: 'pra', ao: 'à', os: 'as' }, ARTIGO_M = { a: 'o', da: 'do', na: 'no', pra: 'pro', 'à': 'ao' }, CITA = /(?:(^|[^A-Za-zÀ-ú])(o|a|do|da|no|na|pro|pra|ao|à|O|A|Do|Da|No|Na|Pro|Pra|Ao|À|DO|DA|NO|NA|PRO|PRA|AO)\s+)?(?<![A-Za-zÀ-ú_])(LM|Chaz|CHAZ|Rilley|RILLEY|rilley|Frankie|FRANKIE)(?![A-Za-zÀ-ú_])/g;
+// linhas em que a concordancia muda junto, so quando a Frankie esta no meio. Chave: a linha como o LM escreveu
+const CONCORDA = {
+  'Puta que pariu. O LM tá trazendo só coisa de roça. Ele mora em roça. Não em cidade CHAZ!': 'Puta que pariu. A Frankie tá trazendo só coisa de roça. Ela mora em roça. Não em cidade CHAZ!',
+  '*assustado* CARACA! EAE IRMÃO!! *Eles se aproximam, se abraçam*': '*assustado* CARACA! EAE IRMÃ!! *Eles se aproximam, se abraçam*',
+  'Enfim, bem vindo cara. Tava com mó saudade de tu.': 'Enfim, bem vinda cara. Tava com mó saudade de tu.',
+  '... Irmão..': '... Irmã..',
+  'Tá, ok, vou ir na Frankie ver porque ela tá demorando, fiquem aí. *Saindo pela porta*': 'Tá, ok, vou ir no LM ver porque ele tá demorando, fiquem aí. *Saindo pela porta*',
+  'Frankie? Tá viva? Os meninos já tão lá na festa do pijama...': 'LM? Tá vivo? Os meninos já tão lá na festa do pijama...',
+  'Odeio ficar em casa sozinha...': 'Odeio ficar em casa sozinho...',
+  'Filho, tu viu a TV?': 'Filha, tu viu a TV?',
+  'Filho, tu esqueceu a blusa.': 'Filha, tu esqueceu a blusa.',
+  'Frankie, ele mesmo disse. É para uso de defesa pessoal. Eles ARROMBARAM a porta do meu AP.': 'LM, ela mesma disse. É para uso de defesa pessoal. Eles ARROMBARAM a porta do meu AP.',
+  'Cadê ele?': 'Cadê ela?',
+  'O que ele tá fazendo?': 'O que ela tá fazendo?',
+  'Pergunta pro LM. Ele viu tudo.': 'Pergunta pra Frankie. Ela viu tudo.',
+  'Eu tô todo arrebentado, mano.': 'Eu tô toda arrebentada, mano.',
+};
+function nomes(t) {
+  if (papelAtual === 'lm' || typeof t !== 'string' || !t) return t;
+  if (GENTE.includes(t)) return t;   // e o nome de dentro, nao fala
+  if (papelAtual === 'frankie' && CONCORDA[t] !== undefined) return CONCORDA[t];
+  if (papelAtual === 'rilley' && t === 'O que Rilley faz?') return 'O que o LM faz?';
+  const resto = t.replace(/\*[^*]*\*/g, '').replace(CITA, ''), grita = !/[a-zà-ú]/.test(resto) && /[A-ZÀ-Ú]{2}/.test(resto);
+  return t.replace(CITA, (tudo, antes, art, nome) => {
+    const de = nome.toLowerCase(), para = papelDe(de); if (para === de) return tudo;
+    let a = art; if (art) { const m = art.toLowerCase(), T = para === 'frankie' ? ARTIGO[m] : de === 'frankie' || m === 'pra' ? ARTIGO_M[m] : null; if (T) a = art[0] === art[0].toLowerCase() ? T : art.length > 1 && art === art.toUpperCase() ? T.toUpperCase() : T[0].toUpperCase() + T.slice(1); }
+    return (art ? antes + a + ' ' : '') + (grita || (nome !== 'LM' && nome === nome.toUpperCase()) ? NOME_GENTE[para].toUpperCase() : NOME_GENTE[para]);
+  });
+}
+
+// ---------- as folhas ----------
+const papelImgs = {};   // quem -> { imagem do jogo: Image }, ja abertas
+const camelo = n => n.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+// nome do arquivo -> em que papel e com que nome ele entra. null: nao serve pra esta troca
+function lugarDaFolha(n, quem, X) {
+  if (quem !== 'lm') return camelo(n);   // assets/papeis/<X>: as folhas do papel 'lm'
+  if (n === 'lm_costas') return X + 'Costas'; if (n === 'lm_pegar') return X + 'Pegar'; if (n === 'chazCostasAnda') return X === 'chaz' ? 'chazAnda3d' : null;
+  if (/^(ch[A-Z]|briga$|pLongo$|pDentro$)/.test(n)) return X === 'chaz' ? n : null;   // o telhado: quem fica pendurado e sempre o papel do Chaz
+  return n.startsWith(X) && /[A-Z]/.test(n[X.length] || '') ? n : null;
+}
+const CAIXAS_B64 = () => [DADOS.cut8b, DADOS.cena9, DADOS.escada6, DADOS.janela, (DADOS.mochila || {}).folhas, (DADOS.ligacao || {}).folhas, ((DADOS.proto3d || {}).folhas), DADOS.costas, DADOS.solto3d].filter(Boolean);
+const LARGURA_PAPEL = { chazAnda3d: 64 };
+function listaDoPapel(X) {   // [nome no jogo, arquivo, virado?]
+  const l = []; for (const quem of [X, 'lm']) for (const n in PAPEIS.folhas ? PAPEIS.folhas[quem] || {} : {}) { const vir = /_v$|EsperaV$|FoneV$/.test(n), base = vir ? n.replace(/_v$|V$/, '') : n, k = lugarDaFolha(base, quem, X); if (k) l.push([k, PAPEIS.folhas[quem][n], vir]); }
+  return l;
+}
+// abre antes da hora as imagens que o jogo usa direto. Devolve null se ja da pra trocar; senao a promessa
+const papelAbrindo = {};
+function preparaPapel(X) {
+  if (X === 'lm' || !PAPEIS.folhas || papelImgs[X]) return null; if (papelAbrindo[X]) return papelAbrindo[X];
+  const cx = CAIXAS_B64(), R = {}, l = listaDoPapel(X).filter(([k, , v]) => !v && (!cx.some(c => c[k]) || k === 'rilleyCostas'));
+  return (papelAbrindo[X] = Promise.all(l.map(([k, b]) => new Promise(ok => { const im = new Image(); im.onload = () => { R[k] = im; ok(); }; im.onerror = () => { console.warn('papel: folha', k); ok(); }; im.src = 'data:image/png;base64,' + b; }))).then(() => { papelImgs[X] = R; }));
+}
+// faz fn com X no papel de quem chega; espera as imagens so se ainda nao abriram
+function comPapel(X, fn) { const p = preparaPapel(X); if (p) return p.then(() => { vestirPapel(X); return fn(); }); vestirPapel(X); return fn(); }
+
+// ---------- a troca ----------
+const poeP = (o, k, v) => { const tinha = Object.prototype.hasOwnProperty.call(o, k), antes = o[k]; desfazPapel.push(() => { if (tinha) o[k] = antes; else delete o[k]; }); if (v === undefined) delete o[k]; else o[k] = v; };
+const trocaP = (o, a, b) => { if (!o || (o[a] === undefined && o[b] === undefined)) return; const x = o[a], y = o[b]; poeP(o, a, y); poeP(o, b, x); };
+function trocaPrefixo(o, X) {   // lmParado <-> chazParado, em qualquer tabela que tem o nome da folha por chave
+  const re = new RegExp('^(lm|' + X + ')(?=[A-Z])'), novo = {}; for (const k of Object.keys(o)) if (re.test(k)) novo[k.replace(re, p => (p === 'lm' ? X : 'lm'))] = o[k];
+  for (const k of Object.keys(o)) if (re.test(k) && !(k in novo)) poeP(o, k, undefined); for (const k in novo) poeP(o, k, novo[k]);
+}
+function trocaTextos(o) { for (const k in o) { const v = o[k]; if (typeof v === 'string') { const n = nomes(v); if (n !== v) poeP(o, k, n); } else if (v && typeof v === 'object') trocaTextos(v); } }
+function vestirPapel(X) {
+  if (!GENTE.includes(X) || !PAPEIS.folhas) X = 'lm'; if (X === papelAtual) return;
+  while (desfazPapel.length) desfazPapel.pop()(); papelAtual = X;
+  if (X !== 'lm') {
+    const D = DADOS, A = PAPEIS.atuacao || {};
+    for (const o of [imgs, espelho, NUMERO3, D.pesPose || {}, (D.corpoMapa || {}).folhas || {}]) trocaPrefixo(o, X);
+    for (const o of [D.personagens.corpo, D.personagens.sentado, D.personagens.vozDor, ROSTOS.personagens, D.armas.maos, OMBRO_DE, BALANCO_ATOR, TOM_SANGUE, PESCOCO, COSTAS3D]) trocaP(o, 'lm', X);
+    for (const id of ['lm', X]) { const R = Object.assign({}, ROSTOS.personagens[id]); R.folha = id + 'Rostos'; poeP(ROSTOS.personagens, id, R); poeP(DEF_ATOR[id], 'nome', NOME_GENTE[papelDe(id)]); }
+    for (const k of ['pulo', 'folhaQueda', 'folhaLuta']) if (DEF_PERS[X][k]) poeP(DEF_PERS[X], k, undefined);
+    for (const k of ['nome', 'cor']) { const a = FALANTES.lm[k], b = FALANTES[X][k]; poeP(FALANTES.lm, k, b); poeP(FALANTES[X], k, a); }
+    trocaP(SONS, 'voz_lm', 'voz_' + X);
+    if (A[X]) { poeP(ATUA, 'lm', A[X].lm); poeP(ATUA, X, A.lm[X]); if (A[X].abraco) poeP(D.atuacao, 'abraco', A[X].abraco); }
+    const cx = CAIXAS_B64();
+    for (const [k, b, vir] of listaDoPapel(X)) for (const c of cx) if (c[k]) { const f = c[k].slice(); if (LARGURA_PAPEL[k]) f[0] = LARGURA_PAPEL[k]; if (!vir) f[1] = b; else f[2] = b; poeP(c, k, f); }
+    for (const k in papelImgs[X] || {}) { poeP(NUMERO3, k, ((PAPEIS.numero3 || {})[X] || {})[k] || []); poeP(imgs, k, papelImgs[X][k]); poeP(espelho, k, espelhar(papelImgs[X][k], k)); }
+    trocaTextos(CENAS); trocaTextos(CAPITULOS); for (const k in FALANTES) if (!GENTE.includes(k)) trocaTextos(FALANTES[k]);
+  }
+  esqueceArte();
+}
+// tudo o que foi montado com o rosto de antes: monta de novo quando precisar
+function esqueceArte() {
+  for (const o of [sentAnalise, sentCacheParams, folhasTortas, cacheReflexo, cacheBorda, folhas9, celArte, vivoMario, olhos]) for (const k in o) delete o[k];
+  quadrosFeridos.clear(); cacheBraco.clear(); FIGLUZ.f.clear(); FIGLUZ.area = 0; jornalTV = jornalCheio = null;
+  if (palcoUnico) { const P = palcoUnico; if (P.ativo) P.parar(); for (const k in P.A) delete P.A[k]; P.atores = {}; P.marios = null; P.lugar = null; for (const k of Object.keys(P)) if (!P.nascida.has(k)) delete P[k]; }
+  if (cut8b && cut8b.refaz) cut8b.refaz();
+}
+
 // ===== motor/salvar.js =====
 // SALVAR: o progresso da historia por capitulo, as tentativas contra chefe e quem morreu no hardcore.
 // Grava na hora no aparelho (localStorage) e, quando o jogo esta aberto como pagina do Claude, tambem no banco dela, um
@@ -5765,7 +5869,7 @@ function continuarHistoria() {
   Object.assign(historia, E.historia); vestirPapel(historia.protagonista || 'lm'); historia.mortos.push(...mortos); relFotos[s.cena] = JSON.stringify(E.relacoes);
   zerarCaminho(s.caminho); naHistoria = true; pontoAtual = pontoDe(s.cena); fecharInicio(); palcoDoJogo(); return comecarCena(s.cena);
 }
-function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena), q = s.estado.historia.protagonista; return (q && q !== 'lm' ? NOME_GENTE[q] + ' · ' : '') + 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
+function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena), q = s.estado.historia.protagonista; return q && q !== 'lm' ? NOME_GENTE[q] + ' · Cap. ' + (c + 1) : 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
 
 // ---------- chefes: tentativas e quem nao volta ----------
 function chefeSalvo(k) { if (!salvo.chefes) salvo.chefes = { quando: 0 }; return salvo.chefes[k] || (salvo.chefes[k] = { usadas: 0, mortos: [], venceu: [] }); }
@@ -5831,7 +5935,7 @@ function prepararArte() {
   if (artePronta) return artePronta;
   const luz = {}, de = {};
   for (const [q, dx, , esq] of RODA) if (imgs[q + 'Estrelas']) luz[q] = iluminar((esq ? espelho : imgs)[q + 'Estrelas'], 80, imgs[q + 'Estrelas'].width / 80, dx < 0 ? 1 : -1, 0, 0.75);
-  for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, q === 'lm' ? 0 : 0.5, q === 'lm' ? 0.6 : 0.08);
+  for (const q of QUATRO) if (imgs[q + 'Parado']) de[q] = iluminar(imgs[q + 'Parado'], 52, 16, 0, 0, 0.6);
   return artePronta = { luz, de, logo: pintarLogo(), fita: pintarFita() };
 }
 function medirMenu() {
@@ -6024,7 +6128,7 @@ function desenharFrente(t, dt) {
   g.globalAlpha = macio(entra); g.drawImage(mm.sombra, 0, 0); g.globalAlpha = 1;
   const { x0, sw, tec, A } = mm, col = sw / 4, pe = tec.y + 20, sobe = (k, i) => { const u = Math.max(0, Math.min(1, k * 1.6 - i * 0.2)); return Math.round((1 - (1 - Math.pow(1 - u, 3)) * (1 + 0.12 * Math.sin(u * Math.PI))) * 50); };
   if (elenco > 0) {
-    if (elenco === 1) somarLuz(g, mm.luzPalco, x0, tec.y - 84);
+    if (elenco === 1) for (let i = 0; i < 4; i++) somarLuz(g, mm.luzPalco, Math.round(x0 + col * i), tec.y - 84);
     QUATRO.forEach((q, i) => { const cx = Math.round(x0 + col * (i + 0.5)), f = A.de[q]; if (f) g.drawImage(f, (Math.floor(t * 7 + i * 5) % 16) * 52, 0, 52, 64, cx - 26, pe - 63 + sobe(elenco, i), 52, 64); });
     if (elenco === 1) QUATRO.forEach((q, k) => {   // a setinha em cima de quem da pra escolher: os quatro, cada uma no seu tempo
       const sx = Math.round(x0 + col * (k + 0.5)), sy = pe - 73 + (Math.sin(t * 4 - k * 0.8) > 0 ? 1 : 0);
@@ -13064,8 +13168,12 @@ function predio(){caixa(-RX,-.55,-.02,RX,-.02,0,[.85*neon,.18,.16],1);
  for(const x of[-3,1.2,5.4])caixa(x,GY,13.4,x+.9,GY+1.7,14,[.5,.42,.3]);if(!noPatio){caixa(6.8,GY,16,10.6,GY+.8,17.9,[.6,.1,.11]);caixa(7.7,GY+.8,16.2,9.7,GY+1.4,17.7,[.35,.08,.1])}}
 /* boneco 2D no mundo 3D */
 const D255=new Float64Array(256).map((_,v)=>v/255),TX=new Int32Array(W),ZERO3=[0,0,0];
+// quem anda pra esquerda e o desenho virado: a marca do peito (o 3) ja vai desvirada, pra ler certo dos dois lados
+const DO3=[[238,232,200],[238,224,200],[202,163,175]];
+function certo3(a){if(a.v3)return a.v3;const d=a.v3=new Uint8ClampedArray(a.d);for(let f=0;f<a.n;f++){let x0=99,x1=-1,y0=999,y1=-1;for(let y=a.h*.5|0;y<a.h;y++)for(let x=0;x<a.fw;x++){const i=(y*a.w+f*a.fw+x)*4;if(d[i+3]>127&&DO3.some(c=>c[0]===d[i]&&c[1]===d[i+1]&&c[2]===d[i+2])){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+  if(x1<0||x1-x0>6||y1-y0>7)continue;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(let k=0;k<4;k++)d[(y*a.w+f*a.fw+x)*4+k]=a.d[(y*a.w+f*a.fw+x0+x1-x)*4+k]}return d}
 function boneco(n,q,x,y,z,alt,o={}){const a=A[n];const p=proj(x,y+(o.meio||o.topo?0:alt/2),z);if(p[2]<.25)return;const e=F*alt/p[2],esc=e/a.h,w=a.fw*esc,x0=p[0]-w/2,y0=p[1]-(o.topo?o.topo*esc:e/2),d=p[2]-(o.frente||0);
- const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1,D=a.d,aw=a.w,ah=a.h,fw=a.fw,flip=o.flip,borda=o.borda>.5;
+ const n_=neon/(1+Math.max(0,z)*Math.max(0,z)*.16+Math.min(0,z+5)*Math.min(0,z+5)*.03),l=(o.luz??1)*1.18,lr=l*(.8+.4*n_)+luz*.6,lg=l*(.84+.06*n_)+luz*.6,lb=l*(1+.06*n_)+luz*.6,fr=mod(q|0,a.n)*a.fw,al=o.alfa??1,D=o.flip?certo3(a):a.d,aw=a.w,ah=a.h,fw=a.fw,flip=o.flip,borda=o.borda>.5;
  const s0=Math.max(0,x0-2|0),s1=Math.min(W,x0+w+2),y9=Math.min(LV1+1,y0+e),reto=!o.vento;if(reto&&!placa)for(let sx=s0;sx<s1;sx++)TX[sx]=Math.floor((sx+.5-x0)/esc);   // sem vento a coluna do desenho e a mesma em toda linha
  if(placa){placa.boneco(D,aw,ah,fr,fw,x0,y0,esc,d,ah,[lr,lg,lb],ZERO3,al,(flip?1:0)|(o.vira?2:0)|(borda?4:0)|16,ZERO3,o.vento?o.vento*esc:0,T*4,30,.3);return}
  for(let sy=Math.max(LV0,y0|0);sy<y9;sy++){let ty=((sy+.5-y0)/esc)|0;if(ty<0||ty>=ah)continue;if(o.vira)ty=ah-1-ty;const bal=o.vento?Math.sin(T*4+ty*.35)*o.vento*(ty<30?1:.3)*esc:0;
@@ -24230,110 +24338,6 @@ function orPataMesa(x, y, fecha) {   // a mesma pata vista de cima, apoiada na m
   for (let i = 0; i < 4; i++) { const xx = x - 32 + i * 18, a = (fecha ? 16 : 30) - Math.abs(i - 1.5) * 4; caixaPx(ctx, xx - 1, y - 8 - a, 18, a + 22, 8, k); caixaPx(ctx, xx, y - 7 - a, 16, a + 20, 7, p); px(ctx, xx + 3, y - 2 - a, 3, a, l); caixaPx(ctx, xx + 4, y - 6 - a, 8, 7, 3, c); } caixaPx(ctx, x - 24, y, 56, 30, 12, p); for (const [a, b] of [[-10, 8], [6, 16], [14, 4], [-2, 22]]) px(ctx, x + a, y + b, 4, 3, '#4a3020');
 }
 
-// ===== sistemas/papeis.js =====
-// PAPEIS: quem chega da roca. O LM: "A historia e a mesma, muda o personagem" (26/12/2026). As cenas continuam escritas por PAPEL ('lm' = quem vem da
-// roca e joga; 'chaz', 'rilley', 'frankie' = quem mora no predio). Escolheu Rilley: Rilley veste o papel 'lm' inteiro, e o LM fica no lugar de Rilley.
-// Nada na cena muda de nome por dentro: aqui trocam as folhas, as cores, as vozes, as medidas do corpo e o nome escrito nas falas.
-// As poses que so um deles tinha vem de assets/papeis (ferramentas/papel_costas.py, papel_frente.py, papel_atuacao.py e papel_telhado.py).
-// papelDe(papel) = quem esta de verdade ali. vestirPapel('lm') desfaz tudo; o menu sempre desfaz (motor/menu.js).
-const PAPEIS = DADOS.papeis || {}, GENTE = ['lm', 'chaz', 'rilley', 'frankie'], NOME_GENTE = { lm: 'LM', chaz: 'Chaz', rilley: 'Rilley', frankie: 'Frankie' };
-let papelAtual = 'lm', desfazPapel = [];
-const papelDe = id => (papelAtual === 'lm' ? id : id === 'lm' ? papelAtual : id === papelAtual ? 'lm' : id);
-
-// ---------- o nome escrito ----------
-// so muda quando alguem e citado: o artigo acompanha (o LM -> a Frankie, da Frankie -> do LM) e, na linha toda em maiuscula, o nome tambem
-const ARTIGO = { o: 'a', do: 'da', no: 'na', pro: 'pra', ao: 'à', os: 'as' }, ARTIGO_M = { a: 'o', da: 'do', na: 'no', pra: 'pro', 'à': 'ao' }, CITA = /(?:(^|[^A-Za-zÀ-ú])(o|a|do|da|no|na|pro|pra|ao|à|O|A|Do|Da|No|Na|Pro|Pra|Ao|À|DO|DA|NO|NA|PRO|PRA|AO)\s+)?(?<![A-Za-zÀ-ú_])(LM|Chaz|CHAZ|Rilley|RILLEY|rilley|Frankie|FRANKIE)(?![A-Za-zÀ-ú_])/g;
-// linhas em que a concordancia muda junto, so quando a Frankie esta no meio. Chave: a linha como o LM escreveu
-const CONCORDA = {
-  'Puta que pariu. O LM tá trazendo só coisa de roça. Ele mora em roça. Não em cidade CHAZ!': 'Puta que pariu. A Frankie tá trazendo só coisa de roça. Ela mora em roça. Não em cidade CHAZ!',
-  '*assustado* CARACA! EAE IRMÃO!! *Eles se aproximam, se abraçam*': '*assustado* CARACA! EAE IRMÃ!! *Eles se aproximam, se abraçam*',
-  'Enfim, bem vindo cara. Tava com mó saudade de tu.': 'Enfim, bem vinda cara. Tava com mó saudade de tu.',
-  '... Irmão..': '... Irmã..',
-  'Tá, ok, vou ir na Frankie ver porque ela tá demorando, fiquem aí. *Saindo pela porta*': 'Tá, ok, vou ir no LM ver porque ele tá demorando, fiquem aí. *Saindo pela porta*',
-  'Frankie? Tá viva? Os meninos já tão lá na festa do pijama...': 'LM? Tá vivo? Os meninos já tão lá na festa do pijama...',
-  'Odeio ficar em casa sozinha...': 'Odeio ficar em casa sozinho...',
-  'Filho, tu viu a TV?': 'Filha, tu viu a TV?',
-  'Filho, tu esqueceu a blusa.': 'Filha, tu esqueceu a blusa.',
-  'Frankie, ele mesmo disse. É para uso de defesa pessoal. Eles ARROMBARAM a porta do meu AP.': 'LM, ela mesma disse. É para uso de defesa pessoal. Eles ARROMBARAM a porta do meu AP.',
-  'Cadê ele?': 'Cadê ela?',
-  'O que ele tá fazendo?': 'O que ela tá fazendo?',
-  'Pergunta pro LM. Ele viu tudo.': 'Pergunta pra Frankie. Ela viu tudo.',
-  'Eu tô todo arrebentado, mano.': 'Eu tô toda arrebentada, mano.',
-};
-function nomes(t) {
-  if (papelAtual === 'lm' || typeof t !== 'string' || !t) return t;
-  if (GENTE.includes(t)) return t;   // e o nome de dentro, nao fala
-  if (papelAtual === 'frankie' && CONCORDA[t] !== undefined) return CONCORDA[t];
-  if (papelAtual === 'rilley' && t === 'O que Rilley faz?') return 'O que o LM faz?';
-  const resto = t.replace(/\*[^*]*\*/g, '').replace(CITA, ''), grita = !/[a-zà-ú]/.test(resto) && /[A-ZÀ-Ú]{2}/.test(resto);
-  return t.replace(CITA, (tudo, antes, art, nome) => {
-    const de = nome.toLowerCase(), para = papelDe(de); if (para === de) return tudo;
-    let a = art; if (art) { const m = art.toLowerCase(), T = para === 'frankie' ? ARTIGO[m] : de === 'frankie' || m === 'pra' ? ARTIGO_M[m] : null; if (T) a = art[0] === art[0].toLowerCase() ? T : art.length > 1 && art === art.toUpperCase() ? T.toUpperCase() : T[0].toUpperCase() + T.slice(1); }
-    return (art ? antes + a + ' ' : '') + (grita || (nome !== 'LM' && nome === nome.toUpperCase()) ? NOME_GENTE[para].toUpperCase() : NOME_GENTE[para]);
-  });
-}
-
-// ---------- as folhas ----------
-const papelImgs = {};   // quem -> { imagem do jogo: Image }, ja abertas
-const camelo = n => n.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-// nome do arquivo -> em que papel e com que nome ele entra. null: nao serve pra esta troca
-function lugarDaFolha(n, quem, X) {
-  if (quem !== 'lm') return camelo(n);   // assets/papeis/<X>: as folhas do papel 'lm'
-  if (n === 'lm_costas') return X + 'Costas'; if (n === 'lm_pegar') return X + 'Pegar'; if (n === 'chazCostasAnda') return X === 'chaz' ? 'chazAnda3d' : null;
-  if (/^(ch[A-Z]|briga$|pLongo$|pDentro$)/.test(n)) return X === 'chaz' ? n : null;   // o telhado: quem fica pendurado e sempre o papel do Chaz
-  return n.startsWith(X) && /[A-Z]/.test(n[X.length] || '') ? n : null;
-}
-const CAIXAS_B64 = () => [DADOS.cut8b, DADOS.cena9, DADOS.escada6, DADOS.janela, (DADOS.mochila || {}).folhas, (DADOS.ligacao || {}).folhas, ((DADOS.proto3d || {}).folhas), DADOS.costas, DADOS.solto3d].filter(Boolean);
-const LARGURA_PAPEL = { chazAnda3d: 64 };
-function listaDoPapel(X) {   // [nome no jogo, arquivo, virado?]
-  const l = []; for (const quem of [X, 'lm']) for (const n in PAPEIS.folhas ? PAPEIS.folhas[quem] || {} : {}) { const vir = /_v$|EsperaV$|FoneV$/.test(n), base = vir ? n.replace(/_v$|V$/, '') : n, k = lugarDaFolha(base, quem, X); if (k) l.push([k, PAPEIS.folhas[quem][n], vir]); }
-  return l;
-}
-// abre antes da hora as imagens que o jogo usa direto. Devolve null se ja da pra trocar; senao a promessa
-const papelAbrindo = {};
-function preparaPapel(X) {
-  if (X === 'lm' || !PAPEIS.folhas || papelImgs[X]) return null; if (papelAbrindo[X]) return papelAbrindo[X];
-  const cx = CAIXAS_B64(), R = {}, l = listaDoPapel(X).filter(([k, , v]) => !v && (!cx.some(c => c[k]) || k === 'rilleyCostas'));
-  return (papelAbrindo[X] = Promise.all(l.map(([k, b]) => new Promise(ok => { const im = new Image(); im.onload = () => { R[k] = im; ok(); }; im.onerror = () => { console.warn('papel: folha', k); ok(); }; im.src = 'data:image/png;base64,' + b; }))).then(() => { papelImgs[X] = R; }));
-}
-// faz fn com X no papel de quem chega; espera as imagens so se ainda nao abriram
-function comPapel(X, fn) { const p = preparaPapel(X); if (p) return p.then(() => { vestirPapel(X); return fn(); }); vestirPapel(X); return fn(); }
-
-// ---------- a troca ----------
-const poeP = (o, k, v) => { const tinha = Object.prototype.hasOwnProperty.call(o, k), antes = o[k]; desfazPapel.push(() => { if (tinha) o[k] = antes; else delete o[k]; }); if (v === undefined) delete o[k]; else o[k] = v; };
-const trocaP = (o, a, b) => { if (!o || (o[a] === undefined && o[b] === undefined)) return; const x = o[a], y = o[b]; poeP(o, a, y); poeP(o, b, x); };
-function trocaPrefixo(o, X) {   // lmParado <-> chazParado, em qualquer tabela que tem o nome da folha por chave
-  const re = new RegExp('^(lm|' + X + ')(?=[A-Z])'), novo = {}; for (const k of Object.keys(o)) if (re.test(k)) novo[k.replace(re, p => (p === 'lm' ? X : 'lm'))] = o[k];
-  for (const k of Object.keys(o)) if (re.test(k) && !(k in novo)) poeP(o, k, undefined); for (const k in novo) poeP(o, k, novo[k]);
-}
-function trocaTextos(o) { for (const k in o) { const v = o[k]; if (typeof v === 'string') { const n = nomes(v); if (n !== v) poeP(o, k, n); } else if (v && typeof v === 'object') trocaTextos(v); } }
-function vestirPapel(X) {
-  if (!GENTE.includes(X) || !PAPEIS.folhas) X = 'lm'; if (X === papelAtual) return;
-  while (desfazPapel.length) desfazPapel.pop()(); papelAtual = X;
-  if (X !== 'lm') {
-    const D = DADOS, A = PAPEIS.atuacao || {};
-    for (const o of [imgs, espelho, NUMERO3, D.pesPose || {}, (D.corpoMapa || {}).folhas || {}]) trocaPrefixo(o, X);
-    for (const o of [D.personagens.corpo, D.personagens.sentado, D.personagens.vozDor, ROSTOS.personagens, D.armas.maos, OMBRO_DE, BALANCO_ATOR, TOM_SANGUE, PESCOCO, COSTAS3D]) trocaP(o, 'lm', X);
-    for (const id of ['lm', X]) { const R = Object.assign({}, ROSTOS.personagens[id]); R.folha = id + 'Rostos'; poeP(ROSTOS.personagens, id, R); poeP(DEF_ATOR[id], 'nome', NOME_GENTE[papelDe(id)]); }
-    for (const k of ['pulo', 'folhaQueda', 'folhaLuta']) if (DEF_PERS[X][k]) poeP(DEF_PERS[X], k, undefined);
-    for (const k of ['nome', 'cor']) { const a = FALANTES.lm[k], b = FALANTES[X][k]; poeP(FALANTES.lm, k, b); poeP(FALANTES[X], k, a); }
-    trocaP(SONS, 'voz_lm', 'voz_' + X);
-    if (A[X]) { poeP(ATUA, 'lm', A[X].lm); poeP(ATUA, X, A.lm[X]); if (A[X].abraco) poeP(D.atuacao, 'abraco', A[X].abraco); }
-    const cx = CAIXAS_B64();
-    for (const [k, b, vir] of listaDoPapel(X)) for (const c of cx) if (c[k]) { const f = c[k].slice(); if (LARGURA_PAPEL[k]) f[0] = LARGURA_PAPEL[k]; if (!vir) f[1] = b; else f[2] = b; poeP(c, k, f); }
-    for (const k in papelImgs[X] || {}) { poeP(NUMERO3, k, ((PAPEIS.numero3 || {})[X] || {})[k] || []); poeP(imgs, k, papelImgs[X][k]); poeP(espelho, k, espelhar(papelImgs[X][k], k)); }
-    trocaTextos(CENAS); trocaTextos(CAPITULOS); for (const k in FALANTES) if (!GENTE.includes(k)) trocaTextos(FALANTES[k]);
-  }
-  esqueceArte();
-}
-// tudo o que foi montado com o rosto de antes: monta de novo quando precisar
-function esqueceArte() {
-  for (const o of [sentAnalise, sentCacheParams, folhasTortas, cacheReflexo, cacheBorda, folhas9, celArte, vivoMario, olhos]) for (const k in o) delete o[k];
-  quadrosFeridos.clear(); cacheBraco.clear(); FIGLUZ.f.clear(); FIGLUZ.area = 0; jornalTV = jornalCheio = null;
-  if (palcoUnico) { const P = palcoUnico; if (P.ativo) P.parar(); for (const k in P.A) delete P.A[k]; P.atores = {}; P.marios = null; P.lugar = null; for (const k of Object.keys(P)) if (!P.nascida.has(k)) delete P[k]; }
-  if (cut8b && cut8b.refaz) cut8b.refaz();
-}
-
 // ===== sistemas/celular.js =====
 // O CELULAR NA TELA: quando alguem olha a hora numa cena, o proprio celular sobe na pata, a tela acende e, guardado, ele desce (ideia do LM,
 // 23/12/2026: "colocar um celular na tela, mostrando a hora ao inves de so o numero"). Vale pra qualquer cena: basta a acao
@@ -24502,6 +24506,7 @@ Object.assign(window.jogo, { kits, kitDe, comoSe, sanidade, mudarSanidade, ficou
 Object.assign(window.jogo, { andy, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
 Object.defineProperties(window.jogo, Object.getOwnPropertyDescriptors(apiSobrevivencia()));   // folego, curativo, infeccao (sistemas/sobrevivencia.js)
+Object.defineProperty(window.jogo, 'telhado', { get: () => cut8b });   // a cutscene da 8B, pra teste
 window.jogo.papel = { vestirPapel, papelDe, nomes, preparaPapel, comPapel, CONCORDA, get atual() { return papelAtual; } };   // quem chega da roca (sistemas/papeis.js)
 window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste
 window.jogo.acoes = { iniciarAcao, pousou, poseAcao, quadroAcao, alturaAbaixo, abrirMovel, moveis, QUEDA, get movelPerto() { return movelPerto; } };
