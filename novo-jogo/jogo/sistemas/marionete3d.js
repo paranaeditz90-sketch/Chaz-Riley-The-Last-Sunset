@@ -48,7 +48,7 @@ function marionete3d(P, id, ator) {
   if (ator) ator.gesto = m.gesto; return m;
 }
 // de costas: a folha pronta (lmMira, chazCostas...) com a cabeca solta do corpo, pra ela respirar e virar um pouco. dx, dy em pixels; dy so pra baixo
-const NUCA3D = { lmMira: 51, frankieCostas: 43, rilleyCostas: 36, chazCostas: 34, chazMochCostas: 34 };
+const NUCA3D = { lmBackRun: 40, lmMira: 51, frankieCostas: 43, rilleyCostas: 36, chazCostas: 34, chazMochCostas: 34 };
 function costasVivas3d(P, folha, q, dx, dy) {
   dx = Math.max(-2, Math.min(2, Math.round(dx))); dy = Math.max(0, Math.min(3, Math.round(dy))); if (!dx && !dy) return [folha, q, false];
   const nome = folha + '|' + q + '|' + dx + '|' + dy, A = P.A[folha], h = NUCA3D[folha]; if (P.A[nome] || !A) return [nome, 0, false];
