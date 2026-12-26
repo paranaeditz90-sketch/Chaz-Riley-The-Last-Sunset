@@ -105,10 +105,10 @@ async function roteiroEscada(P, liga) {
   await P.plano(0.95, (k, t, dt) => vive(dt, 1));
   // o tempo quase para: so o coracao, a respiracao e o relogio
   const conhece = historia.onibus === 'passou', SEG = conhece ? ESCADA_SEG + 3 : ESCADA_SEG;
-  if (conhece) { const V = { a: 0, k: 0, luz: 0 }, f = lembraDoPonto(V); P.sobre = f; tocarSom('onibus_freio', { volume: 0.35, taxa: 0.8 }); await P.plano(1.25, (k, t, dt) => { vive(dt, 0.3); V.k = k; V.a = t < 0.12 ? 0 : t < 1.0 ? 1 : 1 - (t - 1.0) / 0.25; V.luz = t < 0.12 ? t / 0.12 : Math.max(0, 1 - (t - 0.12) / 0.2) * 0.9; }); P.sobre = null; }   // ele ja viu essa cara hoje
+  if (conhece) { const V = { a: 0, k: 0, luz: 0 }, f = lembraDoPonto(V, P); P.sobre = f; tocarSom('onibus_freio', { volume: 0.35, taxa: 0.8 }); await P.plano(1.7, (k, t, dt) => { vive(dt, 0.3); V.k = k; V.t = t; V.a = t < 0.12 ? 0 : t < 1.42 ? 1 : 1 - (t - 1.42) / 0.28; V.luz = t < 0.12 ? t / 0.12 : Math.max(0, 1 - (t - 0.12) / 0.2) * 0.9; }); P.sobre = null; }   // ele ja viu essa cara hoje
   P.corAlvo = 0.42; P.camera(cam, 0.5); P.volume('amb_elevador', 0.05, 0.3); tocarSom('decide_abre', {}); let bate = 0;
   let r = await P.decide([{ id: 'abaixar', texto: 'ABAIXAR A ARMA', icone: ICONE_BAIXA }, { id: 'atirar', texto: 'ATIRAR', icone: ICONE_MIRA }, temCurativo() ? { id: 'curativo', texto: 'JOGAR O CURATIVO', icone: ICONE_CRUZ } : { id: 'nada', trancada: true, icone: ICONE_CADEADO }], SEG, (k, t, dt) => {
-    B.k = k; vive(dt, 0.13); if (conhece && t < SEG - 3.4) { U.q = t % 1.9 < 1.2 ? 0 : 1; U.dy = Math.sin(t * 2.2) * 0.006; }   // o urso tambem conhece ele: as patas baixam bate -= dt; if (bate < 0) { bate = mix(0.95, 0.42, k); tocarSom('coracao', { volume: mix(0.7, 1.15, k) }); P.trem = mix(0.5, 1.6, k); P.escuro = 0.1; }
+    B.k = k; vive(dt, 0.13); if (conhece && t < SEG - 3.4) { U.q = t % 1.9 < 1.2 ? 0 : 1; U.dy = Math.sin(t * 2.2) * 0.006; B.arma = t > 1.6 && t < 3.6 ? 2 : B.arma === 2 ? 0 : B.arma; }   /* o urso tambem conhece ele: as patas baixam, e o cano baixa um pouco e volta */ bate -= dt; if (bate < 0) { bate = mix(0.95, 0.42, k); tocarSom('coracao', { volume: mix(0.7, 1.15, k) }); P.trem = mix(0.5, 1.6, k); P.escuro = 0.1; }
   }); if (r === 'tempo' && conhece) r = 'abaixar'; P.decidiu = r;   // em quem ele deu passagem o dedo nao aperta sozinho
   P.corAlvo = 1;
   if (r === 'abaixar') {   // solta o ar: a arma desce devagar, a cor volta
