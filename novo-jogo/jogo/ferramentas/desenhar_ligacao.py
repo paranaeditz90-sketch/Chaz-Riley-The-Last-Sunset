@@ -62,7 +62,13 @@ def poses():
         P, _ = pe(dy=dy, ang=6, cy=1, orelha=False, bp=((17, 47 + dy), (29, 43 + dy) if n != 'desce0' else (24, 38))); D[n] = (P, f, tela(31 if n != 'desce0' else 25, y + dy - 4))
     P, _ = pe(dy=1, ang=6, cy=1, orelha=False); D['solta'] = (P, ['o2'], None); P, _ = pe(dy=2, ang=6, cy=1, orelha=False); D['soltaR'] = (P, ['o2'], None); P, _ = pe(dy=0, ang=0, orelha=False); D['para'] = (P, [], None)
     P, _ = pe(dx=1, ang=1, orelha=False, bp=((17, 47), (29, 43))); D['apoia'] = (P, ['o2'], None)
+    for n, f, k in (('dec', [], {}), ('decR', [], dict(dy=1)), ('decP', ['o0'], {}), ('decM', ['o2'], dict(ang=4, cy=1)), ('decMR', ['o2'], dict(ang=4, cy=1, dy=1)), ('decMP', ['o0'], dict(ang=4, cy=1)), ('decL', ['o1'], dict(ang=-2)), ('decLR', ['o1'], dict(ang=-2, dy=1)), ('decE', ['o0'], dict(ang=5, dy=1, cy=1)), ('decC', ['o3'], dict(dy=-1, ang=-3))):   # em pe, sem o celular, decidindo: olha a mao, desvia, engole, encara
+        P, _ = pe(orelha=False, **k); D[n] = (P, f, None)
     return D
+def virado(f, claro=(200, 170)):   # o quadro virado, com o 3 do lado certo
+    v = f[:, ::-1].copy(); m = (f[..., 0] > claro[0]) & (f[..., 2] > claro[1]) & (f[..., 3] > 0); m[:35] = False; ys, xs = np.nonzero(m)
+    if len(ys): a, b, c, d = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; v[a:b, 52 - d:52 - c] = f[a:b, c:d]
+    return v
 def rilley():
     """Rilley com a mao estendida enquanto o celular toca: os quadros de rilley_pegar com os olhos (rilley_olhar) e a boca (rilley_rostos) aprovados por cima, e a orelha que baixa.
     Devolve a folha, a mesma virada (com o 3 do lado certo) e os nomes"""
@@ -82,10 +88,7 @@ def rilley():
     D = {'pede': (3,), 'pedeR': (3, (), 0, 1), 'pedeP': (3, ['o0']), 'alerta': (4,), 'cel': (3, ['o2']), 'celR': (3, ['o2'], 0, 1), 'cansa': (2,), 'cansaR': (2, (), 0, 1), 'cansaP': (2, ['o0']), 'cansaC': (2, ['o2']), 'fala0': (2, ['b14']), 'fala1': (2, ['b15']),
          'recolhe': (0, ['o2']), 'murcha': (0, ['o2'], 2), 'murchaR': (0, ['o2'], 2, 1), 'murchaP': (0, ['o0'], 2), 'desvia': (0, ['o1'], 2), 'desviaP': (0, ['o0'], 3)}
     fs = [monta(*d) for d in D.values()]; vs = []
-    for f in fs:
-        v = f[:, ::-1].copy(); m = (f[..., 0] > 200) & (f[..., 2] > 170) & (f[..., 3] > 0); m[:35] = False; ys, xs = np.nonzero(m)
-        if len(ys): a, b, c, d = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; v[a:b, 52 - d:52 - c] = f[a:b, c:d]
-        vs.append(v)
+    vs = [virado(f) for f in fs]
     return Image.fromarray(np.concatenate(fs, 1)), Image.fromarray(np.concatenate(vs, 1)), list(D)
 def costas():
     """lmBackRun com o braco direito dobrado e o celular na orelha direita, nos 24 quadros. O braco solto sai, no lugar em que o corpo esta em cada quadro"""
@@ -117,7 +120,8 @@ def costas():
 if __name__ == '__main__':
     os.makedirs(SAI, exist_ok=True); b = Fone(); D = poses(); qs = {k: dq.para_img(b.quadro(*d)) for k, d in D.items()}
     f = Image.new('RGBA', (52 * len(qs), 64)); [f.paste(q, (52 * i, 0)) for i, q in enumerate(qs.values())]; f.save(os.path.join(SAI, 'lmFone.png'), optimize=True)
-    r, rv, rn = rilley(); r.save(os.path.join(SAI, 'rilleyEspera.png'), optimize=True); rv.save(os.path.join(SAI, 'rilleyEsperaV.png'), optimize=True); c = costas(); c.save(os.path.join(SAI, 'lmFoneCostas.png'), optimize=True); json.dump({'nomes': {'lmFone': list(qs), 'rilleyEspera': rn}, 'virados': ['rilleyEspera'], 'larg': {'lmFone': 52, 'lmFoneCostas': 64, 'rilleyEspera': 52}}, open(os.path.join(SAI, 'quadros.json'), 'w'))
+    Image.fromarray(np.concatenate([virado(np.array(q), (150, 110)) for q in qs.values()], 1)).save(os.path.join(SAI, 'lmFoneV.png'), optimize=True)
+    r, rv, rn = rilley(); r.save(os.path.join(SAI, 'rilleyEspera.png'), optimize=True); rv.save(os.path.join(SAI, 'rilleyEsperaV.png'), optimize=True); c = costas(); c.save(os.path.join(SAI, 'lmFoneCostas.png'), optimize=True); json.dump({'nomes': {'lmFone': list(qs), 'rilleyEspera': rn}, 'virados': ['rilleyEspera', 'lmFone'], 'larg': {'lmFone': 52, 'lmFoneCostas': 64, 'rilleyEspera': 52}}, open(os.path.join(SAI, 'quadros.json'), 'w'))
     if len(sys.argv) > 1:
         from PIL import ImageDraw
         cs = 11; ln = (len(qs) + cs - 1) // cs; o = Image.new('RGB', (cs * 170, (ln + 1) * 215 + 150), (128, 134, 128)); dr = ImageDraw.Draw(o)
