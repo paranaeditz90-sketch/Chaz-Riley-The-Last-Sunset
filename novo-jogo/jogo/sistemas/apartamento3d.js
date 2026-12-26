@@ -228,7 +228,7 @@ async function roteiroAp3d(P, liga, p) {
   await P.ate(dt => { passoProto3d(E, dt); cameraSegueAp(E, dt); setaAp(E); return proto3d !== E || (L.fimT > 1.3 && E.espera <= 0 && !(E.alcanca > 0)); });
   // ---------- 3. silencio. Ele fica onde esta, os tres chegam perto, a camera volta pro lado e a cena 2D continua dali ----------
   P.info.parte = 'volta'; evento('cena_luta_fim', { tiros: L.tiros }); evento('cena_jogavel_fim', { quem: 'lm', em: 'ap3d' }); ligaEntrada3d(false); E.recarga = null; E.correndo = lm.corre = false; E.mira.on = false; E.mira.t = 0; E.miraL = 0; E.alvo = null; E.vista = E.k = 1; el3('jogo').hidden = true; el3('obj').hidden = true; if (mochilaAberta) fecharPaineis();
-  if (historia.brigadeiro) { const c = Object.assign({}, P.cam), al = lm.alfa; P.info.parte = 'panela'; await panelaIntacta(P, S, vive); P.corta(c); lm.alfa = al; P.info.parte = 'volta'; }   // ninguem comeu
+  if (historia.brigadeiro) { P.info.parte = 'panela'; await panelaIntacta(P, vive); P.info.parte = 'volta'; }   // ninguem comeu
   const px = entregarAp(E); P.mostra2d = 1; await P.plano(0.05, (k, t, dt) => vive(dt)); P.mostra2d = false; for (const a of E.amigos) a.modo = 'volta';
   await voa(2.1, () => ladoAp(P), (dt, k, t) => {
     barrasAp(P, k * 1.3 - 0.3);    lm.alfa += (1 - lm.alfa) * Math.min(1, dt * 5); E.armaK += (0 - E.armaK) * Math.min(1, dt * 9); E.k = 1; if (P.vai(lm, KA.p(px), 0, 1.5, dt)) lm.rumo = vira3d(lm.rumo, -Math.PI / 2, Math.min(1, dt * 7)); for (const a of E.amigos) { a.alfa += (1 - a.alfa) * Math.min(1, dt * 5); a.medo = 1; if (t < a.d.espera * 0.5) continue; if (P.vai(a, KA.p(a.d.volta), 0, 1.75, dt)) a.rumo = vira3d(a.rumo, -Math.PI / 2, Math.min(1, dt * 7)); }

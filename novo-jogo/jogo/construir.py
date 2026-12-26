@@ -176,7 +176,7 @@ def folhas_janela():
 def folhas_ligacao():
     """O LM com o celular na orelha (ferramentas/desenhar_ligacao.py)"""
     pasta = caminho('assets/ligacao'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
-    return {'nomes': q['nomes'], 'folhas': {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q['larg'].items()}}
+    return {'nomes': q['nomes'], 'folhas': {n: [fw] + [data_uri(os.path.join(pasta, n + v + '.png')).split(',', 1)[1] for v in (('', 'V') if n in q['virados'] else ('',))] for n, fw in q['larg'].items()}}
 def folhas_mochila():
     """A atuacao da conversa da mochila (ferramentas/desenhar_mochila.py): folhas [largura, normal, do outro lado] e o nome de cada quadro"""
     pasta = caminho('assets/mochila'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8')); b = lambda n: data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]

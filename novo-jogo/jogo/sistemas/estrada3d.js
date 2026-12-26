@@ -33,7 +33,7 @@ async function roteiroEstrada3d(P, liga) {
   G.chaz.oculto = G.rilley.oculto = false; largo(); olha({ frankie: -1, lm: -1, chaz: 1, rilley: 1 }); P.corta(cam(0.12, 1.78, 2.2, 0.02, 1.2, -0.3)); P.camera(cam(0.08, 1.72, 1.9, 0.02, 1.22, -0.3), 3.4); await P.plano(0.35); await P.fala('frankie', F[2], { seg: 2.3 }); await P.plano(0.45); volta();
   // 6. o silencio dele, e a resposta. A camera chega devagar
   doLm(5); S.corre = KE.poste * 6 + KE.poste * 2 - M.vel * 4.1; G.lm.cara = vivo ? '' : 'triste'; await P.plano(1.2); olha({ lm: 1 }); P.camera(cam(0.3, 1.46, 1.16, 0.7, 1.26, 0.28), 4.4); await P.fala('lm', F[3], { seg: 3.6 });
-  if (historia.ligacao === 'deixou' || historia.ligacao === 'tempo') { G.lm.oculto = true; await chamadaPerdida(P, som); }   // 6b. o celular no colo dele (sistemas/ligacao3d.js)
+  if (historia.ligacao === 'deixou' || historia.ligacao === 'tempo') { G.lm.oculto = true; await chamadaPerdida(P, som); doLm(3); olha({ lm: 1 }); await P.plano(0.6); olha({ lm: -1 }); G.lm.cara = 'triste'; await P.plano(1.0); }   // 6b. o celular no colo dele (sistemas/ligacao3d.js)
   // 7. ela escuta, e olha de novo pra frente: a avenida travada. O vermelho da sirene chega antes na cara dela
   G.rilley.oculto = false; frente(true); G.lm.oculto = G.chaz.oculto = true; olha({ frankie: -1 }); P.corta(cam(-0.1, 1.5, 1.56, -0.7, 1.22, 0.28)); P.camera(cam(-0.16, 1.48, 1.46, -0.7, 1.22, 0.28), 2); await P.plano(0.7); S.trava = 26; olha({ frankie: 1 }); await P.plano(0.45); G.frankie.cara = 'surpreso'; await P.plano(0.35);
   // 8. de tras: a luz do farol acha os carros largados, e ela pisa no freio

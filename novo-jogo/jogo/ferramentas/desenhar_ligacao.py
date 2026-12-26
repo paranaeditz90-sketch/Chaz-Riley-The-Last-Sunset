@@ -63,6 +63,30 @@ def poses():
     P, _ = pe(dy=1, ang=6, cy=1, orelha=False); D['solta'] = (P, ['o2'], None); P, _ = pe(dy=2, ang=6, cy=1, orelha=False); D['soltaR'] = (P, ['o2'], None); P, _ = pe(dy=0, ang=0, orelha=False); D['para'] = (P, [], None)
     P, _ = pe(dx=1, ang=1, orelha=False, bp=((17, 47), (29, 43))); D['apoia'] = (P, ['o2'], None)
     return D
+def rilley():
+    """Rilley com a mao estendida enquanto o celular toca: os quadros de rilley_pegar com os olhos (rilley_olhar) e a boca (rilley_rostos) aprovados por cima, e a orelha que baixa.
+    Devolve a folha, a mesma virada (com o 3 do lado certo) e os nomes"""
+    S = lambda n: np.array(Image.open(os.path.join(AQUI, '..', 'assets', 'sprites', n + '.png')).convert('RGBA')); pg, ol, ro, pa = S('rilley_pegar'), S('rilley_olhar'), S('rilley_rostos'), S('rilley_parado')[:, :52]; q = lambda F, i: F[:, 52 * i:52 * i + 52]
+    def desl(f):   # quanto a cabeca andou do parado ate este quadro
+        r = pa[8:32, 8:48].astype(int); return min(((np.abs(f[8 + dy:32 + dy, 8 + dx:48 + dx].astype(int) - r).sum(), dx, dy) for dy in range(-6, 7) for dx in range(-4, 5)))[1:]
+    def monta(k, caras=(), orelha=0, desce=0):
+        f = q(pg, k).copy(); dx, dy = desl(f)
+        for c in caras:
+            o = q(ol if c[0] == 'o' else ro, int(c[1:]))
+            for y, x in zip(*np.nonzero(o[..., 3])):
+                if 0 <= y + dy < 64 and 0 <= x + dx < 52: f[y + dy, x + dx] = o[y, x]
+        if orelha:   # a orelha perde linhas no meio e a ponta desce: o topo da cabeca fica onde estava
+            t = 6 + dy; meio = [t + 3 + 2 * i for i in range(orelha)]; f = np.concatenate([np.zeros((orelha, 52, 4), np.uint8), np.delete(f, [m for m in meio if 0 <= m < 64], 0)])[-64:]
+        if desce: f = np.concatenate([np.zeros((desce, 52, 4), np.uint8), np.delete(f, [50 - i for i in range(desce)], 0)])   # respira: o tronco assenta
+        return f
+    D = {'pede': (3,), 'pedeR': (3, (), 0, 1), 'pedeP': (3, ['o0']), 'alerta': (4,), 'cel': (3, ['o2']), 'celR': (3, ['o2'], 0, 1), 'cansa': (2,), 'cansaR': (2, (), 0, 1), 'cansaP': (2, ['o0']), 'cansaC': (2, ['o2']), 'fala0': (2, ['b14']), 'fala1': (2, ['b15']),
+         'recolhe': (0, ['o2']), 'murcha': (0, ['o2'], 2), 'murchaR': (0, ['o2'], 2, 1), 'murchaP': (0, ['o0'], 2), 'desvia': (0, ['o1'], 2), 'desviaP': (0, ['o0'], 3)}
+    fs = [monta(*d) for d in D.values()]; vs = []
+    for f in fs:
+        v = f[:, ::-1].copy(); m = (f[..., 0] > 200) & (f[..., 2] > 170) & (f[..., 3] > 0); m[:35] = False; ys, xs = np.nonzero(m)
+        if len(ys): a, b, c, d = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; v[a:b, 52 - d:52 - c] = f[a:b, c:d]
+        vs.append(v)
+    return Image.fromarray(np.concatenate(fs, 1)), Image.fromarray(np.concatenate(vs, 1)), list(D)
 def costas():
     """lmBackRun com o braco direito dobrado e o celular na orelha direita, nos 24 quadros. O braco solto sai, no lugar em que o corpo esta em cada quadro"""
     R = np.array(Image.open(os.path.join(AQUI, '..', 'assets', 'cutscene8b', 'lmBackRun.png')).convert('RGBA')); n = R.shape[1] // 64; o = Image.new('RGBA', (64 * n, 72)); ref = R[:41, 16 * 64:17 * 64]; K = (16, 10, 21, 255); cor = (56, 39, 47, 255); esc = (37, 26, 32, 255); YY, XX = np.mgrid[0:72, 0:64]
@@ -80,14 +104,26 @@ def costas():
         cot = (45.5 + dx, 46 + dy); mao = (46 + dx, 36.5 + dy); m = seg((37 + dx, 45.5 + dy), cot, 2.9) | seg(cot, mao, 2.5) | seg(mao, mao, 3.0); v = np.pad(m, 1); anel = (v[:-2, 1:-1] | v[2:, 1:-1] | v[1:-1, :-2] | v[1:-1, 2:]) & ~m; dentro = (XX < 39 + dx) & (f[..., 3] > 0)
         q = cab[..., 3] > 0; f[q] = cab[q]; X, Y = 45 + dx, 24 + dy; f[Y:Y + 12, X:X + 5] = K; f[Y + 1:Y + 11, X + 1:X + 4] = (58, 62, 76, 255); f[Y + 1:Y + 11, X + 3] = (124, 130, 148, 255)
         f[anel & ~dentro] = K; f[m] = cor; f[m & ~np.roll(m, -2, 0)] = esc; o.paste(Image.fromarray(f), (64 * i, 0))
-    return o
+    # falando de costas: a cabeca (com a orelha, o celular e a pata) sobe, tomba e assenta; o corpo passa o peso. 24..29
+    b = np.array(o)[:, 64 * 16:64 * 17]; x = Image.new('RGBA', (64 * (n + 6), 72)); x.paste(o, (0, 0))
+    for j, (sobe, torto, peso) in enumerate(((1, 0, 0), (1, 2, 0), (0, 2, 1), (0, -1, 1), (-1, -2, 0), (-1, 0, 1))):
+        t = np.zeros_like(b)
+        for y in range(72):
+            k = max(0, min(1, (46 - y) / 40)); d = int(round(torto * k)) + (peso if y < 60 else 0); yy = y + (sobe if y < 42 else 0)
+            if 0 <= yy < 72: t[y] = np.roll(b[yy], d, 0)
+        x.paste(Image.fromarray(t), (64 * (n + j), 0))
+    return x
 
 if __name__ == '__main__':
     os.makedirs(SAI, exist_ok=True); b = Fone(); D = poses(); qs = {k: dq.para_img(b.quadro(*d)) for k, d in D.items()}
     f = Image.new('RGBA', (52 * len(qs), 64)); [f.paste(q, (52 * i, 0)) for i, q in enumerate(qs.values())]; f.save(os.path.join(SAI, 'lmFone.png'), optimize=True)
-    c = costas(); c.save(os.path.join(SAI, 'lmFoneCostas.png'), optimize=True); json.dump({'nomes': {'lmFone': list(qs)}, 'larg': {'lmFone': 52, 'lmFoneCostas': 64}}, open(os.path.join(SAI, 'quadros.json'), 'w'))
+    r, rv, rn = rilley(); r.save(os.path.join(SAI, 'rilleyEspera.png'), optimize=True); rv.save(os.path.join(SAI, 'rilleyEsperaV.png'), optimize=True); c = costas(); c.save(os.path.join(SAI, 'lmFoneCostas.png'), optimize=True); json.dump({'nomes': {'lmFone': list(qs), 'rilleyEspera': rn}, 'virados': ['rilleyEspera'], 'larg': {'lmFone': 52, 'lmFoneCostas': 64, 'rilleyEspera': 52}}, open(os.path.join(SAI, 'quadros.json'), 'w'))
     if len(sys.argv) > 1:
         from PIL import ImageDraw
         cs = 11; ln = (len(qs) + cs - 1) // cs; o = Image.new('RGB', (cs * 170, (ln + 1) * 215 + 150), (128, 134, 128)); dr = ImageDraw.Draw(o)
         for i, (k, q) in enumerate(qs.items()): z = q.resize((156, 192), 0); o.paste(z, (i % cs * 170, i // cs * 215 + 14), z); dr.text((i % cs * 170 + 3, i // cs * 215 + 1), k, fill='white')
         z = c.crop((0, 0, 64 * 13, 72)).resize((64 * 26, 144), 0); o.paste(z, (0, ln * 215 + 10), z); z = c.crop((64 * 13, 0, 64 * 24, 72)).resize((64 * 22, 144), 0); o.paste(z, (0, ln * 215 + 165), z); o.save(sys.argv[1]); print(o.size, len(qs))
+        o = Image.new('RGB', (52 * 3 * 9, 64 * 3 * 4 + 72 * 3), (128, 134, 128))
+        for l, im in enumerate((r, rv)):
+            for i in range(len(rn)): z = im.crop((52 * i, 0, 52 * i + 52, 64)).resize((156, 192), 0); o.paste(z, (i % 9 * 156, (l * 2 + i // 9) * 192), z)
+        z = c.crop((64 * 24, 0, c.width, 72)).resize(((c.width - 64 * 24) * 3, 216), 0); o.paste(z, (0, 768), z); o.save(sys.argv[1].replace('.png', '_r.png'))
