@@ -17,4 +17,6 @@ Tempo: elevador, ônibus e porta medidos no jogo; as outras são estimadas (depe
 
 Já têm escolha ou jogo: rua, mercado, janela, mochila, alerta, porta, escada, garagem, avenida.
 
-Por onde começar: elevador, ônibus e porta da Frankie. Já estão filmadas no palco, são as primeiras do jogo, e ensinam logo na abertura que a cena é jogo.
+FEITAS em 26/12/2026 (LM: "Pode fazer os 3"): elevador, ônibus e porta da Frankie (sistemas/escolhas_cena.js). O urso do ônibus é o mesmo do mercado e da escada.
+
+Por onde começamos: elevador, ônibus e porta da Frankie. Já estão filmadas no palco, são as primeiras do jogo, e ensinam logo na abertura que a cena é jogo.
