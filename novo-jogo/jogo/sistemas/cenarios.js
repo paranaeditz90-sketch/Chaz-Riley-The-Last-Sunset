@@ -609,7 +609,7 @@ function desenharElevador() {
 
 // ---------- paisagem do por do sol (janela do onibus) ----------
 // desenha a paisagem num retangulo; t = tempo do sol (desce); desl = quanto o mundo andou (positivo: paisagem vai pra esquerda)
-let comBrilhoSol = false;
+let comBrilhoSol = false, paisagemLonge = false;   // paisagemLonge: sem cerca nem poste (no palco eles sao pecas que passam de verdade)
 function paisagem(X, Y, Wd, Hd, t, desl) {
   desl = -desl;   // o onibus anda pra esquerda (frente do lado esquerdo): la fora tudo corre pra direita
   const horiz = Y + Math.round(Hd * 0.62);
@@ -660,6 +660,7 @@ function paisagem(X, Y, Wd, Hd, t, desl) {
   px(ctx, X, horiz, Wd, Y + Hd - horiz, '#8a7a3a');
   for (let k = 0; k < 4; k++) { const yy = horiz + Math.round((Y + Hd - horiz) * (k + 1) / 5); px(ctx, X, yy, Wd, 1, k % 2 ? '#7a6a32' : '#9c8a44'); }
   px(ctx, X, horiz, Wd, 1, '#e0b060');
+  if (paisagemLonge) return;
   const vao = 26, base = Math.round(desl * 1.4);
   for (let xx = -((base % vao) + vao) % vao; xx < Wd; xx += vao) px(ctx, X + xx, horiz + Math.round(Hd * 0.12), 2, Math.round(Hd * 0.12), '#3a2a20');
   px(ctx, X, horiz + Math.round(Hd * 0.15), Wd, 1, '#4a3a2a');
