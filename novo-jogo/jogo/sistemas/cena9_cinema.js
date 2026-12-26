@@ -136,7 +136,7 @@ async function roteiroCinema9(P, liga) {
     lm.cara = ''; P.camera(() => camCasa(lm.x), 0.95); await P.ate(dt => P.vai(lm, K.x, K9.anda, vel(1.4), dt)); await P.plano(0.3, k => P.camera(() => camCasa(lm.x), mix(0.95, 0.55, k)));
   }
   // o bilhete: tira do ima, e o papel sobe na frente da camera; a cozinha sai de foco
-  INFO.parte = 'bilhete'; const linhas = passosC9().find(p => p.bilhete).bilhete, folha = { y: 1, n: 0, k: 0, linhas }; let baixa = false; await P.plano(0.5); som('papel_abre'); S.bilhete = false; P.volume('amb_apartamento', 0.12, 0.6); P.volume('amb_grilos', 0, 0.6); P.volume('amb_mato', 0, 0.6); P.volume('amb_chiado_tv', 0.03, 0.6);
+  INFO.parte = 'bilhete'; const linhas = linhasDoBilhete(passosC9().find(p => p.bilhete)), folha = { y: 1, n: 0, k: 0, linhas }; INFO.linhas = linhas; let baixa = false; await P.plano(0.5); som('papel_abre'); S.bilhete = false; P.volume('amb_apartamento', 0.12, 0.6); P.volume('amb_grilos', 0, 0.6); P.volume('amb_mato', 0, 0.6); P.volume('amb_chiado_tv', 0.03, 0.6);
   P.camera({ x: 7.78, y: 1.28, z: 4.35, yaw: 0.12, pit: -0.06 }, 0.8); await P.plano(0.55, k => { lm.alfa = 1 - sm(k); }); P.sobre = g => papelC9(P, g, folha); await P.plano(0.8, k => { folha.y = 1 - sm(k); P.desfoca = sm(k); }); lm.rumo = PI / 2; lm.gesto = G9(0, 1); await P.plano(2.6);
   P.aviso({ id: 'baixar', texto: 'Baixar o bilhete', tela: [480, 418], fazer: () => { baixa = true; } }); await P.ate(() => baixa); P.aviso(null); som('papel_abre'); evento('cena_leu_bilhete', { olhou: INFO.olhou.length });
   // 6. Rilley chega na porta da cozinha. A camera da a volta no LM: ele na frente, Rilley la atras

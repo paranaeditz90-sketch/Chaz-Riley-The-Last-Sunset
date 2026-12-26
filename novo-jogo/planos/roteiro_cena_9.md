@@ -16,6 +16,8 @@ LM: Mãe, trouxe os menino!
 
 O bilhete: "Filho, tu esqueceu a blusa. Vi na TV. Fui te buscar. Não sai daí. Tem bolo."
 
+Se o LM não atendeu a mãe na noite do AP (aprovado pelo LM em 26/12, "Põe essa"): "Filho, tu esqueceu a blusa. Vi na TV. Te liguei. Fui te buscar. Não sai daí. Tem bolo."
+
 Rilley: *da porta* LM? Achou ela?
 
 *LM dobra o bilhete. Dobra de novo. Dobra até não dar mais.*

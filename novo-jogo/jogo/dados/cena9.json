@@ -38,6 +38,7 @@
         {"acao": "montar9"},
         {"acao": "procurar9", "quem": "lm", "pronto": "leu", "rubrica": "*Ninguém ataca. Não tem sangue, não tem bagunça. Na mesa, um prato coberto com pano. Na geladeira, um bilhete.*",
           "bilhete": ["Filho, tu esqueceu a blusa.", "Vi na TV. Fui te buscar.", "Não sai daí. Tem bolo."],
+          "bilhete_nao_atendeu": ["Filho, tu esqueceu a blusa.", "Vi na TV. Te liguei. Fui te buscar.", "Não sai daí. Tem bolo."],
           "_encenacao": "sala (TV fora do ar, foto do LM), quarto (cama feita, chinelo, armario com um cabide vazio) e cozinha. Cada coisa tem uma reacao sem fala"},
         {"acao": "rotulo", "id": "leu"},
         {"acao": "naPorta9", "seg": 1.5},

@@ -31,11 +31,14 @@ setTimeout(()=>{
  ok(FALAS.every(([q,t])=>md.includes(nomes[q]+': '+t)),'falas iguais ao roteiro guardado');
  const BIL='Filho, tu esqueceu a blusa. Vi na TV. Fui te buscar. Não sai daí. Tem bolo.';
  ok(passos.find(p=>p.bilhete).bilhete.join(' ')===BIL&&md.includes(BIL),'o bilhete palavra por palavra');
+ const BIL2='Filho, tu esqueceu a blusa. Vi na TV. Te liguei. Fui te buscar. Não sai daí. Tem bolo.';
+ ok(passos.find(p=>p.bilhete).bilhete_nao_atendeu.join(' ')===BIL2&&md.includes(BIL2),'quem nao atendeu le "Te liguei.", palavra por palavra');
  ok(!Object.entries(C).some(([k,c])=>!ids.includes(k)&&(c.passos||[]).some(p=>ids.includes(p.para)))&&C.quintal9.passos.some(p=>p.para==='sitio6'),'nenhuma cena da historia corta pra ca (quem entra e a versao cinema)');
  ok(/id="btCena9"/.test(html)&&!J.ORDEM_HISTORIA.some(k=>ids.includes(k)),'a Cena 9 antiga ficou so no botao dela, fora da ordem da historia');
  const usados=['galo','galinha','papel_abre','papel_dobra','papel_teima','porta_range','armario_range','degrau','escada_encosta','telha','pano','passo_terra','passo_madeira','choro_lm','amb_passaros','amb_chiado_tv','ofegar_cachorro_grande','porta_pancada','vida_carro','sacar_longa'];
  ok(usados.every(k=>S[k]&&S[k].arquivos.length),'todo som da cena tem arquivo '+usados.filter(k=>!S[k]||!S[k].arquivos.length));
  function jogar(op){
+  J.historia.ligacao=op.ligacao||null;
   J.sairDaCena(false); J.historia.mortos.length=0; J.historia.machucado=op.machucado||0; tocou.length=0;
   if(op.foto){ J.historia.foto='guardar'; J.historia.galoes=2; J.comecarCena('telhado8b'); } else J.comecarCena('sitio9');
   const R={cenas:[],falas:[],dobras:0,som:null,maxVel:0,emo:new Set(),reg:{}};
@@ -51,6 +54,7 @@ setTimeout(()=>{
    if(jog&&c.id==='sitio9') alvo=0;
    if(jog&&c.id==='casa9'){ const n=c.def.casa9.coisas.find(o=>!q.vistas[o.id]&&(op.tudo||o.id==='bilhete')); if(n) alvo=n.x; if(q.olhando) R.emo.add(J.emocaoDe('lm')); if(q.olhando&&Math.abs(lm.vel)>20) R.andouOlhando=true; R.maxVel=Math.max(R.maxVel,Math.abs(lm.vel)); if(q.olhando||q.leitura) alvo=null; }
    E.dirT=alvo!==null&&lm.x<alvo-4; E.esqT=alvo!==null&&lm.x>alvo+4;
+   if(q.leitura) R.leu=q.leitura.linhas.join(' ');
    if(a&&(q.leitura||(alvo!==null&&Math.abs(lm.x-alvo)<=5))) J.fazerAcaoCena();
    if(q.vistas&&c.id==='casa9') R.olhou=Object.keys(q.vistas); if(q.dobra) R.dobras=Math.max(R.dobras,q.dobra.n);
    if(c.id==='casa9'&&q.larga&&c.atores.rilley.bilhete) R.pegou=true;
@@ -70,6 +74,7 @@ setTimeout(()=>{
  ok(!R.manca&&R.chaz.x<200&&R.chaz.olha<0,'inteiro e de bem: nao manca, e o Chaz esta com os outros olhando pra ele');
  const faltou=['galo','galinha','papel_abre','papel_dobra','papel_teima','porta_range','armario_range','degrau','escada_encosta','telha','pano','passo','tv_desliga','fala_nova'].filter(k=>!R.som.has(k)); ok(!faltou.length,'os sons tocam '+faltou);
  const normal=R.maxVel;
+ for(const [l,t] of [[null,BIL],['atendeu',BIL],['deixou',BIL2],['tempo',BIL2]]) { const r=jogar({ligacao:l}); ok(r.chegou&&r.leu===t,'de lado, ligacao '+l+': le "'+r.leu+'"'); }
  R=jogar({machucado:4}); ok(R.chegou&&R.olhou.join()==='bilhete'&&R.manca&&R.maxVel<normal*0.8,'machucado: o LM manca e anda devagar ('+R.maxVel.toFixed(0)+' contra '+normal.toFixed(0)+'), e da pra ir direto no bilhete');
  R=jogar({foto:{escolha:'atras',toma:true,machucado:3}}); ok(R.chegou&&R.cenas[0]==='telhado8b'&&R.cenas[1]==='sitio9','o que veio da 8B vale aqui ('+R.cenas.join(' > ')+')');
  ok(R.manca&&R.chaz.x>400&&R.chaz.olha>0,'quem perdeu a confianca do Chaz: ele fica longe, de costas');

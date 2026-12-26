@@ -7,6 +7,8 @@ const LETRA_CEL = { a: ['000', '110', '001', '111', '111'], c: ['000', '011', '1
 const glifoCel = c => LETRA_CEL[c] || FONTE[c] || LETRA_CEL[' '], larguraCel = (s, e = 1) => { let w = 0; for (const c of s) w += (glifoCel(c)[0].length + 1) * e; return w - e; };
 function escreveCel(r, s, meio, y, cor, e = 1) { let x = Math.round(meio - larguraCel(s, e) / 2); for (const c of s) { const G = glifoCel(c); G.forEach((l, j) => { for (let i = 0; i < l.length; i++) if (l[i] === '1') r(x + i * e, y + j * e, e, e, cor); }); x += (G[0].length + 1) * e; } }
 const MAE_GRANDE = ['1000100000000000000', '1101100110100000000', '1010101011000000000', '1010100000000000000', '1010100111000011100', '1000100000100100010', '1000100111100111110', '1000101000100100000', '1000100111100011110'];   // "Mãe" de corpo inteiro: a de 3x5 virava "Mōe"
+const naoAtendeu = () => historia.ligacao === 'deixou' || historia.ligacao === 'tempo';
+const linhasDoBilhete = p => naoAtendeu() ? p.bilhete_nao_atendeu : p.bilhete;   // Cena 9: quem deixou a mae tocar le "Te liguei."
 function respostaLigacao(r) { if (historia.ligacao) return; historia.ligacao = r; }   // vale pro 3D e pro 2D
 const segundaConversa = quem => !historia.ligacao && !!(quem === 'rilley' ? historia.mochila : historia.janela);   // o celular toca na pergunta da segunda pessoa
 
@@ -119,9 +121,9 @@ async function panelaIntacta(P, passo) { if (!historia.brigadeiro) return; const
 
 // ---------- no carro, se ele deixou tocar: o celular no colo. Ele liga de volta e nao completa. Sem fala ----------
 async function chamadaPerdida(P, som) {
-  if (historia.ligacao !== 'deixou' && historia.ligacao !== 'tempo') return; const { mix, sm } = P, C = { k: 0, tela: telaCel('nada'), dedo: null, luz: 0, trem: 0 };
+  if (!naoAtendeu()) return; const { mix, sm } = P, C = { k: 0, tela: telaCel('nada'), dedo: null, luz: 0, trem: 0 };
   const f = g => { const y = Math.round(mix(280, 2, sm(C.k)) + C.trem); g.save(); g.imageSmoothingEnabled = false; if (C.luz) { g.globalAlpha = 0.45 * C.luz; g.globalCompositeOperation = 'lighter'; g.drawImage(celularArte('lm', '21:44').brilho, 50, y - 60, 380, 340); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; } g.drawImage(C.tela, 146, y, C.tela.width * 2, C.tela.height * 2); if (C.dedo) polegarCel(g, 170, y, 2, ...C.dedo); g.restore(); }, t0 = P.sobre; let T = 0; const vive = dt => { T += dt; C.trem = Math.round(Math.sin(T * 7) * 1.2); };
   P.sobre = f; P.desfoca = 0.9; evento('chamada_perdida', {}); await P.plano(0.45, (k, t, dt) => { vive(dt); C.k = k; }); await P.plano(0.25, (k, t, dt) => vive(dt)); C.tela = telaCel('perdida'); C.luz = 1; som('fala_abre', 0.4, 0.9); await P.plano(1.9, (k, t, dt) => vive(dt));
-  await P.plano(0.3, (k, t, dt) => { vive(dt); C.dedo = [mix(80, 38, sm(k)), mix(165, 113, sm(k)), 0]; }); C.tela = telaCel('chama', 1); await P.plano(0.3, (k, t, dt) => { vive(dt); C.dedo = [mix(38, 84, sm(k)), mix(113, 175, sm(k)), 0]; }); C.dedo = null;
+  await P.plano(0.3, (k, t, dt) => { vive(dt); C.dedo = [mix(80, 38, sm(k)), mix(165, 113, sm(k)), 0]; }); await P.plano(0.16, (k, t, dt) => { vive(dt); C.dedo = [38, 113, 1]; }); C.tela = telaCel('chama', 1); await P.plano(0.3, (k, t, dt) => { vive(dt); C.dedo = [mix(38, 84, sm(k)), mix(113, 175, sm(k)), 0]; }); C.dedo = null;
   for (let i = 1; i <= 3; i++) { C.tela = telaCel('chama', i); som('decide_tique', 0.6, 0.55); await P.plano(0.62, (k, t, dt) => vive(dt)); } C.tela = telaCel('semsinal'); som('celular_desliga', 0.8); await P.plano(1.3, (k, t, dt) => vive(dt)); C.tela = telaCel('nada'); C.luz = 0; await P.plano(0.6, (k, t, dt) => vive(dt)); P.sobre = t0 || null; P.desfoca = 0;
 }

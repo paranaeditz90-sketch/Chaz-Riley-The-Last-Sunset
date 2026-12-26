@@ -12,7 +12,7 @@ const JN = { x0: KA.p(150), x1: KA.p(198), y0: KA.p(50), y1: KA.p(90), meio: KA.
 const ICONE_MAO = 'M12 20V11h3v7h1V8h3v10h1V8h3v10h1v-7h3v13l-4 7h-9l-5-8 2-3zM9 19l3 4', ICONE_PUNHO = 'M10 14h4v-3h5v2h5v2h5v9l-4 7H14l-4-7z';
 function acaoJanela3d(p) {
   if (p.acao === 'ligacaoResposta') { respostaLigacao(p.fez); proximoPasso(); return true; }
-  if (p.acao === 'ligacaoPerdida') { if (historia.ligacao === 'deixou' || historia.ligacao === 'tempo') proximoPasso(); else irPraRotulo(p.ir); return true; }
+  if (p.acao === 'ligacaoPerdida') { if (naoAtendeu()) proximoPasso(); else irPraRotulo(p.ir); return true; }
   if (p.acao === 'ligacaoPula') { if (historia.ligacao) irPraRotulo(p.ir); else proximoPasso(); return true; }
   if (p.acao === 'mochilaResposta') { respostaMochila(p.fez); proximoPasso(); return true; }
   if (p.acao === 'janelaResposta') { respostaJanela(p.fez); proximoPasso(); return true; }
@@ -43,15 +43,16 @@ async function montarJanela3d(P, S) {
   T.vidro = P.textura(48, 40, (r, g, w, h) => { for (let i = 0; i < h; i++) { r(6 + i * 0.5 | 0, h - i, 5, 1, 'rgba(120,140,220,1)'); r(30 + i * 0.4 | 0, h - i, 3, 1, 'rgba(120,140,220,1)'); } });
   // o reflexo dos dois no vidro, de noite. A cidade ja vem pintada atras, apagada e longe dos rostos: somar luz por cima dela riscava a cara dos dois.
   // So a cabeca e os ombros: o 3 do peito nao aparece virado. baixa: quantos pontos o LM abaixou a cabeca
-  const Z = 3, reflexo = (boca, baixa) => P.textura(48 * Z, 40 * Z, (r, g, w, h) => {
+  // pose: o LM do reflexo atua com as poses de 'esperando' da ligacao (respira, pisca, desvia, encara). pis: Rilley de olho fechado
+  const Z = 3, reflexo = (pose, boca, pis, baixa) => P.textura(48 * Z, 40 * Z, (r, g, w, h) => {
     const c = P.tela(w, h), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.fillStyle = '#141633'; q.fillRect(0, 0, w, h); q.fillStyle = '#1b1c3e'; q.fillRect(0, 54, w, h - 54); q.fillStyle = '#0f1026'; for (const [x, y, a] of [[0, 78, 22], [22, 66, 14], [52, 72, 24], [80, 60, 12], [126, 70, 18]]) q.fillRect(x, y, a, h - y); q.fillStyle = '#9a7f52'; for (const [x, y] of [[4, 88], [10, 98], [27, 60], [72, 66], [134, 64], [139, 84], [58, 58], [16, 82]]) q.fillRect(x, y, 2, 2);
-    const cabeca = (id, x, y, esc, vira, k) => { const t = P.tela(52, 64), u = t.getContext('2d'); u.drawImage(imgs[id + 'Parado'], 0, 0, 52, 64, 0, 0, 52, 64); if (k) u.drawImage(imgs[ROSTOS.personagens[id].folha], (ROSTOS.emocoes.length * 2 + k - 1) * 52, 0, 52, 64, 0, 0, 52, 64); q.save(); q.translate(x + (vira ? 52 * esc : 0), y); q.scale(vira ? -esc : esc, esc); q.globalAlpha = 1; const m = P.tela(52, 64), v = m.getContext('2d'); v.drawImage(t, 0, 0); v.globalCompositeOperation = 'source-in'; v.fillStyle = '#141633'; v.fillRect(0, 0, 52, 64); q.drawImage(m, 0, 0); q.globalAlpha = 0.66; q.drawImage(t, 0, 0); q.restore(); };
-    cabeca('lm', -14, 53 + baixa, 1.75, false, 0); cabeca('rilley', 62, 57, 1.75, true, boca); g.drawImage(c, 0, 0);
+    const cabeca = (id, x, y, esc, vira, k, de, q0) => { const t = P.tela(52, 64), u = t.getContext('2d'); u.drawImage(de, q0 * 52, 0, 52, 64, 0, 0, 52, 64); if (k) u.drawImage(imgs[ROSTOS.personagens[id].folha], (ROSTOS.emocoes.length * 2 + k - 1) * 52, 0, 52, 64, 0, 0, 52, 64); q.save(); q.translate(x + (vira ? 52 * esc : 0), y); q.scale(vira ? -esc : esc, esc); q.globalAlpha = 1; const m = P.tela(52, 64), v = m.getContext('2d'); v.drawImage(t, 0, 0); v.globalCompositeOperation = 'source-in'; v.fillStyle = '#141633'; v.fillRect(0, 0, 52, 64); q.drawImage(m, 0, 0); q.globalAlpha = 0.66; q.drawImage(t, 0, 0); q.restore(); };
+    cabeca('lm', -14, 53 + baixa, 1.75, false, 0, P.A.lmFone.cv, quadroLig(pose)[1]); cabeca('rilley', 62, 57, 1.75, true, boca, imgs.rilleyParado, pis ? 13 : 0); g.drawImage(c, 0, 0);
   });
-  T.reflexo = [reflexo(0, 0), reflexo(1, 0), reflexo(2, 0), reflexo(0, 2), reflexo(0, 5)];
+  const feitos = {}; T.reflexo = (...a) => feitos[a.join()] || (feitos[a.join()] = reflexo(...a));
   const solta = P.tela(8, 8), s = solta.getContext('2d'); [['#5a6a8a', 1, 0, 6, 8], ['#e8ecf4', 1, 0, 6, 2], ['#3a5ab0', 1, 3, 6, 3], ['#d8dce8', 2, 0, 1, 8]].forEach(([c, x, y, a, b]) => { s.fillStyle = c; s.fillRect(x, y, a, b); }); s.fillStyle = '#100a15'; s.fillRect(0, 0, 1, 8); s.fillRect(7, 0, 1, 8); P.folha('janLata', solta);
   await P.traz(DADOS.janela); await montarMochila3d(P); await montarLigacao3d(P); P.doJogo('rilleyPegar', 'lmAgacha'); for (const id of AMIGOS_AP) if (!P.A['jan' + id]) P.caras(id, ['bravo', 'triste', 'surpreso'], 'jan' + id);
-  for (const n of ['rilleyMao', 'rilleyPalma', 'cartuchoCai']) { const A = P.A[n]; if (A.cv) continue; A.cv = P.tela(A.w, A.h); const g = A.cv.getContext('2d'), I = g.createImageData(A.w, A.h); I.data.set(A.d); g.putImageData(I, 0, 0); }
+  for (const n of ['rilleyMao', 'rilleyPalma', 'cartuchoCai', 'lmFone']) { const A = P.A[n]; if (A.cv) continue; A.cv = P.tela(A.w, A.h); const g = A.cv.getContext('2d'), I = g.createImageData(A.w, A.h); I.data.set(A.d); g.putImageData(I, 0, 0); }
   return P.janela3d = T;
 }
 // a mesma mao fora de foco: cada ponto vira a media dos vizinhos
@@ -100,7 +101,7 @@ async function roteiroJanela3d(P, liga) {
   // ---------- o que se ve a mais ----------
   S.extras = () => {
     const c = P.cam, C_ = P.chapa; if (c.z < KA.z1) { const f = T.tv[(P.T / 0.4 | 0) % T.tv.length]; C_([X(84), X(32), 1.594], [X(24), 0, 0], [0, -X(15), 0], f, { m: [1.05, 1.05, 1.1] }); C_([X(243), X(98), KA.z1 - 0.006], [X(9), 0, 0], [0, -X(9), 0], T.relogio[Math.min(7, info.tempo / JN.seg * 7 | 0)], { m: [0.95, 0.92, 0.84] }); }
-    if (c.z < KA.z1 && info.reflexo > 0) { const b = P.falando === 'rilley' && P.tFala < P.durFala ? 1 + (P.T * 8 | 0) % 2 : 0; C_([JN.x0, JN.y1, KA.z1 - 0.004], [JN.x1 - JN.x0, 0, 0], [0, JN.y0 - JN.y1, 0], T.reflexo[info.baixa ? 2 + info.baixa : b], { m: [1, 1, 1.05] }); for (const [a, b, w, h, cor] of [[173, 90, 2, 40, '#6a4a2e'], [150, 90, 2, 40, '#6a4a2e'], [196, 90, 2, 40, '#6a4a2e']]) { const l = rgb01(cor); C_([X(a), X(b), KA.z1 - 0.008], [X(w), 0, 0], [0, -X(h), 0], l, { m: [0.95, 0.9, 0.9] }); } }
+    if (c.z < KA.z1 && info.reflexo > 0) { const b = P.falando === 'rilley' && P.tFala < P.durFala ? 1 + (P.T * 8 | 0) % 2 : 0; C_([JN.x0, JN.y1, KA.z1 - 0.004], [JN.x1 - JN.x0, 0, 0], [0, JN.y0 - JN.y1, 0], T.reflexo(info.lmR || 'dec', info.baixa ? 0 : b, !b && info.riP ? 1 : 0, [0, 2, 5][info.baixa]), { m: [1, 1, 1.05] }); for (const [a, b, w, h, cor] of [[173, 90, 2, 40, '#6a4a2e'], [150, 90, 2, 40, '#6a4a2e'], [196, 90, 2, 40, '#6a4a2e']]) { const l = rgb01(cor); C_([X(a), X(b), KA.z1 - 0.008], [X(w), 0, 0], [0, -X(h), 0], l, { m: [0.95, 0.9, 0.9] }); } }
     if (info.trinco > 0 && c.z < KA.z1) { const k = sm(info.trinco - 1), a = mix(0.1, 1.35, k), L = 0.2, y = 1.5, dx = Math.sin(a) * L, dy = Math.cos(a) * L, e = 0.05, l = [0.78, 0.74, 0.66]; P.bloco(JN.meio - 0.05, y - 0.07, KA.z1 - 0.05, JN.meio + 0.05, y + 0.07, KA.z1 - 0.01, [0.42, 0.38, 0.34]); C_([JN.meio - e * Math.cos(a), y + e * Math.sin(a), KA.z1 - 0.06], [e * 2 * Math.cos(a), -e * 2 * Math.sin(a), 0], [dx, dy, 0], l); }
     if (info.fora) { const w = 12.4, h = 7.6; C_([x0f + w, y0f + h, KA.z1 + 0.08], [-w, 0, 0], [0, -h, 0], T.fora); C_([JN.x1, JN.y1, KA.z1 + 0.06], [JN.x0 - JN.x1, 0, 0], [0, JN.y0 - JN.y1, 0], T.vidro, { soma: 0.16 }); }
   }; const x0f = -1.2, y0f = -2.6;
@@ -201,16 +202,19 @@ async function roteiroJanela3d(P, liga) {
       P.sobre = mao = null; P.desfoca = 0; ri.oculto = true; poeAtor(lm, 5.86, 0.35, PI / 2); lm.oculto = false; E.pose = ['lmAgacha', 1]; P.corta(P.olhaPara(5.7, 0.86, -1.75, 6.5, 0.8, 0.9)); P.camera(P.olhaPara(5.82, 0.82, -1.35, 6.5, 0.78, 0.9), 2.6); toca('mochila', 0.5);
       await P.plano(2.5, (k, t) => { E.pose[1] = t > 1.25 || t % 0.62 < 0.18 ? 0 : 1; if (t > 0.5 && !lm.ouviu) { lm.ouviu = 1; toca('recarga', 0.45, 1.15); } if (t > 1.1 && lm.ouviu < 2) { lm.ouviu = 2; toca('recarga', 0.45, 1.05); } if (t > 1.1) fr.frenteA = -PI / 2; if (t > 2.05) fr.frenteA = 0; info.bala = t > 0.45 && t < 1.25 ? 1 : 0; }); info.bala = 0;
       // de cima, bala por bala
-      E.pose = null; lm.oculto = ri.oculto = true; let nb = 0, cai = 0, fecha = 0; const lugar = [[-34, -26], [2, -36], [34, -22], [-16, 12], [18, 16], [4, -8]];
-      P.sobre = mao = g => { desenha(g, 'rilleyPalma', fecha || nb, 0, 14, 1); if (!fecha && cai > 0 && nb < 6) { const A = P.A.cartuchoCai, k = cai * cai, t = mix(170, 84, k), [dx, dy] = lugar[nb]; g.save(); g.imageSmoothingEnabled = false; g.drawImage(A.cv, (nb + (cai * 3 | 0)) % 4 * 40, 0, 40, 40, Math.round(240 + dx - t / 2), Math.round(mix(-150, 170 + dy, k) - t / 2), t, t); g.restore(); } };
-      P.desfoca = 1; P.corta(P.olhaPara(6.1, 1.7, 0.0, 6.12, 0, 0.35)); await P.plano(0.25); for (; nb < 6;) { await P.plano(0.27, k => { cai = k; }); nb++; cai = 0; toca('capsula', 0.75, 0.9 + nb * 0.03); await P.plano(0.1); } await P.plano(0.3); fecha = 7; await P.plano(0.12); fecha = 8; toca('pano', 0.6, 0.9); await P.plano(0.75);
+      E.pose = null; lm.oculto = ri.oculto = true; let nb = 0, cai = 0, fecha = 0, tB = -9, puxa = 0; const afunda = () => Math.round(14 + 5 * Math.max(0, 1 - (P.T - tB) / 0.17) + puxa), lugar = [[-34, -26], [2, -36], [34, -22], [-16, 12], [18, 16], [4, -8]];
+      P.sobre = mao = g => { desenha(g, 'rilleyPalma', fecha || nb, 0, afunda(), 1); if (!fecha && cai > 0 && nb < 6) { const A = P.A.cartuchoCai, k = cai * cai, t = mix(235, 146, k), [dx, dy] = lugar[nb]; g.save(); g.imageSmoothingEnabled = false; g.drawImage(A.cv, (nb + (cai * 3 | 0)) % 4 * 40, 0, 40, 40, Math.round(240 + dx - t / 2), Math.round(mix(-150, 170 + dy, k) - t / 2), t, t); g.restore(); } };
+      P.desfoca = 1; P.corta(P.olhaPara(6.1, 1.7, 0.0, 6.12, 0, 0.35)); await P.plano(0.25); for (; nb < 6;) { await P.plano(0.27, k => { cai = k; }); nb++; cai = 0; tB = P.T; toca('capsula', 0.75, 0.9 + nb * 0.03); await P.plano(0.1); } await P.plano(0.3); fecha = 7; await P.plano(0.12); fecha = 8; toca('pano', 0.6, 0.9); await P.plano(0.75, (k, t) => { puxa = t < 0.12 ? -4 * t / 0.12 : -4 + 64 * sm((t - 0.12) / 0.63); });   // a mao fechada recolhe
     } else {   // ficou, ou o tempo acabou: a mao fecha vazia
       const s0 = sobe; if (r === 'ficou') { foco = 1; P.desfoca = 0; } else { aL.faz('decM'); aRi.faz([['cansa', 0.5], ['cansaC', 0.5], ['recolhe', 9]]); await P.plano(0.3, k => { foco = sm(k); P.desfoca = 0.6 * sm(k); }); } if (r === 'ficou') { P.sobre = mao = g => desenha(g, 'rilleyMao', mq, -64, Math.round(mix(220, 58, sobe)), 0); await diz('porque', { seg: 1.7, fn: k => { sobe = s0 * (1 - sm((k - 0.3) * 2.4)); mq = k > 0.26 ? 1 : 0; } }); }
       else { await P.plano(0.4); toca('pano', 0.5, 0.9); mq = 1; await P.plano(0.14); mq = 2; await P.plano(0.7); await P.plano(0.55, k => { sobe = s0 * (1 - sm(k)); }); }
     }
     P.sobre = mao = null; P.desfoca = 0; E.cara = ''; lm.gesto = gL; ri.gesto = gRi; respostaJanela(r);
     if (r === 'tempo') { poeAtor(ri, 5.1, 1.24, 0, JN.sofa); poeAtor(lm, 4.0, 1.24, 0, JN.sofa); naSala(); lm.frente = 0.55; P.corta(P.olhaPara(3.7, 1.7, -2.3, 4.7, 1.3, 1.4)); P.camera(P.olhaPara(3.85, 1.68, -1.9, 4.7, 1.32, 1.4), 2.8); await P.plano(2.4); }   // ninguem fala nada
-    else { lm.oculto = ri.oculto = true; info.reflexo = 1; P.corta(P.olhaPara(4.76, 1.76, 0.6, 4.76, 1.74, 1.9)); P.camera(P.olhaPara(4.78, 1.74, 0.82, 4.78, 1.72, 1.9), 4); await P.plano(0.55); await diz(r === 'deu' ? 'olhaDeu' : 'olhaFicou'); info.baixa = 1; await P.plano(0.12); info.baixa = 2; await P.plano(0.45); info.baixa = info.reflexo = 0; }
+    else { lm.oculto = ri.oculto = true; info.reflexo = 1; P.corta(P.olhaPara(4.76, 1.76, 0.6, 4.76, 1.74, 1.9)); P.camera(P.olhaPara(4.78, 1.74, 0.82, 4.78, 1.72, 1.9), 4);
+      const resp = t => t % 1.2 < 0.6 ? 'dec' : 'decR', lmR = t => t < 0.7 ? resp(t) : t < 0.82 ? 'decP' : t < 1.45 ? 'decM' : t < 1.57 ? 'decMP' : t < 2.3 ? 'decC' : t < 2.42 ? 'decP' : resp(t);   // ouve, pisca, desvia, encara, assenta
+      info.lmR = 'dec'; await P.plano(0.55, (k, t) => { info.riP = t > 0.22 && t < 0.34; }); info.riP = false; await diz(r === 'deu' ? 'olhaDeu' : 'olhaFicou', { fn: (k, t) => { info.lmR = lmR(t); } });
+      info.lmR = 'decM'; info.baixa = 1; await P.plano(0.12); info.baixa = 2; await P.plano(0.45, (k, t) => { info.lmR = t < 0.14 ? 'decMP' : 'decM'; }); info.baixa = info.reflexo = 0; info.lmR = null; }
     lm.oculto = ri.oculto = false; ri.folha = null;
   }
   // ---------- 4. ele se joga no sofa. No baque, corta seco pro alerta, com todo mundo ja no lugar ----------

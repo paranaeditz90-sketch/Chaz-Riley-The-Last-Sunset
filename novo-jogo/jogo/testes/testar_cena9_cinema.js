@@ -31,7 +31,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
  const mus=['mus9_chegada','mus9_casa_1','mus9_casa_2','mus9_casa_3','mus9_casa_4','mus9_bolo','mus9_estrada']; ok(mus.every(m=>S[m]&&S[m].arquivos.length===1),'a musica da cena tem arquivo');
  ok(['lmGesto','lmLeva','lmSenta','lmCostas','lmSentaCostas','rilleyGesto','frankieGesto','chazGesto'].every(n=>J.DADOS.cena9[n]),'as poses novas vao no jogo montado');
  async function jogar(op){
-  J.sairDaCena(false); J.historia.mortos.length=0; J.historia.machucado=op.machucado||0; J.relacaoDe('chaz','lm').amizade=op.amizade||6; tocou.length=0; quadros=[];
+  J.sairDaCena(false); J.historia.mortos.length=0; J.historia.machucado=op.machucado||0; J.historia.ligacao=op.ligacao||null; J.relacaoDe('chaz','lm').amizade=op.amizade||6; tocou.length=0; quadros=[];
   J.comecarCena('cinema9',true); for(let i=0;i<400&&!(J.palco&&J.palco.ativo&&J.palco.lugar&&quadros.length);i++) await espera(5);
   const P=J.palco; P.salta=6; const R={partes:[],avisos:[],preto:0,yMax:0,velMax:0,foraDoLugar:[]}; let botao=null, xAntes=null;
   const aperta=(id,ev)=>(els[id].ouve[ev]||[]).forEach(f=>f({preventDefault:noop}));
@@ -60,6 +60,10 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
  R=await jogar({machucado:4,amizade:2});
  ok(R.acabou&&R.info.olhou.join()==='bilhete','da pra ir direto no bilhete'); ok(R.info.manca&&R.velMax<vel*0.75&&R.som.has('grito_dor_cachorro_grande'),'machucado: manca, anda devagar ('+R.velMax.toFixed(2)+' contra '+vel.toFixed(2)+') e escorrega um degrau');
  ok(R.info.chazLonge&&R.fim.chaz[0]>perto[0]+1&&R.fim.chaz[1]===3,'Chaz de mal: fica longe e nao olha pra cima '+JSON.stringify([perto,R.fim.chaz])); ok(!R.batidas.length,'camera livre nesse caminho tambem '+JSON.stringify(R.batidas.slice(0,6)));
+ // a ligacao da mae (Cena 4) volta no bilhete: so quem nao atendeu le "Te liguei."
+ { const B=C.casa9.passos.find(p=>p.bilhete), hoje=B.bilhete.join(' '), nova=hoje.replace('Vi na TV.','Vi na TV. Te liguei.'); ok(R.info.linhas.join(' ')===hoje,'entrando direto na Cena 9, o bilhete de sempre');
+  for(const [l,t] of [['atendeu',hoje],['deixou',nova],['tempo',nova]]) { R=await jogar({ligacao:l}); ok(R.acabou&&R.info.linhas.join(' ')===t,'ligacao '+l+': le "'+R.info.linhas.join(' ')+'"'); }
+  J.comecarHistoria('medio'); J.historia.ligacao='deixou'; J.comecarCena('cinema9',true); await espera(60); J.sairDaCena(false); J.historia.ligacao=null; J.continuarHistoria(); ok(J.historia.ligacao==='deixou','a escolha da Cena 4 chega guardada na Cena 9, mesmo fechando e continuando'); J.sairDaCena(false); }
  // pular a cena no meio, jogando a historia: fecha o palco e segue
  J.comecarHistoria('medio'); J.comecarCena('cinema9',true); await espera(60); J.pularCena(); ok(!J.palco.ativo&&J.cena.id==='sitio6','pular a Cena 9 na historia cai nos 3 anos depois ('+J.cena.id+')'); J.sairDaCena(false);
  // sair no meio limpa tudo

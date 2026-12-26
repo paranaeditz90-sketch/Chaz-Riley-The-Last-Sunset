@@ -178,7 +178,7 @@ function passoCasa9(dt, C, lm) {
     const c = cfg.coisas.filter(q => !C.vistas[q.id] && Math.abs(q.x - lm.x) < 20).sort((m, n) => Math.abs(m.x - lm.x) - Math.abs(n.x - lm.x))[0];
     porAcao7(c ? { texto: c.texto, fazer: () => {
       C.vistas[c.id] = true; lm.vel = 0; lm.olha = c.x >= lm.x - 2 ? 1 : -1; evento('cena_olhou', { o: c.id });
-      if (c.id === 'bilhete') { C.leitura = { t: 0, linhas: C.busca.bilhete }; som('papel_abre'); dica7(''); } else C.olhando = { id: c.id, t: 0, x: c.x, seg: c.seg, emocao: c.emocao };
+      if (c.id === 'bilhete') { C.leitura = { t: 0, linhas: linhasDoBilhete(C.busca) }; som('papel_abre'); dica7(''); } else C.olhando = { id: c.id, t: 0, x: c.x, seg: c.seg, emocao: c.emocao };
     } } : null);
     dica7(J.andou || C.t > 6 ? '' : 'Olha a casa');
     return;
@@ -386,7 +386,7 @@ function desenharCasa9() {
   if (lm && !lm.oculto) luzPonto(X(lm.x), chaoY - 34, 46, '#cfc4bc', 3, 1);
   luzAplicar(0.5);
   aplicarZoom(X, chaoY);
-  const linhas = (cena.def.passos.find(p => p.bilhete) || {}).bilhete || [];
+  const bil = cena.def.passos.find(p => p.bilhete), linhas = bil ? linhasDoBilhete(bil) : [];
   if (C.leitura) bilheteGrande9(C.leitura.linhas, C.leitura.t);
   if (C.dobra) dobrando9(C.dobra, linhas);
   barras9(C.busca || C.leitura ? 0 : 1);
