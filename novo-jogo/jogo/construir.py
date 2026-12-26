@@ -92,6 +92,7 @@ ARQUIVOS = [
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
     'sistemas/apartamento3d.js',  # a noite do alerta: a porta arrombada e a luta, na mao do jogador
     'sistemas/mochila3d.js',      # a conversa da mochila com a Frankie: contar da escopeta ou mentir (roda dentro da noite, janela3d.js)
+    'sistemas/ligacao3d.js',      # a ligacao da mae: atender ou deixar tocar, o brigadeiro na pia e a chamada perdida no carro
     'sistemas/janela3d.js',       # os sete minutos antes do alerta: Rilley na janela, as balas (usa apartamento3d_lugar, apartamento3d e jogo3d)
     'sistemas/acoes.js',      # animacoes de corpo por cima do sprite (golpe, mordida...)
     'sistemas/ferimento.js',
@@ -171,6 +172,10 @@ def folhas_janela():
     pasta = caminho('assets/janela'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))   # ferramentas/desenhar_mao_rilley.py
     return {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q.items()}
 
+def folhas_ligacao():
+    """O LM com o celular na orelha (ferramentas/desenhar_ligacao.py)"""
+    pasta = caminho('assets/ligacao'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8'))
+    return {'nomes': q['nomes'], 'folhas': {n: [fw, data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]] for n, fw in q['larg'].items()}}
 def folhas_mochila():
     """A atuacao da conversa da mochila (ferramentas/desenhar_mochila.py): folhas [largura, normal, do outro lado] e o nome de cada quadro"""
     pasta = caminho('assets/mochila'); q = json.load(open(os.path.join(pasta, 'quadros.json'), encoding='utf-8')); b = lambda n: data_uri(os.path.join(pasta, n + '.png')).split(',', 1)[1]
@@ -341,6 +346,7 @@ def main():
         'escada6': folhas_escada6(),
         'janela': folhas_janela(),
         'mochila': folhas_mochila(),
+        'ligacao': folhas_ligacao(),
         'proto3d': dict(dados('proto3d.json'), folhas=folhas_proto3d()),
         'apartamento3d': dados('apartamento3d.json'),
         'costas': folhas_costas(),

@@ -70,7 +70,7 @@ setTimeout(()=>{
  ok(!!C1&&!!C2&&C1.cenario==='corredor'&&C2.cenario==='apartamento'&&C1.conversaAoFalar===true&&C2.conversaAoFalar===true,'corredor4 (cenario novo) e apartamento4 (o AP de sempre) existem e usam conversaAoFalar');
  ok(CE.apartamento3.passos.slice(-1)[0].para==='corredor4'&&C1.passos.slice(-1)[0].para==='apartamento4','a Parte 3 corta pro corredor, o corredor corta pro AP');
  ok(falasDe(C1).length===FALAS_CORREDOR.length&&falasDe(C1).every((p,i)=>p.fala===FALAS_CORREDOR[i][0]&&p.texto===FALAS_CORREDOR[i][1]),'as '+FALAS_CORREDOR.length+' falas do corredor estao nos dados, na ordem e com o texto exato');
- ok(falasDe(C2).length===FALAS_AP.length+7+MOCHILA&&falasDe(C2).filter(p=>!/^moc/.test(p.janela||'')).every((p,i)=>{const e=FALAS_AP.concat(FALAS_JANELA)[i];return p.fala===e[0]&&p.texto===e[1];}),'as '+FALAS_AP.length+' falas do AP estao nos dados, na ordem e com o texto exato');
+ ok(falasDe(C2).length===FALAS_AP.length+7+MOCHILA+9&&falasDe(C2).filter(p=>!/^(moc|lig|esfriar)/.test(p.janela||'')).every((p,i)=>{const e=FALAS_AP.concat(FALAS_JANELA)[i];return p.fala===e[0]&&p.texto===e[1];}),'as '+FALAS_AP.length+' falas do AP estao nos dados, na ordem e com o texto exato');
  ok(C2.passos.slice(-1)[0].acao==='corte'&&C2.passos.slice(-1)[0].para==='apartamento5','a Parte 4 emenda na Parte 5');
  { const rep=falasDe(C2).filter(p=>p.fala==='reporter'); ok(rep.length===4&&rep.every(p=>p.via==='tv')&&rep.map(p=>p.texto).join(' ')==='Interrompemos nossa programação com informações urgentes. As autoridades de saúde e a Polícia Militar acabam de decretar estado de emergência na região central após uma onda repentina de agressões extremas. Testemunhas relatam que os agressores apresentam comportamento errático, insensibilidade à dor e tentam morder as vítimas. O Ministério da Saúde ainda não confirmou se há relação com o surto viral registrado mais cedo nos hospitais, mas orienta que todos permaneçam em casa, tranquem portas e janelas e evitem qualquer contato físico com pessoas feridas ou desorientadas.','a fala da repórter vai na TV (via tv), em 4 caixas que, juntas, dão o texto do roteiro sem tirar nem por'); }
  ok(Object.keys(C1.atores).sort().join()==='frankie,rilley'&&Object.keys(C2.atores).sort().join()==='chaz,frankie,lm,rilley','em cena: corredor so Rilley e Frankie; AP os quatro');
@@ -84,7 +84,7 @@ setTimeout(()=>{
    const cc=J.cena; if(!cc.ativa||cc.id!==idFim.id) break;
    if(f) f(cc);
    if(J.dialogo.ativo&&J.dialogo.cena&&cc.falando&&cc.falando!==ultima){ ultima=cc.falando; ordem.push({cena:cc.id,q:cc.falando.quem,texto:cc.falasVistas[cc.falasVistas.length-1].texto,em:(cc.atores.frankie.emocao||'neutro')+'/'+(cc.atores.rilley.emocao||'neutro')}); }
-   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) { if(J.dialogo.escolha) J.escolher(0); else J.avancarFala(); }
+   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) { if(J.dialogo.escolha) J.escolher(J.dialogo.escolha==='ligacao'?1:0); else J.avancarFala(); }
    if(k%240===0){J.desenhar();JSON.stringify(J.montarEstado());}
    J.atualizar(dt); tCena+=dt;
    if(cc.fim) break;
@@ -131,7 +131,7 @@ setTimeout(()=>{
    vistas.apartamento4=cc.falasVistas.slice();
  });
  const sonsA=sonsTocados.slice(somInicio);
- { const f=vistas.apartamento4||[]; ok(f.length===FALAS_AP.length+5+4&&FALAS_AP.concat(FALAS_JANELA.slice(0,5)).every((e,i)=>f[i]&&f[i].falanteId===e[0]&&f[i].texto===e[1]),'as '+FALAS_AP.length+' falas do AP aparecem na ordem e com o texto exato ('+f.length+')'); }
+ { const f=vistas.apartamento4||[]; ok(f.length===FALAS_AP.length+5+4+2&&FALAS_AP.concat(FALAS_JANELA.slice(0,5)).every((e,i)=>f[i]&&f[i].falanteId===e[0]&&f[i].texto===e[1]),'as '+FALAS_AP.length+' falas do AP aparecem na ordem e com o texto exato ('+f.length+')'); }
  ok(entraram,'Rilley e Frankie entram no AP (abrem a porta e aparecem)');
  ok(tvModos.has('jornal'),'a TV corta do Chaves pro jornal ('+[...tvModos].join(', ')+')');
  ok(zSubiu&&zDesceu&&zMax>=0.99,'a camera da zoom ate a TV preencher a tela e depois volta (zoom maximo '+zMax.toFixed(2)+')');

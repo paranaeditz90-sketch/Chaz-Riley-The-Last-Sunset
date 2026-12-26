@@ -103,7 +103,7 @@ def joelho(dy=8, ang=5, bp=((32.5, 52), (39.5, 56)), bl=((37, 50), (43, 54)), cx
 RISO, RISO2, CRUZA = ((27, 46), (36, 37)), ((27, 48), (36, 39)), ((22, 47), (32, 46))
 FR = {
   'para': (pe(), []), 'espia': (pe(2, 1, 5), ['o2']), 'espia2': (pe(3, 2, 7), ['o2']), 've': (pe(3, 2, 7), ['o2', 'b14']), 'perg0': (pe(1, 1, 2), ['o3']),
-  'pende': (pe(1, 0, -5), ['o3']), 'pende2': (pe(1, 1, -5), []), 'trava': (pe(-1, 0, -2), ['f8']), 'solta': (pe(0, 1, -2), ['f1']),   # solta: segura o riso
+  'pende': (pe(1, 0, -5), ['o3']), 'pende2': (pe(1, 1, -5), []), 'atende': (pe(1, 0, -5), []), 'atende0': (pe(1, 0, -5), ['b14']), 'atende1': (pe(1, 0, -5), ['b15']), 'trava': (pe(-1, 0, -2), ['f8']), 'solta': (pe(0, 1, -2), ['f1']),   # solta: segura o riso
   'ri0': (pe(-1, -1, -6, bp=RISO, frente=1), ['f0']), 'ri1': (pe(0, 2, 1, bp=RISO2, frente=1), ['f0']), 'ri2': (pe(1, 3, 4, bp=RISO2, frente=1), ['f0']), 'rifim': (pe(0, 1, 0, bp=((26, 47), (33, 42)), frente=1), ['f1']),
   'morre0': (pe(0, 1, 2, bp=((24, 47), (30, 45)), frente=1), ['o2', 'b14']), 'morre1': (pe(0, 0, 2), ['o2', 'b3']), 'susto': (pe(-2, 0, -3), ['f8']), 'susto2': (pe(-2, 0, -3), ['f9']),
   'chaz': (pe(1, 0, -3, cx=1), ['s3']), 'chazO': (pe(1, 0, -3, cx=1), []),   # os olhos vao pra frente, onde o Chaz esta
@@ -128,7 +128,7 @@ LM = {
 }
 # Vida: todo quadro parado ganha tres irmaos feitos da mesma pose. R = soltou o ar (a cabeca desce 1), P = piscou, X = chegou na pose passando do ponto (afunda e
 # inclina mais, por um instante, antes de assentar). Boca mexendo, riso e pata trabalhando ja tem os proprios quadros
-RAPIDO = re.compile(r'pao[SM]$|(pao|conta|mae|defesa|blusa|fere|denovo)[01]$|mae[23]$|(ri|mexe|abre|fecha|junta)\d$')
+RAPIDO = re.compile(r'pao[SM]$|(atende|pao|conta|mae|defesa|blusa|fere|denovo)[01]$|mae[23]$|(ri|mexe|abre|fecha|junta)\d$')
 def vida(D):
     o = {}
     for k, d in D.items():

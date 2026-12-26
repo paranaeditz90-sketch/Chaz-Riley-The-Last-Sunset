@@ -29,7 +29,7 @@ function prepararCelular(def) {   // pinta no comeco da cena, com a tela ainda p
   for (const p of def.passos || []) if (p.acao === 'celular' && p.estado === 'olhando') celularArte(p.quem || 'lm', p.hora || (def.rua || {}).hora || '18:00');
 }
 function desenharCelularNaTela() {   // chamado no fim de desenharCena
-  const C = cena.cel; if (!C || !(C.estado === 'olhando' || (C.estado === 'guardado' && C.olhou))) return; const quem = C.quem || 'lm', A = celularArte(quem, C.hora || (cena.def.rua || {}).hora || '18:00'), t = C.t, sai = C.estado === 'guardado';
+  const C = cena.cel; if (!C || !(C.estado === 'olhando' || (C.estado === 'guardado' && C.olhou))) return; const quem = C.quem || 'lm', A0 = celularArte(quem, C.hora || (cena.def.rua || {}).hora || '18:00'), A = C.tela ? { off: A0.off, on: telaCel(C.tela, C.tela === 'chama' ? 3 : 0), brilho: A0.brilho } : A0, t = C.t, sai = C.estado === 'guardado';
   const sobe = sai ? 1 - Math.min(1, t / 0.26) : Math.min(1, t / 0.42), k = sai ? sobe * sobe : 1 - Math.pow(1 - sobe, 3) + Math.sin(sobe * Math.PI) * 0.05, luz = sai ? 0 : Math.max(0, Math.min(1, (t - 0.5) / 0.22)); if (sai && t >= 0.26) return;
   const f = cena.atores[quem] && cena.atores[quem].olha < 0 ? -1 : 1, x = Math.round(vistaL * (f > 0 ? 0.7 : 0.3) - A.off.width / 2), topo = Math.max(26, Math.round(vistaA * 0.13)), y = Math.round(topo + (vistaA - topo + 6) * (1 - k) + (sai ? 0 : Math.sin(cena.t * 1.7) * 0.8));
   ctx.setTransform(escala, 0, 0, escala, 0, 0); if (luz > 0) { ctx.globalAlpha = Math.round(luz * 4) / 4; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(A.brilho, x + A.off.width / 2 - 95, y - 34); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }

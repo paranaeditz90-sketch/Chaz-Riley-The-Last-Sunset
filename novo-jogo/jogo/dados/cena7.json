@@ -208,6 +208,44 @@
      "emocao": "triste"
     },
     {
+     "acao": "ligacaoPerdida",
+     "ir": "semPerdida",
+     "_encenacao": "se ele nao atendeu a mae (Cena 4): o celular no colo, 1 chamada perdida, ele liga de volta e nao completa. Sem fala. Em 3D: chamadaPerdida (sistemas/ligacao3d.js)"
+    },
+    {
+     "acao": "celular",
+     "quem": "lm",
+     "estado": "olhando",
+     "hora": "21:44",
+     "tela": "perdida",
+     "seg": 2.4
+    },
+    {
+     "acao": "celular",
+     "quem": "lm",
+     "estado": "olhando",
+     "hora": "21:44",
+     "tela": "chama",
+     "seg": 1.8
+    },
+    {
+     "acao": "celular",
+     "quem": "lm",
+     "estado": "olhando",
+     "hora": "21:44",
+     "tela": "semsinal",
+     "seg": 1.6
+    },
+    {
+     "acao": "celular",
+     "quem": "lm",
+     "estado": "guardado"
+    },
+    {
+     "acao": "rotulo",
+     "id": "semPerdida"
+    },
+    {
      "acao": "frear7",
      "seg": 1.8,
      "rubrica": "*O carro para.*"

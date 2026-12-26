@@ -7,12 +7,16 @@
 const PASSOS_JAN = () => CENAS.apartamento4.passos, FALA_JAN = id => PASSOS_JAN().find(p => p.janela === id);
 const JN = { x0: KA.p(150), x1: KA.p(198), y0: KA.p(50), y1: KA.p(90), meio: KA.p(174), z: KA.z1, sofa: KA.p(16), seg: 80, escolha: 6,   // sofa: a altura do assento. seg: quanto dura o tempo escondido
   rilley: [5.0, 1.24], fogao: [KA.p(253), 1.02], pia: [KA.p(290), 0.62], levanta: [KA.p(122), -0.4], espera: [7.86, 0.12], chaleira: [KA.p(304), 1.0],   // espera: a Frankie, do lado da mochila
+  toca: 46,   // 21:44: a mae liga, com ou sem alguem esperando resposta
   sirenes: [[16, 1.2], [36, 2], [52, 3.2], [64, 4.6], [73, 6.5]] };   // o tempo passando se ouve e se ve: uma sirene cada vez mais perto e a luz dela no vidro (LM, 25/12/2026: compare com o Detroit)
 const ICONE_MAO = 'M12 20V11h3v7h1V8h3v10h1V8h3v10h1v-7h3v13l-4 7h-9l-5-8 2-3zM9 19l3 4', ICONE_PUNHO = 'M10 14h4v-3h5v2h5v2h5v9l-4 7H14l-4-7z';
 function acaoJanela3d(p) {
+  if (p.acao === 'ligacaoResposta') { respostaLigacao(p.fez); proximoPasso(); return true; }
+  if (p.acao === 'ligacaoPerdida') { if (historia.ligacao === 'deixou' || historia.ligacao === 'tempo') proximoPasso(); else irPraRotulo(p.ir); return true; }
+  if (p.acao === 'ligacaoPula') { if (historia.ligacao) irPraRotulo(p.ir); else proximoPasso(); return true; }
   if (p.acao === 'mochilaResposta') { respostaMochila(p.fez); proximoPasso(); return true; }
   if (p.acao === 'janelaResposta') { respostaJanela(p.fez); proximoPasso(); return true; }
-  if (p.acao !== 'janela3d') return false; const P = pode3d() ? palcoDoJogo() : null, esta = cena; historia.janela = historia.mochila = null; historia.agua = historia.armaVista = false; if (!P) { proximoPasso(); return true; }
+  if (p.acao !== 'janela3d') return false; const P = pode3d() ? palcoDoJogo() : null, esta = cena; historia.janela = historia.mochila = historia.ligacao = null; historia.agua = historia.armaVista = historia.brigadeiro = false; if (!P) { proximoPasso(); return true; }
   cena.esperando = { tipo: 'jogavel' }; const sai = () => { if (cena === esta) irPraRotulo(p.ir); };
   P.rodar((P, liga) => roteiroJanela3d(P, liga), sai).catch(e => { console.error('janela 3D:', e); janela2d(esta, p); }); return true;
 }
@@ -46,7 +50,7 @@ async function montarJanela3d(P, S) {
   });
   T.reflexo = [reflexo(0, 0), reflexo(1, 0), reflexo(2, 0), reflexo(0, 2), reflexo(0, 5)];
   const solta = P.tela(8, 8), s = solta.getContext('2d'); [['#5a6a8a', 1, 0, 6, 8], ['#e8ecf4', 1, 0, 6, 2], ['#3a5ab0', 1, 3, 6, 3], ['#d8dce8', 2, 0, 1, 8]].forEach(([c, x, y, a, b]) => { s.fillStyle = c; s.fillRect(x, y, a, b); }); s.fillStyle = '#100a15'; s.fillRect(0, 0, 1, 8); s.fillRect(7, 0, 1, 8); P.folha('janLata', solta);
-  await P.traz(DADOS.janela); await montarMochila3d(P); P.doJogo('rilleyPegar', 'lmAgacha'); for (const id of AMIGOS_AP) if (!P.A['jan' + id]) P.caras(id, ['bravo', 'triste', 'surpreso'], 'jan' + id);
+  await P.traz(DADOS.janela); await montarMochila3d(P); await montarLigacao3d(P); P.doJogo('rilleyPegar', 'lmAgacha'); for (const id of AMIGOS_AP) if (!P.A['jan' + id]) P.caras(id, ['bravo', 'triste', 'surpreso'], 'jan' + id);
   for (const n of ['rilleyMao', 'rilleyPalma', 'cartuchoCai']) { const A = P.A[n]; if (A.cv) continue; A.cv = P.tela(A.w, A.h); const g = A.cv.getContext('2d'), I = g.createImageData(A.w, A.h); I.data.set(A.d); g.putImageData(I, 0, 0); }
   return P.janela3d = T;
 }
@@ -111,7 +115,7 @@ async function roteiroJanela3d(P, liga) {
   let mao = null; const barras = k => { if (k > 0.01) barrasAp(P, k); else P.sobre = mao; };
   const desenha = (g, nome, q, x, y, foco, vira) => { const A = P.A[nome]; g.save(); g.imageSmoothingEnabled = false; if (vira) { g.translate(480, 0); g.scale(-1, 1); } if (foco < 0.99) { g.globalAlpha = 1; g.drawImage(foraDeFoco(P, nome, q, 2), x, y, 480, A.h * 3); } if (foco > 0.01) { g.globalAlpha = foco; g.drawImage(A.cv, q * A.fw, 0, A.fw, A.h, x, y, 480, A.h * 3); } g.restore(); };
   const voa = (seg, alvo, cada) => { const de = Object.assign({}, P.cam); return P.plano(seg, (k, t, dt) => { const s = sm(k), a = alvo(); if (cada) cada(dt, k, t); P.corta({ x: mix(de.x, a.x, s), y: mix(de.y, a.y, s), z: mix(de.z, a.z, s), yaw: de.yaw + angulo3d(a.yaw - de.yaw) * s, pit: mix(de.pit, a.pit, s), rol: 0 }); }); };
-  const diz = (id, o) => { const f = FALA_JAN(id); esta.falasVistas.push({ n: esta.falasVistas.length + 1, t: +tempo.toFixed(2), falante: f.fala, falanteId: f.fala, texto: f.texto, falado: f.texto, rubricas: [] }); return P.fala(f.fala, f.texto, o); };
+  const marca = id => { const f = FALA_JAN(id); esta.falasVistas.push({ n: esta.falasVistas.length + 1, t: +tempo.toFixed(2), falante: f.fala, falanteId: f.fala, texto: f.texto, falado: f.texto, rubricas: [] }); return f; }, diz = (id, o) => { const f = marca(id); return P.fala(f.fala, f.texto, o); };
 
   // ---------- 1. o quadro da cena 2D vira 3D por baixo. Rilley aponta a janela e vai; o Chaz ja esta na cozinha ----------
   P.corta(ladoAp(P)); barras(1); P.escuro = P.escuroAlvo = 0; ligado = true; liga(); await P.plano(0.06); await P.plano(0.35, k => { raiz.style.opacity = k; }); raiz.style.opacity = ''; P.mostra2d = false;
@@ -128,30 +132,38 @@ async function roteiroJanela3d(P, liga) {
   const porAgua = () => { pega = 1.7; E.pose = false; lm.vel = 0; lm.rumo = Math.atan2(JN.chaleira[0] - lm.x, 1.5 - lm.z); toca('vida_agua', 0.8); some = () => { historia.agua = true; info.chama = info.rel; evento('janela_agua', {}); }; };   // a agua do cafe: na luta ela esta fervendo (sistemas/apartamento3d.js)
   function avisoDaqui() {
     if (pega > 0) { P.aviso(null); return; } let m = 9, a = null; const v = (d, lim, x) => { if (d < lim && d < m) { m = d; a = x; } };
-    if (!info.falou && ri.y > 0 && !ri.rota.length) v(perto(ri.x, ri.z), 1.42, { texto: 'Falar com Rilley', em: [ri.x + 0.6, 2.25, ri.z], f: () => { quer = 'rilley'; } });
-    if (info.pediu && !historia.mochila) v(perto(X(KA.mochila[0]), KA.mochila[1]), 1.15, { texto: 'Abrir a mochila', em: [X(KA.mochila[0]), 0.75, KA.mochila[1]], f: () => pegar(() => { quer = 'mochila'; }, [X(KA.mochila[0]), KA.mochila[1]]) });
+    if (!info.falou && !info.perdeu && ri.y > 0 && !ri.rota.length) v(perto(ri.x, ri.z), 1.42, { texto: 'Falar com Rilley', em: [ri.x + 0.6, 2.25, ri.z], f: () => { quer = 'rilley'; } });
+    if (info.pediu && !historia.mochila && !info.perdeu) v(perto(X(KA.mochila[0]), KA.mochila[1]), 1.15, { texto: 'Abrir a mochila', em: [X(KA.mochila[0]), 0.75, KA.mochila[1]], f: () => pegar(() => { quer = 'mochila'; }, [X(KA.mochila[0]), KA.mochila[1]]) });
     if (!historia.agua) v(perto(...JN.chaleira), 1.25, { texto: 'Pôr água pro café', em: [JN.chaleira[0], 1.35, 1.5], f: porAgua });
+    if (info.lataChao && info.parte === 'andar') { const l = info.lataChao; v(perto(...l), 1.1, { texto: 'Pegar o leite condensado', em: [l[0], 0.62, l[1]], f: () => pegar(() => { info.lataChao = null; info.leite = 1; toca('lata_pega', 0.6); }, l) }); }
     if (info.leite === 1) v(perto(cz.x, cz.z), 1.2, { texto: 'Entregar pro Chaz', em: [cz.x, 2.0, cz.z], f: () => { info.leite = 2; toca('lata_pega', 0.6, 0.9); cz.pulo = 1; evento('janela_leite', { fez: 'entregou' }); } });
     if (info.falou || historia.mochila) v(perto(X(150), 0.9), 0.95, { texto: 'Sentar', em: [X(150), 1.15, 1.2], f: () => { quer = 'sofa'; } });
     P.aviso(a && { id: a.texto, texto: a.texto, x: a.em[0], y: a.em[1], z: a.em[2], fazer: a.f });
   }
   const jogar = async ate => {   // devolve 'rilley', 'mochila', 'sofa' ou 'tempo'
     info.parte = 'andar'; quer = null; ligaControle(E, true, ''); el3('obj').hidden = true;
-    await P.ate(dt => { if (pega > 0) { pega -= dt; if (E.pose) E.pose[1] = pega > 0.5 || pega < 0.12 ? 0 : 1; if (pega < 0.3 && some) { some(); some = null; } if (pega <= 0) E.pose = null; cameraJogo3d(E); } else passoJogo3d(E, dt); avisoDaqui(); if (!info.pediu && info.tempo > 1.1) { info.pediu = true; const f = FALA_JAN('leite'); P.diz(f.fala, f.texto); } else if (info.pediu && P.falando && P.tFala > P.durFala + 0.9) P.cala(); return pega <= 0 && (quer || info.tempo > ate); });
-    P.aviso(null); P.cala(); ligaControle(E, false); lm.vel = 0; info.parte = 'cena'; const q = quer || 'tempo'; quer = null; return q;
+    await P.ate(dt => { if (pega > 0) { pega -= dt; if (E.pose) E.pose[1] = pega > 0.5 || pega < 0.12 ? 0 : 1; if (pega < 0.3 && some) { some(); some = null; } if (pega <= 0) E.pose = null; cameraJogo3d(E); } else passoJogo3d(E, dt); avisoDaqui(); if (!info.pediu && info.tempo > 1.1) { info.pediu = true; const f = FALA_JAN('leite'); P.diz(f.fala, f.texto); } else if (info.pediu && P.falando && P.tFala > P.durFala + 0.9) P.cala(); return pega <= 0 && (quer || info.tempo > ate || (!historia.ligacao && info.tempo >= JN.toca)); });
+    P.aviso(null); P.cala(); ligaControle(E, false); lm.vel = 0; info.parte = 'cena'; const q = quer || (!historia.ligacao && info.tempo >= JN.toca && info.tempo <= ate ? 'celular' : 'tempo'); quer = null; return q;
   };
   const deCostas = (x, z, yaw) => { poeAtor(lm, x, z, yaw); E.pose = null; E.cara = ''; poeAtor(ri, ...JN.rilley, 0, JN.sofa); ri.cara = info.falou ? '' : 'bravo'; poeAtor(cz, ...JN.fogao, 0); poeAtor(fr, ...(historia.mochila ? JN.pia : JN.espera), historia.mochila ? 0 : -1.1); naSala(); E.yaw = E.yawA = yaw; E.k = E.vista = 1; P.corta(() => lugarDaCamera3d(E)); };
-  const N = { E, S, info, lm, ri, cz, fr, toca, diz, poeAtor, esta, raiz, mao: f => { mao = f; } };
+  const N = { E, S, info, lm, ri, cz, fr, toca, diz, poeAtor, esta, raiz, marca, mao: f => { mao = f; } };
   evento('cena_jogavel', { quem: 'lm', em: 'janela3d' });
   for (let ate = JN.seg; ;) {
-    const q = await jogar(ate); if (q === 'rilley') { info.falou = true; await conversa(); info.emCima = historia.janela === 'tempo'; } else if (q === 'mochila') { await conversaMochila(P, N); info.emCima = false; } else break;
-    if (JN.seg - info.tempo < 10 || (historia.janela && historia.mochila && info.leite > 1)) break; info.emCima = false; if (q === 'rilley') deCostas(X(150), -0.25, 0.6); else deCostas(6.1, -0.2, -0.55); if (historia.janela && historia.mochila) ate = Math.min(JN.seg, info.tempo + 26);
+    const q = await jogar(ate); if (q === 'rilley') { info.falou = true; await conversa(); info.emCima = historia.janela === 'tempo'; } else if (q === 'mochila') { await conversaMochila(P, N); info.emCima = false; } else if (q === 'celular') { await tocaSozinho(); info.emCima = false; } else break;
+    if (historia.ligacao === 'atendeu' && !info.ligou) { info.ligou = true; info.emCima = false; info.perdeu = true; await conversaLigacao(P, N, q === 'rilley' ? { x: 5.9, z: -0.3 } : { x: 7.1 }); deCostas(9.45, -0.3, -PI / 2); if (!historia.janela && !historia.mochila) info.perdeu = false; else ate = Math.min(JN.seg, info.tempo + 26); continue; }   // so da tempo de duas pessoas
+    if (JN.seg - info.tempo < 10 || (historia.janela && historia.mochila && info.leite > 1)) break; info.emCima = false; if (q === 'rilley') deCostas(X(150), -0.25, 0.6); else if (q === 'celular') deCostas(info.onde[0], info.onde[1], info.onde[2]); else deCostas(6.1, -0.2, -0.55); if (historia.janela && historia.mochila) ate = Math.min(JN.seg, info.tempo + 26);
   }
   // quem ficou esperando desiste. Ninguem fala nada
   if (!historia.janela) { respostaJanela('ninguem'); poeAtor(ri, ...JN.rilley, 0, JN.sofa + 0.16); P.corta(P.olhaPara(3.7, 1.75, -0.5, 4.95, 1.55, 1.3)); P.camera(P.olhaPara(3.8, 1.74, -0.35, 4.95, 1.55, 1.3), 2); lm.oculto = true; await P.plano(1.7, (k, t) => { if (t > 0.45) ri.frenteA = -2.2; }); lm.oculto = false; }
   if (!historia.mochila) { historia.mochila = 'ninguem'; await montarMochila3d(P); await desisteMochila(P, N); }
   await sofa(); evento('cena_jogavel_fim', { quem: 'lm', em: 'janela3d' }); if (cena !== esta) throw 'fim';
 
+  // 21:44 e ninguem esperando resposta: o celular toca com ele no meio da sala
+  async function tocaSozinho() {
+    const x = lm.x, z = lm.z, l = x > 5.2 ? -1 : 1, g0 = lm.gesto, t0 = P.T; info.onde = [x, z, E.yaw]; E.pose = null; lm.rumo = PI / 2; let n = 'para'; lm.gesto = () => atoLig(P, n, false, t0); for (const a of [ri, cz, fr]) a.alfa = 1; lm.alfa = 1;
+    P.corta(P.olhaPara(x + 1.5 * l, 1.3, Math.max(-2.5, z - 1.5), x, 1.05, z)); P.camera(P.olhaPara(x + 1.35 * l, 1.28, Math.max(-2.4, z - 1.3), x, 1.05, z), 1.4); toca('celular_toque', 0.6); await P.plano(0.3); n = 'solta'; await P.plano(0.55); n = 'apoia'; toca('mochila', 0.4); await P.plano(0.25);
+    lm.oculto = true; P.corta(P.olhaPara(3.6, 1.5, -2.3, 6.2, 1.2, 0.9)); P.camera(P.olhaPara(3.75, 1.5, -2.15, 6.2, 1.2, 0.9), 9); await tocaLigacao(P, N); lm.oculto = false; lm.gesto = g0;
+  }
   // ---------- 3. A CONVERSA ----------
   async function conversa() {
     evento('janela_conversa', {}); ri.cara = ''; poeAtor(cz, ...JN.fogao, 0); poeAtor(fr, ...JN.pia, 0);
@@ -168,6 +180,13 @@ async function roteiroJanela3d(P, liga) {
     // a mao aberta na frente, o LM atras. Na hora de escolher o foco passa da mao pra cara dele
     poeAtor(ri, 5.42, 0.5, -PI / 2, JN.sofa + 0.14); poeAtor(lm, 3.8, 0.1, PI / 2, JN.sofa); let mq = 0, foco = 1, sobe = 0; const cam4 = k => P.olhaPara(mix(4.7, 4.68, k), 1.75, mix(1.84, 1.7, k), mix(4.52, 4.5, k), 1.5, 0.1);
     P.sobre = mao = g => desenha(g, 'rilleyMao', mq, -64, Math.round(mix(220, 58, sobe)), foco); P.desfoca = 0.75; P.corta(cam4(0)); await P.plano(0.4, k => { sobe = sm(k); }); sobe = 1; E.cara = 'surpreso'; await diz('pede', { seg: 1.7 }); E.cara = '';
+    // 21:44. Se Rilley e a segunda pessoa, o celular toca aqui, com a mao ainda estendida atras dele (sistemas/ligacao3d.js)
+    if (segundaConversa('rilley')) {
+      P.sobre = mao = null; P.desfoca = 0; lm.oculto = true; let q = 3, vai = 3; ri.folha = ['rilleyPegar', 3, true]; const maoRi = dt => { q += Math.sign(vai - q) * Math.min(Math.abs(vai - q), dt * 7); ri.folha[1] = Math.round(q); }, bp = S.passo; S.passo = dt => { bp(dt); if (ri.folha) maoRi(dt); };
+      P.corta(P.olhaPara(3.62, 1.74, -0.12, 4.75, 1.62, 0.42)); P.camera(P.olhaPara(3.72, 1.74, -0.06, 4.78, 1.62, 0.42), 9); const lig = await tocaLigacao(P, N, { reage: k => { vai = k === 'toca' ? 2 : k === 'atendeu' ? 3 : 2; } });
+      if (lig === 'atendeu') { await P.plano(0.45); vai = 0; await P.plano(0.6); ri.folha = null; await P.plano(0.35); ri.frenteA = -2.2; await P.plano(0.9); S.passo = bp; respostaJanela('tempo'); lm.oculto = false; return; }
+      ri.folha = null; ri.cara = ''; await diz('ligAtendeR', { seg: 1.4 }); S.passo = bp; lm.oculto = false; ri.oculto = true; E.cara = ''; P.corta(cam4(0)); P.camera(cam4(1), 2); await P.plano(0.5); await diz('ligDepois', { seg: 1.35 }); await P.plano(0.25); ri.oculto = false; mq = 0; sobe = 0; foco = 1; P.sobre = mao = g => desenha(g, 'rilleyMao', mq, -64, Math.round(mix(220, 58, sobe)), foco); P.desfoca = 0.75; P.corta(cam4(0)); await P.plano(0.4, k => { sobe = sm(k); }); sobe = 1; await P.plano(0.35);
+    }
     info.para = true; evento('cena_escolha', { cena: esta.id, id: 'balas', opcoes: ['Dar as balas', 'Ficar com elas'], segundos: JN.escolha }); P.corAlvo = 0.5; P.volume('amb_apartamento', 0.15, 0.3); toca('decide_abre'); raiz.classList.add('perto');
     const r = P.decidiu = await P.decide([{ id: 'deu', texto: 'DAR AS BALAS', icone: ICONE_MAO }, { id: 'ficou', texto: 'FICAR COM ELAS', icone: ICONE_PUNHO }], JN.escolha, (k, t) => { const s = sm(t / 0.8); foco = 1 - s; P.desfoca = 0.75 * (1 - s); P.corta(cam4(sm(k))); }); raiz.classList.remove('perto');
     info.para = false; P.corAlvo = 1; P.volume('amb_apartamento', 1, 0.6); escolhasFeitas.push({ t: +tempo.toFixed(2), personagem: 'lm', conversa: 'cena:' + esta.id, com: 'rilley', no: 'balas', pergunta: '', escolha: r, marca: r, opcoes: [] }); evento('cena_escolheu', { cena: esta.id, id: 'balas', escolha: r });
@@ -190,6 +209,7 @@ async function roteiroJanela3d(P, liga) {
   }
   // ---------- 4. ele se joga no sofa. No baque, corta seco pro alerta, com todo mundo ja no lugar ----------
   async function sofa() {
+    if (info.leite > 1) await brigadeiroPronto(P, N);
     info.parte = 'sofa'; poeAtor(ri, 4.94, 1.24, 0, JN.sofa); naSala(); const cima = info.emCima, S0 = folhaSentadaAp(P, Object.assign({}, at.lm, { sentado: true, olha: -1 })), chao = P.A[S0].chao * P.PXU; poeAtor(lm, X(146), cima ? 1.2 : 0.15, 0, cima ? JN.sofa : 0); if (cima) lm.frente = 0.6; E.pose = null;   // emCima: o tempo acabou, e o LM ja estava de pe no sofa
     P.corta(P.olhaPara(5.35, 1.25, -2.35, 4.35, 1.12, 1.1)); P.camera(P.olhaPara(5.25, 1.22, -2.15, 4.33, 1.12, 1.1), 1.7); if (cima) await P.plano(0.55); else await P.ate(dt => P.vai(lm, X(146), 0.72, 1.5, dt)); await P.plano(0.14, () => { lm.vel = 0; lm.rumo = vira3d(lm.rumo, -PI / 2, 0.4); }); lm.rumo = -PI / 2;
     await P.plano(0.4, k => { lm.z = mix(cima ? 1.2 : 0.72, 1.2, k); lm.y = Math.sin(k * PI) * 0.34 + mix(cima ? JN.sofa : 0, chao, k); lm.sombra = 0; lm.frente = 0.6; if (k > 0.2) E.pose = [S0, 0, false]; }); toca('sentar', 1.4, 0.8); P.trem = 2.2; ri.pulo = 1; await P.plano(0.12); lm.frente = 0;

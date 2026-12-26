@@ -103,12 +103,19 @@ async function conversaMochila(P, N) {
   // 3. a Frankie de frente, esperando: ela espia, levanta os olhos pra ele, pende a cabeca
   quieto(); arruma(); lm.oculto = true; faz('frankie', [['espia', 0.35], ['espia2', 0.3], ['perg0', 0.4], ['pende', 9]]); corta(CARA, CARA2, 2.2); await P.plano(1.65);
   // e o quadro de lado: os tres. A escolha acontece aqui, com ele de pata na mochila
-  faz('lm', [['mexe0', 0.3], ['ouve', 0.35], ['olha', 9]]); lm.oculto = false; corta(LADO, LADO2, 9); await P.plano(1.1);
+  // 21:44. Se a Frankie e a segunda pessoa, o celular toca bem aqui, na frente dela (sistemas/ligacao3d.js)
+  let lig = null; if (segundaConversa('frankie')) {
+    lig = await tocaLigacao(P, N, { reage: k => faz('frankie', k === 'toca' ? [['susto2', 0.3], ['perg0', 0.5], ['chazO', 9]] : k === 'atendeu' ? [['chazO', 0.25], ['espia', 0.6], ['espia2', 9]] : [['pende', 9]]) });
+    if (lig === 'atendeu') { await P.plano(0.5); faz('frankie', [['espia2', 0.2], ['espia2P', 0.12], ['morre1', 0.5], ['ombro2', 9]]); await P.plano(1.0); lm.oculto = false; const g0 = lm.gesto; let foi = 0; lm.gesto = () => foi ? ['lmFoneCostas', costasLm3d(lm, true, P.T), false] : atoLig(P, 'ouve', false, 0); corta([4.55, 1.35, -0.95, 6.75, 0.95, -0.05], [4.7, 1.34, -0.9, 6.95, 0.95, -0.1], 2.4); await P.plano(0.4); foi = 1; await P.plano(0.6, (k, t, dt) => { P.vai(lm, 8.0, -0.42, 1.5, dt); }); lm.gesto = g0; }
+    else { faz('frankie', 'atende', { fala: ['atende', 'atende0', 'atende1'] }); await diz('ligAtendeF', { seg: 1.4 }); lm.oculto = false; fr.oculto = true; corta([7.0, 0.86, -1.1, 6.37, 0.76, 0.05], [6.93, 0.86, -1.0, 6.36, 0.76, 0.05], 2.2); faz('lm', [['mexe0', 0.4], ['engole', 0.25]]); await P.plano(0.55); faz('lm', 'conta', { fala: ['conta', 'conta0', 'conta1'] }); await diz('ligDepois', { seg: 1.35 }); fr.oculto = false; faz('frankie', [['atende', 0.3], ['espia', 0.5], ['pende', 9]]); }
+  }
+  if (lig !== 'atendeu') { faz('lm', [['mexe0', 0.3], ['ouve', 0.35], ['olha', 9]]); lm.oculto = false; corta(LADO, LADO2, 9); await P.plano(1.1);
   info.para = true; evento('cena_escolha', { cena: esta.id, id: 'mochila', opcoes: ['Contar', 'Mentir'], segundos: JN.escolha }); P.corAlvo = 0.5; P.volume('amb_apartamento', 0.15, 0.3); toca('decide_abre'); raiz.classList.add('perto');
-  const r = P.decidiu = await P.decide([{ id: 'contou', texto: 'CONTAR', icone: ICONE_CONTAR }, { id: 'mentiu', texto: 'MENTIR', icone: ICONE_MENTIR }], JN.escolha, k => { const s = sm(k); P.corta(P.olhaPara(...LADO2.map((v, i) => mix(v, [7.15, 0.98, -2.02, 7.13, 0.86, 0.3][i], s)))); }); raiz.classList.remove('perto');
-  info.para = false; P.corAlvo = 1; P.volume('amb_apartamento', 1, 0.6); escolhasFeitas.push({ t: +tempo.toFixed(2), personagem: 'lm', conversa: 'cena:' + esta.id, com: 'frankie', no: 'mochila', pergunta: '', escolha: r, marca: r, opcoes: [] }); evento('cena_escolheu', { cena: esta.id, id: 'mochila', escolha: r });
+  } const r = lig === 'atendeu' ? 'ligou' : P.decidiu = await P.decide([{ id: 'contou', texto: 'CONTAR', icone: ICONE_CONTAR }, { id: 'mentiu', texto: 'MENTIR', icone: ICONE_MENTIR }], JN.escolha, k => { const s = sm(k); P.corta(P.olhaPara(...LADO2.map((v, i) => mix(v, [7.15, 0.98, -2.02, 7.13, 0.86, 0.3][i], s)))); }); raiz.classList.remove('perto');
+  if (r !== 'ligou') { info.para = false; P.corAlvo = 1; P.volume('amb_apartamento', 1, 0.6); escolhasFeitas.push({ t: +tempo.toFixed(2), personagem: 'lm', conversa: 'cena:' + esta.id, com: 'frankie', no: 'mochila', pergunta: '', escolha: r, marca: r, opcoes: [] }); evento('cena_escolheu', { cena: esta.id, id: 'mochila', escolha: r }); }
 
-  if (r === 'contou') {
+  if (r === 'ligou') respostaMochila('tempo');   // foi atender a mae: ela fica sem resposta
+  else if (r === 'contou') {
     // por cima do ombro dela: ele engole seco e levanta o pao com mortadela. No "e uma escopeta" o olho dele desce, e a orelha dela levanta
     poeAtor(fr, 8.17, -0.12, -PI / 2); fr.frente = 0; faz('frankie', 'costas'); corta([7.97, 1.12, -1.72, 6.97, 0.86, 0.1], [7.83, 1.08, -1.55, 6.91, 0.84, 0.1], 3.8); faz('lm', [['engole', 0.3], ['olha', 0.25], ['paoS', 0.1], ['paoM', 0.09], ['pao', 9]]); await P.plano(0.8); faz('lm', 'pao', { fala: ['pao', 'pao0', 'pao1'] });
     await diz('mocConta', { seg: 3.1, fn: (k, t) => { if (t > 1.35 && ato.lm.n === 'pao') faz('lm', [['paoM', 0.09], ['paoS', 0.1], ['engole', 9]]); if (t > 1.8 && ato.lm.seq) faz('lm', 'conta', { fala: ['conta', 'conta0', 'conta1'] }); if (t > 2.1 && ato.frankie.n === 'costas') faz('frankie', [['ouve0', 0.1], ['ouviu', 0.16], ['ouviu2', 0.12], ['ouviu', 9]]); } });
@@ -148,7 +155,7 @@ async function conversaMochila(P, N) {
     corta(LADO2, [7.25, 1.05, -2.15, 7.21, 0.86, 0.3], 4); faz('lm', [['engole', 0.45], ['fecha0', 0.3], ['fecha1', 0.45], ['lata', 9]]); let z = 0; await P.plano(1.6, (k, t) => { if (t > 1.2) info.lataChao = null; if (!z && t > 0.7) { z = 1; toca('mochila', 0.8, 1.15); } });
     faz('frankie', [['pendeP', 0.12], ['espia', 0.35], ['ombro', 9]]); await P.plano(1.0); respostaMochila('tempo'); ato.frankie = null; fr.frenteA = 0; fr.rota = [[8.28, 0.72, 1.3]]; await P.plano(1.1);
   }
-  P.cala(); quieto(); info.moc = false; info.lataChao = null; S.mochilaEm = null; for (const [a, g] of guarda) { a.gesto = g; a.oculto = false; a.rota = []; a.vel = 0; } info.leite = Math.max(1, info.leite);
+  P.cala(); quieto(); info.moc = false; if (r !== 'ligou') info.lataChao = null; S.mochilaEm = null; for (const [a, g] of guarda) { a.gesto = g; a.oculto = false; a.rota = []; a.vel = 0; } if (r !== 'ligou') info.leite = Math.max(1, info.leite);   // foi atender: a lata ficou no chao, do lado da mochila
 }
 // ele nem abriu a mochila: a Frankie olha pra ela, olha pra ele, e desiste
 async function desisteMochila(P, N) {

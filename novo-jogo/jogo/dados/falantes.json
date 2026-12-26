@@ -47,6 +47,14 @@
     },
     "_provisorio": "sem sprite nem retrato ainda: silhueta e letra"
   },
+  "mae": {
+    "nome": "Mãe (no telefone)",
+    "cor": "#a8506a",
+    "retrato": {
+      "letra": "M"
+    },
+    "_sobre": "so a voz: ela nunca aparece"
+  },
   "narrador": {
     "nome": "",
     "cor": "#3a2a22",
