@@ -58,7 +58,7 @@ setTimeout(()=>{
   const C=cc.c2; E.dirT=!!(C&&C.jog); E.esqT=false;
   if(!ambPorCena[cc.id]) ambPorCena[cc.id]=J.estadoSom().ambiente.join();
   falasPorCena[cc.id]=cc.falasVistas.slice();
-  if(J.dialogo.escolha&&J.dialogo.t>0.5) J.escolher(J.dialogo.escolha==='arma1'?0:1);   // Parte 5: pega a arma e depois guarda (sem luta; as outras combinacoes estao em testar_cena5.js)
+  if(J.dialogo.escolha&&J.dialogo.t>0.5) J.escolher(['arma1','sacola','onibus','porta'].includes(J.dialogo.escolha)?0:1);   // Parte 5: pega a arma e depois guarda (sem luta; as outras combinacoes estao em testar_cena5.js)
   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
   J.atualizar(dt);
  }

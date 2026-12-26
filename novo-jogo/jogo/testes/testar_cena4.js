@@ -69,7 +69,7 @@ setTimeout(()=>{
  // ---- dados ----
  ok(!!C1&&!!C2&&C1.cenario==='corredor'&&C2.cenario==='apartamento'&&C1.conversaAoFalar===true&&C2.conversaAoFalar===true,'corredor4 (cenario novo) e apartamento4 (o AP de sempre) existem e usam conversaAoFalar');
  ok(CE.apartamento3.passos.slice(-1)[0].para==='corredor4'&&C1.passos.slice(-1)[0].para==='apartamento4','a Parte 3 corta pro corredor, o corredor corta pro AP');
- ok(falasDe(C1).length===FALAS_CORREDOR.length&&falasDe(C1).every((p,i)=>p.fala===FALAS_CORREDOR[i][0]&&p.texto===FALAS_CORREDOR[i][1]),'as '+FALAS_CORREDOR.length+' falas do corredor estao nos dados, na ordem e com o texto exato');
+ ok(falasDe(C1).filter(p=>!p.so).length===FALAS_CORREDOR.length&&falasDe(C1).filter(p=>!p.so).every((p,i)=>p.fala===FALAS_CORREDOR[i][0]&&p.texto===FALAS_CORREDOR[i][1]),'as '+FALAS_CORREDOR.length+' falas do corredor estao nos dados, na ordem e com o texto exato');
  ok(falasDe(C2).length===FALAS_AP.length+7+MOCHILA+9&&falasDe(C2).filter(p=>!/^(moc|lig|esfriar)/.test(p.janela||'')).every((p,i)=>{const e=FALAS_AP.concat(FALAS_JANELA)[i];return p.fala===e[0]&&p.texto===e[1];}),'as '+FALAS_AP.length+' falas do AP estao nos dados, na ordem e com o texto exato');
  ok(C2.passos.slice(-1)[0].acao==='corte'&&C2.passos.slice(-1)[0].para==='apartamento5','a Parte 4 emenda na Parte 5');
  { const rep=falasDe(C2).filter(p=>p.fala==='reporter'); ok(rep.length===4&&rep.every(p=>p.via==='tv')&&rep.map(p=>p.texto).join(' ')==='Interrompemos nossa programação com informações urgentes. As autoridades de saúde e a Polícia Militar acabam de decretar estado de emergência na região central após uma onda repentina de agressões extremas. Testemunhas relatam que os agressores apresentam comportamento errático, insensibilidade à dor e tentam morder as vítimas. O Ministério da Saúde ainda não confirmou se há relação com o surto viral registrado mais cedo nos hospitais, mas orienta que todos permaneçam em casa, tranquem portas e janelas e evitem qualquer contato físico com pessoas feridas ou desorientadas.','a fala da repórter vai na TV (via tv), em 4 caixas que, juntas, dão o texto do roteiro sem tirar nem por'); }
@@ -99,7 +99,7 @@ setTimeout(()=>{
    if(cc.portas.frankie.v<0.5) portaAbriu=true;
    if(!cc.atores.frankie.oculto) frankieApareceu=true;
    { const e=J.montarEstado(); if(e.cena.avisoDeRelacao){ avisoNaTela=true; aviso=e.cena.avisoDeRelacao; relacoesGuardadas=e.cena.relacoes; if(!evRel) evRel=e.eventos.find(x=>x.tipo==='relacao_mudou'); } }
-   falasDe(C1); vistas.corredor4=cc.falasVistas.slice();
+   falasDe(C1).filter(p=>!p.so); vistas.corredor4=cc.falasVistas.slice();
  });
  const sonsC=sonsTocados.slice(somAntes);
  ok(J.cena.id==='apartamento4','o corredor corta pro AP dos meninos ('+J.cena.id+')');
@@ -125,7 +125,7 @@ setTimeout(()=>{
    if(cc.jornal&&telas[telas.length-1]!==cc.jornal.tela) telas.push(cc.jornal.tela);
    if(cc.falando&&cc.jornal&&['apresentador','apresentadora','reporter'].includes(cc.falando.quem)) telaNaFala[cc.falando.quem]=cc.jornal.tela;
    if(!cc.atores.rilley.oculto&&!cc.atores.frankie.oculto) entraram=true;
-   if(J.montarEstado().cena.avisoDeRelacao) aviso2=true;
+   { const a=J.montarEstado().cena.avisoDeRelacao; if(a&&![].concat(a.entre).includes('chaz')) aviso2=true; }   // o do Chaz com a Frankie e a bronca dele (escolha da porta)
    const lm=cc.atores.lm; if(lm&&lm.pulo>0) pulos++;
    if(cc.falando&&cc.falando.quem==='reporter'&&cc.zoomTV&&cc.zoomTV.k>0.99) fraseTV=true;
    vistas.apartamento4=cc.falasVistas.slice();

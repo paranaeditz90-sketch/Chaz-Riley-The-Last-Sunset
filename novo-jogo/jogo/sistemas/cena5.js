@@ -31,6 +31,7 @@ function abrirEscolha(p) {
 function escolherNaCena(i) {
   const op = dialogo.opcoes[i]; if (!op || !dialogo.escolha || dialogo.t < ESCOLHA_TRAVA) return;
   if (op.marcar) Object.assign(flags, op.marcar);
+  if (ESCOLHAS_CENA[dialogo.escolha]) historia[dialogo.escolha] = op.marca;   // sacola, onibus, porta (sistemas/escolhas_cena.js)
   escolhasFeitas.push({ t: +tempo.toFixed(2), personagem: dialogo.quem, conversa: dialogo.conversa, com: null, no: dialogo.escolha, pergunta: dialogo.texto,
     escolha: op.texto, marca: op.marca, demorou: dialogo.demorou, opcoes: dialogo.opcoes.map(o => ({ texto: o.texto, marca: o.marca })) });
   evento('escolheu', { conversa: dialogo.conversa, no: dialogo.escolha, marca: op.marca, escolha: op.texto });

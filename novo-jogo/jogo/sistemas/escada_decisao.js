@@ -8,6 +8,7 @@
 
 // o passo do roteiro como ele fica neste caminho da historia (null = este passo nao acontece). Quem chama: proximoPasso (sistemas/cena.js)
 function passoDoCaminho(p) {
+  if (!passoCabe(p)) return null;   // as escolhas de antes (sistemas/escolhas_cena.js)
   if (historia.janela === 'deu') { if (p.balas_dadas === false) return null; if (p.balas_dadas) p = Object.assign({}, p, p.balas_dadas); }   // Rilley ficou com as balas (sistemas/janela3d.js)
   if (p.so_contou && !(PULA_GRITO && historia.mochila === 'contou')) return null; if (p.contou === false && PULA_GRITO && historia.mochila === 'contou') return null;   // a Frankie ja sabia da escopeta (sistemas/mochila3d.js)
   const vivo = historia.urso === 'vivo';
@@ -30,6 +31,7 @@ function escolherNaEscada(p) {   // a acao "decidirEscada"
 function decidirEscada(r) {   // r: 'abaixar', 'atirar', 'curativo' ou 'tempo'
   const C = cena.c6; if (!C || !C.decidindo) return;
   if (r === 'curativo' && !temCurativo()) r = 'tempo';
+  if (r === 'tempo' && historia.onibus === 'passou') r = 'abaixar';   // o urso do ponto de onibus: sem apertar nada, ele abaixa
   const poupou = r === 'abaixar' || r === 'curativo'; C.decidindo = false; historia.urso = poupou ? 'vivo' : 'morto'; C.curado = r === 'curativo';
   if (!poupou && C.urso) { C.urso.x -= 16; C.urso.q = 5; }   // o degrau que ele subiu
   escolhasFeitas.push({ t: +tempo.toFixed(2), personagem: 'lm', conversa: 'cena:' + cena.id, com: 'urso', no: 'escada', pergunta: '', escolha: r, marca: C.curado ? 'curativo' : poupou ? 'abaixou' : 'atirou', opcoes: [] });
@@ -102,10 +104,12 @@ async function roteiroEscada(P, liga) {
   somAmbiente([{ som: 'amb_elevador', vol: 0.2 }]);
   await P.plano(0.95, (k, t, dt) => vive(dt, 1));
   // o tempo quase para: so o coracao, a respiracao e o relogio
+  const conhece = historia.onibus === 'passou', SEG = conhece ? ESCADA_SEG + 3 : ESCADA_SEG;
+  if (conhece) { const V = { a: 0, k: 0, luz: 0 }, f = lembraDoPonto(V); P.sobre = f; tocarSom('onibus_freio', { volume: 0.35, taxa: 0.8 }); await P.plano(1.25, (k, t, dt) => { vive(dt, 0.3); V.k = k; V.a = t < 0.12 ? 0 : t < 1.0 ? 1 : 1 - (t - 1.0) / 0.25; V.luz = t < 0.12 ? t / 0.12 : Math.max(0, 1 - (t - 0.12) / 0.2) * 0.9; }); P.sobre = null; }   // ele ja viu essa cara hoje
   P.corAlvo = 0.42; P.camera(cam, 0.5); P.volume('amb_elevador', 0.05, 0.3); tocarSom('decide_abre', {}); let bate = 0;
-  const r = P.decidiu = await P.decide([{ id: 'abaixar', texto: 'ABAIXAR A ARMA', icone: ICONE_BAIXA }, { id: 'atirar', texto: 'ATIRAR', icone: ICONE_MIRA }, temCurativo() ? { id: 'curativo', texto: 'JOGAR O CURATIVO', icone: ICONE_CRUZ } : { id: 'nada', trancada: true, icone: ICONE_CADEADO }], ESCADA_SEG, (k, t, dt) => {
-    B.k = k; vive(dt, 0.13); bate -= dt; if (bate < 0) { bate = mix(0.95, 0.42, k); tocarSom('coracao', { volume: mix(0.7, 1.15, k) }); P.trem = mix(0.5, 1.6, k); P.escuro = 0.1; }
-  });
+  let r = await P.decide([{ id: 'abaixar', texto: 'ABAIXAR A ARMA', icone: ICONE_BAIXA }, { id: 'atirar', texto: 'ATIRAR', icone: ICONE_MIRA }, temCurativo() ? { id: 'curativo', texto: 'JOGAR O CURATIVO', icone: ICONE_CRUZ } : { id: 'nada', trancada: true, icone: ICONE_CADEADO }], SEG, (k, t, dt) => {
+    B.k = k; vive(dt, 0.13); if (conhece && t < SEG - 3.4) { U.q = t % 1.9 < 1.2 ? 0 : 1; U.dy = Math.sin(t * 2.2) * 0.006; }   // o urso tambem conhece ele: as patas baixam bate -= dt; if (bate < 0) { bate = mix(0.95, 0.42, k); tocarSom('coracao', { volume: mix(0.7, 1.15, k) }); P.trem = mix(0.5, 1.6, k); P.escuro = 0.1; }
+  }); if (r === 'tempo' && conhece) r = 'abaixar'; P.decidiu = r;   // em quem ele deu passagem o dedo nao aperta sozinho
   P.corAlvo = 1;
   if (r === 'abaixar') {   // solta o ar: a arma desce devagar, a cor volta
     P.volume('amb_elevador', 0.3, 0.6); tocarSom('ofegar_cachorro_grande', { volume: 0.7 }); P.camera({ x: 0.34, y: 1.74, z: -2.5, yaw: 0.075, pit: -0.215 }, 1.1);

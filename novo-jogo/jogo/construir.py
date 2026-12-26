@@ -75,6 +75,7 @@ ARQUIVOS = [
     'sistemas/onibus3d.js',  # Cena 1: o ponto, o onibus amarelo por dentro e o reflexo do LM
     'sistemas/porta3d.js',     # Cena 4: a porta da Frankie, o corredor e um pedaco do AP dela
     'sistemas/escada3d.js',    # Cena 6: o que vem depois do tiro, filmado no mesmo lugar
+    'sistemas/escolhas_cena.js',  # as escolhas dentro do elevador, do onibus e da porta da Frankie
     'sistemas/escada_decisao.js', # Cena 6: atirar ou nao no urso, filmado no palco por cima do ombro do LM
     'sistemas/cena9_cinema.js', # Cena 9 (cinema): a mesma cena filmada no palco, sem corte. So no botao dela
     'sistemas/proto3d_folhas.js', # o sitio em 3D jogavel: monta os quadros do LM armado e do infectado

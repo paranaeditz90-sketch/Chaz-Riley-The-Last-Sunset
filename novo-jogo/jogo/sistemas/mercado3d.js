@@ -34,9 +34,10 @@ async function roteiroMercado3d(P, liga) {
   const vaiGente = (p, x, z, v, dt) => { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < 0.04) { p.vel = 0; return true; } p.rumo = vira3d(p.rumo, Math.atan2(dx, dz), Math.min(1, dt * 7)); const quer = livre(p, dx, dz) ? v : 0; p.vel += (quer - p.vel) * Math.min(1, dt * 6); const n = Math.min(d, p.vel * dt); p.x += dx / d * n; p.z += dz / d * n; p.dist += n; return false; };
   const leva = id => { if (S.estoque[id] > 0) { S.estoque[id]--; evento('acabou', { item: id }); } };
   // cada um tem uma lista do que faz depois de tal tempo de loja; no resto, passeia de uma ponta a outra
+  const folga = historia.sacola === 'conferiu' ? 20 : 0;   // quem assumiu o refri no elevador nao perdeu tempo discutindo no AP
   const plano = { estudante: { em: 50, p: estudante, passos: [[6.65, 4.4], [6.65, 3.62], 'pilha', [6.65, 4.4]] }, escritorio: { em: 85, p: moco, passos: [[4.86, 9.6], 'curativo', [5.78, 9.6]] } };
   function vidaDaLoja(dt) {
-    for (const k in plano) { const q = plano[k]; if (info.tempo < q.em || !q.passos.length) continue; const s = q.passos[0], p = q.p; if (typeof s === 'string') { if (!p.pega) { p.pega = 1; p.vel = 0; p.rumo = k === 'estudante' ? PI : -PI / 2; } p.pega -= dt / 1.1; if (p.pega <= 0) { p.pega = 0; leva(s); q.passos.shift(); } } else if (vaiGente(p, s[0], s[1], 0.8, dt)) q.passos.shift(); p.ocupado = q.passos.length > 0; if (!p.ocupado && p === moco) p.rumo = PI / 2; }
+    for (const k in plano) { const q = plano[k]; if (info.tempo < q.em + folga || !q.passos.length) continue; const s = q.passos[0], p = q.p; if (typeof s === 'string') { if (!p.pega) { p.pega = 1; p.vel = 0; p.rumo = k === 'estudante' ? PI : -PI / 2; } p.pega -= dt / 1.1; if (p.pega <= 0) { p.pega = 0; leva(s); q.passos.shift(); } } else if (vaiGente(p, s[0], s[1], 0.8, dt)) q.passos.shift(); p.ocupado = q.passos.length > 0; if (!p.ocupado && p === moco) p.rumo = PI / 2; }
     for (const p of [dona, estudante]) if (!p.ocupado) { if (p.para > 0) { p.para -= dt; p.vel = 0; } else { const a = p.vai[p.ida ? 1 : 0]; if (vaiGente(p, a, p === dona ? 13.05 : 4.4, p.anda, dt)) { p.ida = !p.ida; p.para = 1.6 + Math.random() * 2; } } }
     for (const p of [urso, panda]) p.salta = P.falando === p.id && P.tFala < P.durFala && (P.T * 7 | 0) % 2 ? KM.U : 0;
   }
