@@ -119,6 +119,7 @@
       "fila3": {"x": -14, "olha": 1, "dy": 44, "sprite": "panda"}
     },
     "passos": [
+      {"acao": "onibus3d", "_encenacao": "com placa de video, a cena inteira filmada no palco (sistemas/onibus3d.js), com estas mesmas falas; daqui ela pula pro corte. Sem placa, segue o 2D"},
       {"acao": "esperar", "seg": 0.8, "_encenacao": "abre de fora: o LM e a fila de 3 esperando no ponto"},
       {"acao": "onibus", "estado": "chegar", "distancia": 380, "seg": 3.4, "_encenacao": "o onibus chega freando e para no ponto"},
       {"acao": "esperar", "seg": 0.35},
