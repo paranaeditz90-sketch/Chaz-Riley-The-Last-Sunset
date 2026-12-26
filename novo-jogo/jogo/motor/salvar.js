@@ -22,7 +22,7 @@ function limparHistoria(h) {
   for (const k of Object.keys(R).slice(0, 20)) if (/^[a-z]{2,10}\+[a-z]{2,10}$/.test(k) && objeto(R[k]) && inteiro(R[k].amizade, 0, 10)) rel[k] = { amizade: R[k].amizade };
   return { quando: h.quando, cena: h.cena, dif: h.dif, caminho: limparCaminho(h.caminho) || caminhoAte(h.cena, H), estado: { relacoes: rel, historia: {
     balas: inteiro(H.balas, 0, 6) ? H.balas : null, foto: um(H.foto, ['guardar', 'mostrar', 'jogar']), galoes: inteiro(H.galoes, 0, 20) ? H.galoes : null,
-    quem: um(H.quem, ['lm', 'chaz', 'rilley', 'frankie']) || 'lm', frentista: um(H.frentista, ['puxou', 'tomou', 'deixou', 'travou']), machucado: inteiro(H.machucado, 0, 6) ? H.machucado : 0, urso: um(H.urso, ['morto', 'vivo']), janela: um(H.janela, ['deu', 'ficou', 'tempo', 'ninguem']), mochila: um(H.mochila, ['contou', 'mentiu', 'tempo', 'ninguem']), ligacao: um(H.ligacao, ['atendeu', 'deixou', 'tempo']), sacola: um(H.sacola, ['conferiu', 'jurou']), onibus: um(H.onibus, ['primeiro', 'passou']), porta: um(H.porta, ['perguntou', 'deixou']), brigadeiro: H.brigadeiro === true, agua: H.agua === true, armaVista: H.armaVista === true, compras: Array.isArray(H.compras) ? Object.keys(ITENS_MERC).filter(k => H.compras.includes(k)).slice(0, 2) : null, mortos: limparMortos(H.mortos) } } };
+    quem: um(H.quem, ['lm', 'chaz', 'rilley', 'frankie']) || 'lm', protagonista: um(H.protagonista, ['lm', 'chaz', 'rilley', 'frankie']) || 'lm', frentista: um(H.frentista, ['puxou', 'tomou', 'deixou', 'travou']), machucado: inteiro(H.machucado, 0, 6) ? H.machucado : 0, urso: um(H.urso, ['morto', 'vivo']), janela: um(H.janela, ['deu', 'ficou', 'tempo', 'ninguem']), mochila: um(H.mochila, ['contou', 'mentiu', 'tempo', 'ninguem']), ligacao: um(H.ligacao, ['atendeu', 'deixou', 'tempo']), sacola: um(H.sacola, ['conferiu', 'jurou']), onibus: um(H.onibus, ['primeiro', 'passou']), porta: um(H.porta, ['perguntou', 'deixou']), brigadeiro: H.brigadeiro === true, agua: H.agua === true, armaVista: H.armaVista === true, compras: Array.isArray(H.compras) ? Object.keys(ITENS_MERC).filter(k => H.compras.includes(k)).slice(0, 2) : null, mortos: limparMortos(H.mortos) } } };
 }
 function limparChefes(c) {
   if (!objeto(c) || !horaBoa(c.quando)) return null;
@@ -89,7 +89,7 @@ function marcarCapitulo(id) {   // chamado quando uma cena da historia comeca (s
 }
 let pontoAtual = null;
 function zerarHistoria() {
-  Object.assign(historia, { balas: null, foto: null, galoes: null, quem: 'lm', frentista: null, machucado: 0, urso: null, compras: null, janela: null, mochila: null, ligacao: null, sacola: null, onibus: null, porta: null, brigadeiro: false, agua: false, armaVista: false }); historia.mortos.length = 0;
+  Object.assign(historia, { balas: null, foto: null, galoes: null, quem: 'lm', protagonista: 'lm', frentista: null, machucado: 0, urso: null, compras: null, janela: null, mochila: null, ligacao: null, sacola: null, onibus: null, porta: null, brigadeiro: false, agua: false, armaVista: false }); historia.mortos.length = 0;
   for (const o of [relacoes, relFotos]) for (const k in o) delete o[k];
   pontoAtual = null; zerarCaminho();
 }
@@ -97,10 +97,10 @@ function continuarHistoria() {
   const s = salvo.historia; if (!s) return false;
   sairMissao(); if (cena.ativa) sairDaCena(false); zerarHistoria(); mudarDificuldade(s.dif);
   const E = JSON.parse(JSON.stringify(s.estado)), mortos = E.historia.mortos; delete E.historia.mortos;
-  Object.assign(historia, E.historia); historia.mortos.push(...mortos); relFotos[s.cena] = JSON.stringify(E.relacoes);
+  Object.assign(historia, E.historia); vestirPapel(historia.protagonista || 'lm'); historia.mortos.push(...mortos); relFotos[s.cena] = JSON.stringify(E.relacoes);
   zerarCaminho(s.caminho); naHistoria = true; pontoAtual = pontoDe(s.cena); fecharInicio(); palcoDoJogo(); return comecarCena(s.cena);
 }
-function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena); return 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
+function resumoSalvo() { const s = salvo.historia; if (!s) return ''; const c = capituloDe(s.cena), q = s.estado.historia.protagonista; return (q && q !== 'lm' ? NOME_GENTE[q] + ' · ' : '') + 'Cap. ' + (c + 1) + ' · ' + NOMES_DIF[s.dif]; }
 
 // ---------- chefes: tentativas e quem nao volta ----------
 function chefeSalvo(k) { if (!salvo.chefes) salvo.chefes = { quando: 0 }; return salvo.chefes[k] || (salvo.chefes[k] = { usadas: 0, mortos: [], venceu: [] }); }

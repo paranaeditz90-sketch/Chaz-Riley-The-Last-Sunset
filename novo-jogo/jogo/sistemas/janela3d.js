@@ -135,11 +135,11 @@ async function roteiroJanela3d(P, liga) {
   const porAgua = () => { pega = 1.7; E.pose = false; lm.vel = 0; lm.rumo = Math.atan2(JN.chaleira[0] - lm.x, 1.5 - lm.z); toca('vida_agua', 0.8); some = () => { historia.agua = true; info.chama = info.rel; evento('janela_agua', {}); }; };   // a agua do cafe: na luta ela esta fervendo (sistemas/apartamento3d.js)
   function avisoDaqui() {
     if (pega > 0) { P.aviso(null); return; } let m = 9, a = null; const v = (d, lim, x) => { if (d < lim && d < m) { m = d; a = x; } };
-    if (!info.falou && !info.perdeu && ri.y > 0 && !ri.rota.length) v(perto(ri.x, ri.z), 1.42, { texto: 'Falar com Rilley', em: [ri.x + 0.6, 2.25, ri.z], f: () => { quer = 'rilley'; } });
+    if (!info.falou && !info.perdeu && ri.y > 0 && !ri.rota.length) v(perto(ri.x, ri.z), 1.42, { texto: nomes('Falar com Rilley'), em: [ri.x + 0.6, 2.25, ri.z], f: () => { quer = 'rilley'; } });
     if (info.pediu && !historia.mochila && !info.perdeu) v(perto(X(KA.mochila[0]), KA.mochila[1]), 1.15, { texto: 'Abrir a mochila', em: [X(KA.mochila[0]), 0.75, KA.mochila[1]], f: () => pegar(() => { quer = 'mochila'; }, [X(KA.mochila[0]), KA.mochila[1]]) });
     if (!historia.agua) v(perto(...JN.chaleira), 1.25, { texto: 'Pôr água pro café', em: [JN.chaleira[0], 1.35, 1.5], f: porAgua });
     if (info.lataChao && info.parte === 'andar') { const l = info.lataChao; v(perto(...l), 1.1, { texto: 'Pegar o leite condensado', em: [l[0], 0.62, l[1]], f: () => pegar(() => { info.lataChao = null; info.leite = 1; toca('lata_pega', 0.6); }, l) }); }
-    if (info.leite === 1) v(perto(cz.x, cz.z), 1.2, { texto: 'Entregar pro Chaz', em: [cz.x, 2.0, cz.z], f: () => { info.leite = 2; toca('lata_pega', 0.6, 0.9); cz.pulo = 1; evento('janela_leite', { fez: 'entregou' }); } });
+    if (info.leite === 1) v(perto(cz.x, cz.z), 1.2, { texto: nomes('Entregar pro Chaz'), em: [cz.x, 2.0, cz.z], f: () => { info.leite = 2; toca('lata_pega', 0.6, 0.9); cz.pulo = 1; evento('janela_leite', { fez: 'entregou' }); } });
     if (info.falou || historia.mochila) v(perto(X(150), 0.9), 0.95, { texto: 'Sentar', em: [X(150), 1.15, 1.2], f: () => { quer = 'sofa'; } });
     P.aviso(a && { id: a.texto, texto: a.texto, x: a.em[0], y: a.em[1], z: a.em[2], fazer: a.f });
   }

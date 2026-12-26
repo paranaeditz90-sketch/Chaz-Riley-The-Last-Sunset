@@ -53,11 +53,12 @@ const COSTAS3D = {   // corta: [x0, y0, x1, y1] do braco solto; ombro; mao abaix
   chaz: { corta: [41, 39, 48, 51], ombro: [40, 42], baixa: [44, 46], mira: [45, 43], apoio: true },
   rilley: { corta: [40, 38, 46, 49], ombro: [39, 42], baixa: [47, 50], mira: [49, 41] },
   frankie: { corta: [39, 43, 45, 50], ombro: [38, 43], baixa: [46, 50], mira: [48, 42] },
+  lm: { corta: [39, 37, 46, 50], ombro: [38, 41], baixa: [44, 47], mira: [46, 42], apoio: true },   // no lugar de outro (sistemas/papeis.js)
 };
 function costasArmadas3d(P, id) {
   const K = COSTAS3D[id], S = P.A[id + 'Costas'], arma = ARMA_DE3D[id], D = ARMAS[arma], A = ARTE_ARMAS[D.visual], C = coresPata(id), fonte = P.tela(S.w, S.h), fg = fonte.getContext('2d'), I = fg.createImageData(S.w, S.h); I.data.set(S.d);
   const [x0, y0, x1, y1] = K.corta, cor = [1, 3, 5].map(i => parseInt(C.contorno.slice(i, i + 2), 16));
-  for (let q = 0; q < 5; q++) { const b = q === 2 || q === 4 ? -1 : 0; for (let y = y0 + b; y <= y1 + b; y++) for (let x = x0; x <= x1; x++) { const i = (y * S.w + q * 64 + x) * 4; if (x === x0) { if (I.data[i + 3]) { I.data[i] = cor[0]; I.data[i + 1] = cor[1]; I.data[i + 2] = cor[2]; } } else if (!(id === 'frankie' && I.data[i] > I.data[i + 2] * 2 + 60)) I.data[i + 3] = 0; } }
+  for (let q = 0; q < 5; q++) { const b = q === 2 || q === 4 ? -1 : 0; for (let y = y0 + b; y <= y1 + b; y++) for (let x = x0; x <= x1; x++) { const i = (y * S.w + q * 64 + x) * 4; if (x === x0) { if (I.data[i + 3]) { I.data[i] = cor[0]; I.data[i + 1] = cor[1]; I.data[i + 2] = cor[2]; } } else if (!(papelDe(id) === 'frankie' && I.data[i] > I.data[i + 2] * 2 + 60)) I.data[i + 3] = 0; } }
   fg.putImageData(I, 0, 0);
   tira3d(P, nome3d(id) + 'Costas', LARG3D, ALT3D, PES3D, 7, (g, X, pes, f, q) => {
     const mira = q > 4, qf = mira ? 0 : q, b = qf === 2 || qf === 4 ? -1 : 0, px_ = X - 32, py_ = pes - 62, tranco = q === 6 ? 1 : 0, m = mira ? K.mira : K.baixa, ang = mira ? -25 - tranco * 8 : K.apoio ? 35 : 40, h = [px_ + m[0] - tranco, py_ + m[1] + b], O = [px_ + K.ombro[0], py_ + K.ombro[1] + b], ponto = p => { const d = pontoArte(D.visual, p, ang, 1); return [h[0] + d[0], h[1] + d[1]]; };

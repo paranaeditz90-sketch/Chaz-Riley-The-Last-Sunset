@@ -239,11 +239,11 @@ function desenharFrente(t, dt) {
   if (elenco > 0) {
     if (elenco === 1) somarLuz(g, mm.luzPalco, x0, tec.y - 84);
     QUATRO.forEach((q, i) => { const cx = Math.round(x0 + col * (i + 0.5)), f = A.de[q]; if (f) g.drawImage(f, (Math.floor(t * 7 + i * 5) % 16) * 52, 0, 52, 64, cx - 26, pe - 63 + sobe(elenco, i), 52, 64); });
-    if (elenco === 1) {   // a setinha em cima de quem da pra escolher
-      const sx = Math.round(x0 + col / 2), sy = pe - 73 + (Math.sin(t * 4) > 0 ? 1 : 0);
+    if (elenco === 1) QUATRO.forEach((q, k) => {   // a setinha em cima de quem da pra escolher: os quatro, cada uma no seu tempo
+      const sx = Math.round(x0 + col * (k + 0.5)), sy = pe - 73 + (Math.sin(t * 4 - k * 0.8) > 0 ? 1 : 0);
       for (let i = -1; i < 6; i++) ret(g, sx - 6 + Math.max(0, i), sy + i, 13 - 2 * Math.max(0, i), 2, '#1b0f33');
       for (let i = 0; i < 5; i++) ret(g, sx - 4 + i, sy + i, 9 - 2 * i, 1, i ? '#ffc274' : '#fff0b8');
-    }
+    });
   }
   if (noites > 0) DIFICULDADES.forEach((d, i) => {   // a fogueira vai morrendo e os olhos vao chegando
     const x = Math.round(x0 + col * i), cx = Math.round(x + col / 2), f = fogosDif[i], y = tec.y - 2 + sobe(noites, i);
@@ -278,6 +278,7 @@ function sairCom(fn) {
   setTimeout(() => { saindo = false; fn(); veu.classList.remove('fecha'); }, 420);
 }
 function abrirInicio() {
+  vestirPapel('lm');   // no menu cada um e cada um
   noMenu = true; faiscas = []; relampago = 0;
   inicioEl.classList.add('aberto'); document.body.classList.add('noMenu');
   el('btSomInicio').textContent = el('btSom').textContent;
@@ -321,9 +322,10 @@ function pularPara(prox) {
   if (prox) { relFotos[prox] = JSON.stringify(relacoes); comecarCena(prox); }   // pular nao apaga a amizade
   else abrirInicio();
 }
-function comecarHistoria(d) {
+let quemChega = 'lm';   // quem chega da roca
+function comecarHistoria(d, quem = 'lm') {
   sairMissao(); if (cena.ativa) sairDaCena(false);
-  zerarHistoria(); naHistoria = true; mudarDificuldade(d); fecharInicio(); palcoDoJogo();   // motor/salvar.js. O palco dos trechos em 3D nasce aqui, com a tela preta, pra nao pesar no meio de uma cena
+  zerarHistoria(); historia.protagonista = quem; vestirPapel(quem); naHistoria = true; mudarDificuldade(d); fecharInicio(); palcoDoJogo();   // motor/salvar.js. O palco dos trechos em 3D nasce aqui, com a tela preta, pra nao pesar no meio de uma cena
   comecarCena('origem');   // a abertura (sistemas/origem.js), que corta pra CENA_INICIO
 }
 function comecarTeste() { sairMissao(); naHistoria = false; fecharInicio(); if (cena.ativa) sairDaCena(false); somAmbiente(null); }
@@ -333,8 +335,8 @@ function clique(id, fn) { const b = el(id); if (b) b.addEventListener('click', e
 let podeSobrescrever = false;
 function menuSalvo() { const b = el('btContinuar'); if (!b) return; const tem = temHistoriaSalva(); b.hidden = !tem; el('btJogar').textContent = tem ? 'Novo jogo' : 'Jogar'; el('teclasMenu').classList.toggle('seis', tem); el('continuarOnde').textContent = el('salvoOnde').textContent = resumoSalvo(); }
 menuSalvo();
-clique('btContinuar', () => sairCom(continuarHistoria));
-clique('btContinuarSalvo', () => sairCom(continuarHistoria));
+const quemSalvo = () => (salvo.historia && salvo.historia.estado.historia.protagonista) || 'lm';
+for (const id of ['btContinuar', 'btContinuarSalvo']) clique(id, () => { preparaPapel(quemSalvo()); sairCom(() => comPapel(quemSalvo(), continuarHistoria)); });
 clique('btJogar', () => { podeSobrescrever = false; paginaInicio(temHistoriaSalva() ? 'pgSobrescrever' : 'pgPersonagem'); });
 clique('btSobrescrever', () => { podeSobrescrever = true; paginaInicio('pgPersonagem'); });
 clique('btTeste', () => sairCom(comecarTeste));
@@ -343,9 +345,9 @@ clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
 clique('btCheiaInicio', () => el('btCheia').click());
 clique('btSomInicio', () => { el('btSom').click(); el('btSomInicio').textContent = el('btSom').textContent; });
-for (const id of ['persLm', 'colLm']) clique(id, () => { praMissao = false; paginaDificuldade(); });
+for (const [q, n] of [['lm', 'Lm'], ['chaz', 'Chaz'], ['rilley', 'Rilley'], ['frankie', 'Frankie']]) for (const id of ['pers', 'col']) clique(id + n, () => { praMissao = false; quemChega = q; preparaPapel(q); paginaDificuldade(); });   // quem chega da roca (sistemas/papeis.js)
 clique('btMissao', () => { praMissao = true; paginaDificuldade(); });
-for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => { if (!praMissao && temHistoriaSalva() && !podeSobrescrever) { paginaInicio('pgSobrescrever'); return; } sairCom(() => (praMissao ? comecarMissao : comecarHistoria)(d)); });
+for (const d of DIFICULDADES) for (const id of ['df_', 'col_']) clique(id + d, () => { if (!praMissao && temHistoriaSalva() && !podeSobrescrever) { paginaInicio('pgSobrescrever'); return; } sairCom(() => (praMissao ? comecarMissao(d) : comPapel(quemChega, () => comecarHistoria(d, quemChega)))); });
 for (const id of ['voltarPers', 'voltarCred', 'voltarOpc', 'voltarSob']) clique(id, () => paginaInicio('pgMenu'));
 clique('voltarDif', () => paginaInicio(praMissao ? 'pgMenu' : 'pgPersonagem'));
 clique('btInicio', () => { if (cena.ativa) sairDaCena(false); sairMissao(); abrirInicio(); });

@@ -39,7 +39,9 @@ for(const[cam,mn,mx]of[[1,34,96],[2,14,56]]){let x=0;while(x<SW){const w=16+rnd(
 const FOGO=[210,690,1150,1420],EST=[...Array(130)].map(()=>[rnd()*SW|0,rnd()*190,.3+rnd()*.7]);
 /* ---------- sprites ---------- */
 const A={};
-const carrega=Promise.all(Object.entries(SPR).map(([n,[fw,b]])=>new Promise(r=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);A[n]={d:x.getImageData(0,0,i.width,i.height).data,w:i.width,h:i.height,fw,n:i.width/fw|0};r()};i.src='data:image/png;base64,'+b})));
+const abreFolhas=()=>Promise.all(Object.entries(SPR).map(([n,[fw,b]])=>new Promise(r=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);A[n]={d:x.getImageData(0,0,i.width,i.height).data,w:i.width,h:i.height,fw,n:i.width/fw|0};r()};i.src='data:image/png;base64,'+b})));
+let carrega=abreFolhas();
+const refaz=()=>{for(const k in A)delete A[k];carrega=abreFolhas()};   // trocou quem joga (sistemas/papeis.js)
 /* ---------- estado da cena ---------- */
 const cam={x:0,y:1.5,z:-4,yaw:0,pit:0};let C={};
 // qd: quanto tempo passou neste quadro, em quadros de 1/60 s. A chuva, os pingos e o tremor andam por ele: iguais em 30, 60 ou 120 fps
@@ -180,7 +182,7 @@ function vozCut(q,t){calarSom(vozDela);vozDela=null;const grita=/!$/.test(t)&&t=
  const ev={LM:'voz_lm',Chaz:'voz_chaz',Rilley:'voz_rilley',Frankie:'voz_frankie'}[q];if(ev)vozDela=efeito(ev,grita?1.5:1,grita?1.12:1)}
 /* ---------- roteiro ---------- */
 const COR={LM:'#c9a4d6',Chaz:'#7f8cff',Frentista:'#ffcf4a',Frankie:'#ff9166',Rilley:'#e0566a'};
-function fala(q,t){$('leg').innerHTML=q?`<b style="color:${COR[q]}">${q}:</b>${t}`:t||'';if(q)vozCut(q,t)}
+function fala(q,t){t=nomes(t);const papel=q;q=nomes(q);$('leg').innerHTML=q?`<b style="color:${COR[q]}">${q}:</b>${t}`:t||'';if(papel)vozCut(papel,t)}
 let passoFn=null,rodada=0;
 // roda um plano por "dur" segundos de relogio real; fn(k de 0 a 1, t)
 const plano=(dur,fn)=>new Promise((ok,nao)=>{const r=rodada;let t=0;passoFn=dt=>{if(r!==rodada){passoFn=null;return nao('fim')}t+=dt;const k=cl(t/dur);quadro=()=>fn(k,t);if(k>=1){passoFn=null;ok()}}});
@@ -335,7 +337,7 @@ async function joga(op){rodada++;const r=rodada;som();ac?.resume?.();await carre
   await rilleyChega(res.escolha==='atras'?res.toma?'tomou':'deixou':res.escolha);
   fala('','');cena2d=null;{const e=quadro;await plano(.5,k=>{e&&e();escuro=Math.max(escuro,k*.72)})}fim(...f)}catch(e){if(e!=='fim')throw e}}
 let res={};
-function fim(t,p){$('m').hidden=false;$('m').querySelector('h1').textContent=t;$('m').querySelector('p').textContent=p;const b=document.createElement('button');b.textContent='Continuar';b.onclick=()=>{parar();aoFim(res)};$('m').querySelector('div').replaceChildren(b)}
+function fim(t,p){t=nomes(t);p=nomes(p);$('m').hidden=false;$('m').querySelector('h1').textContent=t;$('m').querySelector('p').textContent=p;const b=document.createElement('button');b.textContent='Continuar';b.onclick=()=>{parar();aoFim(res)};$('m').querySelector('div').replaceChildren(b)}
 $('a').onclick=()=>clique&&clique('a');$('b').onclick=()=>clique&&clique('b');
 const tecla=e=>{const esq=e.key==='ArrowLeft'||e.code==='KeyA',dir=e.key==='ArrowRight'||e.code==='KeyD';
  if(aperta&&!e.repeat&&(esq||dir||e.code==='Space'||e.key==='Enter'||/^Arrow/.test(e.key)||/^Key[WS]$/.test(e.code))){e.preventDefault();aperta(esq?0:dir?1:-1);return}
@@ -647,5 +649,5 @@ function laco(n){if(!ativo)return;if(arvoreAberta()){ant=n;quadroRaf=requestAnim
 function iniciar(op={}){parar();ativo=true;raiz.classList.add('on');fit();addEventListener('resize',fit);addEventListener('keydown',tecla);$('m').hidden=true;escuro=1;
  carrega.then(()=>{if(!ativo)return;ant=performance.now();quadroRaf=requestAnimationFrame(laco);joga(op)})}
 function parar(){ativo=false;rodada++;passoFn=null;clique=aperta=null;corrida=noPatio=false;cancelAnimationFrame(quadroRaf);removeEventListener('resize',fit);removeEventListener('keydown',tecla);calaSom();raiz.classList.remove('on');['a','b','ch','m',...FLU].forEach(i=>$(i).hidden=true);$('q').replaceChildren();fala('','')}
-return{iniciar,parar,get T(){return T},get ativo(){return ativo},get corrida(){return corrida&&E?{lm:E.z,frentista:E.fz,chaz:E.cz,acertos:E.acertos,erros:E.erros,atraso:+(E.fz-E.z).toFixed(1),rotas:E.rotas,modo:E.modo,tomada:E.tom,seg:E.seg,aviso:E.aviso?E.aviso.nome||'rota':null}:null}};
+return{iniciar,parar,refaz,get T(){return T},get ativo(){return ativo},get corrida(){return corrida&&E?{lm:E.z,frentista:E.fz,chaz:E.cz,acertos:E.acertos,erros:E.erros,atraso:+(E.fz-E.z).toFixed(1),rotas:E.rotas,modo:E.modo,tomada:E.tom,seg:E.seg,aviso:E.aviso?E.aviso.nome||'rota':null}:null}};
 }

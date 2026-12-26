@@ -50,7 +50,7 @@ async function roteiroRua3d(P, liga) {
   P.info.parte = 'celular'; P.camera(P.olhaPara(2.55, 1.25, 3.0, 1.0, 1.02, 0.4), 1.1); toca('mochila', 0.8); cel.quer = 1; cel.t = 0; await P.plano(2.4, (k, t, dt) => { cel.t += dt; celular(dt); lm.rumo = vira3d(lm.rumo, 0.9, 0.08); });
   const doRoteiro = (f, o) => P.fala('lm', f.texto, Object.assign({ efeito: f.efeito }, o)); await doRoteiro(F[0], { fn: (k, t, dt) => { cel.t += dt; celular(dt); } }); cel.quer = 0; await doRoteiro(F[1], { fn: (k, t, dt) => celular(dt) }); P.sobre = null;
   // ---------- 3. um quarteirao, com o jogador. A camera vai pra tras dele sem corte ----------
-  E.yaw = E.yawA = 0; E.k = E.vista = 1; P.camera(() => lugarDaCamera3d(E), 0.85); await P.plano(1.5, (k, t) => { if (t > 0.35) lm.rumo = vira3d(lm.rumo, 0, 0.09); }); P.info.parte = 'andar'; lm.rumo = 0; ligaControle(E, true, 'Ir pro AP do Chaz', [1.8, FIM_RUA + 6]); evento('cena_jogavel', { quem: 'lm', em: 'rua3d' });
+  E.yaw = E.yawA = 0; E.k = E.vista = 1; P.camera(() => lugarDaCamera3d(E), 0.85); await P.plano(1.5, (k, t) => { if (t > 0.35) lm.rumo = vira3d(lm.rumo, 0, 0.09); }); P.info.parte = 'andar'; lm.rumo = 0; ligaControle(E, true, nomes('Ir pro AP do Chaz'), [1.8, FIM_RUA + 6]); evento('cena_jogavel', { quem: 'lm', em: 'rua3d' });
   await P.ate(dt => { passoJogo3d(E, dt); return lm.z >= FIM_RUA; }); evento('cena_jogavel_fim', { quem: 'lm', em: 'rua3d' });
   // ---------- 4. a ambulancia. Quem estiver na pista sobe na calcada; ela passa, ele vira e acompanha ----------
   P.info.parte = 'ambulancia'; ligaControle(E, false); const A = { x: KR.faixa.desce, z: lm.z + 74, r: -1, f: 0 }; const lado = lm.x < -5 ? [-11.6, 1] : [1.7, -1]; let foi = 0, olhou = false; S.luzAmb = { x: A.x, z: A.z, f: 0, cor: [1, 0.2, 0.2] };

@@ -120,6 +120,7 @@ ARQUIVOS = [
     'sistemas/mundo_gente.js',  # modo Mundo: a rotina, a memoria e o desenho de quem mora la
     'sistemas/mundo.js',        # modo Mundo: os dois tempos, relogio, luz, chuva, carros, o violao do Chaz
     'sistemas/origem.js',       # Como aconteceu: a abertura sem fala (usa a rua e a gente do modo Mundo)
+    'sistemas/papeis.js',       # quem chega da roca: troca folhas, cores, vozes e nomes entre o LM e quem foi escolhido
     'sistemas/celular.js',      # o celular na tela, quando alguem olha a hora numa cena
     'motor/laco.js',
 ]
@@ -195,6 +196,15 @@ def folhas_mundo():
     """Modo Mundo: dados/mundo.json e as folhas de assets/mundo (ferramentas/desenhar_moradores.py e desenhar_violao.py). O jogo so abre as imagens ao entrar no modo."""
     pasta = caminho('assets/mundo'); m = json.load(open(os.path.join(pasta, 'moradores.json'), encoding='utf-8'))
     return {'dados': dados('mundo.json'), 'quadros': m, 'folhas': {f[:-4]: data_uri(os.path.join(pasta, f)) for f in sorted(os.listdir(pasta)) if f.endswith('.png')}}
+
+def folhas_papeis():
+    """Quem chega da roca (sistemas/papeis.js): as poses de cada um no papel do outro (ferramentas/papel_*.py)"""
+    pasta = caminho('assets/papeis'); f, n3 = {}, {}
+    for quem in ('chaz', 'rilley', 'frankie', 'lm'):
+        d = os.path.join(pasta, quem); f[quem] = {a[:-4]: base64.b64encode(open(os.path.join(d, a), 'rb').read()).decode() for a in sorted(os.listdir(d)) if a.endswith('.png')}
+    for x in ('chaz', 'rilley', 'frankie'):   # o "3" do peito das folhas que o jogo espelha
+        n3[x] = {'lmAtuacao': caixas_do_3(os.path.join(pasta, x, 'lmAtuacao.png'), 52, 64), x + 'Atuacao': caixas_do_3(os.path.join(pasta, 'lm', x + 'Atuacao.png'), 52, 64), x + 'Pegar': caixas_do_3(os.path.join(pasta, 'lm', 'lm_pegar.png'), 52, 64)}
+    return {'folhas': f, 'numero3': n3, 'atuacao': json.load(open(os.path.join(pasta, 'atuacao.json'), encoding='utf-8'))}
 
 def partes_rato():
     pasta = caminho('assets/chefes/partes')   # ferramentas/cortar_rato.py
@@ -355,6 +365,7 @@ def main():
         'solto3d': folhas_solto3d(),
         'chefes': {'partes': partes_rato(), 'rato': dados('chefe_rato.json')},
         'mundo': folhas_mundo(),
+        'papeis': folhas_papeis(),
         'capitulos': dados('capitulos.json')['capitulos'],
     }
     js_dados = 'const DADOS = ' + json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';'

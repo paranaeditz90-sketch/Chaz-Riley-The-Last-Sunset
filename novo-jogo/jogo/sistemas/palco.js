@@ -258,7 +258,7 @@ function criarPalco() {
   // texto como esta no roteiro: a *rubrica* nao vai pra legenda, ela se ve
   P.diz = (quem, texto, efeito) => {
     const f = FALANTES[quem] || { nome: quem, cor: '#f2efe6' }, clara = h => { const c = rgbDe(h).slice(0, 3), b = Math.max(...c, 1), k = Math.max(1, 175 / b); return `rgb(${c.map(v => Math.min(255, v * k) | 0)})`; }, t = separarRubricas(texto).falado, leg = $('leg'); leg.textContent = '';
-    const b = document.createElement('b'); b.textContent = f.nome + ':'; b.style.color = P.COR[quem] || clara(f.cor); leg.appendChild(b); leg.appendChild(document.createTextNode(t));
+    const b = document.createElement('b'); b.textContent = f.nome + ':'; b.style.color = P.COR[papelDe(quem)] || clara(f.cor); leg.appendChild(b); leg.appendChild(document.createTextNode(t));
     P.falando = quem; P.tFala = 0; P.durFala = 0.35 + t.length * 0.055; P.ditas.push(texto); som('fala_nova', { falante: quem, efeito }); evento('cena_fala', { quem, texto });
   };
   P.COR = { urso: '#e0a066', lm: '#c9a4d6', chaz: '#7f8cff', frankie: '#ff9166', rilley: '#e0566a' };
@@ -338,5 +338,6 @@ function criarPalco() {
   // P.fatias(passo): repete passo() ate ele devolver algo verdadeiro, soltando o navegador entre uma vez e outra (a tela ainda esta preta)
   P.fatias = async passo => { const r = rodada; while (!passo()) { await new Promise(ok => setTimeout(ok)); vivo(r); } };
   P.parar = () => { const f = P.aoParar; P.aoParar = null; if (f) f(); rodada++; const p = passoFn; passoFn = null; if (p) try { p(0); } catch (e) {} P.ativo = false; cancelAnimationFrame(raf); removeEventListener('resize', cabe); removeEventListener('keydown', desce); removeEventListener('keyup', sobe); calaMusica(0.1); fechaOpcoes(); P.aviso(null); P.controles(null); P.cala(); raiz.classList.remove('on'); };
+  P.nascida = new Set(Object.keys(P)); P.nascida.add('nascida');   // o que ja nasceu com ele; o resto (lugares e folhas montadas) sai quando troca quem joga (sistemas/papeis.js)
   return P;
 }

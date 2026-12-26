@@ -93,7 +93,7 @@ function abrirMochila() {
 function pintarMochila() {
   const grade = el('mochilaGrade'); if (!grade) return;
   const lista = mochilaEspacosLista(), e = pers[atual], q = proto3dAtivo() ? null : amigoPerto();
-  el('mochilaTitulo').textContent = (proto3dAtivo() ? 'LM' : e.nome) + ' · ' + (mochila.tem ? 'Mochila' : 'Bolsos') + '  ' + mochilaUsados() + '/' + mochilaEspacos();
+  el('mochilaTitulo').textContent = (proto3dAtivo() ? nomes('LM') : e.nome) + ' · ' + (mochila.tem ? 'Mochila' : 'Bolsos') + '  ' + mochilaUsados() + '/' + mochilaEspacos();
   grade.innerHTML = '';
   lista.forEach((s, i) => grade.appendChild(botaoEspaco(s, () => { escolhido = i; pintarMochila(); }, i === escolhido ? 'sel' : '')));
   const s = lista[escolhido];

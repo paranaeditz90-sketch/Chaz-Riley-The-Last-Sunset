@@ -1,0 +1,10 @@
+// Fotografa cenas com outra pessoa no papel de quem chega da roca. Uso: node ferramentas/ver_papel.js <pasta> <chaz|rilley|frankie|lm> <cena[:segundos[:pressa]],...> [fotos por cena] [historia em JSON]
+const { chromium } = require('playwright'), path = require('path'); const [, , pasta, quem, cenas, nf = '8', hist = '{}'] = process.argv;
+(async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage();
+ p.on('pageerror', e => console.log('ERRO', e.message)); p.on('console', m => m.type() === 'error' && console.log('erro:', m.text())); await p.addInitScript(() => { window.placaDeTeste = true; });
+ await p.goto('file://' + path.join(__dirname, '..', 'saida', 'jogo.html')); await p.waitForFunction(() => window.jogo && document.getElementById('carregando').style.display === 'none'); await p.evaluate(() => { const a = document.getElementById('btAviso18'); if (a) a.click(); }); await p.waitForTimeout(300);
+ for (const item of cenas.split(',')) { const [c, seg = '16', pressa = '3'] = item.split(':');
+  await p.evaluate(([c, q, h]) => jogo.papel.comPapel(q, () => { jogo.comecarHistoria('medio', q); Object.assign(jogo.historia, h); jogo.comecarCena(c, true); }), [c, quem, JSON.parse(hist)]);
+  const t0 = Date.now(); let n = 0; while (Date.now() - t0 < seg * 1000) { await p.evaluate(v => { const P = jogo.palco; if (P && P.ativo) P.salta = v; const D = jogo.dialogo; if (D.ativo && !D.escolha && D.mostrado >= D.texto.length) jogo.avancarFala(); else if (D.ativo && D.escolha && D.t > 1.5) jogo.escolher(0); }, +pressa); if (Date.now() - t0 >= (n + 0.5) * seg * 1000 / nf) await p.screenshot({ path: `${pasta}/${quem}_${c}_${String(n++).padStart(2, '0')}.png` }); await p.waitForTimeout(60); }
+  console.log(quem, c, await p.evaluate(() => jogo.cena.id + ' ' + jogo.papel.atual)); }
+ await b.close(); })();

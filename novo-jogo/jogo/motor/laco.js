@@ -126,6 +126,7 @@ Object.assign(window.jogo, { kits, kitDe, comoSe, sanidade, mudarSanidade, ficou
 Object.assign(window.jogo, { andy, mochilaEspacosLista, mochilaCabe, usarDaMochila, largarDaMochila, abrirMochila, abrirCorpo, fecharPaineis });
 Object.assign(window.jogo, apiZumbis());   // zumbis, feridas e dor (sistemas/zumbis.js)
 Object.defineProperties(window.jogo, Object.getOwnPropertyDescriptors(apiSobrevivencia()));   // folego, curativo, infeccao (sistemas/sobrevivencia.js)
+window.jogo.papel = { vestirPapel, papelDe, nomes, preparaPapel, comPapel, CONCORDA, get atual() { return papelAtual; } };   // quem chega da roca (sistemas/papeis.js)
 window.jogo.mov = { movimentoVivo, comporFatiado, desenharVivo, corpoDe, imgs, espelho, novoCanvas };   // movimento natural (sistemas/movimento.js), pra teste
 window.jogo.acoes = { iniciarAcao, pousou, poseAcao, quadroAcao, alturaAbaixo, abrirMovel, moveis, QUEDA, get movelPerto() { return movelPerto; } };
 window.jogo.segurar = { empunhar, OMBROS };   // arma na pata: corpo sem braco e os bracos (sistemas/arma.js), pra teste

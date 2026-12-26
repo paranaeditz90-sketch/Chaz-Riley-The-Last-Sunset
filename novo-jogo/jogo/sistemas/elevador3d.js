@@ -74,7 +74,7 @@ async function roteiroElevador3d(P, liga) {
   const gC = m.chaz.gesto; m.chaz.gesto = f => { m.chaz.a.nome = nomeCel(); return gC(f); };
   const costas = id => { const f = Math.random() * 6; G[id].gesto = () => costasVivas3d(P, G[id].costas, 0, 0, 0.5 + 0.5 * Math.sin((T + f) * 2.4)); };
   const ombro = (id, x, z) => { const a = G[id]; a.oculto = false; a.luz = 0.62; a.frente = 0; Object.assign(a, { x, z }); costas(id); };   // quem escuta, visto de costas na beira do quadro
-  const tel = (i, o = {}) => { const r = P.fala('lm', o.parte || F[i], o), b = document.getElementById('plleg'); if (b && b.firstChild) b.firstChild.textContent = 'LM (no telefone):'; P.falando = null; return r; };   // quem fala nao esta em cena: ninguem mexe a boca
+  const tel = (i, o = {}) => { const r = P.fala('lm', o.parte || F[i], o), b = document.getElementById('plleg'); if (b && b.firstChild) b.firstChild.textContent = nomes('LM') + ' (no telefone):'; P.falando = null; return r; };   // quem fala nao esta em cena: ninguem mexe a boca
   const passou = (t, dt, q) => t >= q && t - dt < q, andar = (a, t = 0.35) => { S.andar = a; S.treme = 0.012; };
 
   // ---------- 1. o hall: o sol nas costas deles. Os dois entram, e as sombras chegam no elevador antes ----------
