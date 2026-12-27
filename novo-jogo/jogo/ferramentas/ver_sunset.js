@@ -5,6 +5,9 @@ const { chromium } = require('playwright'), path = require('path'); const pasta 
   await p.goto('file://' + path.join(__dirname, '..', 'saida', 'jogo.html'), { timeout: 180000 }); await p.waitForFunction(() => window.jogo && document.getElementById('carregando').style.display === 'none', null, { timeout: 180000 }); await p.evaluate(() => document.getElementById('btAviso18').click()); await p.waitForTimeout(2500);
   await p.screenshot({ path: `${pasta}/s_menu.png` }); await p.evaluate(() => document.getElementById('btSunset').click()); await p.waitForTimeout(1500); await p.screenshot({ path: `${pasta}/s_aba.png` });
   await p.evaluate(() => document.getElementById('btPrologo').click()); await p.waitForFunction(() => jogo.cena.id === 'sunset0' && jogo.palco && jogo.palco.ativo && jogo.palco.lugar, null, { timeout: 120000 });
-  let ultima = '', n = 0; const t0 = Date.now();
+  await p.waitForFunction(() => jogo.palco.info && jogo.palco.info.parte === 'violao', null, { timeout: 60000 }); await p.waitForTimeout(900); await p.screenshot({ path: `${pasta}/v_0_frouxo.png` });
+  const corda = async (k, vezes) => { for (let v = 0; v < vezes; v++) { await p.locator('#plcorda' + k).dispatchEvent('pointerdown'); await p.waitForTimeout(120); } };
+  await corda(0, 3); await corda(1, 1); await p.waitForTimeout(400); await p.screenshot({ path: `${pasta}/v_1_meio.png` }); await corda(1, 1); await corda(2, 4); await p.waitForTimeout(500); await p.screenshot({ path: `${pasta}/v_2_afinado.png` });
+  let n = 0; const t0 = Date.now();
   while (Date.now() - t0 < 150000) { const e = await p.evaluate(() => ({ id: jogo.cena.ativa ? jogo.cena.id : null })); if (e.id !== 'sunset0') break; await p.screenshot({ path: `${pasta}/q_${String(n++).padStart(3, '0')}.png` }); await p.waitForTimeout(PASSO); }
   await p.waitForTimeout(1200); await p.screenshot({ path: `${pasta}/s_volta.png` }); console.log('quadros', n, 'falas', await p.evaluate(() => jogo.palco && jogo.palco.ditas.length), 'aba', await p.evaluate(() => document.getElementById('pgSunset').classList.contains('ativa')), 'erros', erros); await b.close(); })();

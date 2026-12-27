@@ -368,3 +368,15 @@ body.noMenu #arvore{display:none!important}
 
 /* corte no meio do jogo (a resposta do carro, o agarrao): os botoes saem do plano */
 body.naMostra #p3jogo,body.naMostra #p3obj{visibility:hidden}
+
+/* Project Sunset: as tres cordas do violao viram toque em cima da cena (sistemas/sunset.js); --a: quanto a corda treme */
+#plviolao{position:absolute;left:220px;width:520px;top:272px;z-index:2;display:flex;flex-direction:column;gap:6px;animation:violaoEntra .5s ease-out}
+#plviolao p{margin:0 auto 4px;padding:4px 12px 7px;background:rgba(8,6,14,.72);font-size:26px;white-space:nowrap}
+#palco #plviolao button{display:flex;align-items:center;gap:14px;height:48px;padding:0 16px;background:rgba(8,6,14,.42)}
+#plviolao b{width:52px;font-weight:400;font-size:28px;text-align:left;text-shadow:0 3px 0 #08060e}
+#plviolao i{flex:1;height:6px;border-radius:3px;background:linear-gradient(#f4e8c8,#8a7a64);box-shadow:0 4px 0 rgba(8,6,14,.5)}
+#plviolao .treme i{animation:violaoTreme .07s linear infinite alternate}
+#plviolao .ok b{color:#ffd23e}
+#plviolao .ok i{background:linear-gradient(#fff0b0,#f5a431);box-shadow:0 0 14px #f5c451}
+@keyframes violaoTreme{from{transform:translateY(calc(var(--a,4px) * -1))}to{transform:translateY(var(--a,4px))}}
+@keyframes violaoEntra{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
