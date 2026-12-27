@@ -154,7 +154,8 @@ function poseMachado(t) {
 }
 function seguradaMachado(a, cx, pes, f) {
   const L = cena.luta, W = OMBRO_DE[a.sprite] || OMBRO_PARADO;
-  const t = L && L.ativa && L.golpe !== undefined ? L.golpe : null, P = Object.assign(poseMachado(t), { partes: null, clarao: false });
+  const t = a.golpe !== undefined ? a.golpe : L && L.ativa && L.golpe !== undefined ? L.golpe : null,   // a.golpe: a marionete do palco (sistemas/marionete3d.js) marca o tempo do golpe
+     P = Object.assign(poseMachado(t), { partes: null, clarao: false });
   const O = { perto: [cx + f * (W[0] - 26), pes - 63 + W[1]], longe: [cx + f * (W[2] - 26), pes - 63 + W[3]] };
   return montarSegurada('machado', a.sprite, cx, pes, f, P, O);
 }

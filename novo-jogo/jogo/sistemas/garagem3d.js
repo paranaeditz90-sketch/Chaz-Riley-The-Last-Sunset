@@ -92,18 +92,19 @@ function agarraG(E, z) {
   for (const g of [0.4, 0.75, 0]) for (const s of [1, -1]) { const w = a + s * (Math.PI / 2 - g), x = mx + Math.sin(w) * 2.5, q = mz + Math.cos(w) * 2.5; if (!melhor && x > 0.4 && x < KG.lx - 0.4 && q > 0.4 && q < KG.lz - 0.4 && !tapadoG(E, { x, z: q }, { x: mx, z: mz })) melhor = [x, q]; }
   E.camPresa = melhor && !forca3d.sim ? P.olhaPara(melhor[0], 1.15, melhor[1], mx, 0.95, mz) : null; if (E.camPresa) { P.corta(E.camPresa); const nx = lm.x + Math.sin(lm.rumo) * 1.28, nz = lm.z + Math.cos(lm.rumo) * 1.28; if (!bateGaragem(E, nx, nz, 0.1)) { const f = 0.4, dx = mx - E.camPresa.x, dz = mz - E.camPresa.z, n = Math.hypot(dx, dz) || 1; z.x = nx + dx / n * f; z.z = nz + dz / n * f; } lm.tras = false; lm.vira = Math.sin(lm.rumo - E.camPresa.yaw) < 0; lm.tVira = -9; }
 }
-function soltaG(E) { E.preso = null; E.camPresa = null; document.body.classList.remove('naMostra'); }
+function soltaG(E) { const l = E.amigos && E.amigos.find(q => q.id === 'lm'); if (l) { l.borda = null; l.luz = undefined; } E.preso = null; E.camPresa = null; document.body.classList.remove('naMostra'); }
 function passoPresaG(E, dt) {   // a bala que sobrou da escada, ou nada
   const { P, S, lm } = E, z = E.preso; E.tPreso += dt; const d = Math.hypot(z.x - lm.x, z.z - lm.z) || 1; if (d > (E.camPresa ? 1.4 : 0.6) && !z.morto) { z.x += (lm.x - z.x) / d * dt * 3; z.z += (lm.z - z.z) / d * dt * 3; }
   const a = E.amigos.find(q => q.id === 'lm'); const salva = E.machado > 0 || E.bala > 0; if (salva && E.tPreso > 0.55 && !E.mira) {   // ele veio atras dela: corta pras costas dele, com os dois na mira
     E.mira = true; const alvo = { x: (z.x + lm.x) / 2, z: (z.z + lm.z) / 2 }; let melhor = null, nota = -9; const dx = (z.x - lm.x) / d, dz = (z.z - lm.z) / d, lado = E.camPresa && -(dx * Math.cos(E.camPresa.yaw) - dz * Math.sin(E.camPresa.yaw)) > 0 ? -1 : 1;   // lado: quem fica a esquerda no agarrao continua a esquerda aqui
     for (let i = 0; i < 16; i++) { const h = i * Math.PI / 8, f0 = Math.sin(h), f1 = Math.cos(h), r0 = f1, r1 = -f0, k = dx * r0 + dz * r1, x = alvo.x - f0 * 3, q = alvo.z - f1 * 3, cx = alvo.x - f0 * 4.5 + r0 * 1.35 * lado, cz = alvo.z - f1 * 4.5 + r1 * 1.35 * lado; if (k * lado > nota && !bateGaragem(E, x, q, 0.3) && !bateGaragem(E, cx, cz, 0.12) && !tapadoG(E, { x: cx, z: cz }, alvo) && !tapadoG(E, { x, z: q }, alvo)) { nota = k * lado; melhor = [x, q, cx, cz]; } }
-    if (melhor) { a.x = melhor[0]; a.z = melhor[1]; a.vel = 0; a.alfa = 1; a.rumo = Math.atan2(z.x - a.x, z.z - a.z); a.tras = true; if (E.camPresa) { E.P.dor = [0, 0]; P.corta(P.olhaPara(melhor[2], 1.55, melhor[3], alvo.x, 1.0, alvo.z)); } }
+    if (melhor) { a.x = melhor[0]; a.z = melhor[1]; a.vel = 0; a.alfa = 1; if (E.machado > 0) { a.borda = [0.2, 0.25, 0.42]; a.luz = 1.35; } a.rumo = Math.atan2(z.x - a.x, z.z - a.z); a.tras = true; if (E.camPresa) { E.P.dor = [0, 0]; P.corta(P.olhaPara(melhor[2], 1.55, melhor[3], alvo.x, 1.0, alvo.z)); } }
   }
   if (E.machado > 0 && E.tPreso > 0.9) {   // quem barrou desceu com o machado: vai ele primeiro, e em silencio (ninguem mais acorda)
-    E.machado = 0; a.tTiro = P.T - 0.1; E.voa = { t: 0, a: { x: a.x + Math.sin(a.rumo) * 0.4, z: a.z + Math.cos(a.rumo) * 0.4 }, z }; E.toca('golpe', 1.2, 0.8); return;
+    E.machado = 0; a.tTiro = P.T - 0.02; a.xJoga = a.x; a.zJoga = a.z; E.voa = { t: 0, a: { x: a.x + Math.sin(a.rumo) * 0.4, z: a.z + Math.cos(a.rumo) * 0.4 }, z }; E.toca('golpe', 1.2, 0.8); return;
   }
-  if (E.voa && E.voa.t < 1) { E.voa.t += dt / 0.24; if (E.voa.t < 1) return; E.voa.t = 1; P.trem = 5; E.toca('acerta_machado', 1.6); E.toca('golpe_pesado', 0.8, 0.6, 0.05); z.morto = true; z.tMorto = 0; E.P.dor = [0, 0]; E.cara = 'assustado'; evento('cena_machado_voou', { quem: 'lm' }); return; }
+  if (E.voa && E.voa.t < 1) { E.voa.t += dt / 0.26; const q = Math.sin(Math.min(1, E.voa.t * 1.4) * Math.PI) * 0.34; a.x = a.xJoga + Math.sin(a.rumo) * q; a.z = a.zJoga + Math.cos(a.rumo) * q;   // o corpo vai junto com o braco
+     if (E.voa.t < 1) return; E.voa.t = 1; P.trem = 5; E.toca('acerta_machado', 1.6); E.toca('golpe_pesado', 0.8, 0.6, 0.05); z.morto = true; z.tMorto = 0; E.P.dor = [0, 0]; E.cara = 'assustado'; evento('cena_machado_voou', { quem: 'lm' }); return; }
   if (E.bala > 0 && !z.morto && E.tPreso > 0.9) {
     E.bala = 0; a.tTiro = P.T; S.clarao = 1; S.claraoX = a.x + Math.sin(a.rumo) * 0.8; S.claraoZ = a.z + Math.cos(a.rumo) * 0.8; P.trem = 6; E.toca('tiro', 1.2); E.toca('golpe_pesado', 0.9, 0.7, 0.05); z.morto = true; z.tMorto = 0; E.P.dor = [0, 0]; E.cara = 'assustado'; evento('cena_tiro', { quem: 'lm', acertou: 1, cartuchos: 0 });
     barulhoG(E, lm.x, lm.z, { x: P.cl(lm.x, 2, 21), z: lm.z < 7 ? 5.6 : 8.4 }, 99, 2); return;
@@ -124,7 +125,7 @@ function vidaG(E, dt) {   // o que anda sozinho, com ou sem o jogador
 
 // ---------- desenho de quem esta la ----------
 function genteG(E) {
-  const P = E.P, U = P.PXU; if (E.voa) { const v = E.voa, k = v.t; if (k < 1) P.poe('machGira', (P.T * 34 | 0) % 8, P.mix(v.a.x, v.z.x, k), 1.0 + Math.sin(k * Math.PI) * 0.25, P.mix(v.a.z, v.z.z, k), 48 * U, { meio: 1, sombra: 0.2, frente: 0.3 }); else if (v.z.morto) P.poe('machGira', 2, v.z.x, 14 * U, v.z.z, 48 * U, { meio: 1, sombra: 0, frente: 0.12 }); }   // e fica cravado no corpo
+  const P = E.P, U = P.PXU; if (E.voa) { const v = E.voa, k = v.t; if (k < 1) P.poe('machGira', (P.T * 34 | 0) % 8, P.mix(v.a.x, v.z.x, k), P.mix(1.5, 1.2, k) + Math.sin(k * Math.PI) * 0.55, P.mix(v.a.z, v.z.z, k), 48 * U, { meio: 1, sombra: 0.2, frente: 0.3 }); else if (v.z.morto) P.poe('machGira', 8, v.z.x, (v.z.tMorto > 0.3 ? 25 : v.z.tMorto > 0.12 ? 30 : 38) * U, v.z.z, 48 * U, { meio: 1, sombra: 0, frente: 0.12 }); }   // e fica cravado no corpo
   for (const z of E.inf) {
     if (z.some) continue; const l = Math.sin(z.rumo - P.C.a), T = P.T; if (!z.morto && Math.abs(l) > 0.3 && l < 0 !== z.vira && T - z.tVira > 0.6) { z.vira = l < 0; z.tVira = T; } const o = { flip: z.vira, sombra: 0.5, piso: 0 };
     if (z.morto && z.tMorto > 0.12) { const n = 'p3Chao' + z.cab; P.poe(n, z.tMorto < 0.3 ? 4 : 5, z.x, -P.A[n].pe * U, z.z, 64 * U, Object.assign(o, { sombra: 0.8 })); continue; }
