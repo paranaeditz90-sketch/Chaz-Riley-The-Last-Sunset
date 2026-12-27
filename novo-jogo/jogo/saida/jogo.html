@@ -3624,7 +3624,7 @@ function montarEstado() {
   };
   const outros = pers.filter((p, i) => i !== atual).map(p => ({ personagem: p.nome, x: r1(p.x + p.w / 2), pes: r1(p.y + p.h), noChao: p.noChao, olhandoPara: p.olha > 0 ? 'direita' : 'esquerda', animacao: p.anim, emocao: p.emocao || 'neutro', controle: 'parado (npc)' }));
   const resumo = { boa: 0, media: 0, ruim: 0 };
-  for (const e of escolhasFeitas) resumo[e.marca]++;
+  for (const e of escolhasFeitas) if (e.marca in resumo) resumo[e.marca]++;
   const dlg = dialogo.ativo ? {
     ativo: true, conversa: dialogo.conversa, com: dialogo.com, no: dialogo.no,
     falante: (FALANTES[dialogo.falante] || {}).nome || dialogo.falante, falanteId: dialogo.falante,

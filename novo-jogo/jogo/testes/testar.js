@@ -70,6 +70,7 @@ setTimeout(()=>{
   if(cc.id==='elevador'&&cc.elev.y>0&&!cc.elev.subindo) elevParou=true;
   if(cc.vista) vistas.add(cc.vista);
   if(J.dialogo.ativo&&J.dialogo.via==='telefone'&&els.falaNome.textContent.includes('no telefone')) tel=true;
+  if(J.dialogo.ativo&&J.dialogo.escolha&&J.dialogo.t>0.6) J.escolher(0);   // a sacola no elevador e a porta do onibus: o primeiro caminho e o das falas de sempre
   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
   if(k%240===0){J.desenhar();JSON.stringify(J.montarEstado());}
   J.atualizar(dt); tCena+=dt;
@@ -155,7 +156,7 @@ setTimeout(()=>{
  step(400); J.escolher(2); step(400); J.avancarFala();
  ok(!J.dialogo.ativo,'conversa fechou');
  let e1=est();
- ok(e1.escolhas.resumo.boa===1 && e1.escolhas.resumo.ruim===1 && e1.escolhas.todas.length===2,'estado: escolhas com marca boa/ruim '+JSON.stringify(e1.escolhas.resumo));
+ ok(e1.escolhas.resumo.boa===1 && e1.escolhas.resumo.ruim===1 && e1.escolhas.todas.filter(e=>e.marca in e1.escolhas.resumo).length===2,'estado: escolhas com marca boa/ruim '+JSON.stringify(e1.escolhas.resumo));
  ok(e1.conversas.moacir && e1.conversas.moacir.vezes===1,'estado: conversou 1 vez com Seu Moacir');
  J.interagir(); ok(J.dialogo.no==='de_novo','segunda conversa usa outro inicio'); step(400); J.avancarFala(); ok(!J.dialogo.ativo,'fechou de novo');
  // radio (LM, sem opcoes)
@@ -307,7 +308,8 @@ setTimeout(()=>{
   for(let k=0;k<120*120&&J.cena.ativa&&J.cena.id==='elevador';k++){
    const a=J.cena.atores;
    if(J.dialogo.ativo&&J.dialogo.texto==='Inflação de diacho, né?'){ if(a.chaz.emocao==='triste') triste=true; if(a.rilley.emocao==='bravo') bravo=true; if(J.bocaDe('rilley')) boca=true; }
-   if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
+   if(J.dialogo.ativo&&J.dialogo.escolha&&J.dialogo.t>0.6) J.escolher(0);   // a sacola no elevador e a porta do onibus: o primeiro caminho e o das falas de sempre
+  if(J.dialogo.ativo&&J.dialogo.cena&&J.dialogo.mostrado>=J.dialogo.texto.length&&k%90===0) J.avancarFala();
    if(k%240===0) J.desenhar();
    J.atualizar(dt);
   }
