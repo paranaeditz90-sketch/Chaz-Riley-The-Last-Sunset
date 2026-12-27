@@ -2,6 +2,12 @@
 
 Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outros arquivos desta pasta.
 
+## Project Sunset (27/12)
+
+- O LM pediu uma aba "Project Sunset": a Parte 2, continuação da nossa história. Proposta em `project_sunset.md`, SEM o sim dele ainda. Não construir a história antes.
+- 27/12: o ramo `claude/affectionate-goodall-l4w6f0` trouxe tudo de `claude/project-thread-ifpxz6` e voltou a ser o mais novo. Se outra sessão empurrar, juntar antes de atualizar o artefato.
+- Ainda esperando: onde entra a fogueira "5 anos depois".
+
 ## Primeiro da fila (24/12, vídeo do LM no Sítio 3D, 14:26)
 
 - FEITO (24/12): companheiros fora da mira, da cara da câmera e sem se empilhar. Causa: a regra só olhava a distância no chão (até 4,3) e, entre as cercas da estrada, não cabia "abrir pro lado", então eles davam uns passos pra trás e ficavam na mira. Agora cada lugar tem uma nota pelo que o LM VÊ (`estorva3d` e `lugarBom3d`, `sistemas/proto3d_gente.js`): mira, tela, caminho de quem anda, linha até o infectado, um amigo na frente do outro. Medido em `testes/testar_companheiros.js [medir]`: parado encarando, na mira de 8,9% pra 0,3% do tempo; empilhados de 14,7% pra 0; na estrada, até 5,5 s empilhados virou até 0,5 s. Dentro de casa ainda vale a regra dos cantos.
