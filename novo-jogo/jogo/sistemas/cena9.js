@@ -481,9 +481,10 @@ function desenharEstrada9(R) {
   const respira = Math.sin(t * 1.9) > 0.2 ? 1 : 0;
   desenharArmaPeca(ctx, 'escopeta', 37, -9, 1, { ang: -5 });
   if (B && B.ok) {
-    if (!B.borda && B.im.width) { const c = novoCanvas(49, 49), g = c.getContext('2d'); g.drawImage(B.im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffb070'; g.fillRect(0, 0, 49, 49); B.borda = c; }
-    if (B.borda) { ctx.globalAlpha = 0.85; ctx.drawImage(B.borda, 0, 0, 49, 49, -23, -47 + respira, 49, 49); ctx.globalAlpha = 1; }   // o sol na beirada do pelo
-    ctx.drawImage(B.im, 0, 0, 49, 32, -24, -46 + respira, 49, 32); ctx.drawImage(B.im, 0, 32, 49, 17, -24, -14, 49, 17);
+    if (!B.borda && B.im.width) { const c = novoCanvas(49, B.im.height), g = c.getContext('2d'); g.drawImage(B.im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffb070'; g.fillRect(0, 0, 49, 99); B.borda = c; }
+    const sobra = B.im.height - 49;   // a orelha do Rilley e mais alta
+    if (B.borda) { ctx.globalAlpha = 0.85; ctx.drawImage(B.borda, -23, -47 - sobra + respira); ctx.globalAlpha = 1; }   // o sol na beirada do pelo
+    ctx.drawImage(B.im, 0, 0, 49, 32 + sobra, -24, -46 - sobra + respira, 49, 32 + sobra); ctx.drawImage(B.im, 0, 32 + sobra, 49, 17, -24, -14, 49, 17);
   }
   px(ctx, esq, 0, dir - esq, fundo, '#7e4430'); px(ctx, esq, -1, dir - esq, 1, '#f0a878'); px(ctx, esq, 0, dir - esq, 3, '#a8603f'); px(ctx, esq, 3, dir - esq, 1, '#4e261e');
   for (let l = 0; l * 10 + 4 < fundo; l++) for (let x = Math.floor(esq / 10) * 10 + (l % 2) * 5; x < dir; x += 10) { px(ctx, x, 4 + l * 10, 7, 9, l % 2 ? '#8c4c35' : '#94523a'); px(ctx, x, 4 + l * 10, 2, 9, '#b06a4a'); px(ctx, x + 7, 4 + l * 10, 3, 10, '#5a2c22'); px(ctx, x, 12 + l * 10, 7, 1, '#5a2c22'); }

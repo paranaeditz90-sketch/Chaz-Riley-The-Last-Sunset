@@ -91,6 +91,7 @@ if QUEM != 'lm':
     pc, D = duto(); grava('lm_agacha', [D(p) for p in du.AGACHA]); grava('lm_duto', [D(du.pose_duto(i)) for i in range(6)]); grava('lm_tombo', [D(p) for p in du.TOMBO])
     # olhando pra dentro (a grade do telhado, a mochila): agachado, a cara baixa; depois a pata entra
     olha = dict(tronco=(29, 49, 66), cabeca=dict(em=(43, 53), gira=16, olhos='baixo'), braco_perto=((39, 55), (44, 58), 20), braco_longe=((52, 55), (57, 58), 10), perna_perto=((32, 53), (25, 57), 0), perna_longe=((38, 53), (32, 57), 0), rabo=30, ordem=du.ORDEM_AG)
+    if QUEM == 'frankie': olha['ordem'] = ['rabo', 'perna_longe', 'braco_longe', 'tronco', 'perna_perto', 'braco_perto', 'cabeca']   # o ombro sai de baixo da orelha
     pega = dict(olha, tronco=(31, 49, 70), cabeca=dict(em=(45, 52), gira=10, olhos='baixo'), braco_longe=((57, 50), (69, 49), 0)); pisca = lambda P: dict(P, cabeca=dict(P['cabeca'], olhos='fecha'))
     _c = du.cabeca_com
     def com_pisca(pc, olhos, boca=None, orelha=None):
@@ -109,7 +110,7 @@ if QUEM != 'lm':
     src = src.replace("PELO, SOMBRA, TRACO, ROSA = (58, 40, 48, 255), (37, 26, 32, 255), (14, 8, 20, 255), (175, 143, 154, 255)", f"PELO, SOMBRA, TRACO, ROSA = {p[0] + (255,)}, {p[1] + (255,)}, {p[2] + (255,)}, (175, 143, 154, 255)")
     src = src.replace("crop((31, 38, 36, 43))", "crop((29, 37, 34, 43))" if QUEM != 'frankie' else "crop((0, 0, 1, 1))").replace("for y in range(5) for x in range(5) if _t.getpixel((x, y))[0] > 120", "for y in range(_t.height) for x in range(_t.width) if _t.getpixel((x, y))[0] > 150 and _t.getpixel((x, y))[1] > 100")
     src = src.replace("desliza[4].paste(quadro(SPR, 'lm_tombo', 80, 5), (4, 0))", "desliza[4].paste(TOMBO5, (4, 0))").replace("grava('lmPata', [pata]); grava('lmDesliza', desliza)", "GRAVA('lmDesliza', desliza)")
-    if QUEM == 'frankie': a_, z_ = src.index('    c2 = recorta('), src.index('    # de pe na frente'); src = src[:a_] + '    c1 = c2 = CABECA\n' + src[z_:]   # as orelhas dela passam do recorte
+    if QUEM in ('frankie', 'rilley'): a_, z_ = src.index('    c2 = recorta('), src.index('    # de pe na frente'); src = src[:a_] + '    c1 = c2 = CABECA\n' + src[z_:]   # as orelhas passam do recorte, e a ponta do rabo do Rilley vinha junto
     exec(compile(src, 'corrida', 'exec'), {'__name__': '__main__', '__file__': os.path.join(AQUI, 'x.py'), 'GRAVA': grava, 'CABECA': dq.para_img(b.pc.cabeca), 'TOMBO5': FEITAS['lm_tombo'].crop((400, 0, 480, 64))})
     # ---------- so a cor muda: a pata de perto e as patas na escopeta ----------
     for pasta, n in (('cutscene8b', 'lmPata'), ('cutscene8b', 'lmPega'), ('proto3d', 'lmFpRecarga'), ('proto3d', 'lmFpTiro')): grava(n, [recolore(abre(pasta, n + '.png'), 'lm')])
@@ -136,6 +137,12 @@ if QUEM != 'lm':
                 for a, c in comp: f[a, c] = 0
         k = np.array(p[2]); claro = (f[..., 3] > 0) & (np.abs(f[..., :3].astype(int) - k).sum(-1) > 40); q = np.pad(claro, 1); viz = q[:-2, 1:-1] | q[2:, 1:-1] | q[1:-1, :-2] | q[1:-1, 2:]; f[viz & (f[..., 3] == 0)] = tuple(p[2]) + (255,); return f
     for n_ in ('LM9', 'leva', 'SENTA', 'braco', 'SBRACO'): g[n_] = [fecha(f) for f in g[n_]]
+    def sem_risco(f):   # contorno que ficou sem corpo (o braco e a orelha que sairam deixavam riscos soltos)
+        f = f.copy(); claro = (f[..., 3] > 0) & (np.abs(f[..., :3].astype(int) - np.array(p[2])).sum(-1) > 40); q = np.pad(claro, 1); perto = np.zeros(claro.shape, bool)
+        for a in (0, 1, 2):
+            for c in (0, 1, 2): perto |= q[a:a + claro.shape[0], c:c + claro.shape[1]]
+        f[~perto] = 0; return f
+    if QUEM != 'chaz': g['leva'] = [sem_risco(f) for f in g['leva']]
     vv = lambda fs, em=None: [g['virada'](f, QUEM, em and em[i]) for i, f in enumerate(fs)]
     grava('lmGesto', g['LM9']); grava('lmGesto_v', vv(g['LM9'])); grava('lmLeva', g['leva']); grava('lmLeva_v', vv(g['leva'])); grava('lmLevaBraco', g['braco']); grava('lmSenta', g['SENTA']); grava('lmSenta_v', vv(g['SENTA'], [(39, 41 + r) for r in (0, 1, 1, 1, 0)])); grava('lmSentaBraco', g['SBRACO'])
 
@@ -156,6 +163,8 @@ else:
     nomes = json.load(open(os.path.join(AS, 'mochila', 'quadros.json')))['nomes']['frankieAtras']; grava('frankieAtras', [AT.get(n, AT['costas']) for n in nomes]); print('atras', [n for n in nomes if n not in AT])
     # no fogao, no papel do Chaz
     src = open(os.path.join(AQUI, 'desenhar_mochila.py')).read(); a_, z_ = src.index('def panela():'), src.index('def atras():'); p = pal['lm']; src = src[a_:z_].replace("os.path.join(SPR, 'chaz_costas.png')", "LMCOSTAS").replace("Quem('chaz')", "Quem('lm')").replace('(14, 10, 34, 255)', str(p[2] + (255,))).replace('(26, 28, 150, 255)', str(p[1] + (255,)))
+    src = src.replace("base = F.crop((0, 0, 64, 64)); a = np.array(base)", "base = F.crop((0, 0, 64, 64)); a = np.array(base); r_ = a.copy(); a[34:58, :20] = 0\n    for x_ in range(20): d_ = round((20 - x_) * .5); a[34 + d_:58, x_] = r_[34:58 - d_, x_]\n    base = Image.fromarray(a)").replace("cab = cab[:36]", "cab = cab[:38]")   # o rabo do LM sobe ate o queixo quando ele vira: aqui a ponta fica mais baixa. E a cabeca dele e 2 linhas mais comprida
+    assert 'r_ = a.copy()' in src and 'cab[:38]' in src
     g = dict(vars(M)); g['LMCOSTAS'] = os.path.join(SAI, 'lm_costas.png'); exec(compile(src, 'panela', 'exec'), g); grava('chazPanela', list(g['panela']().values()))
     # esperando com a pata estendida, no papel de Rilley
     src = open(os.path.join(AQUI, 'desenhar_ligacao.py')).read(); a_, z_ = src.index('def virado('), src.index('def costas():'); src = src[a_:z_].replace("os.path.join(AQUI, '..', 'assets', 'sprites', n + '.png')", "ONDE(n)").replace("'rilley_", "'lm_").replace("claro=(200, 170)", "claro=(150, 110)")

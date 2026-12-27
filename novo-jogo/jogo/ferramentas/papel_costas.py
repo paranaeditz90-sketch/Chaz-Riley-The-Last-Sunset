@@ -64,4 +64,16 @@ if __name__ == '__main__':
     quem = sys.argv[1]; veste(quem); sai = os.path.join(dc.RAIZ, 'assets', 'papeis', quem); os.makedirs(sai, exist_ok=True)
     src = open(os.path.join(dc.AQUI, 'desenhar_lm_costas.py')).read()      # as mesmas folhas, com o mesmo enquadramento
     a = src.index('def grava('); b = src.index('# de maos vazias'); src = src[:a] + "def grava(pasta, nome, qs): im = L.pinta(np.concatenate(qs, 1)); im.save(os.path.join(SAI, nome + '.png'), optimize=True); FOLHAS[nome] = qs\n" + src[b:]
+    # a orelha da Frankie cobria a coronha: a escopeta e o braco dela vao por cima da orelha
+    if quem == 'frankie':
+        _q = L.quadro
+        def quadro(*a, **k):
+            g = _q(*a, **k)
+            if k.get('antes'): c = k.get('corpo', (0, 0)); k['antes'](g, *c)
+            return g
+        L.quadro = quadro
+    # sentado, o rabo e o de cada um: o ruivo e cheio da Frankie, o fino e enrolado do Rilley
+    velho = "L.tubo(g, [(28, 53, 2.4), (22, 56.4, 3.0), (15, 57.2, 3.0), (8.6, 55.4, 2.3), (3.6, 52, .5)], 4.6)"; assert velho in src
+    if quem == 'frankie': src = src.replace(velho, "t = L.vazio(); L.tubo(t, [(28, 53, 2.6), (22, 55.6, 4.0), (15, 55.8, 4.6), (9, 54, 4.0), (5, 51, 2.6)], 4.6); t[t == 'b'] = 'R'; t[t == 's'] = 'Q'; g[t != '.'] = t[t != '.']")
+    if quem == 'rilley': src = src.replace(velho, "L.tubo(g, [(28, 53, 1.9), (21, 56.8, 2.0), (13, 57.2, 1.9), (7.6, 54.4, 1.8), (6.4, 49.6, 1.7), (9.4, 46.4, 1.5)], 4.6)").replace('g[3 + L.DY:52 + L.DY', 'g[L.DY:52 + L.DY').replace('np.full((49, 49)', 'np.full((52, 49)')   # e a janela cresce pra cima: as orelhas dele passam da do LM
     sys.argv = ['x'] + sys.argv[2:]; exec(compile(src, 'desenhar_lm_costas', 'exec'), {'__name__': 'folhas', 'SAI': sai})

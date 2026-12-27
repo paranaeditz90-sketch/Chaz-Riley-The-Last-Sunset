@@ -50,10 +50,19 @@ def troca(q, cara, vira=False, ang=0, d=(0, 0), braco=()):
         if len(fila) < 40:
             for a, b in fila: o[a, b] = 0
     return o, (n, dx, dy)
+def acerta(o, pes=False):   # o 3 do peito e o dele (torto), nao o do Chaz; e o pe tem dedos
+    marca = lambda a, y0: np.where((a[..., 3] > 0) & (a[..., 0] > 150) & (a[..., 1] > 110) & (a[..., 2] < 200) & (np.arange(a.shape[0])[:, None] >= y0)); ys, xs = marca(o, ONDE3 - 6)
+    if not len(ys): return o
+    a, b = ys.min(), xs.min(); o[ys, xs] = o[a, b - 2]; ly, lx = marca(lm, 37); k = ly < 45; ly, lx = ly[k], lx[k]; y, x = ly - ly.min() + a, lx - lx.min() + b; o[y, x] = lm[ly, lx]
+    if pes:   # o pe da frente: os cantos arredondados e os dois riscos dos dedos
+        f = np.where(o[..., 3].any(1))[0].max(); pe = np.where((abs(o[f - 3, :, :3].astype(int) - LM[0]).sum(-1) < 12) & (o[f - 3, :, 3] > 0))[0]
+        for c in (pe[0] + 3, pe[0] + 6): o[f - 3:f, c, :3] = LM[2]
+        for c in (pe[0] - 1, pe[-1] + 1): o[f, c] = 0; o[f - 1, c, :3] = LM[2]
+    return o
 def faz(nome, larg, caras, tres=42, **k):
     global ONDE3; ONDE3 = tres
     a = ab(C8, nome); fs = []
-    for i in range(a.shape[1] // larg): f, r = troca(a[:, i * larg:i * larg + larg], caras[min(i, len(caras) - 1)], **k); fs.append(f); print(nome, i, r)
+    for i in range(a.shape[1] // larg): f, r = troca(a[:, i * larg:i * larg + larg], caras[min(i, len(caras) - 1)], **k); fs.append(acerta(f, nome == 'chPend') if tres > 0 else f); print(nome, i, r)
     s = np.concatenate(fs, 1); Image.fromarray(s).save(os.path.join(SAI, nome + '.png'), optimize=True); return s
 if __name__ == '__main__':
     import json; ro = json.load(open(os.path.join(AQUI, '..', 'dados', 'rostos.json'))); em = lambda e: (R, ro['emocoes'].index(e) * 2); boca = lambda b: (R, len(ro['emocoes']) * 2 + b); print(ro['emocoes'], ro['bocas'])

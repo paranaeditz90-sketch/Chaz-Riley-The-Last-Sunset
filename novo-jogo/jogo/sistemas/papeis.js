@@ -74,6 +74,8 @@ function trocaPrefixo(o, X) {   // lmParado <-> chazParado, em qualquer tabela q
   for (const k of Object.keys(o)) if (re.test(k) && !(k in novo)) poeP(o, k, undefined); for (const k in novo) poeP(o, k, novo[k]);
 }
 function trocaTextos(o) { for (const k in o) { const v = o[k]; if (typeof v === 'string') { const n = nomes(v); if (n !== v) poeP(o, k, n); } else if (v && typeof v === 'object') trocaTextos(v); } }
+// onde o rosto cai em cada quadro das poses: sai da folha de quem veste o papel, nao da folha antiga dele
+const rostoDasPoses = id => { const R = ROSTOS.personagens[id], l = []; for (const n in ATUA[id]) ATUA[id][n].rosto.forEach((r, k) => { l[ATUA[id][n].i + k] = [r[0], r[1], 0, r[2]]; }); poeP(ROSTOS.personagens, id, Object.assign({}, R, { quadros: Object.assign({}, R.quadros, { pose: l }) })); };
 function vestirPapel(X) {
   if (!GENTE.includes(X) || !PAPEIS.folhas) X = 'lm'; if (X === papelAtual) return;
   while (desfazPapel.length) desfazPapel.pop()(); papelAtual = X;
@@ -85,7 +87,7 @@ function vestirPapel(X) {
     for (const k of ['pulo', 'folhaQueda', 'folhaLuta']) if (DEF_PERS[X][k]) poeP(DEF_PERS[X], k, undefined);
     for (const k of ['nome', 'cor']) { const a = FALANTES.lm[k], b = FALANTES[X][k]; poeP(FALANTES.lm, k, b); poeP(FALANTES[X], k, a); }
     trocaP(SONS, 'voz_lm', 'voz_' + X);
-    if (A[X]) { poeP(ATUA, 'lm', A[X].lm); poeP(ATUA, X, A.lm[X]); if (A[X].abraco) poeP(D.atuacao, 'abraco', A[X].abraco); }
+    if (A[X]) { poeP(ATUA, 'lm', A[X].lm); poeP(ATUA, X, A.lm[X]); if (A[X].abraco) poeP(D.atuacao, 'abraco', A[X].abraco); for (const id of ['lm', X]) rostoDasPoses(id); }
     const cx = CAIXAS_B64();
     for (const [k, b, vir] of listaDoPapel(X)) for (const c of cx) if (c[k]) { const f = c[k].slice(); if (LARGURA_PAPEL[k]) f[0] = LARGURA_PAPEL[k]; if (!vir) f[1] = b; else f[2] = b; poeP(c, k, f); }
     for (const k in papelImgs[X] || {}) { poeP(NUMERO3, k, ((PAPEIS.numero3 || {})[X] || {})[k] || []); poeP(imgs, k, papelImgs[X][k]); poeP(espelho, k, espelhar(papelImgs[X][k], k)); }
