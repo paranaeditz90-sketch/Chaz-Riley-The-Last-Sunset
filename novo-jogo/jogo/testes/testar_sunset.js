@@ -22,12 +22,12 @@ function abrir(guardado={},semTela) {   // uma pagina nova, com o que estava gua
 }
 (async()=>{
  const src=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'), doc=src('../planos/project_sunset.md'), P=abrir(); await espera(90); const J=P.J, falas=J.DADOS.cenas.sunset0.falas, clica=async id=>{ for(const f of P.els[id].ouve.click) f({preventDefault(){}}); await espera(520); };
- ok(falas.length===8&&falas.every(f=>doc.includes(f.texto)),'as 8 falas do prologo sao as do documento que o LM aprovou');
+ ok(falas.length===10&&falas.every(f=>doc.includes(f.texto)),'as 10 falas do prologo sao as do documento que o LM aprovou');
  ok(/id="btSunset"/.test(html)&&/id="pgSunset"/.test(html),'o menu tem o botao e a aba'); ok(J.noMenu,'o jogo abre no menu');
  const T=()=>J.palco&&J.palco.T; await P.passo(5); const t0=T()||0; await P.passo(30); ok((T()||0)===t0,'no menu, a cena de abertura nao roda escondida por tras');
  await clica('btSunset'); ok(P.els.pgSunset.classList.contains('ativa'),'a aba abre'); await clica('btPrologo'); ok(!J.noMenu&&J.cena.id==='sunset0','o Prologo comeca fora do menu ('+J.cena.id+')');
  const ate=async(q,max)=>{for(let i=0;i<max&&!q();i++){ await P.passo(1); await espera(0); } return q();};
- ok(await ate(()=>J.palco.ditas.length===8,6000)&&JSON.stringify(J.palco.ditas)===JSON.stringify(falas.map(f=>f.texto)),'as 8 falas saem na ordem, palavra por palavra ('+J.palco.ditas.length+')');
+ ok(await ate(()=>J.palco.ditas.length===10,6000)&&JSON.stringify(J.palco.ditas)===JSON.stringify(falas.map(f=>f.texto)),'as 10 falas saem na ordem, palavra por palavra ('+J.palco.ditas.length+')');
  ok(await ate(()=>J.noMenu,2000),'no fim volta pro menu'); await espera(30); ok(P.els.pgSunset.classList.contains('ativa')&&!J.palco.ativo,'na aba do Project Sunset, com o palco fechado');
  await clica('btPrologo'); await ate(()=>J.palco.ditas.length>0,4000); J.pularCena(); await espera(60); ok(J.noMenu&&!J.palco.ativo&&P.els.pgSunset.classList.contains('ativa'),'Pular cena tambem volta pra aba');
  console.log(errs.length?'\n'+errs.length+' FALHA(S)':'\nTUDO OK'); process.exit(errs.length?1:0);

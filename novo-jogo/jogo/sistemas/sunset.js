@@ -37,10 +37,10 @@ async function roteiroSunset(P, liga) {
   await P.traz(DADOS.cena9, ['lmSenta']); P.doJogo('carameloParado'); await P.traz(DADOS.cena9); await folhaViolaoSunset(P);
   await P.fatias(() => adiantarSitio9(performance.now() + 24));
   const S = P.lugar = P.sitio9; S.zera(); S.semCarro = true; S.semPrato = true; S.semBrilhoCozinha = true; lonaSunset(P);
-  const U = P.PXU, E = { chaz: 0, lm: 0, maoT: 0, mae: false, so: '' }, CH = [3.25, -0.95], LM = [4.75, -0.95], MAE = [4.36, 0.7], figuras = S.figuras;
+  const U = P.PXU, E = { chaz: 0, lm: 0, maoT: 0, mae: false, maeVira: false, so: '' }, CH = [3.25, -0.95], LM = [4.75, -0.95], MAE = [4.36, 0.7], figuras = S.figuras;
   S.figuras = () => {
     figuras();
-    if (E.mae) P.poe('carameloParado', 0, MAE[0], 0.62 - P.A.carameloParado.pe * U, MAE[1], 56 * U, { sombra: 0, luz: 0.8 });
+    if (E.mae) P.poe('carameloParado', 0, MAE[0], 0.62 - P.A.carameloParado.pe * U + (P.falando === 'maeAndy' && P.tFala < P.durFala && (P.T * 7 | 0) % 2 ? U : 0), MAE[1], 56 * U, { sombra: 0, luz: 0.8, flip: E.maeVira });
     const fala = q => P.falando === q && P.tFala < P.durFala, resp = (P.T * 0.6 | 0) % 2;
     // o Chaz: corpo e cabeca sao duas camadas; a mao so mexe quando ele afina
     const corpo = E.maoT > 0 ? [0, 1, 2, 1][(P.T * 7 | 0) % 4] : 6, o = { sombra: 0, frente: 0.3, prof: 0.9 };
@@ -71,7 +71,10 @@ async function roteiroSunset(P, liga) {
   E.lm = 4; soLm(); E.lm = 4; await dt(1.1);
   plano([0.4, 2.05, -13.7, -0.1, 0.75, -4.2], [0.3, 1.9, -13.0, -0.1, 0.75, -4.2], 0.25); await dt(1.2); await diz(7, 3); await dt(0.7);
   // ---------- ela ouviu ----------
-  plano([4.3, 1.55, -3.6, 4.5, 1.3, 0.3], [4.5, 1.6, -1.75, 4.5, 1.55, 0.5], 0.35, 'ninguem'); E.lm = 0; E.chaz = 0; E.maoT = 1.6; som('mu_violao_sol', 0.35, 0.98); await dt(4.2);
+  plano([4.3, 1.55, -3.6, 4.5, 1.3, 0.3], [4.5, 1.6, -1.75, 4.5, 1.55, 0.5], 0.35, 'ninguem'); E.lm = 0; E.chaz = 0; E.maoT = 1.6; som('mu_violao_sol', 0.35, 0.98); await dt(2.2);
+  // ---------- a mentira nasce: o filho chama de dentro, ela responde olhando pro LM; ele escuta e nao corrige ----------
+  E.maeVira = true; await dt(0.3); await diz(8, 3); await dt(1.1); E.maeVira = false; await dt(1.3); await diz(9, 3.2); await dt(0.9);
+  E.lm = 0; plano([3.3, 1.3, -3.2, 4.55, 1.12, -0.4], [3.48, 1.26, -2.95, 4.55, 1.1, -0.4], 0.3, 'lm'); await dt(1.4); E.lm = 3; await dt(2.4);
   // ---------- o titulo ----------
   P.sobre = g => { if (titulo <= 0) return; g.save(); g.globalAlpha = 1; g.fillStyle = '#07050c'; g.fillRect(0, 0, P.W, P.H); g.textAlign = 'center'; g.textBaseline = 'middle';
     g.globalAlpha = sm(Math.min(1, titulo / 1.2)); g.fillStyle = '#f2a65a'; g.font = '52px Jersey10,ui-monospace,monospace'; g.fillText('PROJECT SUNSET', P.W / 2, P.H / 2 - 14);

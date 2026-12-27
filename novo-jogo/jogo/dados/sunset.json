@@ -1,5 +1,6 @@
 {
   "_sobre": "PROJECT SUNSET, a Parte 2 (planos/project_sunset.md). Falas aprovadas pelo LM em 27/12/2026 (\"Curti\"), palavra por palavra. Codigo: sistemas/sunset.js.",
+  "falantes": {"andyPequeno": {"nome": "Andy", "cor": "#e8b040"}, "maeAndy": {"nome": "Mãe", "cor": "#c98a4a"}},
   "cenas": {
     "sunset0": {
       "titulo": "Project Sunset: prólogo", "palco3d": true, "cenario": "cinema9", "atores": {},
@@ -12,7 +13,9 @@
         {"fala": "chaz", "texto": "Uma hora ele vai perguntar como."},
         {"fala": "lm", "texto": "Quando ele for grande eu conto."},
         {"fala": "chaz", "texto": "Grande quanto?"},
-        {"fala": "lm", "texto": "*olhando o carro debaixo da lona* Grande."}
+        {"fala": "lm", "texto": "*olhando o carro debaixo da lona* Grande."},
+        {"fala": "andyPequeno", "texto": "*de dentro, com sono* Mãe, quem pegou meu pai?"},
+        {"fala": "maeAndy", "texto": "*olhando pro LM pela janela* ...Os doente, filho."}
       ],
       "passos": [{"acao": "sunsetPrologo"}, {"acao": "sunsetFim"}]
     }

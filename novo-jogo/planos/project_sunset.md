@@ -25,7 +25,7 @@ Se o jogador, como LM, mentir na hora da pergunta, o Andy descobre do mesmo jeit
 
 Aba "Project Sunset" no menu e o prólogo (`sistemas/sunset.js`, `dados/sunset.json`, teste `testes/testar_sunset.js`, fotos `ferramentas/ver_sunset.js <pasta>`). O violão é o do modo Mundo, o sítio é o da Cena 9, a mãe é a caramelo, a lona é a silhueta do carro. Passou uma vez pelo revisor (aprovado com consertos: consistência 7, atuação 3, câmera 4, história 7); os consertos foram conferidos só por mim. **Fraco que fica: a atuação** (quase só olho e boca; faltam poses de mão e de cabeça). Não testado em celular.
 
-## Falta o sim: a mentira nascendo
+## A mentira nascendo (aprovado e no jogo, 27/12: "Pode sim")
 
 Depois do plano da mãe na janela, antes do título:
 
@@ -33,6 +33,14 @@ Depois do plano da mãe na janela, antes do título:
 > Mãe: *olhando pro LM pela janela* ...Os doente, filho.
 
 O LM escuta. Não corrige.
+
+## Passagem entre jogo e cena: nós contra o TLOU2 (27/12, pedido do LM)
+
+O prólogo deles alterna: cena, o jogador leva o Joel a cavalo atrás do Tommy (sem combate), cena de novo, título. Lido em guias, não em vídeo: a passagem sem corte é o que as prévias descrevem no jogo como um todo.
+
+O nosso prólogo não tem jogo nenhum: menu, uns 50 s assistindo, título. Na Parte 1 a gente já faz a passagem sem corte (mercado, luta no AP).
+
+[proposta, sem sim] O jogador afina o violão: a câmera já desce pras patas do Chaz; as cordas viram toque, sem corte; três cordas afinadas e o Chaz levanta o olho e solta a primeira fala. Nenhuma fala nova.
 
 ## O que o TLOU2 faz no começo, e o que a gente pega
 
