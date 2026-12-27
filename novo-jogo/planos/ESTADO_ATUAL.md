@@ -4,7 +4,8 @@ Ler isto antes de qualquer coisa numa conversa nova. Os detalhes moram nos outro
 
 ## Project Sunset (27/12)
 
-- O LM pediu uma aba "Project Sunset": a Parte 2, continuação da nossa história. Proposta em `project_sunset.md`, SEM o sim dele ainda. Não construir a história antes.
+- Aba "Project Sunset" (Parte 2) NO JOGO com o prólogo, aprovado pelo LM ("Caramba! Curti."). A história toda está em `project_sunset.md`, com a regra dele: o jogador decide como, nunca se. Falta o sim na fala que faz a mentira nascer (fim do prólogo). Atuação do prólogo é o ponto fraco.
+- Conserto junto: o palco 3D agora congela no menu (`sistemas/palco.js`); a cutscene do elevador ficava rodando escondida por trás dele desde 25/12.
 - 27/12: o ramo `claude/affectionate-goodall-l4w6f0` trouxe tudo de `claude/project-thread-ifpxz6` e voltou a ser o mais novo. Se outra sessão empurrar, juntar antes de atualizar o artefato.
 - Ainda esperando: onde entra a fogueira "5 anos depois".
 

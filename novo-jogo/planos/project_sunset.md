@@ -1,8 +1,38 @@
 # PROJECT SUNSET (Parte 2)
 
-27/12/2026. **Proposta.** Nada aqui está aprovado e nenhuma fala entra no jogo sem o sim do LM.
+27/12/2026. O LM leu e disse "Caramba! Curti." As falas do prólogo, a aba e a regra abaixo valem. **O resto ainda é proposta**, e fala nova continua passando por ele.
 
 Pedido do LM: "Tem o the last of us 1 (que é a nossa história) e o 2 (continuação da nossa)". Ver como o 2 começa; começo, meio, fim, cutscenes entre jogo e ação; uma história boa; protagonista por minha conta.
+
+## A regra do LM (27/12)
+
+"Deixe o jogador controlar como os acontecimentos se desenrolam, mas não permita que ele simplesmente apague o conflito central."
+
+E o tema, nas palavras dele: **"A vida de Andy foi construída em cima de uma mentira."**
+
+| Fixo (ninguém apaga) | O jogador decide |
+|---|---|
+| o Andy perde o pai por causa do LM | de que jeito: o tiro, ou o carro que levaram |
+| cresce ouvindo uma mentira | quem sustenta a mentira |
+| descobre | como, quando e por quem |
+| encontra o LM na escada | o que acontece ali, e quem sai dela |
+
+Se o jogador, como LM, mentir na hora da pergunta, o Andy descobre do mesmo jeito, mais tarde e pior.
+
+**Quem poupou o urso na Parte 1** não fica de fora: nos dois caminhos o grupo leva o carro dele. No caminho poupado, ele ficou a pé com o filho e morreu na estrada [proposta: o que acontece com o urso poupado ainda não está escrito em lugar nenhum]. Isso substitui o problema 1 lá embaixo.
+
+## Feito (27/12)
+
+Aba "Project Sunset" no menu e o prólogo (`sistemas/sunset.js`, `dados/sunset.json`, teste `testes/testar_sunset.js`, fotos `ferramentas/ver_sunset.js <pasta>`). O violão é o do modo Mundo, o sítio é o da Cena 9, a mãe é a caramelo, a lona é a silhueta do carro. Passou uma vez pelo revisor (aprovado com consertos: consistência 7, atuação 3, câmera 4, história 7); os consertos foram conferidos só por mim. **Fraco que fica: a atuação** (quase só olho e boca; faltam poses de mão e de cabeça). Não testado em celular.
+
+## Falta o sim: a mentira nascendo
+
+Depois do plano da mãe na janela, antes do título:
+
+> Andy: *de dentro, com sono* Mãe, quem pegou meu pai?
+> Mãe: *olhando pro LM pela janela* ...Os doente, filho.
+
+O LM escuta. Não corrige.
 
 ## O que o TLOU2 faz no começo, e o que a gente pega
 

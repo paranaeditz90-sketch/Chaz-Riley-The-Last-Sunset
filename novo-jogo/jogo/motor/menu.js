@@ -9,7 +9,7 @@ const inicioEl = el('inicio'), inicioTela = el('inicioTela'), inicioFrente = el(
 let noMenu = false, menuT = 0, mm = null, medidaMenu = '', loopsMenu = {}, pagInicio = 'pgMenu', chiado = 0;
 let entra = 0, pagAntes = 'pgMenu', troca = 1, trocaDir = 1, vento = 0, ventoT = 0, elenco = 0, noites = 0, soco = 0, frenteSuja = true;   // transicoes: entra = camera dentro da tela do PC (0 a 1)
 let faiscas = [], vaporExtra = 0, relampago = 0, proxRelampago = 14, pulinho = {};
-const PAGINAS = ['pgMenu', 'pgPersonagem', 'pgDificuldade', 'pgCreditos', 'pgOpcoes', 'pgSobrescrever'];
+const PAGINAS = ['pgMenu', 'pgPersonagem', 'pgDificuldade', 'pgCreditos', 'pgOpcoes', 'pgSobrescrever', 'pgSunset'];
 const NA_LUTA = { pgPersonagem: true, pgDificuldade: true };
 const QUATRO = ['lm', 'chaz', 'rilley', 'frankie'], DIFICULDADES = ['facil', 'medio', 'dificil', 'hardcore'];
 // quem, distancia do fogo, altura em relacao ao chao, virado pra esquerda, atraso do ciclo. Os de tras primeiro
@@ -159,7 +159,7 @@ function cenaOpcoes(g, t) {
 }
 function paginaDoPC(qual, g, t, dt) {
   if (qual === 'pgOpcoes') cenaOpcoes(g, t);
-  else if (qual === 'pgCreditos' || qual === 'pgSobrescrever') { ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.62)'; g.fillRect(0, 0, mm.sw, mm.sh); }
+  else if (qual === 'pgCreditos' || qual === 'pgSobrescrever' || qual === 'pgSunset') { ceuVivo(g, t); g.fillStyle = 'rgba(13,10,38,.62)'; g.fillRect(0, 0, mm.sw, mm.sh); }
   else cenaFogueira(g, t, dt);
 }
 function telaDoPC(g, t, dt) {
@@ -343,6 +343,8 @@ clique('btTeste', () => sairCom(comecarTeste));
 clique('btMundo', () => sairCom(comecarMundo));   // sistemas/mundo.js
 clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
+clique('btSunset', () => paginaInicio('pgSunset')); clique('voltarSunset', () => paginaInicio('pgMenu'));
+clique('btPrologo', () => sairCom(() => { comecarTeste(); comecarCena('sunset0'); }));
 clique('btCheiaInicio', () => el('btCheia').click());
 clique('btSomInicio', () => { el('btSom').click(); el('btSomInicio').textContent = el('btSom').textContent; });
 for (const [q, n] of [['lm', 'Lm'], ['chaz', 'Chaz'], ['rilley', 'Rilley'], ['frankie', 'Frankie']]) for (const id of ['pers', 'col']) clique(id + n, () => { praMissao = false; quemChega = q; preparaPapel(q); paginaDificuldade(); });   // quem chega da roca (sistemas/papeis.js)

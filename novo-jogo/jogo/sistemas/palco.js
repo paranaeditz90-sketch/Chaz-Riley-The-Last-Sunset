@@ -320,7 +320,7 @@ function criarPalco() {
   // erro no meio de um quadro: a cena acaba com o erro e quem chamou decide (quase sempre a versao 2D), em vez de a tela congelar
   function laco(n) { try { quadro(n); } catch (e) { if (P.falhou) P.falhou(e); else throw e; } }
   function quadro(n) {
-    if (!P.ativo) return; if (arvoreAberta()) { antes = n; raf = requestAnimationFrame(laco); return; }   // a tela da arvore pausa (motor/arvore.js)
+    if (!P.ativo) return; if (arvoreAberta() || noMenu) { antes = n; raf = requestAnimationFrame(laco); return; }   // a tela da arvore pausa (motor/arvore.js); no menu tambem: a cena de abertura fica ligada por tras dele
     const dt = Math.min(0.05, Math.max(0, (n - antes) / 1000) || 0), t0 = performance.now(); antes = n; P.T += dt; P.tFala += dt;
     P.cor += (P.corAlvo - P.cor) * Math.min(1, dt * 4); P.escuro += (P.escuroAlvo - P.escuro) * Math.min(1, dt * 2.2); P.trem *= Math.pow(0.02, dt);
     if (passoFn) passoFn(dt); for (const k in P.atores) { const a = P.atores[k]; a.t += dt; passoDe(a); }

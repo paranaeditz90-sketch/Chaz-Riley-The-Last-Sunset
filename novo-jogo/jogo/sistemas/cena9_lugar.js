@@ -279,7 +279,7 @@ vec3 chao(float X, float Q, float d){
     const c = P.cam, casaDentro = dentro9c(c.x, c.y, c.z), T_ = P.T, [lx, ly, lz] = K9.lampada, Q = P.PXU;
     if (casaDentro || S.semTeto || (c.z > -8 && c.y < 2.9)) {
       if (!S.semPrato) P.poe('prato' + Math.round(S.pano * 3), 0, 5.3, K9.mesa[4] - 0.06, 3.42, 34 * Q * 0.62, { sombra: 0, luz: 0.8 }); P.poe('chaleira', 0, 6.75, 0.95, 6, 16 * Q, { sombra: 0 }); if (S.naMesa) P.poe('bilhetinho', 0, 5.83, K9.mesa[4] - 0.02, 3.6, 6 * Q, { sombra: 0 });
-      P.poe('lampadinha', 0, K9.lampC[0], 2.02, K9.lampC[2], 14 * Q, { sombra: 0, brilha: 1 }); if (c.x > 1.5 || casaDentro) P.brilho(K9.lampC[0], K9.lampC[1] - 0.04, K9.lampC[2], 0.95, [0.5, 0.36, 0.17], 0.55);
+      P.poe('lampadinha', 0, K9.lampC[0], 2.02, K9.lampC[2], 14 * Q, { sombra: 0, brilha: 1 }); if (!S.semBrilhoCozinha && (c.x > 1.5 || casaDentro)) P.brilho(K9.lampC[0], K9.lampC[1] - 0.04, K9.lampC[2], 0.95, [0.5, 0.36, 0.17], 0.55);
       if (S.tv) P.brilho(-4.37, 0.92, 5.7, 1.5, [0.2, 0.25, 0.42], 0.6 * S.faisca);
       if (casaDentro) for (let i = 0; i < 26; i++) { const f = K9.furos[i % 5], a = i * 1.7, z = 0.5 + (i * 0.71 + T_ * 0.03) % 3.4; P.ponto((f[0] + f[2]) / 2 + Math.sin(T_ * 0.21 + a) * 0.6, 1.75 - z * 0.25 + Math.sin(T_ * 0.3 + a * 2) * 0.35, z, [0.13, 0.12, 0.13], 0.008); }   // poeira na luz das janelas
     }

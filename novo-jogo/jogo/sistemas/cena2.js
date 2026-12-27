@@ -213,6 +213,7 @@ function passoAbraco(dt, C) {
 }
 function aoSairDaCena() {
   sirenePara();
+  if (typeof aoSairDaSunset === 'function') aoSairDaSunset();   // Project Sunset: volta pra aba (sistemas/sunset.js)
   if (typeof aoSairDaCena4 === 'function') aoSairDaCena4();   // esconde o aviso de amizade (sistemas/cena4.js)
   if (typeof aoSairDaCena5 === 'function') aoSairDaCena5();   // fecha o celular e a luta (sistemas/cena5.js)
   document.body.classList.remove('cenaJogavel');

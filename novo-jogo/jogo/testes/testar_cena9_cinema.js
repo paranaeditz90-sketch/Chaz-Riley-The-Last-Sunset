@@ -32,7 +32,7 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
  ok(['lmGesto','lmLeva','lmSenta','lmCostas','lmSentaCostas','rilleyGesto','frankieGesto','chazGesto'].every(n=>J.DADOS.cena9[n]),'as poses novas vao no jogo montado');
  async function jogar(op){
   J.sairDaCena(false); J.historia.mortos.length=0; J.historia.machucado=op.machucado||0; J.historia.ligacao=op.ligacao||null; J.relacaoDe('chaz','lm').amizade=op.amizade||6; tocou.length=0; quadros=[];
-  J.comecarCena('cinema9',true); for(let i=0;i<400&&!(J.palco&&J.palco.ativo&&J.palco.lugar&&quadros.length);i++) await espera(5);
+  J.comecarTeste(); J.comecarCena('cinema9',true); for(let i=0;i<400&&!(J.palco&&J.palco.ativo&&J.palco.lugar&&quadros.length);i++) await espera(5);
   const P=J.palco; P.salta=6; const R={partes:[],avisos:[],preto:0,yMax:0,velMax:0,foraDoLugar:[]}; let botao=null, xAntes=null;
   const aperta=(id,ev)=>(els[id].ouve[ev]||[]).forEach(f=>f({preventDefault:noop}));
   for(let k=0;k<6500&&P.ativo;k++){

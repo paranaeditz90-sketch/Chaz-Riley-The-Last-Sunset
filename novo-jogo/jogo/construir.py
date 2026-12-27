@@ -92,6 +92,7 @@ ARQUIVOS = [
     'sistemas/estrada3d.js',      # "Pra onde?" (carro7) filmado dentro do carro
     'sistemas/mercado3d_lugar.js', # o mercado Santo Antonio em 3D: gondolas, geladeira, caixa
     'sistemas/mercado3d.js',      # o mercado (Chaz) jogavel em 3D, no lugar da cena 'mercado'
+    'sistemas/sunset.js',        # Project Sunset (Parte 2): o prologo
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
     'sistemas/apartamento3d.js',  # a noite do alerta: a porta arrombada e a luta, na mao do jogador
     'sistemas/barricada3d.js',    # quem barrou a porta: a barricada cede e o LM volta pelo corredor (Cena 6, ficar)
@@ -331,7 +332,7 @@ def main():
         if evento.startswith('_'): continue
         sons.setdefault(evento, {'arquivos': [], 'volume': 1, 'sintese': sint})
     falantes = dados('falantes.json'); falantes.update(cena2.get('falantes', {})); falantes.update(cena3.get('falantes', {})); falantes.update(cena4.get('falantes', {})); falantes.update(cena5.get('falantes', {})); falantes.update(cena6.get('falantes', {})); falantes.update(cena8b.get('falantes', {}))
-    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {})); cenas.update(dados('proto3d.json')['cenas']); cenas.update(dados('rua3d.json')['cenas']); cenas.update(dados('mercado3d.json')['cenas'])
+    cenas = dados('cenas.json'); cenas.update(cena2.get('cenas', {})); cenas.update(cena3.get('cenas', {})); cenas.update(cena4.get('cenas', {})); cenas.update(cena5.get('cenas', {})); cenas.update(cena6.get('cenas', {})); cenas.update(cena7.get('cenas', {})); cenas.update(cena8b.get('cenas', {})); cenas.update(cena9.get('cenas', {})); cenas.update(dados('cena9_cinema.json').get('cenas', {})); cenas.update(dados('origem.json').get('cenas', {})); cenas.update(dados('proto3d.json')['cenas']); cenas.update(dados('rua3d.json')['cenas']); cenas.update(dados('mercado3d.json')['cenas']); cenas.update(dados('sunset.json')['cenas'])
 
     D = {
         'imagens': imagens,
