@@ -78,7 +78,7 @@ A mesma escada, o mesmo enquadramento do capítulo 1 da Parte 1. O Andy no alto,
 
 Ele não sabe que tá repetindo o urso. O jogador sabe.
 
-**Não tem relógio na tela. O relógio são os degraus.** O Andy conta junto, e pela primeira vez conta certo, um por um. A mãe ensinou: quando der doze, o pai chegou.
+**Não tem relógio na tela. O relógio são os degraus.** O Andy conta junto, em voz alta, um por um, sem pular nenhum, como aprendeu na horda (o final que já tá plantado na Parte 1). A mãe ensinou: quando der doze, o pai chegou.
 
 - **[Atirar]**
 - **[Abaixar a arma]**
