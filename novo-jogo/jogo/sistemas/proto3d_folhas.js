@@ -14,7 +14,7 @@ const LARG3D = 76, ALT3D = 72, PES3D = 68, ARMA_DE3D = { chaz: 'escopeta', rille
 const nome3d = id => 'p3' + id[0].toUpperCase() + id.slice(1);   // chaz -> p3Chaz (Para, Anda, Corre, Mira, Costas, Vira)
 // quem anda armado: o corpo "sem braco" da fase (nome + Arma1 / Arma2) e os bracos e a arma de sistemas/arma.js. Devolve o pintor de um quadro
 function pintorArmado3d(id, arma) {
-  const D = ARMAS[arma], A = ARTE_ARMAS[D.visual], aj = coresPata(id).ajuste || [0, 0], suf = D.pose.duas ? 'Arma2' : 'Arma1', base = { x: D.pose.x, alt: D.boca[1] + A.boca[1] - A.cabo[1] }, fixo = OMBRO_DE[id];
+  const D = ARMAS[arma], A = ARTE_ARMAS[D.visual], aj = coresPata(id).ajuste || [0, 0], suf = D.pose.duas ? 'Arma2' : 'Arma1', base = { x: D.pose.x, alt: D.boca ? D.boca[1] + A.boca[1] - A.cabo[1] : D.pose.alt }, fixo = OMBRO_DE[id];
   return (g, X, pes, f, ciclo, q, op) => {   // ciclo: Parado, Andar, Correr
     const k = ciclo.toLowerCase(), W = fixo || (OMBROS[k] ? OMBROS[k][q] : OMBRO_PARADO), y = pes + (fixo ? (BALANCO_ATOR[id][k] || [])[q] || 0 : W[1] - OMBRO_PARADO[1]), oy = fixo ? y : pes, coice = op.coice || 0, p = Object.assign({}, base, op);
     const O = { perto: [X + f * (W[0] - 26), oy - 63 + W[1]], longe: [X + f * (W[2] - 26), oy - 63 + W[3]] };

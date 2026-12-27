@@ -94,7 +94,7 @@ async function roteiroEscada(P, liga) {
   await P.traz(DADOS.escada6);
   const S = P.lugar = P.escada6 || (P.escada6 = montarEscada3D(P));
   const lm = P.ator('lm', { x: -0.62, z: 0, sombra: 0, vira: false, luz: 0.72 }), U = { z: 1.5, q: 5, dy: 0 }, B = { lenta: 0, arma: 0, k: 0, olha: 0, voo: null };   // lenta: o relogio do mundo la dentro
-  lm.gesto = () => ['lmMira', B.arma, false];
+  lm.gesto = () => ['lmMira', B.arma, false]; folhasMachado3d(P); lm.extra = a => machadoNasCostas(P, a);
   S.figuras = () => { const a = P.A.urso, y = degrauEs6(U.z) + U.dy; P.poe('urso', U.q, 0.95, y - a.pe * PXU, U.z, 64 * PXU, { sombra: 0, luz: 1.08 });
     if (B.voo) P.poe('caixinha', 0, B.voo[0], B.voo[1], B.voo[2], 9 * PXU, { sombra: 0, luz: 0.85 });
     for (let i = 0; i < 26; i++) { const t = B.lenta * 0.12 + i * 0.37, x = -0.6 + hash(i, 1, 17) * 2.4 + Math.sin(t + i) * 0.12, z = 0.4 + hash(i, 2, 17) * 2.6, yy = -0.2 + (hash(i, 3, 17) * 1.9 + t * 0.1) % 1.9, l = S.luz(x, yy, z); if (l[0] > 0.6) P.ponto(x, yy, z, [0.16, 0.17, 0.19], 0.012); } };   // poeira na luz da lanterna

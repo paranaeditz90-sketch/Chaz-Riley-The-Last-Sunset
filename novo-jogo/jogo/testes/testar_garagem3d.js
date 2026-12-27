@@ -23,7 +23,7 @@ function abrir(guardado={},semTela) {   // uma pagina nova, com o que estava gua
 const deuErro=[], erroDeVerdade=console.error; console.error=(...a)=>{ deuErro.push(a.map(String).join(' ')); erroDeVerdade(...a); };
 (async()=>{
  const cod=['sistemas/garagem3d.js','sistemas/garagem3d_lugar.js'].map(f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')).join('\n');
- const entra=async(urso)=>{ const Q=abrir(); await espera(90); const J=Q.J; J.arvore.forca3d.sim=true; J.comecarHistoria('medio'); J.historia.urso=urso; J.comecarCena('garagem6',true); Q.E=()=>J.garagem3d.E; Q.parte=()=>J.palco.info&&J.palco.info.parte;
+ const entra=async(urso,barrou)=>{ const Q=abrir(); await espera(90); const J=Q.J; J.arvore.forca3d.sim=true; J.comecarHistoria('medio'); J.historia.urso=urso; J.historia.barrou=!!barrou; J.comecarCena('garagem6',true); Q.E=()=>J.garagem3d.E; Q.parte=()=>J.palco.info&&J.palco.info.parte;
    for(let i=0;i<9000&&!(Q.E()&&Q.parte()&&J.palco.lugar);i++){Q.relogio+=1; if(i%4===0) J.atualizar(1/60); await espera(0);} J.palco.salta=400; Q.ate=async(q,max)=>{let n=0; for(;n<max&&!q();n++) await Q.passo(1); return n*0.033;}; await Q.ate(()=>Q.parte()==='andar',400); return Q; };
  // ---- sem placa ----
  { const Q=abrir({},true); await espera(90); const J=Q.J; J.comecarHistoria('medio'); J.historia.urso='vivo'; J.comecarCena('garagem6',true); for(let i=0;i<60;i++) J.atualizar(1/60); ok(J.cena.id==='garagem6'&&J.cena.i>=5&&!J.garagem3d.E,'sem placa de video a cena segue em 2D, direto pro carro (passo '+J.cena.i+')'); }
@@ -51,6 +51,10 @@ const deuErro=[], erroDeVerdade=console.error; console.error=(...a)=>{ deuErro.p
  // ---- com o urso morto ----
  { const Q=await entra('morto'), E=Q.E(); ok(E.bala===0&&E.cara==='triste','com o urso morto a escopeta esta vazia e a Frankie vem triste'); E.lm.x=6; await pega(Q); await Q.ate(()=>Q.parte()==='pegou',80); ok(Q.parte()==='pegou','ninguem salva: volta pro comeco'); await Q.ate(()=>Q.parte()==='andar',120);
    Q.J.garagem3d.apertaChaveG(E); const p=Q.J.garagem3d.portaDoCarro(E.carro); E.lm.x=p.x; E.lm.z=p.z; await Q.passo(2); Q.J.palco.tocaAviso(); await Q.ate(()=>!Q.J.palco.ativo,400); await Q.passo(2); ok(Q.J.arvore.caminho.escolhas.garagem==='buzina','quem buzinou fica marcado na arvore'); }
+// ---- quem barrou a porta: um a mais, acordado, e o machado nas costas do LM ----
+ { const N=E.inf.length, Q=await entra('morto',true), F=Q.E(); ok(F.inf.length===N+1&&F.inf.filter(z=>z.estado!=='dorme').length===3&&F.machado===1,'quem barrou acha um infectado a mais, acordado, e o LM desce com o machado ('+F.inf.length+')'); F.lm.x=6; F.lm.z=7; const antes=F.inf.filter(z=>z.estado==='dorme').length, z=await pega(Q); await Q.ate(()=>!F.preso,80);
+   ok(z.morto&&F.machado===0&&Q.tocou.includes('acerta_machado')&&!Q.tocou.includes('tiro'),'com a escopeta vazia, ele joga o machado e a Frankie se solta'); ok(F.inf.filter(q=>q.estado==='dorme').length===antes,'e em silencio: ninguem mais acorda');
+   F.inf.forEach(q=>{if(!q.morto){q.x=21;q.z=8;q.estado='quieto'}}); F.lm.x=5; await pega(Q); await Q.ate(()=>Q.parte()==='pegou',80); ok(Q.parte()==='pegou','so uma vez: na segunda ninguem salva'); }
  ok(!deuErro.length,'nenhum erro no meio dos trechos '+deuErro.join(' | ').slice(0,200));
  console.log(errs.length?'\nFALHOU: '+errs.length:'\nTUDO OK'); process.exit(errs.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

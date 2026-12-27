@@ -1,5 +1,5 @@
 // Testes da Cena 6 (Parte 6 do roteiro do LM, caminho ficar) no jogo montado (saida/jogo.html). Uso: node testes/testar_cena6.js
-// Joga a abertura, a escolha, a barricada, o duto, o corredor com o machado e a fogueira; confere as falas palavra por palavra.
+// Joga a abertura, a escolha, a barricada, o duto, o corredor com o machado e a barricada que cede; confere as falas palavra por palavra.
 const fs=require('fs'),vm=require('vm');
 const html=fs.readFileSync(require('path').join(__dirname,'..','saida','jogo.html'),'utf8');
 const code=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -43,7 +43,7 @@ setTimeout(()=>{
  const das=(ids,de,ate)=>[].concat(...ids.map(k=>J.DADOS.cenas[k].passos.filter(p=>p.fala).map(p=>[p.fala,p.texto])));
  const ap=J.DADOS.cenas.apartamento6.passos, iF=ap.findIndex(p=>p.acao==='rotulo'&&p.id==='fugir'), iK=ap.findIndex(p=>p.acao==='rotulo'&&p.id==='ficar');
  const fl=l=>l.filter(p=>p.fala).map(p=>[p.fala,p.texto]);
- const ficar=fl(ap.slice(0,iF)).concat(fl(ap.slice(iK)),das(['duto6','corredor6','fogueira6']));
+ const ficar=fl(ap.slice(0,iF)).concat(fl(ap.slice(iK)),das(['duto6','corredor6']));
  ok(JSON.stringify(ficar)===JSON.stringify(FALAS),'ficar: falas palavra por palavra ('+ficar.length+')');
  const fuga=fl(ap.slice(iF,iK)).concat(das(['escada6','garagem6','sitio6']));
  ok(JSON.stringify(fuga)===JSON.stringify(FUGA),'fugir: falas palavra por palavra ('+fuga.length+')');
@@ -93,12 +93,13 @@ setTimeout(()=>{
   ok(!V.tiro&&!V.corpo&&[...V.rel].some(x=>/frankie.*2|2.*frankie/.test(x)),'sem tiro, e a Frankie confia mais ainda ('+[...V.rel].filter(x=>/frankie/.test(x)&&/lm/.test(x)).join(' ')+')');
   J.historia.compras=['agua']; jogar(1,'curativo'); ok(J.historia.urso==='morto','sem ter comprado o curativo, a terceira saida nao existe'); J.atualizar=at; J.historia.compras=null; }
  const R=jogar(0);
- ok(JSON.stringify(R.cenas)===JSON.stringify(['apartamento6','duto6','corredor6','fogueira6']),'ficar: passa pelos quatro lugares ('+R.cenas.join(' > ')+')');
+ ok(JSON.stringify(R.cenas)===JSON.stringify(['apartamento6','duto6','corredor6',...F.cenas.slice(1)]),'ficar: duto, corredor, e a barricada devolve pra mesma fuga ('+R.cenas.join(' > ')+')');
  ok(R.barricada,'sofa e geladeira vao pra porta');
  ok(R.falas.some(t=>t==='Umas... uma.'),'o LM fala quantas balas tem (sem ter jogado a Cena 5: uma)');
  ok(R.agachou,'o LM se agacha no duto');
  ok(R.machado,'o LM luta com o machado');
- ok(R.fim&&R.id==='fogueira6'&&R.texto==='continua...','termina na fogueira ('+R.id+': '+R.texto+')');
+ ok(J.historia.barrou===true&&R.fim&&R.id==='sitio6'&&R.texto==='continua...','a historia lembra que ele barrou, e termina no sitio ('+R.id+': '+R.texto+')');
+ { const f=J.DADOS.cenas.fogueira6.passos; ok(f.some(p=>p.acao==='corte'||p.acao==='fim')&&f.length>3,'a fogueira do LM (5 anos depois) continua guardada inteira'); }
  ok(R.rel.size>=5,'ficar mexe nos pontos de amizade ('+R.rel.size+')');
  console.log(errs.length?errs.length+' FALHAS':'TUDO OK'); process.exit(errs.length?1:0);
 },50);

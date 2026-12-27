@@ -30,7 +30,7 @@ setTimeout(()=>{
  const cortes=[], fins=[];
  for(const id in CE) for(const p of (CE[id].passos||[])){ if(p.acao==='corte') cortes.push([id,p.para]); if(p.acao==='fim') fins.push(id); }
  ok(cortes.every(([,b])=>CE[b]&&CE[b].passos),'todo corte leva a uma cena que existe ('+cortes.length+')');
- ok(JSON.stringify([...new Set(fins)].sort())===JSON.stringify(['fogueira6','sitio6']),'a historia so para nos dois fins: '+[...new Set(fins)].join(', '));
+ ok(JSON.stringify([...new Set(fins)].sort())===JSON.stringify(['fogueira6','sitio6']),'so duas cenas tem fim (a fogueira esta guardada, fora do caminho): '+[...new Set(fins)].join(', '));
 
  // ---- um robo que joga a historia do "Jogar" ate o fim, sem pular nada ----
  function historia(op){
@@ -75,8 +75,8 @@ setTimeout(()=>{
  const V=historia({arma1:0,arma2:0,fugirOuBarrar:1,escada:'abaixar',telhado:'atras'});
  ok(!V.travou&&!V.saiuCedo&&V.fim==='sitio6'&&J.historia.urso==='vivo'&&JSON.stringify(V.cenas)===JSON.stringify(F.cenas),'fugir abaixando a arma na escada: do Jogar ate o fim, pelas mesmas cenas ('+(V.travou||V.saiuCedo||V.fim)+'; '+resumo(V)+')');
  const B=historia({arma1:1,arma2:1,fugirOuBarrar:0});
- ok(!B.travou&&!B.saiuCedo&&B.fim==='fogueira6','ficar, sem pegar a arma: chega na fogueira ('+(B.travou||B.saiuCedo||B.fim)+'; '+resumo(B)+')');
- ok(JSON.stringify(B.cenas)===JSON.stringify([...COMECO,'duto6','corredor6','fogueira6']),'ficar: as cenas na ordem ('+B.cenas.join(' > ')+')');
+ ok(!B.travou&&!B.saiuCedo&&B.fim==='sitio6'&&J.historia.barrou===true,'ficar, sem pegar a arma: a barricada cede e a fuga vai ate o sitio ('+(B.travou||B.saiuCedo||B.fim)+'; '+resumo(B)+')');
+ ok(JSON.stringify(B.cenas)===JSON.stringify([...COMECO,'duto6','corredor6',...F.cenas.slice(COMECO.length)]),'ficar: as cenas na ordem ('+B.cenas.join(' > ')+')');
 
  // ---- a escolha da escada fica guardada, e pular depois dela nao desfaz ----
  { const sv=u=>J.limparSalvo({v:1,historia:{quando:5,cena:'carro7',dif:'medio',estado:{historia:{urso:u},relacoes:{}}}}).historia.estado.historia.urso;

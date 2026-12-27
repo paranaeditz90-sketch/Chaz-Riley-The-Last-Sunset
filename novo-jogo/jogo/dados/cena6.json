@@ -977,6 +977,11 @@
     }
    ],
    "cenario": "duto",
+   "apartamento": {
+    "_sobre": "so pra montar o AP em 3D aos poucos daqui (sistemas/barricada3d.js); sao os valores de sempre",
+    "largura": 500,
+    "porta": 30
+   },
    "velJogavel": 30,
    "duto": {
     "largura": 440,
@@ -1042,6 +1047,11 @@
     }
    ],
    "cenario": "corredor6",
+   "apartamento": {
+    "_sobre": "so pra montar o AP em 3D aos poucos daqui (sistemas/barricada3d.js); sao os valores de sempre",
+    "largura": 500,
+    "porta": 30
+   },
    "corredor6": {
     "largura": 430,
     "porta": 30
@@ -1119,15 +1129,41 @@
      "rubrica": "No fim do corredor, uma escada de emergência"
     },
     {
-     "acao": "escada",
+     "acao": "som",
+     "evento": "porta_abre",
+     "_encenacao": "ele achou a saida: a porta da escada abre"
+    },
+    {
+     "acao": "esperar",
+     "seg": 0.7
+    },
+    {
+     "acao": "pancada",
+     "forca": 2.2,
+     "seg": 0.35
+    },
+    {
+     "acao": "olhar",
      "quem": "lm",
+     "para": -1
+    },
+    {
+     "acao": "emocao",
+     "quem": "lm",
+     "emocao": "assustado"
+    },
+    {
+     "acao": "esperar",
      "seg": 0.9
     },
     {
+     "acao": "barricada3d",
+     "_sobre": "LM, 26/12/2026 (Faz isso): a barricada cede e a fuga segue pela escada. Muda, sem fala nova. Antes o corte era pra fogueira6 (Apos 5 anos depois...), que continua inteira aqui embaixo, sem ninguem levar ate ela, ate o LM dizer onde ela entra"
+    },
+    {
      "acao": "corte",
-     "para": "fogueira6",
-     "modo": "preto",
-     "rubrica": "tela preta"
+     "para": "escada6",
+     "modo": "preto"
     }
    ]
   },

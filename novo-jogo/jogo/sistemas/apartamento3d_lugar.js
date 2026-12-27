@@ -113,6 +113,10 @@ vec3 chao(float X, float Q, float d){ int x = int((X + ${MX.toFixed(4)}) / ${U})
     const g = Math.min(1, Q.cai) * Math.PI / 2, s = Math.sin(g), c = Math.cos(g), y = 0.03 + (1 - s) * 0, U_ = [w, 0, 0], top = [x0, H * c + y, z - H * s]; P.chapa(top, U_, [0, -H * c, H * s], t, { m: ml }); P.chapa([x0 + w, H * c + y - 0.045 * s, z - H * s], [-w, 0, 0], [0, -H * c, H * s], COR.lado, { m: ml });
     if (s > 0.98) P.chapa([x0, y + 0.012, z - H], [w, 0, 0], [0, -0.04, 0], COR.jamba, { m: ml });
   }
+  function geladeiraSolta(q) {   // q: x e z do pe da frente (em metros), cai: 0 em pe, em radianos pra dentro da sala; ela gira em cima desse pe
+    const W = X(20), H = X(78), D = 0.6, s = Math.sin(q.cai), c = Math.cos(q.cai), y = q.y || 0, u = [0, c * H, -s * H], d = [0, s * D, c * D], o = { um: 1, m: por(mW, q.x, q.z - 0.3) }, pt = (x, a, b) => [q.x + x, y + u[1] * a + d[1] * b, q.z + u[2] * a + d[2] * b], me = v => [-v[0], -v[1], -v[2]], k = (r, f) => r.map(v => v * f);
+    P.chapa(pt(0, 1, 0), [W, 0, 0], me(u), T.gel, o); P.chapa(pt(W, 1, 1), [-W, 0, 0], me(u), k(COR.gel, 0.6), o); P.chapa(pt(W, 1, 0), d, me(u), k(COR.gel, 0.72), o); P.chapa(pt(0, 1, 1), me(d), me(u), k(COR.gel, 0.8), o); P.chapa(pt(0, 1, 1), [W, 0, 0], me(d), COR.branco, o); P.chapa(pt(0, 0, 0), [W, 0, 0], d, k(COR.gel, 0.35), o);
+  }
   S.coisas = () => {
     const c = P.cam, C_ = P.chapa, B = P.bloco, z0 = KA.z0, z1 = KA.z1, A = KA.alto, LX = KA.lx, q = S.quem, dentroY = c.y < A - 0.02; P.nevoa[3] = 0; const mS = por(mW, 2.5, 0.4), mP = por(mC, 6, 0);
     const atras = c.z > z1, mk = 1.02;
@@ -133,10 +137,11 @@ vec3 chao(float X, float Q, float d){ int x = int((X + ${MX.toFixed(4)}) / ${U})
     { const [a, b, h, f] = KA.banho, xa = X(a), xb = X(b), H = X(h), zf = z1 + f; if (!atras) { const m = [0.98, 1.02, 1.02]; C_([xa, H, zf], [xb - xa, 0, 0], [0, -H, 0], T.banho, { um: 1, m }); C_([xa, H, z1], [0, 0, f], [0, -H, 0], T.banhoL, { um: 1, m: [0.8, 0.82, 0.84] }); C_([xb, H, zf], [0, 0, -f], [0, -H, 0], T.banhoL, { um: 1, m: [0.74, 0.76, 0.78] }); if (c.y < H) C_([xa, H, z1], [xb - xa, 0, 0], [0, 0, f], [0.7, 0.8, 0.82], { um: 1 }); } }
     // sala
     const E = 0.012; let f = MOVEIS_AP.tv, m = luzM('tv'); B(X(80), X(2), f[2], X(112), X(13), f[3], { f: T.tvMovel, c: T.madeira, x: COR.pia }, m); B(X(82), X(13), 1.6, X(110), X(34), 1.76, { f: T.tv, x: COR.preto }, m);
-    f = MOVEIS_AP.sofa; m = luzM('sofa'); B(X(122), 0.1, 1.52, X(190), X(33), f[3], { f: T.enc, c: COR.sofaT, x: COR.sofaE }, m); B(X(124), 0, f[2] + 0.04, X(188), X(16), 1.54, { f: T.ass, c: T.assTopo, x: COR.sofaE }, m); B(X(115), 0, f[2], X(124), X(25), f[3], { f: T.br1, c: COR.sofaT, x: COR.sofa }, m); B(X(188), 0, f[2], X(197), X(25), f[3], { f: T.br2, c: COR.sofaT, x: COR.sofa }, m); B(X(175), X(16), 1.4, X(186), X(27), 1.52, { f: T.almo, x: cor3('#a84e42') }, m);
+    f = MOVEIS_AP.sofa; m = S.barr ? por(mW, 1.2, 0.6) : luzM('sofa'); const [ox, oz, oy] = S.barr ? S.barr.sofa : [0, 0, 0], Bs = (x0, y0, a, x1, y1, b, t) => B(x0 + ox, y0 + oy, a + oz, x1 + ox, y1 + oy, b + oz, t, m);   // S.barr: a barricada (sistemas/barricada3d.js)
+    Bs(X(122), 0.1, 1.52, X(190), X(33), f[3], { f: T.enc, c: COR.sofaT, x: COR.sofaE }); Bs(X(124), 0, f[2] + 0.04, X(188), X(16), 1.54, { f: T.ass, c: T.assTopo, x: COR.sofaE }); Bs(X(115), 0, f[2], X(124), X(25), f[3], { f: T.br1, c: COR.sofaT, x: COR.sofa }); Bs(X(188), 0, f[2], X(197), X(25), f[3], { f: T.br2, c: COR.sofaT, x: COR.sofa }); Bs(X(175), X(16), 1.4, X(186), X(27), 1.52, { f: T.almo, x: cor3('#a84e42') });
     // cozinha
     m = luzM('cafe'); f = MOVEIS_AP.cafe; B(X(209), 0, f[2], X(236), X(28), z1, { f: T.cafe, c: T.pedra, x: COR.pia }, m); if (!atras) B(X(209), X(76), 1.55, X(235), X(96), z1, { f: T.arm1, x: COR.pia }, m);
-    m = luzM('geladeira'); f = MOVEIS_AP.geladeira; if (!atras) B(X(237), 0, f[2], X(257), X(78), z1, { f: T.gel, c: COR.branco, x: COR.gel }, m); m = luzM('fogao'); f = MOVEIS_AP.fogao; B(X(259), 0, f[2], X(282), X(29), z1, { f: T.fogao, c: T.bocas, x: COR.aco }, m); if (!atras) { B(X(259), X(73), 1.42, X(282), X(78), z1, { f: T.coifa, x: COR.aco }, m); B(X(266), X(78), 1.66, X(275), A, z1, { f: T.duto, x: COR.aco }, m); }
+    m = luzM('geladeira'); f = MOVEIS_AP.geladeira; if (S.barr) geladeiraSolta(S.barr.gel); else if (!atras) B(X(237), 0, f[2], X(257), X(78), z1, { f: T.gel, c: COR.branco, x: COR.gel }, m); m = luzM('fogao'); f = MOVEIS_AP.fogao; B(X(259), 0, f[2], X(282), X(29), z1, { f: T.fogao, c: T.bocas, x: COR.aco }, m); if (!atras) { B(X(259), X(73), 1.42, X(282), X(78), z1, { f: T.coifa, x: COR.aco }, m); B(X(266), X(78), 1.66, X(275), A, z1, { f: T.duto, x: COR.aco }, m); }
     m = luzM('pia'); f = MOVEIS_AP.pia; B(X(283), 0, f[2], X(314), X(28), z1, { f: T.pia, c: T.cuba, x: COR.pia }, m); if (!atras) B(X(284), X(76), 1.55, X(313), X(96), z1, { f: T.arm2, x: COR.pia }, m);
     m = luzM('mesinha'); f = MOVEIS_AP.mesinha; if (c.z > z0) B(X(f[0]), X(24), f[2], X(f[1]), X(27), f[3], { c: T.mesinha, x: COR.cama }, m); if (c.z > z0) for (const [a, b] of [[f[0] + 1, f[2] + 0.05], [f[1] - 4, f[2] + 0.05], [f[0] + 1, f[3] - 0.12], [f[1] - 4, f[3] - 0.12]]) B(X(a), 0, b, X(a + 3), X(24), b + 0.08, COR.cama, m);
     // quarto
@@ -152,7 +157,7 @@ vec3 chao(float X, float Q, float d){ int x = int((X + ${MX.toFixed(4)}) / ${U})
     if (S.corr > 0 && c.z < KA.z1) P.brilho(KA.portaX, 1.5, KA.z1 + 0.5, 1.5, [0.7, 0.55, 0.3], 0.3 * S.corr * S.corrF);
     if (S.gente) S.gente();
   };
-  S.zera = () => { S.lamp = 1; S.corr = 0; S.corrF = 1; S.clarao = 0; S.porta = { cai: 0, trem: 0, racha: 0 }; S.mochila = true; S.quem = null; S.gente = S.extras = null; S.passo = null; S.verCorredor = false; S.mochilaEm = null; }; S.passo = null;
+  S.zera = () => { S.lamp = 1; S.corr = 0; S.corrF = 1; S.clarao = 0; S.porta = { cai: 0, trem: 0, racha: 0 }; S.mochila = true; S.quem = S.barr = null; S.gente = S.extras = null; S.passo = null; S.verCorredor = false; S.mochilaEm = null; }; S.passo = null;
   const G3 = placa3d(); if (G3) { do { G3.lugarPronto(S); yield; } while (S.placa.falta && S.placa.falta.length); const l = Object.values(T).flat().filter(t => t && t.d).sort((a, b) => b.h - a.h); for (const t of l) { G3.guardaParede(t); yield; } }
   S.T = T; return S;
 }

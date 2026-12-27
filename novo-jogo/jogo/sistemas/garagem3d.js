@@ -8,7 +8,8 @@
 // O lugar e garagem3d_lugar.js, o andar e jogo3d.js. Sem placa de video a cena 6 segue em 2D, como era.
 const GA = { sai: 4.7, ouve: 0.95, segue: 1.72, ronda: 0.5, vePerto: 2.7, veCorrendo: 6.4, agarra: 0.72, esquece: 2.4, espera: 1.7, fora: [['chaz', 0.85, 8.35], ['lm', 1.05, 5.75], ['rilley', 0.7, 9.1]], quantos: { facil: 4, medio: 5, dificil: 6, hardcore: 6 },
   // onde eles comecam: os dois primeiros estao de pe no meio do caminho; os outros, virados pra parede, so acordam com barulho
-  nasce: [[9.6, 8.3, 1.2], [15.9, 5.7, -1.4], [21.7, 8.9, 0], [8.8, 12.4, 3.1], [5.9, 1.3, 0], [20.9, 9.5, 2.6]] };
+  nasce: [[9.6, 8.3, 1.2], [15.9, 5.7, -1.4], [21.7, 8.9, 0], [8.8, 12.4, 3.1], [5.9, 1.3, 0], [20.9, 9.5, 2.6]],
+  barulho: [18.8, 8.1, -1.2] };   // quem barrou a porta fez barulho: tem um a mais, acordado (sistemas/barricada3d.js)
 let semGaragem3d = false, garagem3d = null;   // semGaragem3d: a placa caiu no meio, desta vez vai em 2D. garagem3d: o trecho que esta rolando
 function acaoGaragem3d(p) {
   if (p.acao !== 'garagem3d') return false; const P = !semGaragem3d && pode3d() ? palcoDoJogo() : null, esta = cena; if (!P) { semGaragem3d = false; proximoPasso(); return true; }
@@ -37,7 +38,8 @@ const frenteDoCarro = q => ({ x: q.x, z: q.r > 0 ? 5.3 : 8.7 });
 // ---------- comecar (e recomecar) o trecho ----------
 function montaTrechoG(E, lugar) {
   const { S, lm } = E; S.carros = PARADOS_G.map(([v, f, tipo, cor]) => ({ x: KG.vagaX(v), z: KG.fila[f], r: f ? -1 : 1, arte: tipo + cor })); const [v, f] = LUGARES_G[lugar]; E.lugar = lugar; E.carro = { x: KG.vagaX(v), z: KG.fila[f], r: f ? -1 : 1, arte: 'urso', urso: true }; S.carros.push(E.carro);
-  E.inf = GA.nasce.slice(0, GA.quantos[dificuldade] || 5).map(([x, z, rumo], n) => ({ n, cab: n % 2, x, z, rumo, estado: n < 2 ? 'quieto' : 'dorme', t: Math.random() * 3, ciclo: Math.random() * 8, geme: 2 + Math.random() * 5, semVer: 0, vira: false, tVira: -9, morto: false }));
+  const nasce = GA.nasce.slice(0, GA.quantos[dificuldade] || 5), acordados = historia.barrou ? 3 : 2; if (historia.barrou) nasce.splice(2, 0, GA.barulho);
+  E.inf = nasce.map(([x, z, rumo], n) => ({ n, cab: n % 2, x, z, rumo, estado: n < acordados ? 'quieto' : 'dorme', t: Math.random() * 3, ciclo: Math.random() * 8, geme: 2 + Math.random() * 5, semVer: 0, vira: false, tVira: -9, morto: false }));
   for (const z of E.inf) for (let k = 0; k < 12 && bateGaragem(E, z.x, z.z, 0.28); k++) { z.x += k % 2 ? 0.35 : 0; z.z += z.z < 7 ? 0.35 : -0.35; }
   Object.assign(E, { apertou: 0, espera: 0, piscaT: 0, mostra: 0, dentro: 0, preso: null, tPreso: 0, livre: 0, fim: null, bateu: 0 }); Object.assign(lm, { x: GA.sai, z: 7, rumo: Math.PI / 2, vel: 0, dist: lm.dist, oculto: false }); for (const a of E.amigos || []) if (a.xFim !== undefined) { a.x = a.xFim; a.z = a.zFim; a.rumo = Math.PI / 2; } E.yaw = E.yawA = Math.PI / 2; E.correndo = lm.corre = false; S.pisca = S.clarao = 0;
 }
@@ -85,7 +87,7 @@ function passoInfectadosG(E, dt) {
   }
 }
 function agarraG(E, z) {
-  const { P, lm } = E; E.preso = z; E.tPreso = 0; E.mira = false; z.estado = 'segura'; lm.vel = 0; lm.rumo = Math.atan2(z.x - lm.x, z.z - lm.z); P.trem = 4; E.toca('zumbi_agarra', 1.3); E.toca('zumbi_gemido', 1.8, 1.4); E.cara = 'assustado'; E.P.dor = [0.1, 0.22]; evento('cena_agarrado', { quem: 'frankie', bala: E.bala });
+  const { P, lm } = E; E.preso = z; E.tPreso = 0; E.mira = false; z.estado = 'segura'; lm.vel = 0; lm.rumo = Math.atan2(z.x - lm.x, z.z - lm.z); P.trem = 4; E.toca('zumbi_agarra', 1.3); E.toca('zumbi_gemido', 1.8, 1.4); E.cara = 'assustado'; E.P.dor = [0.1, 0.22]; evento('cena_agarrado', { quem: 'frankie', bala: E.bala, machado: E.machado });
   z.rumo = Math.atan2(lm.x - z.x, lm.z - z.z); document.body.classList.add('naMostra'); const mx = (z.x + lm.x) / 2, mz = (z.z + lm.z) / 2, a = lm.rumo; let melhor = null;   // de lado: da pra ver os dois
   for (const g of [0.4, 0.75, 0]) for (const s of [1, -1]) { const w = a + s * (Math.PI / 2 - g), x = mx + Math.sin(w) * 2.5, q = mz + Math.cos(w) * 2.5; if (!melhor && x > 0.4 && x < KG.lx - 0.4 && q > 0.4 && q < KG.lz - 0.4 && !tapadoG(E, { x, z: q }, { x: mx, z: mz })) melhor = [x, q]; }
   E.camPresa = melhor && !forca3d.sim ? P.olhaPara(melhor[0], 1.15, melhor[1], mx, 0.95, mz) : null; if (E.camPresa) { P.corta(E.camPresa); const nx = lm.x + Math.sin(lm.rumo) * 1.28, nz = lm.z + Math.cos(lm.rumo) * 1.28; if (!bateGaragem(E, nx, nz, 0.1)) { const f = 0.4, dx = mx - E.camPresa.x, dz = mz - E.camPresa.z, n = Math.hypot(dx, dz) || 1; z.x = nx + dx / n * f; z.z = nz + dz / n * f; } lm.tras = false; lm.vira = Math.sin(lm.rumo - E.camPresa.yaw) < 0; lm.tVira = -9; }
@@ -93,17 +95,21 @@ function agarraG(E, z) {
 function soltaG(E) { E.preso = null; E.camPresa = null; document.body.classList.remove('naMostra'); }
 function passoPresaG(E, dt) {   // a bala que sobrou da escada, ou nada
   const { P, S, lm } = E, z = E.preso; E.tPreso += dt; const d = Math.hypot(z.x - lm.x, z.z - lm.z) || 1; if (d > (E.camPresa ? 1.4 : 0.6) && !z.morto) { z.x += (lm.x - z.x) / d * dt * 3; z.z += (lm.z - z.z) / d * dt * 3; }
-  const a = E.amigos.find(q => q.id === 'lm'); if (E.bala > 0 && E.tPreso > 0.55 && !E.mira) {   // ele veio atras dela: corta pras costas dele, com os dois na mira
+  const a = E.amigos.find(q => q.id === 'lm'); const salva = E.machado > 0 || E.bala > 0; if (salva && E.tPreso > 0.55 && !E.mira) {   // ele veio atras dela: corta pras costas dele, com os dois na mira
     E.mira = true; const alvo = { x: (z.x + lm.x) / 2, z: (z.z + lm.z) / 2 }; let melhor = null, nota = -9; const dx = (z.x - lm.x) / d, dz = (z.z - lm.z) / d, lado = E.camPresa && -(dx * Math.cos(E.camPresa.yaw) - dz * Math.sin(E.camPresa.yaw)) > 0 ? -1 : 1;   // lado: quem fica a esquerda no agarrao continua a esquerda aqui
     for (let i = 0; i < 16; i++) { const h = i * Math.PI / 8, f0 = Math.sin(h), f1 = Math.cos(h), r0 = f1, r1 = -f0, k = dx * r0 + dz * r1, x = alvo.x - f0 * 3, q = alvo.z - f1 * 3, cx = alvo.x - f0 * 4.5 + r0 * 1.35 * lado, cz = alvo.z - f1 * 4.5 + r1 * 1.35 * lado; if (k * lado > nota && !bateGaragem(E, x, q, 0.3) && !bateGaragem(E, cx, cz, 0.12) && !tapadoG(E, { x: cx, z: cz }, alvo) && !tapadoG(E, { x, z: q }, alvo)) { nota = k * lado; melhor = [x, q, cx, cz]; } }
     if (melhor) { a.x = melhor[0]; a.z = melhor[1]; a.vel = 0; a.alfa = 1; a.rumo = Math.atan2(z.x - a.x, z.z - a.z); a.tras = true; if (E.camPresa) { E.P.dor = [0, 0]; P.corta(P.olhaPara(melhor[2], 1.55, melhor[3], alvo.x, 1.0, alvo.z)); } }
   }
-  if (E.bala > 0 && E.tPreso > 0.9) {
+  if (E.machado > 0 && E.tPreso > 0.9) {   // quem barrou desceu com o machado: vai ele primeiro, e em silencio (ninguem mais acorda)
+    E.machado = 0; a.tTiro = P.T - 0.1; E.voa = { t: 0, a: { x: a.x + Math.sin(a.rumo) * 0.4, z: a.z + Math.cos(a.rumo) * 0.4 }, z }; E.toca('golpe', 1.2, 0.8); return;
+  }
+  if (E.voa && E.voa.t < 1) { E.voa.t += dt / 0.24; if (E.voa.t < 1) return; E.voa.t = 1; P.trem = 5; E.toca('acerta_machado', 1.6); E.toca('golpe_pesado', 0.8, 0.6, 0.05); z.morto = true; z.tMorto = 0; E.P.dor = [0, 0]; E.cara = 'assustado'; evento('cena_machado_voou', { quem: 'lm' }); return; }
+  if (E.bala > 0 && !z.morto && E.tPreso > 0.9) {
     E.bala = 0; a.tTiro = P.T; S.clarao = 1; S.claraoX = a.x + Math.sin(a.rumo) * 0.8; S.claraoZ = a.z + Math.cos(a.rumo) * 0.8; P.trem = 6; E.toca('tiro', 1.2); E.toca('golpe_pesado', 0.9, 0.7, 0.05); z.morto = true; z.tMorto = 0; E.P.dor = [0, 0]; E.cara = 'assustado'; evento('cena_tiro', { quem: 'lm', acertou: 1, cartuchos: 0 });
     barulhoG(E, lm.x, lm.z, { x: P.cl(lm.x, 2, 21), z: lm.z < 7 ? 5.6 : 8.4 }, 99, 2); return;
   }
   if (z.morto) { const n = Math.max(0, 0.4 - z.tMorto) * 7 * dt, x = z.x + (z.x - lm.x) / d * n, q = z.z + (z.z - lm.z) / d * n; if (!bateGaragem(E, x, q, 0.2)) { z.x = x; z.z = q; } if (E.tPreso > 1.5) { soltaG(E); E.livre = 1.6; } return; }
-  if (E.bala <= 0 && E.tPreso > 0.95) E.fim = 'pegou';
+  if (!salva && E.tPreso > 0.95) E.fim = 'pegou';
 }
 function avisosG(E) {
   const { P, lm } = E; if (E.preso || E.mostra) { P.aviso(null); return; } const p = portaDoCarro(E.carro), d = Math.hypot(p.x - lm.x, p.z - lm.z);
@@ -118,7 +124,8 @@ function vidaG(E, dt) {   // o que anda sozinho, com ou sem o jogador
 
 // ---------- desenho de quem esta la ----------
 function genteG(E) {
-  const P = E.P, U = P.PXU; for (const z of E.inf) {
+  const P = E.P, U = P.PXU; if (E.voa) { const v = E.voa, k = v.t; if (k < 1) P.poe('machGira', (P.T * 34 | 0) % 8, P.mix(v.a.x, v.z.x, k), 1.0 + Math.sin(k * Math.PI) * 0.25, P.mix(v.a.z, v.z.z, k), 48 * U, { meio: 1, sombra: 0.2, frente: 0.3 }); else if (v.z.morto) P.poe('machGira', 2, v.z.x, 14 * U, v.z.z, 48 * U, { meio: 1, sombra: 0, frente: 0.12 }); }   // e fica cravado no corpo
+  for (const z of E.inf) {
     if (z.some) continue; const l = Math.sin(z.rumo - P.C.a), T = P.T; if (!z.morto && Math.abs(l) > 0.3 && l < 0 !== z.vira && T - z.tVira > 0.6) { z.vira = l < 0; z.tVira = T; } const o = { flip: z.vira, sombra: 0.5, piso: 0 };
     if (z.morto && z.tMorto > 0.12) { const n = 'p3Chao' + z.cab; P.poe(n, z.tMorto < 0.3 ? 4 : 5, z.x, -P.A[n].pe * U, z.z, 64 * U, Object.assign(o, { sombra: 0.8 })); continue; }
     if (T - z.tVira < 0.07) { P.poe('p3ZumbiVira', z.cab, z.x, -2 * U, z.z, ALT3D * U, o); continue; }
@@ -131,7 +138,7 @@ function poseEsperaG(E, a) {
   if (g) return [id + 'SoltoVira', g[0] ? 1 : 0, g[0] ? false : g[1]]; if (a.tras) return [id + 'Costas', anda ? 1 + (a.dist / 0.42 | 0) % 4 : 0, false]; return anda ? [id + 'Correr', a.dist / 0.3 | 0, v] : [id + 'Parado', a.t / 0.14 | 0, v];
 }
 async function folhasGaragem3d(P) {
-  const folga = () => new Promise(ok => setTimeout(ok)); await P.traz(P3.folhas); await P.traz(DADOS.costas); await folhasSoltas3d(P, 'frankie'); await folga(); for (const id of ['chaz', 'rilley']) { P.doJogo(id + 'Parado', id + 'Correr'); if (!P.A[id + 'SoltoVira']) virando3d(P, id + 'SoltoVira', [[id + 'Parado', 0], [id + 'Costas', 0]]); await folga(); }
+  folhasMachado3d(P);  const folga = () => new Promise(ok => setTimeout(ok)); await P.traz(P3.folhas); await P.traz(DADOS.costas); await folhasSoltas3d(P, 'frankie'); await folga(); for (const id of ['chaz', 'rilley']) { P.doJogo(id + 'Parado', id + 'Correr'); if (!P.A[id + 'SoltoVira']) virando3d(P, id + 'SoltoVira', [[id + 'Parado', 0], [id + 'Costas', 0]]); await folga(); }
   const fila = []; folhasDoLm3d(P, fila); for (const f of fila) { f(); await folga(); } folhasDoInfectado3d(P); await folga();
 }
 // durante a escada (motor/laco.js): o lugar primeiro, as folhas depois
@@ -151,8 +158,8 @@ async function roteiroGaragem3d(P, liga) {
   await (P.garFolhas || folhasGaragem3d(P)); await P.fatias(() => adiantarGaragem3d(performance.now() + 24)); const S = P.garagem3d; if (!S) throw new Error('a garagem nao montou'); S.zera();
   if (!semPlaca) await P.fatias(() => { const G = placa3d(); if (G) { P.lugar = S; if (G.lugarPronto(S)) return true; } if (!placaUnica || performance.now() - t0 > 20000) throw new Error('sem placa'); return false; });
   P.lugar = S; clearTimeout(espera); el3('carrega').hidden = true; const esta = cena, vivo = historia.urso === 'vivo';
-  E = garagem3d = novoJogo3d(P, { quem: 'frankie', x: GA.sai, z: 7, olha: PI / 2, bate: (x, z, r) => bateGaragem(garagem3d, x, z, r) }); const lm = E.lm; Object.assign(E, { S, toca, bala: vivo ? 1 : 0, cara: vivo ? '' : 'triste', caraDela: vivo ? '' : 'triste' }); montaTrechoG(E, Math.floor(Math.random() * LUGARES_G.length));
-  E.amigos = GA.fora.map(([id, x, z]) => { const a = P.ator(id, { x, z, rumo: PI / 2, corre: true }); a.gesto = () => poseEsperaG(E, a); return a; }); S.quem = lm; S.gente = () => genteG(E); P.info = { parte: 'chega' }; P.nevoa[3] = 0;
+  E = garagem3d = novoJogo3d(P, { quem: 'frankie', x: GA.sai, z: 7, olha: PI / 2, bate: (x, z, r) => bateGaragem(garagem3d, x, z, r) }); const lm = E.lm; Object.assign(E, { S, toca, bala: vivo ? 1 : 0, machado: historia.barrou ? 1 : 0, voa: null, cara: vivo ? '' : 'triste', caraDela: vivo ? '' : 'triste' }); montaTrechoG(E, Math.floor(Math.random() * LUGARES_G.length));
+  E.amigos = GA.fora.map(([id, x, z]) => { const a = P.ator(id, { x, z, rumo: PI / 2, corre: true }); a.gesto = () => poseEsperaG(E, a); if (id === 'lm') a.extra = q => { if (E.machado && q.tras) machadoNasCostas(P, q); }; return a; }); S.quem = lm; S.gente = () => genteG(E); P.info = { parte: 'chega' }; P.nevoa[3] = 0;
   P.aoPisar = a => toca('passo', (a.id === 'frankie' ? 0.9 : 0.5) * (a.corre && a.vel > 2.6 ? 1.3 : 1), 0.92);
   S.passo = dt => { vidaG(E, dt); if (!semPlaca) { semT = P.semPlaca ? semT + dt : 0; if (semT > 2.5) garagem2d(esta); } };
   S.corta = false; P.vigia = () => { S.corta = P.info.parte === 'andar' && !E.mostra && !E.preso && E.k > 0.5; lm.sombra = E.k < 0.98 && lm.alfa < 0.04 ? 0 : undefined; const p = P.proj(lm.x, 0.8, lm.z); for (const a of E.amigos) { if (a.oculto) continue; const q = P.proj(a.x, 0.8, a.z), tapa = P.info.parte === 'andar' && q[2] < p[2] && Math.abs(q[0] - p[0]) < 60; a.alfa = (a.alfa === undefined ? 1 : a.alfa) + ((tapa ? 0.25 : 1) - (a.alfa === undefined ? 1 : a.alfa)) * 0.15; } };
