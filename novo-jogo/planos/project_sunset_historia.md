@@ -1,6 +1,14 @@
 # PROJECT SUNSET: a história depois do prólogo
 
-27/12/2026. **Proposta, sem o sim do LM.** Pedido dele: fazer a história depois do prólogo, com cenas do tipo "o Chaz chega num hospital tomado por bandidos e zumbis, se esconde atrás de um carro velho enferrujado, um sniper acerta o zumbi que ele tava vendo, e tem uma gangue de dez embaixo" ("é só um exemplo, ok?"). Nenhuma fala daqui entra no jogo sem ele ver.
+27/12/2026. **O LM fechou em 28/12** ("Fecha, porém..."), com os acréscimos logo abaixo, que valem por cima do texto antigo. Pedido dele: fazer a história depois do prólogo, com cenas do tipo "o Chaz chega num hospital tomado por bandidos e zumbis, se esconde atrás de um carro velho enferrujado, um sniper acerta o zumbi que ele tava vendo, e tem uma gangue de dez embaixo" ("é só um exemplo, ok?"). Nenhuma fala daqui entra no jogo sem ele ver.
+
+## Acréscimos do LM (28/12), palavra por palavra
+
+"precisamos de inimigos também (sem precisar de história deles), em Tlous 2 não tem sempre uma história para cada um, normalmente é só para ter desafio mesmo."
+
+"Andy arde em febre, Chaz e LM (rilley e frankie cuida de Andy) são os únicos que podem ir buscar o remédio em um velho hospital, que está tomado de pessoas e zumbis e armadilhas com os mesmos interesses ou diferentes.. Elee só descobrem após Chaz ser quase atingido por uma bala (que na verdade acertou um zumbi, o atirador não viu Chaz e nem LM)"
+
+"O que precisa: Sprite do susto de Chaz e cara de ódio deles, cena 3D com 2D, transição do antes (jogo) com o Chaz sendo quase acertado pela bala (cutscene). Precisa fazer um percurso normal até chegar nessa parte, como se fosse algo espontâneo e inesperado"
 
 ## A espinha: três mentiras
 
