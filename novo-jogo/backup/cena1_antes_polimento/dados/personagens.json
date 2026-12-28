@@ -1,0 +1,105 @@
+{
+  "_sobre": "Personagens jogaveis e as folhas de sprite. Cada folha e uma tira horizontal de quadros do mesmo tamanho.",
+  "quadro": {
+    "largura": 52,
+    "altura": 64
+  },
+  "colisao": {
+    "largura": 20,
+    "altura": 48
+  },
+  "sprites": {
+    "chazAndar": "assets/sprites/chaz_andar.png",
+    "chazParado": "assets/sprites/chaz_parado.png",
+    "chazCorrer": "assets/sprites/chaz_correr.png",
+    "chazPulo": "assets/sprites/chaz_pulo.png",
+    "chazPegar": "assets/sprites/chaz_pegar.png",
+    "chazRostos": "assets/sprites/chaz_rostos.png",
+    "rilleyAndar": "assets/sprites/rilley_andar.png",
+    "rilleyParado": "assets/sprites/rilley_parado.png",
+    "rilleyCorrer": "assets/sprites/rilley_correr.png",
+    "rilleyPulo": "assets/sprites/rilley_pulo.png",
+    "rilleyPegar": "assets/sprites/rilley_pegar.png",
+    "rilleyRostos": "assets/sprites/rilley_rostos.png",
+    "frankieAndar": "assets/sprites/frankie_andar.png",
+    "frankieParado": "assets/sprites/frankie_parado.png",
+    "frankieCorrer": "assets/sprites/frankie_correr.png",
+    "frankiePulo": "assets/sprites/frankie_pulo.png",
+    "frankiePegar": "assets/sprites/frankie_pegar.png",
+    "frankieRostos": "assets/sprites/frankie_rostos.png",
+    "lmAndar": "assets/sprites/lm_andar.png",
+    "lmParado": "assets/sprites/lm_parado.png",
+    "lmCorrer": "assets/sprites/lm_correr.png",
+    "lmRostos": "assets/sprites/lm_rostos.png"
+  },
+  "_notas_jogaveis": "andar/parado: nome da folha em sprites. pulo: folha do pulo (0 agachar, 1 subir, 2 topo, 3 cair, 4 pousar); sem ela usa quadroPulo/quadroQueda da folha de andar. pegar: folha de pegar item (5 quadros). As folhas {id}Rostos sao as caras das emocoes e as bocas de fala (sistemas/rostos.js), geradas por emocoes/gerador/exportar.py. quadrosAndar: quantos quadros tem o loop de andar. quadroPulo/quadroQueda: quadro da folha de andar usado no ar. atrasoParado: em que quadro o loop parado comeca (o Rilley comeca no meio pra nao piscar junto com o Chaz). correr/quadrosCorrer: folha e quadros da corrida (opcional; quem nao tem corre com a folha de andar, mais rapido). dupla: com quem a conversa companheiro acontece (opcional; quem nao tem nao conversa com outro jogavel).",
+  "jogaveis": {
+    "chaz": {
+      "nome": "Chaz",
+      "andar": "chazAndar",
+      "quadrosAndar": 8,
+      "parado": "chazParado",
+      "correr": "chazCorrer",
+      "pulo": "chazPulo",
+      "pegar": "chazPegar",
+      "quadrosCorrer": 8,
+      "quadroPulo": 2,
+      "quadroQueda": 6,
+      "quadrosParado": 16,
+      "tempoQuadroParado": 0.15,
+      "atrasoParado": 0,
+      "dupla": "rilley"
+    },
+    "rilley": {
+      "nome": "Rilley",
+      "andar": "rilleyAndar",
+      "quadrosAndar": 8,
+      "parado": "rilleyParado",
+      "correr": "rilleyCorrer",
+      "pulo": "rilleyPulo",
+      "pegar": "rilleyPegar",
+      "quadrosCorrer": 8,
+      "quadroPulo": 2,
+      "quadroQueda": 6,
+      "quadrosParado": 16,
+      "tempoQuadroParado": 0.15,
+      "atrasoParado": 7,
+      "dupla": "chaz"
+    },
+    "frankie": {
+      "nome": "Frankie",
+      "andar": "frankieAndar",
+      "quadrosAndar": 8,
+      "parado": "frankieParado",
+      "correr": "frankieCorrer",
+      "pulo": "frankiePulo",
+      "pegar": "frankiePegar",
+      "quadrosCorrer": 8,
+      "quadroPulo": 2,
+      "quadroQueda": 6,
+      "quadrosParado": 16,
+      "tempoQuadroParado": 0.15,
+      "atrasoParado": 11,
+      "_sobre": "Frankie (2026-12-20): cabeca da imagem #2 do PixelLab + corpo do Chaz v10 recolorido; feita por codigo em personagens/gerador_frankie/. Sem falas ainda, entao sem dupla."
+    }
+  },
+  "_notas_provisorios": "provisorios: folhas geradas pelo construir.py trocando cores de outra folha (de). So pra cena, ate chegar a arte de verdade. cores: cor velha -> cor nova (hex). Hoje nenhum personagem usa (o LM ganhou sprite proprio em 2026-12-18).",
+  "provisorios": {},
+  "_notas_soEmCena": "Personagens que so aparecem nas cenas (nao sao jogaveis na fase). Mesmo formato dos jogaveis.",
+  "soEmCena": {
+    "lm": {
+      "nome": "LM",
+      "andar": "lmAndar",
+      "quadrosAndar": 8,
+      "parado": "lmParado",
+      "correr": "lmCorrer",
+      "quadrosCorrer": 8,
+      "quadroPulo": 2,
+      "quadroQueda": 6,
+      "quadrosParado": 16,
+      "tempoQuadroParado": 0.15,
+      "atrasoParado": 3,
+      "_sobre": "LM novo (2026-12-20): base do Gemini aprovada; andar e corrida do PixelLab com o rosto da base fixo (gemini_teste/lm/andar_pixellab e correr_pixellab); parado por codigo, respiracao + rabo (gemini_teste/lm/parado_codigo). As cenas ainda nao fazem ator correr, entao a corrida fica pronta sem uso. Emocoes e bocas de fala por codigo (emocoes/gerador/lm.py), aprovadas 20/12; assustado com a boca neutra, pedido do LM. Ainda sem pulo e pegar. Antigas guardadas em lm_andar_antes.png e lm_parado_antes.png."
+    }
+  }
+}

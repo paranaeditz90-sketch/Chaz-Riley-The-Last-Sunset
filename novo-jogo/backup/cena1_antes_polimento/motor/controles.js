@@ -1,0 +1,86 @@
+// CONTROLES: teclado, direcional e botoes de toque (pular, correr, atirar, falar).
+// Tudo vira o objeto ent, que a fisica le.
+
+// ---------- entrada ----------
+const ent = { esqT: false, dirT: false, puloT: false, padDir: 0, puloToque: false, pulo: false, pedido: false, dir: 0,
+  correrT: false, correrToque: false, correr: false };   // correr: Shift segurado ou botao Correr ligado
+function recalcEntrada() {
+  let d = (ent.dirT ? 1 : 0) - (ent.esqT ? 1 : 0);
+  if (d === 0) d = ent.padDir;
+  ent.dir = d;
+  const p = ent.puloT || ent.puloToque;
+  if (p && !ent.pulo) ent.pedido = true;
+  ent.pulo = p;
+  ent.correr = ent.correrT || ent.correrToque;
+}
+
+// ---------- controles ----------
+const teclas = {};
+const TECLA = { ArrowLeft: 'e', KeyA: 'e', ArrowRight: 'd', KeyD: 'd', Space: 'p', ArrowUp: 'p', KeyW: 'p', KeyZ: 'p', KeyK: 'p', ShiftLeft: 'c', ShiftRight: 'c' };
+window.addEventListener('keydown', ev => {
+  if (cenaAtiva() && ev.code === 'Escape' && !ev.repeat) { ev.preventDefault(); sairDaCena(true); return; }   // Esc pula a cena
+  if (cenaAtiva() && !dialogo.ativo) { if (TECLA[ev.code] || ev.code === 'Tab') ev.preventDefault(); if (ev.code === 'KeyI' && !ev.repeat) alternarPainel(); return; }
+  if (dialogo.ativo) {   // teclado na conversa
+    const n = dialogo.opcoes.length;
+    if (['Space', 'Enter', 'KeyE', 'KeyZ', 'KeyK', 'NumpadEnter'].includes(ev.code)) { ev.preventDefault(); if (ev.repeat) return; if (n && textoCompleto()) escolher(dialogo.sel); else avancarFala(); return; }
+    if (n && ['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS'].includes(ev.code)) { ev.preventDefault(); dialogo.sel = (dialogo.sel + (ev.code === 'ArrowUp' || ev.code === 'KeyW' ? n - 1 : 1)) % n; uiOpcoesSel(); return; }
+    const d = ev.code.match(/^(?:Digit|Numpad)([1-9])$/); if (d && n) { ev.preventDefault(); escolher(+d[1] - 1); return; }
+    if (ev.code === 'KeyI' && !ev.repeat) { alternarPainel(); return; }
+    if (TECLA[ev.code]) ev.preventDefault();
+    return;
+  }
+  if (ev.code === 'KeyT' || ev.code === 'Tab') { ev.preventDefault(); if (!ev.repeat) trocar(); return; }
+  if (ev.code === 'KeyI' && !ev.repeat) { alternarPainel(); return; }
+  if ((ev.code === 'KeyE' || ev.code === 'Enter') && !ev.repeat) { ev.preventDefault(); interagir(); return; }
+  if ((ev.code === 'KeyJ' || ev.code === 'KeyX' || ev.code === 'KeyF') && !ev.repeat) { ev.preventDefault(); atirar(); return; }
+  if (ev.code === 'KeyR' && !ev.repeat) { comecarRecarga(); return; }
+  if (ev.code === 'KeyH' && !ev.repeat) { mostrarCaixas = !mostrarCaixas; return; }
+  if (ev.code === 'KeyM' && !ev.repeat) { proximaEmocao(); return; }   // muda a emocao de quem esta jogando (teste)
+  const k = TECLA[ev.code]; if (!k) return;
+  ev.preventDefault(); teclas[k] = true; sincTeclas();
+});
+window.addEventListener('keyup', ev => { const k = TECLA[ev.code]; if (!k) return; teclas[k] = false; sincTeclas(); });
+function sincTeclas() { ent.esqT = !!teclas.e; ent.dirT = !!teclas.d; ent.puloT = !!teclas.p; ent.correrT = !!teclas.c; }
+
+const pad = document.getElementById('direcional'), setaE = document.getElementById('setaE'), setaD = document.getElementById('setaD');
+const dedosPad = new Map();
+function ladoPad(ev) { const r = pad.getBoundingClientRect(); return ev.clientX < r.left + r.width / 2 ? -1 : 1; }
+function sincPad() {
+  let d = 0; for (const v of dedosPad.values()) d = v;  // ultimo dedo manda
+  ent.padDir = d;
+  setaE.classList.toggle('on', d < 0); setaD.classList.toggle('on', d > 0);
+}
+pad.addEventListener('pointerdown', ev => { ev.preventDefault(); try { pad.setPointerCapture(ev.pointerId); } catch (e) {} dedosPad.set(ev.pointerId, ladoPad(ev)); sincPad(); });
+pad.addEventListener('pointermove', ev => { if (dedosPad.has(ev.pointerId)) { dedosPad.set(ev.pointerId, ladoPad(ev)); sincPad(); } });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => pad.addEventListener(n, ev => { dedosPad.delete(ev.pointerId); sincPad(); }));
+
+const btPulo = document.getElementById('pulo');
+const dedosPulo = new Set();
+function sincPulo() { ent.puloToque = dedosPulo.size > 0; btPulo.classList.toggle('on', ent.puloToque); }
+btPulo.addEventListener('pointerdown', ev => { ev.preventDefault(); try { btPulo.setPointerCapture(ev.pointerId); } catch (e) {} dedosPulo.add(ev.pointerId); sincPulo(); recalcEntrada(); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => btPulo.addEventListener(n, ev => { dedosPulo.delete(ev.pointerId); sincPulo(); }));
+
+// correr no celular: o botao liga e desliga (fica ligado sem precisar segurar)
+const btCorrer = document.getElementById('correr');
+btCorrer.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva()) return; ent.correrToque = !ent.correrToque; btCorrer.classList.toggle('on', ent.correrToque); recalcEntrada(); });
+
+// atirar e falar
+const btAtirar = document.getElementById('atirar'), btFalar = document.getElementById('falar'), municaoEl = document.getElementById('municao');
+btAtirar.addEventListener('pointerdown', ev => { ev.preventDefault(); if (cenaAtiva()) return; btAtirar.classList.add('on'); atirar(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => btAtirar.addEventListener(n, () => btAtirar.classList.remove('on')));
+btFalar.addEventListener('click', ev => { ev.preventDefault(); if (!cenaAtiva()) interagir(); });
+let ultimoBotoes = '';
+function uiBotoes() {
+  const chave = (pertoDe && !dialogo.ativo ? pertoDe.id : '') + '|' + (itemPerto ? itemPerto.id : '') + '|' + arma.cartuchos + '|' + arma.recarregando;
+  if (chave === ultimoBotoes) return; ultimoBotoes = chave;
+  if (itemPerto) { btFalar.textContent = 'Pegar ' + itemPerto.nome; btFalar.classList.add('on'); }
+  else if (pertoDe && !dialogo.ativo) { btFalar.textContent = pertoDe.id === 'radio' ? 'Usar radio' : 'Falar com ' + pertoDe.nome; btFalar.classList.add('on'); }
+  else btFalar.classList.remove('on');
+  municaoEl.textContent = arma.recarregando && arma.cartuchos < ARMA.cartuchos ? 'recarregando ' + arma.cartuchos : arma.cartuchos + '/' + ARMA.cartuchos;
+  btAtirar.classList.toggle('vazio', arma.cartuchos === 0);
+}
+
+function soltarTudo() { for (const k in teclas) teclas[k] = false; sincTeclas(); dedosPad.clear(); sincPad(); dedosPulo.clear(); sincPulo(); }
+window.addEventListener('blur', soltarTudo);
+document.addEventListener('visibilitychange', () => { if (document.hidden) soltarTudo(); });
+document.addEventListener('contextmenu', ev => ev.preventDefault());

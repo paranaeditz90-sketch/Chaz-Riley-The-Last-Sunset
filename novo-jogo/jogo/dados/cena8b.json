@@ -1,0 +1,16 @@
+{
+  "_como_funciona": "Cena 8B (o frentista), pedida pelo LM em 22/12/2026. Tudo o que se ve (a chegada, a corrida pelos telhados e a cutscene que ele aprovou, com os desenhos dele) esta em sistemas/cutscene8b.js, junto com as falas; sistemas/cena8b.js liga na historia. Entra depois da foto (Cena 8) e antes do sitio.",
+  "cenas": {
+    "telhado8b": {
+      "titulo": "Cena 8B: o frentista",
+      "somAmbiente": [{"som": "amb_vento", "vol": 0.6}],
+      "cenario": "telhado8b",
+      "atores": {"frankie": {"x": -22, "olha": 1}, "chaz": {"x": 104, "olha": 1}, "lm": {"x": 142, "olha": 1}, "rilley": {"x": 180, "olha": -1}},
+      "passos": [
+        {"acao": "montar8b"},
+        {"acao": "cutscene8b", "_ordem": "chegada, corrida, e a cutscene que o LM aprovou"},
+        {"acao": "seguir8b"}
+      ]
+    }
+  }
+}

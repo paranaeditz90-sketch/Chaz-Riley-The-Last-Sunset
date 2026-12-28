@@ -1,0 +1,71 @@
+{
+  "_como_funciona": [
+    "Cada conversa tem: inicio (onde comeca) e nos (as falas).",
+    "Um no: fala (id de falantes.json, ou jogador = quem esta sendo jogado, ou outro = o outro jogavel), texto, prox, escolhas, marcar.",
+    "emocao (opcional no no): neutro, feliz, triste, bravo, assustado ou surpreso; muda a cara de quem fala. emocoes: {jogador|outro|id: emocao} muda a de outros. Quando a conversa fecha, todo mundo volta pra cara que tinha antes.",
+    "prox: id do proximo no, ou lista de regras [{se:{...}, ir:id}, ..., idPadrao]. Sem prox e sem escolhas = fim da conversa.",
+    "escolhas: [{texto, marca: boa|media|ruim, prox, marcar:{flag:valor}, se:{...}}]. marcar liga marcadores que outras falas podem testar.",
+    "se (condicoes): {jogador: chaz|rilley}, {flag: nome}, {semFlag: nome}, {vezes: n} (quantas vezes ja conversou), {vezesMin: n}.",
+    "Quem usa cada conversa: o NPC aponta pra ela em fases/*.json (campo conversa). companheiro = falar com o outro jogavel."
+  ],
+  "moacir": {
+    "inicio": [{"se": {"vezes": 0}, "ir": "oi"}, {"se": {"flag": "moacir_ofendido"}, "ir": "bravo"}, "de_novo"],
+    "nos": {
+      "oi": {"fala": "moacir", "texto": "Ei... *cof* ...ei, voce ai.", "prox": "pede"},
+      "pede": {"fala": "moacir", "texto": "Tem um cigarrinho pra me arrumar? So um.", "escolhas": [
+        {"texto": "Nao tenho. Mas essa tosse ai... o senhor ta bem?", "marca": "boa", "prox": "tosse", "marcar": {"reparou_tosse": true}},
+        {"texto": "Nao fumo, foi mal.", "marca": "media", "prox": "tanto_faz"},
+        {"texto": "Sai pra la, velho.", "marca": "ruim", "prox": "ofendido", "marcar": {"moacir_ofendido": true}}
+      ]},
+      "tosse": {"fala": "moacir", "texto": "Isso? Quarenta anos de fumo, filho. Corri ate aqui e o peito reclamou.", "prox": "dilema"},
+      "tanto_faz": {"fala": "moacir", "texto": "Hunf. Ninguem tem nada nesse fim de mundo.", "prox": "dilema"},
+      "ofendido": {"fala": "moacir", "texto": "Respeito e bom e eu gosto, ouviu?", "prox": [{"se": {"jogador": "rilley"}, "ir": "ofendido_r"}, "ofendido_c"]},
+      "ofendido_r": {"fala": "jogador", "texto": "..."},
+      "ofendido_c": {"fala": "jogador", "texto": "Foi mal, foi mal."},
+      "dilema": {"fala": "moacir", "texto": "Escuta... se um dia eu virar uma daquelas coisas, voce atira?", "escolhas": [
+        {"texto": "Atiro.", "marca": "ruim", "prox": "resp_atiro", "marcar": {"prometeu_atirar": true}},
+        {"texto": "Nao sei.", "marca": "ruim", "prox": "resp_nao_sei"},
+        {"texto": "Nunca.", "marca": "ruim", "prox": "resp_nunca"}
+      ]},
+      "resp_atiro": {"fala": "moacir", "texto": "Bom. Pelo menos alguem tem coragem."},
+      "resp_nao_sei": {"fala": "moacir", "texto": "E ninguem sabe. Ai que mora o perigo."},
+      "resp_nunca": {"fala": "moacir", "texto": "Entao reza pra eu nao virar. *cof cof*"},
+      "de_novo": {"fala": "moacir", "texto": "Ainda sem cigarro? Entao me deixa quieto aqui."},
+      "bravo": {"fala": "moacir", "texto": "Voce de novo. Vai, some."}
+    }
+  },
+  "radio": {
+    "inicio": [{"se": {"vezes": 0}, "ir": "r1"}, "r_rep"],
+    "nos": {
+      "r1": {"fala": "narrador", "texto": "(O radio chia.)", "prox": "r2"},
+      "r2": {"fala": "lm", "texto": "Teste, teste... alguem na escuta? Aqui e o LM.", "prox": "r3"},
+      "r3": {"fala": "lm", "texto": "Deixei uma escopeta com voces. Tem um campo de tiro ali pra esquerda.", "prox": "r4"},
+      "r4": {"fala": "lm", "texto": "Treina no feno, nao no vizinho. Cambio.", "prox": [{"se": {"jogador": "chaz"}, "ir": "r5c"}, "r5r"]},
+      "r5c": {"fala": "jogador", "texto": "Entendido, LM!"},
+      "r5r": {"fala": "jogador", "texto": "Ele sempre fala \"cambio\" assim?"},
+      "r_rep": {"fala": "lm", "texto": "...campo de tiro, pra esquerda. Cambio."}
+    }
+  },
+  "companheiro": {
+    "inicio": [{"se": {"jogador": "chaz"}, "ir": "c_r1"}, "r_c1"],
+    "nos": {
+      "c_r1": {"fala": "rilley", "texto": "Vai ficar me encarando ou vai testar essa escopeta?", "escolhas": [
+        {"texto": "Vou testar. Fica atras de mim.", "marca": "boa", "prox": "c_r_boa"},
+        {"texto": "To so olhando mesmo.", "marca": "media", "prox": "c_r_media"},
+        {"texto": "Quer ser o alvo?", "marca": "ruim", "prox": "c_r_ruim", "marcar": {"rilley_irritado": true}}
+      ]},
+      "c_r_boa": {"fala": "rilley", "texto": "Atras de voce, com uma arma na mao? Ta bom, ta bom.", "emocao": "surpreso"},
+      "c_r_media": {"fala": "rilley", "texto": "Olha menos e anda mais."},
+      "c_r_ruim": {"fala": "rilley", "texto": "Engracadinho. Vou lembrar disso.", "emocao": "bravo"},
+      "r_c1": {"fala": "chaz", "texto": "Rilley! Voce ouviu o radio? O LM deixou uma escopeta!", "emocao": "feliz", "escolhas": [
+        {"texto": "Ouvi. Vamos testar juntos.", "marca": "boa", "prox": "r_c_boa"},
+        {"texto": "Ouvi.", "marca": "media", "prox": "r_c_media"},
+        {"texto": "Grita mais alto que os zumbis ainda nao ouviram.", "marca": "ruim", "prox": "r_c_ruim", "marcar": {"chaz_chateado": true}}
+      ]},
+      "r_c_boa": {"fala": "chaz", "texto": "Isso! Eu seguro os alvos... quer dizer, de longe.", "emocao": "feliz"},
+      "r_c_media": {"fala": "chaz", "texto": "So isso? Ta bom...", "emocao": "triste"},
+      "r_c_ruim": {"fala": "chaz", "texto": "...desculpa.", "emocao": "triste", "prox": "r_c_ruim2"},
+      "r_c_ruim2": {"fala": "narrador", "texto": "(Chaz abaixa as orelhas.)"}
+    }
+  }
+}

@@ -1,0 +1,74 @@
+# Contexto do jogo (passado do canal "novo-jogo", 21/12/2026)
+
+Tudo o que foi decidido até agora, pra quem continuar o jogo saber onde paramos. Detalhes técnicos no README.md; notas de onde parou em `novo-jogo/planos/estado_cena2.md` e `novo-jogo/planos/estado_zumbis.md`.
+
+## Onde está o código
+- Este branch (`claude/project-thread-dapwfb`). O `main` ainda tem só o README antigo; o LM não decidiu se passa pro main.
+- Motor em `novo-jogo/jogo/`: `cd novo-jogo/jogo && python3 construir.py` gera `saida/jogo.html`.
+- Plano de sobrevivência: `novo-jogo/planos/sobrevivencia.md`.
+- Branch antigo `ccr-1cd22bca-uvkcdu` (23/11) tem outro "Capítulo 1" (game/, docs/, pixel-art/), nunca mexido.
+
+## Premissa e tom
+RP de plataforma lateral (tipo Mario) em HTML, pixel art chibi fofinho, animações fluidas, qualidade que não pareça feita por IA. Bichos antropomórficos num cenário urbano brasileiro, às vésperas de um apocalipse zumbi. Tom: humor de amigos (palavrão, zoeira, piadas tipo "trusse") com o drama/terror chegando aos poucos. Meta do LM: ficar tão bom quanto Project Zomboid.
+
+Ideias de design: o jogador entende quem é quem pela observação (ex.: Seu Moacir fumante vs mordido); escolhas boas/médias/ruins/só ruins; o jogo marca todo progresso. Motor "pra IA entender": estado em dados legíveis (`sistemas/estado_ia.js`).
+
+## Personagens
+- **Chaz:** cachorrinho azul, "3" no peito, olhos roxos. Mora no apê (4º andar, porta 45) com o Rilley.
+- **Rilley:** gato vermelho-vinho.
+- **LM:** cachorro marrom-escuro, olhos roxos emburrados, marquinhas na testa. Irmão/amigo do Chaz; chega de ônibus com uma escopeta (dele e da mãe, com autorização).
+- **Frankie:** cachorra estilo Cavalier, orelhas ruivas, listra branca, olhos sonolentos, asinha no peito. Só aparece mais pra frente na história; hoje só na fase de teste. Não pôr nas Cenas 1 e 2.
+- **NPCs aprovados** (PixelLab, parados): urso, onça, panda, caramelo em `novo-jogo/npcs/sprites/`. Na fila do ponto da Cena 1 eles deslizam com rastro.
+
+## Decisões já tomadas (arte e controles)
+- Chaz: v10 andar (+ olho novo), parado por peças, corrida do PixelLab. O "3" sumindo nos quadros 2-5 da corrida fica como está.
+- Rilley: v2 andar + corrida. Frankie: cabeça #2 + corpo do Chaz (andar/parado/corrida).
+- LM: base do Gemini aprovada (`gemini_teste/lm/parado/lm_gemini_parado_final_bruto.jpg`), andar do PixelLab aprovado; completo no jogo (andar, corrida, parado, emoções). O LM NÃO quer versão gorda do LM.
+- Emoções (feliz/triste/bravo/assustado/surpreso) e pular/cair/pegar/falar no jogo. Ponto fraco: mão do "pegar" fica 8px acima do item.
+- Controles: T ou botão troca de personagem; Shift corre.
+- Sons: escopeta = Freesound 145209 (CC0); um rosnado é CC-BY (crédito ao Jamius, ver `sons/licencas.md`); sons sintetizados são provisórios. Vozes do LM/Chaz e passos ainda esperam aprovação.
+- Regra de sprite do LM: precisando de sprite novo, mandar a ele um prompt pra ele gerar (hoje no Gemini, pelo celular); ele avalia; a IA só copia e limpa. Não desenhar personagem do zero sem ele pedir. Blender serve pra pose-guia, cenário e efeito, não pra personagem.
+- Lições: gerador com texto sozinho inventa cachorro real; identidade só vem com desenho de referência. Gemini repete quadros e copia a cara/o "3" do Chaz se ele entra de referência.
+- Pacotes de arte: Pixelcave ok (sem cláusula de IA); MtPixls proíbe treino de IA; Pop Shop proíbe IA (fora).
+
+## História feita: Cena 1 (no jogo)
+Elevador, ônibus, apartamento; Chaz é mandado ao mercado Santo Antônio comprar refri. Polida: luz por lugar (poente na janela, sensor no corredor, lâmpada do apê), fila do ponto com urso/onça/panda, corredor do 4º com portas 41-44 e luz de sensor até a 45, Rilley vira pro Chaz no apê, reflexo do LM no vidro do ônibus (só cabeça/ombros, espelhado, cores dele apagadas, some no céu claro e aparece sobre morro/poste).
+Falta: reflexo nítido quando passa prédio/sombra escura. Provisórios: mochila marcador, motorista silhueta, sons.
+
+## História escrita, ainda não feita: Cena 2
+Roteiro completo do LM, palavra por palavra, em `novo-jogo/planos/estado_cena2.md`, com o plano técnico (nada de código escrito).
+Resumo: 18:00, LM sai do ônibus no frio sem jaqueta; trecho jogável de 1 quarteirão até uma ambulância passar com sirene. Chaz no mercado vendo preço do arroz; trecho jogável entre NPCs com carrinho, ouve um grupo ("o bagulho tá ficando sério" / "tu tá jogando demais Project Zomboid"), pega Coca de R$10. LM e Chaz se encontram na frente do bloco, abraço, piada do "trusse", sobem no elevador. No apê o Rilley faz café, LM mostra a escopeta: "PUTA QUE PARIU LM!?", "é autorizada... pela minha mãe".
+Regras: falas exatamente como ele escreveu (palavrão e "trusse" são de propósito); encenação pode ser proposta, mas mostrar pro LM aprovar; usar NPCs já aprovados; não gastar geração do PixelLab sem perguntar.
+
+## Zumbis (fase de teste, depois da praça)
+Inspirado no Guts and Blackpowder (Roblox):
+- Agarrão sem barra de luta, solta sozinho em ~5 s; mordida com 2º zumbi ou no 3º agarrão seguido; 4+ zumbis = devorado.
+- Ferimento por parte: perna manca e não corre; braço treme a mira.
+- Reação VARIADA: tendência do personagem + sorteio + situação (o Chaz às vezes fica bravo, o Rilley às vezes se assusta), mais adrenalina.
+- Dor pela câmera: tranco, tremida, vinheta vermelha pulsando no ritmo do coração, cor lavada. O LM quer que o jogador sinta a dor só pela câmera.
+- Gore pesado: cabeça estoura, braço voa, sangue fica no chão.
+- Com zumbi colado, o botão Falar vira Empurrar. Mordida só marca "infectado" (infecção é a etapa 4 da sobrevivência).
+
+Pendências: o LM achou o ataque estranho (os braços extras desenhados por cima do sprite foram erro; refazer a reação com o próprio sprite). Ele quer zumbis pixel art 2D: houve comparação de pacotes prontos vs zumbificar urso/onça/panda (ver `estado_zumbis.md`). Testes dos zumbis falham com frequência ("agarrado não anda" e "zumbi ouve o tiro", ~1 em 3). A ferida cura sozinha por enquanto.
+
+## Sobrevivência estilo Project Zomboid
+Plano APROVADO em 7 etapas (`sobrevivencia.md`); etapa 1 = relógio (1 dia = 24 min) + fome e cansaço + marmita. O LM quer o básico primeiro e escalonar depois. Não construir até ele pedir.
+
+## Perguntas em aberto (sem resposta do LM)
+- Como o jogador tira a dúvida de quem é quem (examinar/perguntar/observar).
+- Escopeta: quer janela de vidro pra quebrar?
+- O ônibus feito no Blender (`blender_teste/onibus/`) vai pro jogo?
+- Frankie do Gemini: vira oficial, fica só teste, ou só troca o andar?
+- Aprovar vozes LM/Chaz e passos.
+- Passar este branch pro main.
+
+## Pedido do LM que ficou pendente
+Instalar estas skills de pixel art/gamedev em `.claude/skills/` do repo (remover os `.git` internos, organizar os `SKILL.md` pra ficarem ativos, commit/push):
+- https://github.com/mankidev/codixel
+- https://github.com/dris1153/pixel-anims
+- https://github.com/patch-gg/pixelfx
+- https://github.com/willibrandon/pixel-plugin
+- https://github.com/gamedev-skills/awesome-gamedev-agent-skills
+
+## Jeito do LM
+Português casual, direto, sem enrolação. Prefere aprender construindo. Testa no celular.

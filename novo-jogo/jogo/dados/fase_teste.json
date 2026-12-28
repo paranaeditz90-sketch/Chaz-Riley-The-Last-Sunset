@@ -1,0 +1,97 @@
+{
+  "_sobre": "Fase de teste. Tudo em BLOCOS (1 bloco = 16 px), contando da esquerda (coluna 0) e de cima (linha 0). Esquerda: campo de tiro | meio: praca (comeco, Seu Moacir, radio) | direita: percurso de plataforma.",
+  "somAmbiente": [{"som": "amb_vento", "vol": 0.5}, {"pontual": "latido_distante", "cada": [30, 70], "vol": 0.3}],
+  "colunas": 200,
+  "linhas": 22,
+  "percursoComeca": 60,
+
+  "_notas_terreno": "Montado em ordem. chao: terra da coluna de ate a coluna ate, do topo (linha) pra baixo. pedra: uma fileira de pedra na linha. feno: retangulo de feno (para o chumbo). buraco: so marca o vao pra desenhar o fundo escuro.",
+  "terreno": [
+    {"tipo": "chao",  "de": 0,   "ate": 59,  "linha": 16},
+    {"tipo": "feno",  "de": 0,   "ate": 1,   "linhaDe": 9, "linhaAte": 15},
+    {"tipo": "pedra", "de": 9,   "ate": 11,  "linha": 12},
+    {"tipo": "pedra", "de": 39, "ate": 41, "linha": 12},
+    {"tipo": "pedra", "de": 43, "ate": 45, "linha": 8},
+    {"tipo": "pedra", "de": 39, "ate": 41, "linha": 5},
+    {"tipo": "pedra", "de": 43, "ate": 46, "linha": 2},
+    {"tipo": "chao",  "de": 60,  "ate": 81,  "linha": 16},
+    {"tipo": "chao",  "de": 82,  "ate": 109, "linha": 15},
+    {"tipo": "pedra", "de": 88,  "ate": 91,  "linha": 10},
+    {"tipo": "pedra", "de": 94,  "ate": 97,  "linha": 6},
+    {"tipo": "pedra", "de": 101, "ate": 104, "linha": 9},
+    {"tipo": "buraco","de": 110, "ate": 113},
+    {"tipo": "chao",  "de": 114, "ate": 123, "linha": 15},
+    {"tipo": "chao",  "de": 124, "ate": 147, "linha": 13},
+    {"tipo": "chao",  "de": 148, "ate": 159, "linha": 16},
+    {"tipo": "chao",  "de": 160, "ate": 162, "linha": 14},
+    {"tipo": "chao",  "de": 163, "ate": 165, "linha": 12},
+    {"tipo": "chao",  "de": 166, "ate": 168, "linha": 10},
+    {"tipo": "chao",  "de": 169, "ate": 176, "linha": 10},
+    {"tipo": "pedra", "de": 172, "ate": 174, "linha": 5},
+    {"tipo": "buraco","de": 177, "ate": 179},
+    {"tipo": "chao",  "de": 180, "ate": 184, "linha": 12},
+    {"tipo": "chao",  "de": 185, "ate": 199, "linha": 16}
+  ],
+
+  "bandeira": {"col": 194, "chao": 16},
+  "placaLinhaDeTiro": {"col": 27, "chao": 16},
+
+  "_notas_pontos": "Coisas que a IA pode saber se o jogador ja viu (aparecem em jaViu no estado). col/lin/larg/alt em blocos.",
+  "pontos": [
+    {"id": "campo_tiro",  "nome": "campo de tiro",        "tipo": "area",    "col": 0,   "lin": 9,  "larg": 27, "alt": 7},
+    {"id": "radio",       "nome": "radio",                "tipo": "objeto",  "col": 45,  "lin": 15, "larg": 1,  "alt": 1},
+    {"id": "degrau",      "nome": "degrau de 1 bloco",    "tipo": "terreno", "col": 82,  "lin": 15, "larg": 1,  "alt": 1},
+    {"id": "plataformas", "nome": "plataformas de pedra", "tipo": "terreno", "col": 88,  "lin": 6,  "larg": 17, "alt": 5},
+    {"id": "buraco_1",    "nome": "buraco",               "tipo": "perigo",  "col": 110, "lin": 15, "larg": 4,  "alt": 7},
+    {"id": "degrau_alto", "nome": "degrau alto",          "tipo": "terreno", "col": 124, "lin": 13, "larg": 1,  "alt": 2},
+    {"id": "escada",      "nome": "escadinha",            "tipo": "terreno", "col": 160, "lin": 10, "larg": 9,  "alt": 6},
+    {"id": "buraco_2",    "nome": "vao",                  "tipo": "perigo",  "col": 177, "lin": 12, "larg": 3,  "alt": 10},
+    {"id": "bandeira",    "nome": "bandeira",             "tipo": "objeto",  "col": 194, "lin": 13, "larg": 1,  "alt": 3}
+  ],
+
+  "_notas_jogaveis": "Onde cada jogavel comeca (id de personagens.json). O primeiro da lista comeca sendo controlado. olha: 1 direita, -1 esquerda.",
+  "jogaveis": [
+    {"id": "chaz",   "col": 50, "chao": 16, "olha": 1},
+    {"id": "rilley", "col": 55, "chao": 16, "olha": -1},
+    {"id": "frankie", "col": 58, "chao": 16, "olha": -1}
+  ],
+
+  "_notas_npcs": "NPCs em pe no chao, centrados na coluna. conversa: id em dialogos.json. tipo placeholder = forma simples ate ter sprite. Campos extras (pistas, tosse...) passam direto pro NPC.",
+  "npcs": [
+    {"id": "moacir", "nome": "Seu Moacir", "tipo": "placeholder", "conversa": "moacir", "col": 38, "chao": 16, "w": 18, "h": 34, "olha": 1,
+     "extra": {"pistas": [{"id": "tosse", "a_cada": 7, "sugere": ["fumante", "mordido"]}], "tosse": 0, "proxTosse": 3}},
+    {"id": "radio", "nome": "Radio", "tipo": "objeto", "conversa": "radio", "col": 45, "chao": 16, "w": 10, "h": 9, "olha": 1}
+  ],
+
+  "_notas_itens": "Itens no chao que da pra pegar (sistemas/itens.js). col/chao em blocos. volta: segundos pra aparecer de novo depois de pego (so na fase de teste, pra testar de novo).",
+  "_notas_moveis": "moveis que abrem (sistemas/acoes.js). guarda = o item que aparece quando abre. A torre de pedra nas colunas 39-46 e pra testar queda de lugar alto.",
+  "moveis": [{"id": "armario1", "nome": "Armario", "col": 42, "chao": 16, "guarda": {"id": "refri_armario", "nome": "Refri"}}],
+  "itens": [
+    {"id": "refri", "nome": "Refri", "col": 47, "chao": 16, "volta": 4},
+    {"id": "mochila", "nome": "Mochila", "tipo": "mochila", "col": 49, "chao": 16},
+    {"id": "curativo_chao", "nome": "Curativo", "tipo": "curativo", "col": 65, "chao": 16, "volta": 25},
+    {"id": "alcool_chao", "nome": "Álcool", "tipo": "alcool", "col": 68, "chao": 16, "volta": 40},
+    {"id": "comida_chao", "nome": "Lata de comida", "tipo": "comida", "col": 62, "chao": 16, "volta": 30},
+    {"id": "arma_faca", "nome": "Faca", "arma": "faca", "col": 25, "chao": 16, "volta": 4},
+    {"id": "arma_pistola", "nome": "Pistola", "arma": "pistola", "col": 29, "chao": 16, "volta": 4},
+    {"id": "arma_fuzil", "nome": "Fuzil", "arma": "fuzil", "col": 31, "chao": 16, "volta": 4},
+    {"id": "arma_taco", "nome": "Taco", "arma": "taco", "col": 33, "chao": 16, "volta": 4},
+    {"id": "arma_pe_de_cabra", "nome": "Pé de cabra", "arma": "pe_de_cabra", "col": 35, "chao": 16, "volta": 4},
+    {"id": "arma_frigideira", "nome": "Frigideira", "arma": "frigideira", "col": 36, "chao": 16, "volta": 4},
+    {"id": "arma_machado", "nome": "Machado", "arma": "machado", "col": 5, "chao": 16, "volta": 4},
+    {"id": "arma_marreta", "nome": "Marreta", "arma": "marreta", "col": 8, "chao": 16, "volta": 4},
+    {"id": "arma_facao", "nome": "Facão", "arma": "facao", "col": 11, "chao": 16, "volta": 4},
+    {"id": "arma_taco_pregos", "nome": "Taco com pregos", "arma": "taco_pregos", "col": 13, "chao": 16, "volta": 4},
+    {"id": "arma_besta", "nome": "Besta", "arma": "besta", "col": 16, "chao": 16, "volta": 4},
+    {"id": "arma_serrada", "nome": "Cano serrado", "arma": "serrada", "col": 19, "chao": 16, "volta": 4},
+    {"id": "arma_submetralhadora", "nome": "Submetralhadora", "arma": "submetralhadora", "col": 21, "chao": 16, "volta": 4},
+    {"id": "arma_revolver", "nome": "Revólver", "arma": "revolver", "col": 23, "chao": 16, "volta": 4}
+  ],
+  "_notas_alvos": "Alvos de teste. placa: leva dano, cai e volta em 3 s. lata: voa quando acerta. Posicao = col/chao em blocos + dx/dy em px.",
+  "alvos": [
+    {"id": "alvo_perto", "nome": "alvo perto", "tipo": "placa", "col": 22, "chao": 16, "dx": 0, "dy": -26, "w": 12, "h": 18},
+    {"id": "alvo_medio", "nome": "alvo medio", "tipo": "placa", "col": 15, "chao": 16, "dx": 0, "dy": -26, "w": 12, "h": 18},
+    {"id": "alvo_longe", "nome": "alvo longe", "tipo": "placa", "col": 4,  "chao": 16, "dx": 0, "dy": -26, "w": 12, "h": 18},
+    {"id": "lata",       "nome": "lata",       "tipo": "lata",  "col": 10, "chao": 12, "dx": 6, "dy": -6,  "w": 4,  "h": 6}
+  ]
+}

@@ -1,0 +1,590 @@
+{
+ "_como_usar": [
+  "O jogo avisa cada som com um nome de evento. Aqui voce diz qual arquivo toca em cada evento.",
+  "Eventos que existem: passo, pulo, aterrissar, fala_abre, fala_letra, fala_avanca, fala_fecha, escolha, tiro, bomba, recarga, sem_municao, acerto_alvo, alvo_caiu, lata, chumbo_parede, npc_tosse. Das cenas: celular_toque, celular_atende, celular_desliga, elevador_parte, elevador_chega, porta_abre, porta_fecha, chave, catraca, sentar, grito, botao, interruptor, onibus_chega, onibus_freio, onibus_parte, mochila, suspiro.",
+  "Formato: \"tiro\": {\"arquivos\": [\"armas/escopeta_tiro.mp3\"], \"volume\": 0.8}. Com mais de um arquivo, sorteia um.",
+  "Os caminhos contam a partir da pasta indicada em pasta (a pasta de sons do projeto). O construir.py embute os arquivos no HTML.",
+  "Evento sem arquivo fica mudo. Lista vazia = jogo mudo, igual antes.",
+  "Sem arquivo, um evento pode usar um som sintetizado provisorio: \"sintese\": {\"onda\": \"square\", \"notas\": [[freq_hz, segundos], ...], \"volume\": 0.1}. Nota com freq 0 = pausa. Quando chegar o arquivo de verdade, poe em arquivos e apaga a sintese.",
+  "Som novo: canal \"amb\" (ambiente), \"voz\" (latidos e miados) ou \"sfx\" (padrao). \"variacao\": 0.06 muda o tom +-6% a cada vez. \"loop\": true so com arquivo que esta em sons/loops.json (feito por sons/ferramentas/processar_novos.py). Ambiente por cena: campo somAmbiente da cena. Voz: campo voz do falante (falantes.json)."
+ ],
+ "pasta": "../sons",
+ "eventos": {
+  "tiro": {
+   "arquivos": [
+    "escopeta/escopeta_tiro_lensflare.mp3",
+    "escopeta/escopeta_tiro2_lensflare.mp3"
+   ],
+   "volume": 0.9
+  },
+  "bomba": {
+   "arquivos": [
+    "escopeta/escopeta_bombeada_lensflare.mp3",
+    "escopeta/escopeta_bombeada2_lensflare.mp3"
+   ],
+   "volume": 0.85
+  },
+  "tiro_pistola": {
+   "arquivos": ["armas/pistola_tiro_ppq_cheio.mp3"],
+   "volume": 0.8
+  },
+  "tiro_fuzil": {
+   "arquivos": ["armas/fuzil_tiro_ar15_cheio.mp3"],
+   "volume": 0.85
+  },
+  "recarga_pente": {
+   "arquivos": ["armas/pistola_pente_walther_ppq.mp3"],
+   "volume": 0.8
+  },
+  "recarga": {
+   "arquivos": [
+    "escopeta/escopeta_cartucho_lensflare.mp3"
+   ],
+   "volume": 0.85
+  },
+  "celular_toque": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ],
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ],
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ],
+     [
+      1320,
+      0.07
+     ],
+     [
+      1660,
+      0.07
+     ]
+    ],
+    "volume": 0.07
+   }
+  },
+  "celular_atende": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      880,
+      0.07
+     ],
+     [
+      0,
+      0.04
+     ],
+     [
+      1175,
+      0.09
+     ]
+    ],
+    "volume": 0.18
+   }
+  },
+  "celular_desliga": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      660,
+      0.09
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      520,
+      0.09
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      392,
+      0.14
+     ]
+    ],
+    "volume": 0.18
+   }
+  },
+  "elevador_chega": {
+   "arquivos": [
+    "elevador/ding.mp3"
+   ],
+   "volume": 0.8
+  },
+  "chave": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      2400,
+      0.02
+     ],
+     [
+      0,
+      0.06
+     ],
+     [
+      3100,
+      0.02
+     ],
+     [
+      0,
+      0.12
+     ],
+     [
+      1800,
+      0.03
+     ],
+     [
+      0,
+      0.05
+     ],
+     [
+      900,
+      0.05
+     ],
+     [
+      0,
+      0.08
+     ],
+     [
+      600,
+      0.04
+     ]
+    ],
+    "volume": 0.06
+   }
+  },
+  "catraca": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      700,
+      0.02
+     ],
+     [
+      0,
+      0.05
+     ],
+     [
+      500,
+      0.03
+     ]
+    ],
+    "volume": 0.07
+   }
+  },
+  "botao": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      1480,
+      0.04
+     ],
+     [
+      0,
+      0.02
+     ],
+     [
+      1760,
+      0.05
+     ]
+    ],
+    "volume": 0.12
+   }
+  },
+  "interruptor": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "square",
+    "notas": [
+     [
+      1900,
+      0.012
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      700,
+      0.02
+     ]
+    ],
+    "volume": 0.07
+   }
+  },
+  "onibus_chega": {
+   "arquivos": [
+    "onibus/chega.mp3"
+   ],
+   "volume": 0.85
+  },
+  "onibus_freio": {
+   "arquivos": [
+    "onibus/freio.mp3"
+   ],
+   "volume": 0.85
+  },
+  "onibus_parte": {
+   "arquivos": [
+    "onibus/parte.mp3"
+   ],
+   "volume": 0.85
+  },
+  "mochila": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "triangle",
+    "notas": [
+     [
+      110,
+      0.05
+     ],
+     [
+      0,
+      0.03
+     ],
+     [
+      82,
+      0.07
+     ]
+    ],
+    "volume": 0.25
+   }
+  },
+  "suspiro": {
+   "arquivos": [],
+   "sintese": {
+    "onda": "sine",
+    "notas": [
+     [
+      392,
+      0.12
+     ],
+     [
+      349,
+      0.16
+     ],
+     [
+      311,
+      0.22
+     ],
+     [
+      262,
+      0.3
+     ]
+    ],
+    "volume": 0.05
+   }
+  },
+  "amb_rua_transito": {
+   "arquivos": [
+    "ambiente/amb_rua_transito.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "musica_menu": {"arquivos": ["menu/musica_menu_prosensory.mp3"], "volume": 0.7, "canal": "amb", "loop": true},
+  "amb_chuva_janela": {"arquivos": ["menu/chuva_janela.mp3"], "volume": 0.5, "canal": "amb", "loop": true},
+  "amb_fogueira": {"arquivos": ["menu/fogueira_fire1.mp3"], "volume": 0.6, "canal": "amb", "loop": true},
+  "amb_vento": {
+   "arquivos": [
+    "ambiente/amb_vento.mp3"
+   ],
+   "volume": 0.8,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_mercado": {
+   "arquivos": [
+    "ambiente/amb_mercado.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_apartamento": {
+   "arquivos": [
+    "ambiente/amb_apartamento.mp3"
+   ],
+   "volume": 1.0,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_elevador": {
+   "arquivos": [
+    "ambiente/amb_elevador.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "amb_onibus_motor": {
+   "arquivos": [
+    "ambiente/amb_onibus_motor.mp3"
+   ],
+   "volume": 0.9,
+   "canal": "amb",
+   "loop": true
+  },
+  "sirene_loop": {
+   "arquivos": [
+    "ambulancia/sirene_loop.mp3"
+   ],
+   "volume": 0.7,
+   "canal": "sfx",
+   "loop": true
+  },
+  "latido_distante": {
+   "arquivos": [
+    "ambiente/latido_rua_davidmenke.mp3",
+    "ambiente/latido_quintal_brandonmorris.mp3",
+    "ambiente/latido_bravo_ivolipa.mp3"
+   ],
+   "volume": 0.8,
+   "canal": "amb",
+   "variacao": 0.04
+  },
+  "buzina_distante": {
+   "arquivos": [
+    "carro/buzina.mp3"
+   ],
+   "volume": 0.6,
+   "canal": "amb",
+   "variacao": 0.12
+  },
+  "pneu_cantando": {
+   "arquivos": [
+    "carro/pneu_cantando_1.mp3",
+    "carro/pneu_cantando_2.mp3"
+   ],
+   "volume": 0.7,
+   "canal": "amb",
+   "variacao": 0.05
+  },
+  "grito_fora": {"arquivos": ["dor/gato_morte_2.mp3"], "volume": 0.5, "filtro": 1500},
+  "vida_pingo": {"arquivos": ["vida/pingo.mp3"], "volume": 0.22, "canal": "amb", "variacao": 0.12},
+  "vida_geladeira": {"arquivos": ["vida/geladeira.mp3"], "volume": 0.55, "canal": "sfx", "variacao": 0.03},
+  "vida_agua": {"arquivos": ["vida/agua.mp3"], "volume": 0.45, "canal": "sfx", "variacao": 0.05},
+  "vida_descarga": {"arquivos": ["vida/descarga.mp3"], "volume": 0.55, "canal": "sfx", "variacao": 0.04},
+  "vida_panela": {"arquivos": ["vida/panela.mp3"], "volume": 0.35, "canal": "sfx", "variacao": 0.08},
+  "vida_bip": {"arquivos": ["vida/bip.mp3"], "volume": 0.3, "canal": "sfx", "variacao": 0.02},
+  "vida_carro": {"arquivos": ["vida/carro.mp3"], "volume": 0.4, "canal": "amb", "variacao": 0.1},
+  "vida_helicoptero": {"arquivos": ["vida/helicoptero.mp3"], "volume": 0.45, "canal": "amb", "variacao": 0.05},
+  "vida_alarme_longe": {"arquivos": ["vida/alarme.mp3"], "volume": 0.12, "canal": "amb", "variacao": 0.06},
+  "vida_asa": {"arquivos": ["vida/asa.mp3"], "volume": 0.35, "canal": "sfx", "variacao": 0.1},
+  "vida_sirene_longe": {"arquivos": ["ambulancia/sirene_loop.mp3"], "volume": 0.09, "canal": "amb", "variacao": 0.06, "filtro": 700},
+  "vida_pingo": {"arquivos": ["vida/pingo.mp3"], "volume": 0.22, "canal": "amb", "variacao": 0.12},
+  "vida_geladeira": {"arquivos": ["vida/geladeira.mp3"], "volume": 0.55, "canal": "sfx", "variacao": 0.03},
+  "vida_agua": {"arquivos": ["vida/agua.mp3"], "volume": 0.45, "canal": "sfx", "variacao": 0.05},
+  "vida_descarga": {"arquivos": ["vida/descarga.mp3"], "volume": 0.55, "canal": "sfx", "variacao": 0.04},
+  "vida_panela": {"arquivos": ["vida/panela.mp3"], "volume": 0.35, "canal": "sfx", "variacao": 0.08},
+  "vida_bip": {"arquivos": ["vida/bip.mp3"], "volume": 0.3, "canal": "sfx", "variacao": 0.02},
+  "vida_carro": {"arquivos": ["vida/carro.mp3"], "volume": 0.4, "canal": "amb", "variacao": 0.1},
+  "vida_helicoptero": {"arquivos": ["vida/helicoptero.mp3"], "volume": 0.45, "canal": "amb", "variacao": 0.05},
+  "vida_alarme_longe": {"arquivos": ["vida/alarme.mp3"], "volume": 0.12, "canal": "amb", "variacao": 0.06},
+  "vida_asa": {"arquivos": ["vida/asa.mp3"], "volume": 0.35, "canal": "sfx", "variacao": 0.1},
+  "vida_sirene_longe": {"arquivos": ["ambulancia/sirene_loop.mp3"], "volume": 0.09, "canal": "amb", "variacao": 0.06, "filtro": 700},
+  "grito_dor_cachorro": {"arquivos": ["dor/cao_dor_1.mp3", "dor/cao_dor_2.mp3", "dor/cao_dor_3.mp3"], "volume": 0.7, "canal": "sfx", "variacao": 0.06},
+  "grito_morte_cachorro": {"arquivos": ["dor/cao_morte_1.mp3", "dor/cao_morte_2.mp3"], "volume": 0.8, "canal": "sfx", "variacao": 0.06},
+  "grito_dor_cachorro_grande": {"arquivos": ["dor/caog_dor_1.mp3", "dor/caog_dor_2.mp3", "dor/caog_dor_3.mp3"], "volume": 0.7, "canal": "sfx", "variacao": 0.06},
+  "grito_morte_cachorro_grande": {"arquivos": ["dor/caog_morte_1.mp3", "dor/caog_morte_2.mp3"], "volume": 0.8, "canal": "sfx", "variacao": 0.06},
+  "grito_dor_cachorra": {"arquivos": ["dor/cadela_dor_1.mp3", "dor/cadela_dor_2.mp3", "dor/cadela_dor_3.mp3"], "volume": 0.7, "canal": "sfx", "variacao": 0.06},
+  "grito_morte_cachorra": {"arquivos": ["dor/cadela_morte_1.mp3", "dor/cadela_morte_2.mp3"], "volume": 0.8, "canal": "sfx", "variacao": 0.06},
+  "grito_dor_gato": {"arquivos": ["dor/gato_dor_1.mp3", "dor/gato_dor_2.mp3", "dor/gato_dor_3.mp3"], "volume": 0.7, "canal": "sfx", "variacao": 0.06},
+  "grito_morte_gato": {"arquivos": ["dor/gato_morte_1.mp3", "dor/gato_morte_2.mp3"], "volume": 0.8, "canal": "sfx", "variacao": 0.06},
+  "ofegar_cachorro": {"arquivos": ["voz_cachorro/chaz_bufada_qubodup.mp3"], "volume": 0.45, "canal": "sfx", "variacao": 0.1, "taxa": 1},
+  "ofegar_cachorro_grande": {"arquivos": ["voz_cachorro/lm_bufada_qubodup.mp3"], "volume": 0.45, "canal": "sfx", "variacao": 0.1, "taxa": 0.9},
+  "ofegar_cachorra": {"arquivos": ["voz_cachorro/chaz_bufada_qubodup.mp3"], "volume": 0.4, "canal": "sfx", "variacao": 0.1, "taxa": 1.25},
+  "esforco_cachorro": {"arquivos": ["cachorro/rosnado_qubodup.mp3", "cachorro/rosnado_bravo_qubodup.mp3", "cachorro/resmungo_qubodup.mp3"], "volume": 0.6, "canal": "sfx", "variacao": 0.08},
+  "esforco_cachorro_grande": {"arquivos": ["cachorro/rosnado_qubodup.mp3", "cachorro/rosnado_bravo_qubodup.mp3", "cachorro/resmungo_qubodup.mp3"], "volume": 0.6, "canal": "sfx", "variacao": 0.08, "taxa": 0.8},
+  "esforco_cachorra": {"arquivos": ["cachorro/rosnado_qubodup.mp3", "cachorro/rosnado_bravo_qubodup.mp3", "cachorro/resmungo_qubodup.mp3"], "volume": 0.6, "canal": "sfx", "variacao": 0.08, "taxa": 1.3},
+  "esforco_gato": {"arquivos": ["dor/gato_luta_1.mp3", "dor/gato_luta_2.mp3", "dor/gato_luta_3.mp3", "dor/gato_luta_4.mp3"], "volume": 0.6, "canal": "sfx", "variacao": 0.08},
+  "tiro_fora": {"arquivos": ["armas/fuzil_tiro_ar15.mp3", "armas/pistola_tiro_walther_ppq.mp3"], "volume": 0.4, "variacao": 0.06, "filtro": 900},
+  "tiro_fundo": {"arquivos": ["armas/fuzil_tiro_ar15.mp3"], "volume": 0.1, "variacao": 0.08, "filtro": 420},
+  "tiro_corredor": {"arquivos": ["armas/pistola_tiro_walther_ppq.mp3"], "volume": 0.85, "variacao": 0.05, "filtro": 1100},
+  "_cena9": "Cena 9 (a roca): gerados por sons/ferramentas/sintetizar_cena9.py; passarinhos sao gravacao CC0. Os passos so tocam na Cena 9 (passoSom em dados/cena9.json): nas outras o LM ainda nao aprovou.",
+  "amb_passaros": {"arquivos": ["roca/amb_passaros.mp3"], "volume": 0.5, "canal": "amb", "loop": true},
+  "amb_chiado_tv": {"arquivos": ["roca/amb_chiado_tv.mp3"], "volume": 0.2, "canal": "amb", "loop": true},
+  "galo": {"arquivos": ["roca/galo_1.mp3", "roca/galo_2.mp3"], "volume": 0.4, "canal": "amb", "variacao": 0.04},
+  "galo_longe": {"arquivos": ["roca/galo_longe.mp3"], "volume": 0.14, "canal": "amb", "variacao": 0.05},
+  "grilo": {"arquivos": ["roca/grilo.mp3"], "volume": 0.1, "canal": "amb", "variacao": 0.05},
+  "amb_grilos": {"arquivos": ["roca/amb_grilos.mp3"], "volume": 0.6, "canal": "amb", "loop": true},
+  "amb_mato": {"arquivos": ["roca/amb_mato.mp3"], "volume": 0.8, "canal": "amb", "loop": true},
+  "amb_galinheiro": {"arquivos": ["roca/amb_galinheiro.mp3"], "volume": 0.5, "canal": "amb", "loop": true},
+  "galinha": {"arquivos": ["roca/galinha_1.mp3", "roca/galinha_2.mp3", "roca/galinha_3.mp3"], "volume": 0.45, "canal": "amb", "variacao": 0.08},
+  "_musica9": "a musica da Cena 9 (cinema): composta e sintetizada por sons/ferramentas/compor_cena9.py, sem nada de fora.",
+  "mus9_chegada": {"arquivos": ["roca/mus9_chegada.mp3"], "volume": 0.75},
+  "mus9_casa_1": {"arquivos": ["roca/mus9_casa_1.mp3"], "volume": 0.7},
+  "mus9_casa_2": {"arquivos": ["roca/mus9_casa_2.mp3"], "volume": 0.7},
+  "mus9_casa_3": {"arquivos": ["roca/mus9_casa_3.mp3"], "volume": 0.7},
+  "mus9_casa_4": {"arquivos": ["roca/mus9_casa_4.mp3"], "volume": 0.7},
+  "mus9_bolo": {"arquivos": ["roca/mus9_bolo.mp3"], "volume": 0.7},
+  "mus9_estrada": {"arquivos": ["roca/mus9_estrada.mp3"], "volume": 0.9},
+  "papel_abre": {"arquivos": ["roca/papel_abre.mp3"], "volume": 0.8, "variacao": 0.05},
+  "papel_dobra": {"arquivos": ["roca/papel_dobra_1.mp3", "roca/papel_dobra_2.mp3", "roca/papel_dobra_3.mp3"], "volume": 0.85, "variacao": 0.06},
+  "papel_teima": {"arquivos": ["roca/papel_teima.mp3"], "volume": 0.7, "variacao": 0.08},
+  "porta_range": {"arquivos": ["roca/porta_range.mp3"], "volume": 0.6, "variacao": 0.05},
+  "armario_range": {"arquivos": ["roca/armario_range.mp3"], "volume": 0.5, "variacao": 0.05},
+  "degrau": {"arquivos": ["roca/degrau_1.mp3", "roca/degrau_2.mp3", "roca/degrau_3.mp3"], "volume": 0.7, "variacao": 0.06},
+  "escada_encosta": {"arquivos": ["roca/escada_encosta.mp3"], "volume": 0.8, "variacao": 0.05},
+  "telha": {"arquivos": ["roca/telha_1.mp3", "roca/telha_2.mp3"], "volume": 0.5, "variacao": 0.08},
+  "pano": {"arquivos": ["roca/pano.mp3"], "volume": 0.6, "variacao": 0.06},
+  "passo_terra": {"arquivos": ["passos/passo_terra_0.mp3", "passos/passo_terra_1.mp3"], "volume": 0.5, "variacao": 0.1},
+  "passo_madeira": {"arquivos": ["passos/passo_wood_000.mp3", "passos/passo_wood_001.mp3"], "volume": 0.5, "variacao": 0.08},
+  "choro_lm": {"arquivos": ["voz_cachorro/chaz_choro_malinois_qubodup.mp3"], "volume": 0.3, "canal": "voz", "taxa": 0.82, "variacao": 0.03},
+  "porta_pancada": {"arquivos": ["cena5/porta_pancada_1_someweirdo.mp3", "cena5/porta_pancada_2_someweirdo.mp3"], "volume": 0.8, "variacao": 0.08},
+  "porta_arromba": {"arquivos": ["cena5/porta_arromba_someweirdo.mp3"], "volume": 0.9},
+  "_rato": "chefe: o rato do esgoto (sistemas/chefe_rato.js). Tudo sintetizado por sons/ferramentas/sintetizar_rato.py, voz de bicho, nada abaixo de 150 Hz",
+    "rato_fareja": {"arquivos": ["rato/fareja_1.mp3", "rato/fareja_2.mp3"], "volume": 1, "canal": "voz", "variacao": 0.06},
+    "rato_guincho": {"arquivos": ["rato/guincho_1.mp3", "rato/guincho_2.mp3"], "volume": 0.95, "canal": "voz", "variacao": 0.05},
+    "rato_chiado": {"arquivos": ["rato/chiado.mp3"], "volume": 0.9, "canal": "voz", "variacao": 0.08},
+    "rato_bote": {"arquivos": ["rato/bote.mp3"], "volume": 0.95, "canal": "voz", "variacao": 0.05},
+    "rato_dor": {"arquivos": ["rato/dor_1.mp3", "rato/dor_2.mp3", "rato/dor_3.mp3"], "volume": 0.85, "canal": "voz", "variacao": 0.07},
+    "rato_morte": {"arquivos": ["rato/morte.mp3"], "volume": 1, "canal": "voz"},
+    "rato_passo": {"arquivos": ["rato/passo_1.mp3", "rato/passo_2.mp3", "rato/passo_3.mp3"], "volume": 0.6, "variacao": 0.08},
+    "rato_agarra": {"arquivos": ["rato/agarra.mp3"], "volume": 1, "variacao": 0.05},
+    "rato_batida": {"arquivos": ["rato/batida_1.mp3", "rato/batida_2.mp3"], "volume": 1, "variacao": 0.06},
+    "rato_mordida": {"arquivos": ["rato/mordida.mp3"], "volume": 0.9, "variacao": 0.06},
+    "rato_morde_final": {"arquivos": ["rato/morde_final.mp3"], "volume": 1},
+    "rato_dentes": {"arquivos": ["rato/dentes.mp3"], "volume": 1, "canal": "voz", "variacao": 0.05},
+    "rato_come": {"arquivos": ["rato/come_1.mp3", "rato/come_2.mp3"], "volume": 0.9, "variacao": 0.08},
+    "rato_agua": {"arquivos": ["rato/agua.mp3"], "volume": 1, "variacao": 0.06},
+    "rato_bolhas": {"arquivos": ["rato/bolhas.mp3"], "volume": 1, "variacao": 0.06},
+    "valvula": {"arquivos": ["rato/valvula.mp3"], "volume": 0.9},
+    "vapor": {"arquivos": ["rato/vapor.mp3"], "volume": 0.95},
+    "zumbi_gemido": {"arquivos": ["zumbi/zumbi_1_under7dude.mp3", "zumbi/zumbi_2_under7dude.mp3", "zumbi/zumbi_3_under7dude.mp3"], "volume": 0.4, "variacao": 0.08},
+  "voz_chaz": {
+   "arquivos": [
+    "voz_cachorro/chaz_latido_1_colinpoh.mp3",
+    "voz_cachorro/chaz_latido_2_colinpoh.mp3",
+    "voz_cachorro/chaz_latido_3_colinpoh.mp3"
+   ],
+   "volume": 0.45,
+   "canal": "voz",
+   "taxa": 1.06,
+   "variacao": 0.07
+  },
+  "voz_lm": {
+   "arquivos": [
+    "voz_cachorro/lm_latido_labrador_1_iccleste.mp3",
+    "voz_cachorro/lm_latido_labrador_2_iccleste.mp3",
+    "voz_cachorro/lm_latido_grosso_jomungus.mp3",
+    "voz_cachorro/lm_latido_grande_wdomino.mp3"
+   ],
+   "volume": 0.5,
+   "canal": "voz",
+   "taxa": 0.95,
+   "variacao": 0.06
+  },
+  "voz_frankie": {
+   "arquivos": ["voz_cachorro/chaz_latido_1_colinpoh.mp3", "voz_cachorro/chaz_latido_2_colinpoh.mp3", "voz_cachorro/chaz_latido_3_colinpoh.mp3"],
+   "volume": 0.45,
+   "canal": "voz",
+   "taxa": 1.45,
+   "variacao": 0.08
+  },
+  "voz_rilley": {
+   "arquivos": [
+    "voz_gato/rilley_miau_1.mp3",
+    "voz_gato/rilley_miau_2.mp3",
+    "voz_gato/rilley_miau_3.mp3"
+   ],
+   "volume": 0.55,
+   "canal": "voz",
+   "variacao": 0.08
+  },
+  "tiro_revolver": {"arquivos": ["armas/revolver_tiro.mp3"], "volume": 0.85, "variacao": 0.04},
+  "tiro_smg": {"arquivos": ["armas/smg_tiro.mp3"], "volume": 0.6, "variacao": 0.06},
+  "tiro_serrada": {"arquivos": ["armas/serrada_tiro.mp3"], "volume": 0.95, "variacao": 0.04},
+  "tiro_besta": {"arquivos": ["armas/besta_tiro.mp3"], "volume": 0.7, "variacao": 0.05},
+  "virote_bate": {"arquivos": ["armas/virote_bate.mp3"], "volume": 0.6, "variacao": 0.08},
+  "recarga_revolver": {"arquivos": ["armas/revolver_bala.mp3"], "volume": 0.7, "variacao": 0.07},
+  "recarga_smg": {"arquivos": ["armas/smg_pente.mp3"], "volume": 0.75},
+  "recarga_serrada": {"arquivos": ["armas/serrada_recarga.mp3"], "volume": 0.8},
+  "recarga_besta": {"arquivos": ["armas/besta_recarga.mp3"], "volume": 0.8},
+  "sem_municao": {"arquivos": ["armas/sem_municao.mp3"], "volume": 0.6, "variacao": 0.05},
+  "sacar_curta": {"arquivos": ["armas/sacar_curta.mp3"], "volume": 0.55, "variacao": 0.04},
+  "sacar_longa": {"arquivos": ["armas/sacar_longa.mp3"], "volume": 0.55, "variacao": 0.04},
+  "sacar_corpo": {"arquivos": ["armas/sacar_corpo.mp3"], "volume": 0.6, "variacao": 0.08},
+  "sacar_lamina": {"arquivos": ["armas/sacar_lamina.mp3"], "volume": 0.55, "variacao": 0.05},
+  "arma_troca": {"arquivos": ["armas/sacar_curta.mp3"], "volume": 0.55, "variacao": 0.04},
+  "golpe": {"arquivos": ["armas/golpe_1.mp3", "armas/golpe_2.mp3"], "volume": 0.55, "variacao": 0.08},
+  "golpe_leve": {"arquivos": ["armas/golpe_leve.mp3"], "volume": 0.5, "variacao": 0.1},
+  "golpe_lamina": {"arquivos": ["armas/golpe_lamina.mp3"], "volume": 0.55, "variacao": 0.07},
+  "golpe_pesado": {"arquivos": ["armas/golpe_pesado.mp3"], "volume": 0.65, "variacao": 0.07},
+  "golpe_acerta": {"arquivos": ["armas/acerta_madeira_1.mp3", "armas/acerta_madeira_2.mp3"], "volume": 0.75, "variacao": 0.07},
+  "golpe_metal": {"arquivos": ["armas/acerta_panela_1.mp3", "armas/acerta_panela_2.mp3"], "volume": 0.75, "variacao": 0.05},
+  "acerta_ferro": {"arquivos": ["armas/acerta_ferro.mp3"], "volume": 0.75, "variacao": 0.07},
+  "acerta_lamina": {"arquivos": ["armas/acerta_lamina.mp3"], "volume": 0.7, "variacao": 0.09},
+  "acerta_machado": {"arquivos": ["armas/acerta_machado.mp3"], "volume": 0.8, "variacao": 0.06},
+  "acerta_marreta": {"arquivos": ["armas/acerta_marreta.mp3"], "volume": 0.9, "variacao": 0.05},
+  "acerta_pregos": {"arquivos": ["armas/acerta_pregos.mp3"], "volume": 0.75, "variacao": 0.07},
+  "arma_quebra": {"arquivos": ["armas/arma_quebra.mp3"], "volume": 0.75, "variacao": 0.05},
+  "chumbo_parede": {"arquivos": ["armas/chumbo_parede.mp3"], "volume": 0.35, "variacao": 0.15},
+  "acerto_alvo": {"arquivos": ["armas/acerto_alvo.mp3"], "volume": 0.45, "variacao": 0.12},
+  "capsula": {"arquivos": ["armas/capsula.mp3"], "volume": 0.3, "variacao": 0.18},
+    "_mundo": "modo Mundo (planos/mundo.md), sons/ferramentas/processar_mundo.py",
+    "mu_violao_sol": {"arquivos": ["mundo/violao_sol.mp3"], "volume": 0.7},
+    "mu_violao_re": {"arquivos": ["mundo/violao_re.mp3"], "volume": 0.7},
+    "mu_violao_si": {"arquivos": ["mundo/violao_si.mp3"], "volume": 0.7},
+    "mu_assobio": {"arquivos": ["mundo/papagaio_assobio.mp3"], "volume": 0.5, "canal": "voz"},
+    "mu_papagaio": {"arquivos": ["mundo/papagaio_grito.mp3"], "volume": 0.35, "canal": "voz", "variacao": 0.08},
+    "mu_pombo": {"arquivos": ["mundo/pombo_1.mp3", "mundo/pombo_2.mp3"], "volume": 0.4, "canal": "amb", "variacao": 0.08},
+    "urubu": {"arquivos": ["mundo/urubu.mp3"], "volume": 0.35, "canal": "amb", "variacao": 0.08},
+    "mu_domino": {"arquivos": ["mundo/domino_1.mp3", "mundo/domino_2.mp3", "mundo/domino_3.mp3"], "volume": 0.6, "variacao": 0.06},
+    "mu_vassoura": {"arquivos": ["mundo/vassoura.mp3"], "volume": 0.4, "variacao": 0.08},
+    "mu_martelo": {"arquivos": ["mundo/martelo_1.mp3", "mundo/martelo_2.mp3"], "volume": 0.45, "variacao": 0.06},
+    "mu_interfone": {"arquivos": ["mundo/interfone.mp3"], "volume": 0.5},
+    "mu_agua": {"arquivos": ["mundo/agua.mp3"], "volume": 0.5, "variacao": 0.05},
+    "mu_tempo": {"arquivos": ["mundo/tempo_passa.mp3"], "volume": 0.7},
+    "mu_linha": {"arquivos": [], "sintese": {"onda": "sine", "notas": [[425, 2.2]], "volume": 0.08}},
+    "amb_grilos": {"arquivos": ["mundo/amb_grilos.mp3"], "volume": 0.4, "canal": "amb", "loop": true},
+    "amb_sapos": {"arquivos": ["mundo/amb_sapos.mp3"], "volume": 0.5, "canal": "amb", "loop": true},
+    "mu_urso": {"arquivos": ["npc/urso_1_usfws.mp3", "npc/urso_2_usfws.mp3"], "volume": 0.35, "canal": "voz", "variacao": 0.06},
+    "mu_onca": {"arquivos": ["voz_gato/rilley_miau_1.mp3", "voz_gato/rilley_miau_2.mp3", "voz_gato/rilley_miau_3.mp3"], "volume": 0.4, "canal": "voz", "variacao": 0.05},
+    "mu_cao": {"arquivos": ["voz_cachorro/chaz_animado_3_pauliuw.mp3", "voz_cachorro/chaz_animado_4_pauliuw.mp3"], "volume": 0.4, "canal": "voz", "variacao": 0.06},
+    "_origem": "Como aconteceu, a abertura (sistemas/origem.js)",
+    "or_mosca": {"arquivos": ["origem/mosca.mp3"], "volume": 0.7, "loop": true},
+    "or_mosca_vai": {"arquivos": ["origem/mosca_vai.mp3"], "volume": 0.6},
+    "or_ovo": {"arquivos": ["origem/ovo.mp3"], "volume": 0.5, "variacao": 0.12},
+    "or_sino": {"arquivos": ["origem/sino.mp3"], "volume": 0.4, "variacao": 0.03},
+    "or_moinho": {"arquivos": ["origem/moinho.mp3"], "volume": 0.7, "canal": "amb", "loop": true},
+    "mu_passo": {"arquivos": ["passos/passo_concrete_000.mp3", "passos/passo_concrete_001.mp3"], "volume": 0.16, "variacao": 0.12}
+  }
+}

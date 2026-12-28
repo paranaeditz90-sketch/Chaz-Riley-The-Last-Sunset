@@ -1,0 +1,4 @@
+Rilley correndo (por código, sem PixelLab).
+Rodar a partir de uma cópia de gerador_rilley_v2 (precisa de in/cabeca.png = cabeca_chatgpt.png e rodar cab.py antes):
+  corpo = jogo/assets/sprites/chaz_correr.png recolorido; cabeça = head2.head_frame() deslocada pelo OFF de cada quadro;
+  cauda do Chaz removida (tail.py) e cauda de gato nova (tail_run) com base fixa no quadril (19+dx, 42+dy).

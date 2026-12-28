@@ -1,0 +1,13 @@
+{
+  "_sobre": "A rua (LM) em 2D com 3D (sistemas/rua3d.js). Entra na historia no lugar da cena 'rua' (dados/cena2.json) quando ha placa de video (dados/capitulos.json, em3d). As falas, a hora e a luz sao as de la: aqui nao se escreve fala nenhuma.",
+  "cenas": {
+    "rua3d": {
+      "titulo": "Parte 4: a rua (LM)",
+      "palco3d": true,
+      "somAmbiente": [{"som": "amb_rua_transito", "vol": 0.9}, {"som": "amb_vento", "vol": 0.35}, {"pontual": "latido_distante", "cada": [25, 50], "vol": 0.3}, {"pontual": "buzina_distante", "cada": [45, 90], "vol": 0.35}],
+      "cenario": "cinema9",
+      "atores": {},
+      "passos": [{"acao": "rua3d"}, {"acao": "corte", "para": "mercado"}]
+    }
+  }
+}

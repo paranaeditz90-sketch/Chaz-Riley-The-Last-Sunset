@@ -1,0 +1,30 @@
+// Fotografa e mede a rua em 3D (sistemas/rua3d.js) dentro da historia, num celular em pe de mentira (412x915, DPR 2,6, toque). A placa daqui e a de
+// mentira do navegador (SwiftShader): serve pra imagem e pro tempo do CODIGO por quadro, nao pra velocidade da placa.
+// Uso: node ferramentas/ver_rua3d.js <pasta das fotos> [medir] [lento=4]
+const { chromium } = require('playwright'), path = require('path');
+const pasta = process.argv[2], medir = process.argv.includes('medir'), lento = +((process.argv.find(a => /^lento=/.test(a)) || '=4').split('=')[1]);
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), cx = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: medir ? 1 : 2.6, isMobile: true, hasTouch: true }), p = await cx.newPage(), erros = [];
+  p.on('pageerror', e => { erros.push(String(e)); console.log('ERRO', e.stack || String(e)); }); p.on('console', m => (m.type() === 'error' || /placa|rua/.test(m.text())) && console.log('console:', m.text().slice(0, 900)));
+  await p.addInitScript(() => { window.placaDeTeste = true; }); await p.goto('file://' + path.join(__dirname, '..', 'saida', 'jogo.html'), { timeout: 180000 });
+  await p.waitForFunction(() => window.jogo && document.getElementById('carregando').style.display === 'none', null, { timeout: 180000 }); await p.evaluate(() => document.getElementById('btAviso18').click()); await p.waitForTimeout(900);
+  const foto = async n => { if (pasta) await p.screenshot({ path: path.join(pasta, n + '.png') }); }, espera = ms => p.waitForTimeout(ms), E = (f, a) => p.evaluate(f, a), parte = (q, s = 60000) => p.waitForFunction(q => jogo.palco && jogo.palco.ativo && jogo.palco.info && jogo.palco.info.parte === q, q, { timeout: s });
+  // entra pela historia: do apartamento, pelo corte do roteiro
+  await E(() => { jogo.comecarHistoria('medio'); jogo.comecarCena('apartamento', true); }); await espera(medir ? 6000 : 2500); const t0 = Date.now(); await E(() => jogo.pularCena()); await p.waitForFunction(() => jogo.palco && jogo.palco.ativo && jogo.jogo3d.E, null, { timeout: 120000 }); console.log('cena', await E(() => jogo.cena.id), 'abriu em', Date.now() - t0, 'ms; paredes e folhas na placa:', JSON.stringify(await E(() => jogo.sitio3d.atlas())));
+  const poe = (x, z, yaw, vista = 1) => E(([x, z, yaw, vista]) => { const Q = jogo.jogo3d.E; Q.lm.x = x; Q.lm.z = z; Q.lm.vel = 0; Q.yaw = Q.yawA = Q.lm.rumo = yaw; Q.vista = Q.k = vista; Q.pit = Q.pitA = -0.02; }, [x, z, yaw, vista]);
+  if (!medir) {
+    await espera(700); await foto('rua_1_onibus'); await espera(1700); await foto('rua_2_desce'); await espera(1500); await foto('rua_2b_parte'); await parte('celular'); await espera(1500); await foto('rua_3_celular'); await espera(2600); await foto('rua_3b_fala');
+    await parte('andar'); await espera(500); await foto('rua_4_joga'); for (const [n, x, z, yaw, v] of [['rua_5_terceira', 1.8, 14, 0, 1], ['rua_5b_padaria', 1.6, 23.5, 0.2, 1], ['rua_5c_virada', 1.8, 27, 1.5, 1], ['rua_5d_pista', -5, 20, 0, 1], ['rua_5e_tras', 1.8, 20, 3.1, 1], ['rua_6_primeira', 1.8, 8, 0, 0], ['rua_6b_primeira', 1.4, 24.2, 0.75, 0], ['rua_6c_primeira', -5, 30, 0.05, 0], ['rua_6d_ponto', 1.4, 8, 2.7, 0], ['rua_6e_outro_lado', 1, 30, -1.4, 0]]) { await poe(x, z, yaw, v); await espera(500); await foto(n); }
+    const toque = (alvo, tipo, id, x, y) => E(([alvo, tipo, id, x, y]) => { const gira = innerHeight > innerWidth, e = new PointerEvent(tipo, { pointerId: id, bubbles: true, cancelable: true, clientX: gira ? innerWidth - y : x, clientY: gira ? x : y }); document.getElementById(alvo).dispatchEvent(e); }, [alvo, tipo, id, x, y]);
+    await poe(1.8, 12, 0); await toque('p3correr', 'pointerdown', 7, 800, 300); await toque('p3toque', 'pointerdown', 11, 100, 320); await toque('p3toque', 'pointermove', 11, 104, 250); await espera(1200); await foto('rua_7_correndo'); await toque('p3toque', 'pointerup', 11, 104, 250); console.log('andou com o dedo ate z', await E(() => jogo.jogo3d.E.lm.z.toFixed(1)));
+    await E(() => jogo.arvore.abrir()); await espera(400); await foto('rua_7b_arvore'); await E(() => jogo.arvore.fechar());
+    await poe(1.8, 52.2, 0); await parte('ambulancia'); await espera(1500); await foto('rua_8_ambulancia'); for (let i = 0; i < 5; i++) { await espera(350); await foto('rua_8_ambulancia' + (i + 2)); } await parte('fim'); await espera(1600); await foto('rua_9_fala'); await espera(2600); await foto('rua_9b_fala'); await p.waitForFunction(() => jogo.cena.id === 'mercado', null, { timeout: 60000 }); await espera(1500); await foto('rua_10_mercado'); console.log('seguiu pra', await E(() => jogo.cena.id + ' ' + jogo.arvore.caminho.nos.join(' > ')));
+  } else {
+    await parte('andar'); const c = await cx.newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: lento });
+    for (const [nome, x, z, yaw, vista] of [['terceira pessoa, no ponto', 1.8, 8, 0, 1], ['terceira pessoa, na padaria', 1.8, 24, 0, 1], ['terceira pessoa, olhando pra tras', 1.8, 30, 3.1, 1], ['primeira pessoa, rua inteira', 1.8, 8, 0, 0], ['primeira pessoa, meio da pista', -5, 30, 0, 0]]) {
+      await poe(x, z, yaw, vista); const r = await E(async () => { const T = [], raf = window.requestAnimationFrame; let soma = 0; window.requestAnimationFrame = f => raf(n => { const a = performance.now(); f(n); soma += performance.now() - a; }); await new Promise(ok => { let k = 0; const q = () => { if (k++ > 12) T.push(soma); soma = 0; if (k < 130) raf(q); else ok(); }; raf(q); }); window.requestAnimationFrame = raf; T.sort((a, b) => a - b); return { meio: T[T.length >> 1], p95: T[T.length * 0.95 | 0], pior: T[T.length - 1] }; });
+      console.log(nome.padEnd(36), 'codigo por quadro (freado ' + lento + 'x): meio ' + r.meio.toFixed(1) + ' ms, 95% ' + r.p95.toFixed(1) + ' ms, pior ' + r.pior.toFixed(1) + ' ms');
+    }
+  }
+  console.log(erros.length ? 'COM ERROS: ' + erros.length : 'sem erros de pagina'); await b.close();
+})();

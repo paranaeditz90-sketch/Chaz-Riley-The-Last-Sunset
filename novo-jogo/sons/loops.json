@@ -1,0 +1,24 @@
+{
+ "margem": 0.1,
+ "periodos": {
+  "ambiente/amb_apartamento.mp3": 15.7,
+  "ambiente/amb_elevador.mp3": 9.0,
+  "ambiente/amb_mercado.mp3": 16.0,
+  "ambiente/amb_onibus_motor.mp3": 16.0,
+  "ambiente/amb_rua_transito.mp3": 17.0,
+  "ambiente/amb_vento.mp3": 12.0,
+  "ambulancia/sirene_loop.mp3": 4.98,
+  "menu/chuva_janela.mp3": 10.366,
+  "menu/fogueira_fire1.mp3": 2.571,
+  "menu/musica_menu_prosensory.mp3": 67.187,
+  "mundo/amb_grilos.mp3": 7,
+  "mundo/amb_sapos.mp3": 7,
+  "origem/moinho.mp3": 3,
+  "origem/mosca.mp3": 4,
+  "roca/amb_chiado_tv.mp3": 6.0,
+  "roca/amb_galinheiro.mp3": 5.7,
+  "roca/amb_grilos.mp3": 14.0,
+  "roca/amb_mato.mp3": 14.0,
+  "roca/amb_passaros.mp3": 13.0
+ }
+}
