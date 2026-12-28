@@ -10,6 +10,19 @@
 
 "O que precisa: Sprite do susto de Chaz e cara de ódio deles, cena 3D com 2D, transição do antes (jogo) com o Chaz sendo quase acertado pela bala (cutscene). Precisa fazer um percurso normal até chegar nessa parte, como se fosse algo espontâneo e inesperado"
 
+## Capítulo 1: o que está no jogo (28/12)
+
+`sistemas/sunset1.js`, botão "Capítulo 1" da aba. Sem fala nenhuma. (1) Rua jogada, o LM na frente. (2) Sem corte, o zumbi chega por trás do Chaz e a bala, em câmera lenta, raspa ele e acerta o zumbi. (3) Os dois agachados atrás do carro enferrujado, o hospital, o atirador, a gangue de dez com cara de ódio; o susto deles vira raiva. (4) Travessia jogada: holofote varrendo, de carro em carro até a porta de serviço; se a luz acha, volta pro último carro.
+
+Regras que saíram das marcações do LM: arma é sempre a arte de `armas_arte.js` na pata (`folhaArmado`); quem se esconde fica abaixo da linha do atirador de verdade (`tapadoHospital`, conferido no teste); três anos depois a cidade não tem luz nenhuma (`velha` em `montarRua3d`). Provisório: a gangue são moradores do modo Mundo e o Bento é o urso do gorro; faltam os desenhos do LM. O carro vermelho ainda não aparece no começo da rua.
+
+## O que vem dentro do hospital [proposta, sem o sim]
+
+1. **O corredor (jogo).** Escuro, só a lanterna. Zumbi sem história: um parado de costas, um deitado que levanta. Armadilha da gangue: arame com latas (faz barulho, chama os dois) e garrafa pendurada em porta (abre rápido, estoura; abre devagar, não). O barulho é o inimigo.
+2. **A farmácia (escolha).** Só dá pra levar uma coisa além do antibiótico, no mesmo esquema do mercado.
+3. **O encontro (cena).** Bento já está lá dentro, sentado, com o remédio na mão. É aqui a pergunta do carro.
+4. **A fuga (jogo).** Gangue sem história, pra ter desafio: um que corre com pau, um que atira parado, um que joga garrafa.
+
 ## A espinha: três mentiras
 
 | Quem mente | O que diz | Quando cai |

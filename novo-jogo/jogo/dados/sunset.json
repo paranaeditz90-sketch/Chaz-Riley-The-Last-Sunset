@@ -2,6 +2,11 @@
   "_sobre": "PROJECT SUNSET, a Parte 2 (planos/project_sunset.md). Falas aprovadas pelo LM em 27/12/2026 (\"Curti\"), palavra por palavra. Codigo: sistemas/sunset.js.",
   "falantes": {"andyPequeno": {"nome": "Andy", "cor": "#e8b040"}, "maeAndy": {"nome": "Mãe", "cor": "#c98a4a"}},
   "cenas": {
+    "sunset1": {
+      "titulo": "Project Sunset: Febre", "palco3d": true, "cenario": "cinema9", "atores": {},
+      "somAmbiente": [{"som": "amb_vento", "vol": 0.55}, {"som": "amb_grilos", "vol": 0.3}, {"pontual": "latido_distante", "cada": [9, 16], "vol": 0.3}],
+      "passos": [{"acao": "sunsetHospital"}, {"acao": "sunsetFim"}]
+    },
     "sunset0": {
       "titulo": "Project Sunset: prólogo", "palco3d": true, "cenario": "cinema9", "atores": {},
       "somAmbiente": [{"som": "amb_grilos", "vol": 0.7}, {"som": "amb_vento", "vol": 0.35}],

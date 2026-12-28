@@ -4,6 +4,8 @@
 let naSunset = false;
 function acaoSunset(p) {
   if (p.acao === 'sunsetFim') { sairDaCena(false); return true; }
+  if (p.acao === 'sunsetHospital') { const P = palcoDoJogo(), esta = cena; if (!P) return false; naSunset = true; cena.esperando = { tipo: 'jogavel' }; cena.fade = cena.fadeAlvo = 1;
+    const segue = () => { if (cena === esta) proximoPasso(); }; P.rodar(roteiroHospital, segue).catch(e => { console.error('capitulo 1:', e); segue(); }); return true; }
   if (p.acao !== 'sunsetPrologo') return false;
   const P = palcoDoJogo(), esta = cena; if (!P) return false;
   naSunset = true; cena.esperando = { tipo: 'jogavel' }; cena.fade = cena.fadeAlvo = 1;   // preto enquanto o sitio monta

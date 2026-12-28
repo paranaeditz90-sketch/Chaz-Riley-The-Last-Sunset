@@ -345,6 +345,7 @@ clique('btCreditos', () => paginaInicio('pgCreditos'));
 clique('btOpcoes', () => paginaInicio('pgOpcoes'));
 clique('btSunset', () => paginaInicio('pgSunset')); clique('voltarSunset', () => paginaInicio('pgMenu'));
 clique('btPrologo', () => sairCom(() => { comecarTeste(); comecarCena('sunset0'); }));
+clique('btCap1', () => sairCom(() => { comecarTeste(); comecarCena('sunset1'); }));
 clique('btCheiaInicio', () => el('btCheia').click());
 clique('btSomInicio', () => { el('btSom').click(); el('btSomInicio').textContent = el('btSom').textContent; });
 for (const [q, n] of [['lm', 'Lm'], ['chaz', 'Chaz'], ['rilley', 'Rilley'], ['frankie', 'Frankie']]) for (const id of ['pers', 'col']) clique(id + n, () => { praMissao = false; quemChega = q; preparaPapel(q); paginaDificuldade(); });   // quem chega da roca (sistemas/papeis.js)

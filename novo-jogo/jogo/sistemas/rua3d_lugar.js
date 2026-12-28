@@ -54,13 +54,16 @@ function oficina3d(P, T, folga, faixas) {
 const ambulancia3d = () => ({ x0: AMB.x0 - 2, x1: AMB.x1 + 2, chao: 0, alto: 68, frenteEsq: true, esc: 1.22, larg: 2, rodas: AMB.rodas, r: AMB.r, tipo: 'van', vidros: [[-6, 15]], quadros: 3, teto: '#e4e2ec',
     frente: (r, g, w, h) => { r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, '#e4e2ec'); r(1, h, w - 2, 2, '#ffffff'); r(1, h - 9, w - 2, 4, '#d8342c'); r(3, h - 3, 11, 7, '#fff4d0'); r(w - 14, h - 3, 11, 7, '#fff4d0'); r(16, h - 4, w - 32, 5, '#2a2632'); r(1, 10, w - 2, 9, '#4a4654'); r(w / 2 - 7, 9, 14, 5, '#d8d4e0'); },
     tras: (r, g, w, h) => { r(0, h, w, h, '#1b1622'); r(1, h, w - 2, h - 3, '#dcdae6'); r(w / 2, h, 1, h, '#8a8698'); for (const x of [6, w / 2 + 4]) { r(x, h - 7, w / 2 - 10, 15, '#39405a'); r(x, h - 7, w / 2 - 10, 5, '#6a7aa0'); } r(1, h - 30, w - 2, 5, '#d8342c'); r(2, h - 38, 6, 11, '#e0382c'); r(w - 8, h - 38, 6, 11, '#e0382c'); r(1, 9, w - 2, 8, '#4a4654'); } });
-function* montarRua3d(P) {
+// a cor de uma coisa acesa, tres anos depois: vidro escuro. O resto so perde o brilho
+const apagada3d = c => { if (!/^#[0-9a-f]{6}$/i.test(c)) return c; const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); if (r > 185 && g > 115 && r - b > 40) return '#1b1a28'; const k = Math.max(r, g, b) > 200 ? 0.62 : 0.86; return '#' + [r * k, g * k * 1.02, b * k].map(v => Math.round(Math.min(255, v)).toString(16).padStart(2, '0')).join(''); };
+function* montarRua3d(P, mais = [], velha = null) {   // mais: carros parados alem dos da rua. velha: a mesma rua abandonada (o capitulo 1 do Project Sunset): sem luz, e velha(arte) envelhece os carros
+  const PARADOS = PARADOS_R.map(a => (velha ? [...a, velha] : a)).concat(mais);
   const { TX, cl, mix, sm, N1, N2, N3 } = P, T = {}, S = { luzAmb: null, onibus: { z: KR.onibus.z, porta: 0, vel: 0, foi: false }, amb: null, carro: null, corte: 0, pao: true }, faixas = [], h2 = (i, k) => hash(i, k, 91), cor3 = c => rgbDe(c).slice(0, 3).map(v => v / 255);
-  const textura = (w, h, f, luz) => P.textura(Math.round(w * TX), Math.round(h * TX), f, luz, faixas);
+  const textura = (w, h, f, luz) => P.textura(Math.round(w * TX), Math.round(h * TX), velha ? (r, g, ...a) => f((x, y, l, k, c) => r(x, y, l, k, apagada3d(c)), g, ...a) : f, luz, faixas);
   function* folga() { while (faixas.length) { const t = faixas.shift(); for (let y = 0; y < t.h; y += 10) { t.faixa(y, Math.min(t.h, y + 10)); yield; } } yield; }
   // ---------- a luz: o azul arroxeado das 18:00, os postes e as vitrines ----------
-  const AZUL = [0.7, 0.64, 0.86], F3 = [0, 0, 0], poste = (x, z) => { let k = 0; for (const [a, b] of KR.postes) { const d = (x - (a > -5 ? a + 0.8 : a - 0.8)) ** 2 + (z - b) ** 2; if (d < 60) k += 1 / (1 + d * 0.34); } return k; };
-  const vitrine = (x, z) => { let k = 0; for (const [l, xf] of [[LADO_R.d, KR.xd], [LADO_R.e, KR.xe]]) { const dx = Math.abs(x - xf); if (dx > 5) continue; for (const [z0, t] of l) if (ACESA[t]) { const m = z0 + ACESA[t][0], d = Math.max(0, Math.abs(z - m) - ACESA[t][1]); if (d < 4) k += ACESA[t][2] / (1 + (dx * dx + d * d * 2) * 0.55); } } return k; };
+  const AZUL = [0.7, 0.64, 0.86], F3 = [0, 0, 0], poste = (x, z) => { let k = 0; if (velha) return 0; for (const [a, b] of KR.postes) { const d = (x - (a > -5 ? a + 0.8 : a - 0.8)) ** 2 + (z - b) ** 2; if (d < 60) k += 1 / (1 + d * 0.34); } return k; };
+  const vitrine = (x, z) => { let k = 0; if (velha) return 0; for (const [l, xf] of [[LADO_R.d, KR.xd], [LADO_R.e, KR.xe]]) { const dx = Math.abs(x - xf); if (dx > 5) continue; for (const [z0, t] of l) if (ACESA[t]) { const m = z0 + ACESA[t][0], d = Math.max(0, Math.abs(z - m) - ACESA[t][1]); if (d < 4) k += ACESA[t][2] / (1 + (dx * dx + d * d * 2) * 0.55); } } return k; };
   const ACESA = { padaria: [2.7, 2, 1], loja: [2.4, 1.6, 0.8], farmacia: [2.6, 1.8, 0.85], bar: [2.5, 1.8, 0.8], alto: [2, 1.2, 0.5] };
   const pisca = (x, z) => { const A = S.luzAmb; return A ? 9 / (1 + ((x - A.x) ** 2 + (z - A.z) ** 2) * 0.09) * A.f : 0; };   // as luzes da ambulancia pintam tudo em volta
   const teto = v => (v < 1 ? v : 1 + (v - 1) * 0.35);
@@ -96,7 +99,7 @@ function* montarRua3d(P) {
   yield* folga();
   // ---------- veiculos: a arte de lado de sempre, com volume. A silhueta de cima vira capo, vidro, teto e traseira ----------
   const { veic, poeVeic, caro } = oficina3d(P, T, folga, faixas);
-  for (const [, , , tipo, c] of PARADOS_R) if (!T[tipo + c]) yield* veic(tipo + c, arteCarro(tipo, c, true), caro(c, tipo));
+  for (const [, , , tipo, c, pinta] of PARADOS) if (!T[tipo + c]) yield* veic(tipo + c, pinta ? pinta(arteCarro(tipo, c, true)) : arteCarro(tipo, c, true), caro(c, tipo));
   yield* veic('carro', arteCarro('hatch', '#d8d4cc'), Object.assign(caro('#d8d4cc', 'hatch'), { quadros: 3 }));
   yield* veic('amb', arteAmbulancia(), ambulancia3d());
   { const O = ONIBUS_RUA, amb = [0.74, 0.66, 0.78], larg = 2.35;   // o 17: os vidros e a porta acesos por dentro
@@ -161,7 +164,7 @@ vec3 chao(float X, float Q, float d){ int x = int((X + ${MX}.) * ${MQ_}.), y = i
   S.coisas = () => {
     const c = P.cam; P.nevoa[0] = 0.5; P.nevoa[1] = 0.38; P.nevoa[2] = 0.52; P.nevoa[3] = 0.00017; predios(LADO_R.d, true); predios(LADO_R.e, false);
     for (const [x, z] of KR.postes) { if ((z - c.z) * P.C.c < -9 || Math.abs(z - c.z) > 64 || naFrente(x, z)) continue; const s = x > -5 ? 1 : -1; P.bloco(x - 0.05, 0, z - 0.05, x + 0.05, 4.1, z + 0.05, FERRO); P.bloco(x - 0.12, 0, z - 0.12, x + 0.12, 0.28, z + 0.12, FERRO); P.bloco(Math.min(x, x + s * 0.85), 4.05, z - 0.04, Math.max(x, x + s * 0.85), 4.13, z + 0.04, FERRO); }
-    for (const [x, z, r, t, cor] of PARADOS_R) poeVeic(T[t + cor], x, z, r, luzDe(x + (x > -5 ? 1 : -1), z));
+    for (const [x, z, r, t, cor] of PARADOS) poeVeic(T[t + cor], x, z, r, luzDe(x + (x > -5 ? 1 : -1), z));
     if (S.carro) poeVeic(T.carro, S.carro.x, S.carro.z, S.carro.r, luzDe(S.carro.x, S.carro.z), Math.abs(S.carro.z * 5 | 0) % 3);
     if (!S.onibus.foi) { const B = S.onibus, q = B.vel > 0.05 ? 3 + (Math.abs(B.z * 6) | 0) % 4 : Math.round(B.porta * 3); poeVeic(T.onibus, KR.onibus.x, B.z - T.onibus.L * T.onibus.k / 2, 1, UM3R, q); }
     if (S.amb) { const l = luzDe(S.amb.x, S.amb.z); poeVeic(T.amb, S.amb.x, S.amb.z, S.amb.r, [Math.max(0.8, l[0]), Math.max(0.74, l[1]), Math.max(0.9, l[2])], Math.abs(S.amb.z * 4 | 0) % 3); const [gx, gz, r] = [S.amb.x, S.amb.z + S.amb.r * 0.9, Math.floor(P.T * 9) % 2], y = T.amb.H * T.amb.k - 0.04; P.bloco(gx - 0.62, y, gz - 0.12, gx - 0.04, y + 0.16, gz + 0.12, r ? [1.2, 0.32, 0.26] : [0.4, 0.1, 0.1]); P.bloco(gx + 0.04, y, gz - 0.12, gx + 0.62, y + 0.16, gz + 0.12, r ? [0.12, 0.16, 0.45] : [0.4, 0.6, 1.3]); }
@@ -172,8 +175,8 @@ vec3 chao(float X, float Q, float d){ int x = int((X + ${MX}.) * ${MQ_}.), y = i
   S.tapa = 0; S.gente = [];   // figurantes: {id, x, z, q: funcao que da o quadro, vira}
   S.figuras = () => {
     const c = P.cam, Q = P.PXU, perto = (x, z, d) => Math.abs(z - c.z) < d;
-    for (const [x, z, v, a] of ARV) if (perto(x, z, 60)) { const p = Math.hypot(x - c.x, z - c.z); P.poe('ruaArvore' + v, 0, x, 0, z, a, { sombra: a * 0.3, vento: 0.3, alfa: S.tapa > 0 && p < S.tapa + 2.5 ? cl((p - S.tapa) / 2.5) * 0.99 : undefined }); }
-    for (const [x, z] of KR.postes) if (perto(x, z, 62) && !naFrente(x, z)) { const X = x + (x > -5 ? 0.72 : -0.72); P.poe('ruaLamp', 0, X, 3.93, z, 5 * Q * 1.4, { sombra: 0, brilha: 1 }); P.brilho(X, 3.92, z, 0.85, [0.75, 0.56, 0.28], 0.62); }
+    for (const [x, z, v, a] of ARV) if (perto(x, z, 60) && !(velha && x > 0 && z === 24)) { const p = Math.hypot(x - c.x, z - c.z); P.poe('ruaArvore' + v, 0, x, 0, z, a, { sombra: a * 0.3, vento: 0.3, alfa: S.tapa > 0 && p < S.tapa + 2.5 ? cl((p - S.tapa) / 2.5) * 0.99 : undefined }); }
+    if (!velha) for (const [x, z] of KR.postes) if (perto(x, z, 62) && !naFrente(x, z)) { const X = x + (x > -5 ? 0.72 : -0.72); P.poe('ruaLamp', 0, X, 3.93, z, 5 * Q * 1.4, { sombra: 0, brilha: 1 }); P.brilho(X, 3.92, z, 0.85, [0.75, 0.56, 0.28], 0.62); }
     P.poe('ruaPlaca', 0, 0.5, 0, 6.4, 74 * Q, { sombra: 0.16 }); for (const [x, z] of [[3.2, 11.6], [-12.7, 20], [3.2, 50.4]]) if (perto(x, z, 40)) P.poe('ruaLixo', 0, x, 0, z, 26 * Q, { sombra: 0.24 });
     const [mx, mz] = KR.mesa; if (perto(mx, mz, 40)) { P.poe('ruaMesa', 0, mx, 0, mz, 34 * Q, { sombra: 0.42 }); P.poe('ruaCadeira', 0, mx - 0.1, 0, mz - 0.95, 30 * Q, { sombra: 0.24 }); P.poe('ruaCadeiraNoChao', 0, mx - 0.35, 0, mz + 1.05, 16 * Q, { sombra: 0.34 }); for (let i = 0; i < 3; i++) { const a = P.T * (2.3 + i * 0.7) + i * 2; P.poe('ruaMosca', 0, mx + 0.24 + Math.sin(a) * 0.2, 0.92 + Math.sin(a * 1.7) * 0.1, mz + Math.cos(a) * 0.16, 2 * Q, { meio: 1, sombra: 0, frente: 0.2 }); } }
     for (const p of S.gente) if (perto(p.x, p.z, 46)) P.poe('ruaGente_' + p.id, p.q(P.T, p), p.x, (p.y || 0) - P.A['ruaGente_' + p.id].pe * Q, p.z, 64 * Q, { flip: p.vira, sombra: p.y ? 0 : 0.36, piso: 0, frente: p.frente || 0, alfa: S.tapa > 0 ? undefined : Math.hypot(p.x - c.x, p.z - c.z) < 1.9 ? cl((Math.hypot(p.x - c.x, p.z - c.z) - 0.9) / 1) * 0.99 : undefined });
@@ -193,6 +196,6 @@ function adiantarRua3d(ate) {
   try { do { const r = obra.next(); if (r.done) { P.rua3d = r.value; P.obraRua = null; return true; } } while (performance.now() < ate); } catch (e) { P.obraRua = null; throw e; } return false;
 }
 // quem esta na rua: as folhas do modo Mundo (sistemas/mundo_gente.js), com corpo, cara e braco ja juntos num quadro so. lista: {id, quadros: [[quadro, cara]...]}
-function folhasDaGente3d(P, lista) {
-  return new Promise(ok => muAbrirFolhas(() => { for (const { id, quadros } of lista) { if (P.A['ruaGente_' + id]) continue; const faz = v => { const c = P.tela(QL * quadros.length, QA), g = c.getContext('2d'), f = muFolha(id, v, QL, QA); if (f) quadros.forEach(([q, cara], i) => { const [dx, dy] = MQ.cabeca[q], X = i * QL; g.save(); g.beginPath(); g.rect(X, 0, QL, QA); g.clip(); g.drawImage(f, q * QL, 0, QL, QA, X, 0, QL, QA); g.drawImage(f, CARA[cara] * QL, QA * 2, QL, QA, X + (v ? -dx : dx), dy, QL, QA); g.drawImage(f, q * QL, QA, QL, QA, X, 0, QL, QA); g.restore(); }); return c; }; P.folha('ruaGente_' + id, faz(false), QL, faz(true)); } ok(); }));
+function folhasDaGente3d(P, lista, pre = 'ruaGente_') {   // pre: quem quer outros quadros usa outro nome, pra nao pegar a folha de outra cena
+  return new Promise(ok => muAbrirFolhas(() => { for (const { id, quadros } of lista) { if (P.A[pre + id]) continue; const faz = v => { const c = P.tela(QL * quadros.length, QA), g = c.getContext('2d'), f = muFolha(id, v, QL, QA); if (f) quadros.forEach(([q, cara], i) => { const [dx, dy] = MQ.cabeca[q], X = i * QL; g.save(); g.beginPath(); g.rect(X, 0, QL, QA); g.clip(); g.drawImage(f, q * QL, 0, QL, QA, X, 0, QL, QA); g.drawImage(f, CARA[cara] * QL, QA * 2, QL, QA, X + (v ? -dx : dx), dy, QL, QA); g.drawImage(f, q * QL, QA, QL, QA, X, 0, QL, QA); g.restore(); }); return c; }; P.folha(pre + id, faz(false), QL, faz(true)); } ok(); }));
 }

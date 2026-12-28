@@ -93,6 +93,7 @@ ARQUIVOS = [
     'sistemas/mercado3d_lugar.js', # o mercado Santo Antonio em 3D: gondolas, geladeira, caixa
     'sistemas/mercado3d.js',      # o mercado (Chaz) jogavel em 3D, no lugar da cena 'mercado'
     'sistemas/sunset.js',        # Project Sunset (Parte 2): o prologo
+    'sistemas/sunset1.js',       # Project Sunset, capitulo 1: a rua ate o hospital
     'sistemas/apartamento3d_lugar.js', # o AP em 3D: a mesma sala da cena 2D, com fundo, moveis e o corredor do predio
     'sistemas/apartamento3d.js',  # a noite do alerta: a porta arrombada e a luta, na mao do jogador
     'sistemas/barricada3d.js',    # quem barrou a porta: a barricada cede e o LM volta pelo corredor (Cena 6, ficar)
@@ -193,6 +194,10 @@ def folhas_costas():
 def folhas_solto3d():
     """De costas, andando, correndo e parado, de quem se controla no 2D com 3D (ferramentas/desenhar_chaz_costas.py): 24 quadros de 72"""
     return {'chazAnda3d': [72, data_uri(caminho('assets/sprites', 'chaz_costas_anda.png')).split(',', 1)[1]]}
+
+def folhas_sunset():
+    """Project Sunset, capitulo 1: o susto e o odio (ferramentas/desenhar_sunset1.py), quadros de 52"""
+    return {n: [52, data_uri(caminho('assets/sunset', n + '.png')).split(',', 1)[1]] for n in ('chazSusto', 'lmSusto')}
 
 def folhas_mundo():
     """Modo Mundo: dados/mundo.json e as folhas de assets/mundo (ferramentas/desenhar_moradores.py e desenhar_violao.py). O jogo so abre as imagens ao entrar no modo."""
@@ -357,6 +362,7 @@ def main():
         'companheiros': dados('companheiros.json'),
         'cut8b': cutscene8b(),
         'cena9': folhas_cena9(),
+        'sunset': folhas_sunset(),
         'escada6': folhas_escada6(),
         'janela': folhas_janela(),
         'mochila': folhas_mochila(),
